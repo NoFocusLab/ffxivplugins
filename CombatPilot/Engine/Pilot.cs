@@ -565,7 +565,10 @@ public sealed unsafe class Pilot : IDisposable
                     lastGcdElapsed = gcd->Elapsed;
                     goto ogcds;
                 }
-                var used = Sequence.TakeFinished() ?? NameOf(gcd->ActionId);
+                // The GCD timer shows no action (#0) for GCDs whose main cooldown is another group (Summoner's
+                // demis: their 60 s group, the GCD second): use what the Pilot just pressed.
+                var used = Sequence.TakeFinished() ?? (gcd->ActionId == 0 && lastGcdPress.Name.Length > 0 && (DateTime.UtcNow - lastGcdPress.At).TotalSeconds < 1.5
+                    ? lastGcdPress.Name : NameOf(gcd->ActionId));
                 // A GCD we didn't ask for (seen live: Death Blossom 6x in 6 min on a single dummy):
                 // say what the Pilot last pressed, so the next log shows whether it was us or something else.
                 if ((pressedGcd ?? pendingGcd)?.Label is { } want && want != used && Job.ByName.TryGetValue(used, out var ua0) && ua0.Def.Sequence == null)
