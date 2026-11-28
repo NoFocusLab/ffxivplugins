@@ -78,6 +78,31 @@ public sealed class Expectations
     public bool OpenerValid { get; set; } = true;
     /// <summary>Actions that must never go out back to back as GCDs (combo breaks): e.g. "Fang and Claw".</summary>
     public List<string> NeverTwiceInARow { get; set; } = new();
+    /// <summary>Burst windows (xivanalysis-style): after each use of an action, these must go out within N seconds.</summary>
+    public List<WindowRule> Windows { get; set; } = new();
+    /// <summary>Never press Action while Status has at least AtLeast stacks (Armor Crush at 4+ Kazematoi; a melee GCD with Raiju Ready).</summary>
+    public List<NeverWhenRule> NeverWhen { get; set; } = new();
+    /// <summary>Action -> most seconds it may sit ready in total over the fight (Kunai's Bane on cooldown).</summary>
+    public Dictionary<string, double> MaxHeldSeconds { get; set; } = new();
+}
+
+public sealed class WindowRule
+{
+    public string After { get; set; } = "";
+    public double Seconds { get; set; } = 15;
+    /// <summary>Action -> uses required inside each window.</summary>
+    public Dictionary<string, int> Contains { get; set; } = new();
+    /// <summary>Windows that may fall short (the last one cut off by the fight's end, an odd opener).</summary>
+    public int Allowed { get; set; }
+    /// <summary>Report only, don't fail: a guideline the optimizers don't agree on (EchoSim fits 1 Raiton in odd Ninja windows).</summary>
+    public bool ReportOnly { get; set; }
+}
+
+public sealed class NeverWhenRule
+{
+    public string Action { get; set; } = "";
+    public string Status { get; set; } = "";
+    public int AtLeast { get; set; } = 1;
 }
 
 public static class Data

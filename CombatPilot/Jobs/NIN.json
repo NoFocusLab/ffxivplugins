@@ -13,7 +13,7 @@
     "Dokumori": { "damageMult": 1.05 },
     "Kazematoi": { "maxStacks": 5, "terminalValue": 90 },
     "Raiju Ready": { "maxStacks": 3, "terminalValue": 300 },
-    "Bunshin": { "maxStacks": 5, "extraPerWeaponskill": 160, "extraGauge": 5, "terminalValue": 150 },
+    "Bunshin": { "maxStacks": 5, "extraPerWeaponskill": 147, "extraGauge": 5, "terminalValue": 150 },
     "Phantom Kamaitachi Ready": { "terminalValue": 700 },
     "Kassatsu": { "terminalValue": 800 },
     "Shadow Walker": { "terminalValue": 500 },
@@ -50,7 +50,7 @@
       "aoe": "self", "radius": 5, "consumes": ["Raiju Ready"], "grants": [ { "gauge": 5, "comboOnly": true } ]
     },
     {
-      "name": "Phantom Kamaitachi", "press": "Bunshin", "potency": 700, "rangedOk": true, "keepsCombo": true,
+      "name": "Phantom Kamaitachi", "press": "Bunshin", "potency": 644, "rangedOk": true, "keepsCombo": true,
       "aoe": "target", "radius": 5,
       "requires": [ { "status": "Phantom Kamaitachi Ready" } ],
       "consumes": ["Phantom Kamaitachi Ready"],
@@ -138,7 +138,7 @@
       "name": "Dokumori", "potency": 400,
       "grants": [
         { "gauge": 40 },
-        { "status": "Dokumori", "duration": 20 },
+        { "status": "Dokumori", "duration": 21 },
         { "status": "Higi", "duration": 30, "minLevel": 96 }
       ]
     },
@@ -153,7 +153,7 @@
       "name": "Kunai's Bane", "potency": 700, "aoe": "target", "radius": 5,
       "requires": [ { "status": "Shadow Walker" } ],
       "consumes": ["Shadow Walker"],
-      "grants": [ { "status": "Kunai's Bane", "duration": 15 } ]
+      "grants": [ { "status": "Kunai's Bane", "duration": 16.25 } ]
     },
     { "name": "Assassinate", "upgradedTo": "Dream Within a Dream", "potency": 200 },
     { "name": "Dream Within a Dream", "potency": 180, "hits": 3 },
@@ -228,5 +228,5 @@
   "safeOrder": [
     "Fleeting Raiju", "Phantom Kamaitachi", "Armor Crush", "Aeolian Edge", "Gust Slash", "Spinning Edge", "Throwing Dagger"
   ],
-  "levelNotes": "Ninjutsu are planned as one GCD and pressed mudra by mudra; Kassatsu makes the next one free and 30% stronger (boost potencies are 1.3x). [Assumption] Ten Chi Jin's three ninjutsu take about 1 s each (moving is fine since 7.1); Phantom Kamaitachi is on Bunshin's button, Zesho Meppo on Bhavacakra's, Tenri Jindo on Ten Chi Jin's; Fleeting/Forked Raiju are pressed by their own ids. Kunai's Bane needs Shadow Walker (Suiton/Huton), not Hide. Mudra-only openers below level 100 are left to the planner."
+  "levelNotes": "Pet hits (Bunshin, Phantom Kamaitachi) are pet potency, x0.92 of the tooltip: 147 and 644 (The Balance; Ama's sim 7.3). Kunai's Bane lasts 16.25 s and Dokumori 21 s from the press (debuff applies after the hit; The Balance). Ninjutsu are planned as one GCD and pressed mudra by mudra; Kassatsu makes the next one free and 30% stronger (boost potencies are 1.3x). [Assumption] Ten Chi Jin's three ninjutsu take about 1 s each (moving is fine since 7.1); Phantom Kamaitachi is on Bunshin's button, Zesho Meppo on Bhavacakra's, Tenri Jindo on Ten Chi Jin's; Fleeting/Forked Raiju are pressed by their own ids. Kunai's Bane needs Shadow Walker (Suiton/Huton), not Hide. Mudra-only openers below level 100 are left to the planner."
 }

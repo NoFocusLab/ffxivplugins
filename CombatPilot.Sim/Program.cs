@@ -23,6 +23,7 @@ public static class Program
             return cmd switch
             {
                 "run" => Run(args[1], args.Length > 2 ? args[2] : null),
+                "trace" => TraceRun(args[1], double.Parse(args[2]), double.Parse(args[3])),
                 _ => CheckAll(),
             };
         }
@@ -31,6 +32,19 @@ public static class Program
             Console.Error.WriteLine(ex);
             return 2;
         }
+    }
+
+    /// <summary>dotnet run -- trace NIN 55 75: every decision between those times, with what was weighed.</summary>
+    private static int TraceRun(string jobName, double from, double to)
+    {
+        var job = Data.Bind(Data.Job(jobName), 100, out _);
+        var e = JsonConvert.DeserializeObject<Expectations>(File.ReadAllText(Path.Combine(Data.Root(), "CombatPilot.Sim", "expect", $"{jobName}.dummy-5min.json")))!;
+        var sim = new FightSim(job, Fight(null, Math.Max(to + 1, 60)), e.GcdLength) { Trace = true };
+        var r = sim.Run();
+        foreach (var u in r.Log.Where(u => u.At >= from && u.At <= to)) Console.WriteLine($"{u.At,7:0.00} {(u.Gcd ? "GCD " : "oGCD")} {u.Name}");
+        Console.WriteLine("---- decisions");
+        foreach (var l in sim.TraceLines) if (double.TryParse(l.Trim().Split(' ')[0], out var t) && t >= from && t <= to) Console.WriteLine(l);
+        return 0;
     }
 
     private static FightTimeline Fight(string? path, double seconds = 300) =>
@@ -64,11 +78,15 @@ public static class Program
         var failures = 0;
         foreach (var file in Directory.GetFiles(dir, "*.json").OrderBy(f => f))
         {
+            if (Environment.GetEnvironmentVariable("SIM_ONLY") is { } only && !Path.GetFileName(file).StartsWith(only)) continue;
             var e = JsonConvert.DeserializeObject<Expectations>(File.ReadAllText(file))!;
             var def = Data.Job(e.Job);
             var job = Data.Bind(def, 100, out var problems);
             var fight = e.Fight.Length > 0 ? FightTimeline.Load(Path.Combine(dir, "..", "fights", e.Fight)) : Fight(null, e.Seconds);
+            // Raid-style party buffs every 2 minutes (+15% for 20 s, from 7 s), as The Balance assumes.
+            if (Environment.GetEnvironmentVariable("SIM_RAIDBUFFS") == "1") fight.StandardPartyBuffsFrom = 7;
             var sim = new FightSim(job, fight, e.GcdLength);
+            if (Environment.GetEnvironmentVariable("SIM_POLICY") == "1") sim.Policy = Policies.For(e.Job, job);
             var r = sim.Run();
             r.BindProblems = problems;
             r.OpenerProblems = sim.CheckOpener(100);
@@ -90,6 +108,37 @@ public static class Program
             foreach (var name in e.NeverTwiceInARow)
                 for (var i = 1; i < gcds.Count; i++)
                     if (gcds[i].Name == name && gcds[i - 1].Name == name) { fails.Add($"{name} twice in a row at {gcds[i].At:0.0}s (combo broken)"); break; }
+
+            // Burst windows: what went out within N s of each use.
+            foreach (var wr in e.Windows)
+            {
+                var starts = r.Log.Where(u => u.Name == wr.After).Select(u => u.At).ToList();
+                var shortWins = new List<string>();
+                foreach (var t0 in starts)
+                {
+                    if (t0 + wr.Seconds > r.Seconds) continue; // cut off by the fight's end
+                    var inside = r.Log.Where(u => u.At >= t0 - 0.01 && u.At < t0 + wr.Seconds).GroupBy(u => u.Name).ToDictionary(x => x.Key, x => x.Count());
+                    var missing = wr.Contains.Where(c => inside.GetValueOrDefault(c.Key) < c.Value).Select(c => $"{c.Key} {inside.GetValueOrDefault(c.Key)}/{c.Value}").ToList();
+                    if (missing.Count > 0) shortWins.Add($"{t0:0}s ({string.Join(", ", missing)})");
+                }
+                if (shortWins.Count > wr.Allowed && wr.ReportOnly) Console.WriteLine($"  note: {wr.After} windows short {shortWins.Count}/{starts.Count}: {string.Join("; ", shortWins.Take(6))}");
+                else if (shortWins.Count > wr.Allowed) fails.Add($"{wr.After} windows short {shortWins.Count}/{starts.Count}: {string.Join("; ", shortWins.Take(6))}");
+            }
+            foreach (var nw in e.NeverWhen)
+            {
+                var bad = r.Log.Where(u => u.Name == nw.Action && u.StacksBefore.GetValueOrDefault(nw.Status) >= nw.AtLeast).Select(u => u.At.ToString("0")).ToList();
+                if (bad.Count > 0) fails.Add($"{nw.Action} with {nw.Status} >= {nw.AtLeast}: {bad.Count}x (at {string.Join(", ", bad.Take(8))} s)");
+            }
+            var rows = Data.Actions(e.Job);
+            foreach (var (name, maxHeld) in e.MaxHeldSeconds)
+            {
+                if (!rows.TryGetValue(name, out var row) || row.Recast <= 0) continue;
+                var uses = r.Log.Where(u => u.Name == name).Select(u => u.At).ToList();
+                var held = 0.0;
+                for (var i = 1; i < uses.Count; i++) held += Math.Max(0, uses[i] - uses[i - 1] - row.Recast);
+                if (uses.Count > 0) held += Math.Max(0, r.Seconds - uses[^1] - row.Recast);
+                if (held > maxHeld) fails.Add($"{name} held {held:0.0}s in total (recast {row.Recast:0}s), expected at most {maxHeld:0}s (at {string.Join(", ", uses.Select(x => x.ToString("0")))} s)");
+            }
 
             if (fails.Count == 0) Console.WriteLine($"  PASS {Path.GetFileName(file)}");
             else

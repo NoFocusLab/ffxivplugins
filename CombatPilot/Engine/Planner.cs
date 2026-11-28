@@ -103,10 +103,11 @@ public static class Planner
             if (!forGcd) root.WeavesLeft = Math.Max(0, WeavesBetween(Math.Max(0, start.LockUntil), start.GcdReadyAt) - set.ReservedWeaves);
             if (!forGcd && root.WeavesLeft == 0) { decision.Label = Skip; return decision; }
 
+            horizonEnd = start.T + HorizonSeconds;
             var frontier = new List<Node> { root };
             var done = new List<Node>();
             var guard = 0;
-            while (frontier.Count > 0 && guard++ < 200)
+            while (frontier.Count > 0 && guard++ < 2000)
             {
                 var next = new List<Node>();
                 foreach (var n in frontier)
@@ -115,7 +116,8 @@ public static class Planner
                     foreach (var c in children)
                     {
                         if (c.Root.Length == 0) c.Root = c.Sim.Path.Count > 0 ? c.Sim.Path[0] : (n.NextIsGcd ? Hold : Skip);
-                        if (c.Gcds >= set.HorizonGcds && c.NextIsGcd) { c.Score = Score(c.Sim, job); done.Add(c); }
+                        var finished = HorizonSeconds > 0 ? c.NextIsGcd && c.Sim.GcdReadyAt >= horizonEnd : c.Gcds >= set.HorizonGcds && c.NextIsGcd;
+                        if (finished) { c.Score = Score(c.Sim, job); done.Add(c); }
                         else { c.Score = Score(c.Sim, job); next.Add(c); }
                     }
                 }
@@ -195,6 +197,17 @@ public static class Planner
             {
                 if (!a.IsGcd) continue;
                 if (!Usable(at0, a, job, set)) continue;
+                // Never break a running combo while a next step is available (xivanalysis counts it as a
+                // misuse; EchoSim never does it). Seen: Gust Slash twice in a row, picked only because the
+                // shifted plan pulled Kunai's Bane into the look-ahead.
+                if (BreaksCombo(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would break the combo"); continue; }
+                // Never overcap a stack (Armor Crush at 4+ Kazematoi) when the other step of the combo is there.
+                if (Overcaps(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would overcap"); continue; }
+                // A burst cooldown coming up that needs a setup buff (Kunai's Bane needs Suiton's Shadow
+                // Walker): set it up now rather than one more GCD later, every GCD (held 5-14 s otherwise).
+                // Never throw away a proc (Raiju Ready dropped by a melee GCD) while what uses it is there.
+                if (WastesProc(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would drop a proc"); continue; }
+                if (DelaysSetup(at0, a, job, set, g)) { if (nearNow) excluded?.Add($"{a.Name}: burst setup first"); continue; }
                 // Until the committed finisher is placed, the whole plan keeps to it (auto-move walks by the
                 // plan: committing only the first move let it walk to the other side, 8 Armor Crush misses).
                 if (set.CommittedFinisher is { } cf && a.Def.Positional != null && a.Name != cf &&
@@ -310,10 +323,69 @@ public static class Planner
     }
 
     /// <summary>Damage so far plus what's left in hand, minus cooldown time wasted.</summary>
+    private static bool BreaksCombo(Sim s, BoundAction a, JobBinding job, PlannerSettings set)
+    {
+        // A combo step pressed outside its combo ("uncomboed" in xivanalysis) while a combo can be
+        // started instead (seen: Royal Authority twice in a row on a near-tie).
+        if (a.Def.ComboFrom != null && !a.Def.KeepsCombo && !(s.Combo != null && s.ComboUntil > s.T && a.Def.Follows(s.Combo)) &&
+            job.Actions.Any(x => x.IsGcd && x.Def.ComboFrom == null && !x.IsAoe == !a.IsAoe &&
+                                 job.Actions.Any(y => y.Def.Follows(x.Name)) && Usable(s, x, job, set)))
+            return true;
+        if (s.Combo == null || s.ComboUntil <= s.T) return false;
+        if (a.Def.KeepsCombo || a.Def.Sequence != null || a.Def.Follows(s.Combo)) return false;
+        return job.Actions.Any(x => x.IsGcd && x.Def.Follows(s.Combo) && Usable(s, x, job, set));
+    }
+
+    private static bool DelaysSetup(Sim s, BoundAction a, JobBinding job, PlannerSettings set, GameState g)
+    {
+        foreach (var burstName in job.Def.Burst)
+        {
+            if (!job.ByName.TryGetValue(burstName, out var b) || b.IsGcd || set.Held.Contains(burstName)) continue;
+            if (!s.Cd.TryGetValue(b.CooldownGroup, out var cd) || (cd.Charges == 0 && cd.NextChargeIn > g.GcdLength + 0.5)) continue;
+            foreach (var need in b.Def.Requires)
+            {
+                if (need.Status == null || s.Statuses.TryGetValue(need.Status, out var st) && st.Until > s.T) continue;
+                if (a.Def.Grants.Any(gr => gr.Status == need.Status)) return false;
+                if (job.Actions.Any(x => x.IsGcd && x.Def.Grants.Any(gr => gr.Status == need.Status) && Usable(s, x, job, set))) return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool WastesProc(Sim s, BoundAction a, JobBinding job, PlannerSettings set)
+    {
+        foreach (var lost in a.Def.Consumes)
+        {
+            if (!s.Statuses.TryGetValue(lost, out var st) || st.Until <= s.T || st.Stacks <= 0) continue;
+            if (a.Def.Requires.Any(r => r.Status == lost)) continue; // it's this action's own proc
+            if (job.Actions.Any(x => x != a && x.IsGcd && x.Def.Requires.Any(r => r.Status == lost) && Usable(s, x, job, set))) return true;
+        }
+        return false;
+    }
+
+    private static bool Overcaps(Sim s, BoundAction a, JobBinding job, PlannerSettings set)
+    {
+        if (s.Combo == null || s.ComboUntil <= s.T || !a.Def.Follows(s.Combo)) return false;
+        var over = a.Def.Grants.Any(gr => gr.Status != null && gr.Stacks > 0 &&
+            job.Def.Statuses.TryGetValue(gr.Status, out var sd) && sd.MaxStacks > 0 &&
+            s.Statuses.TryGetValue(gr.Status, out var have) && have.Until > s.T && have.Stacks + gr.Stacks > sd.MaxStacks);
+        return over && job.Actions.Any(x => x != a && x.IsGcd && x.Def.Follows(s.Combo) && Usable(s, x, job, set));
+    }
+
+    /// <summary>Experiment switch (simulator only): score plans on damage dealt and nothing else.</summary>
+    public static bool PureDamage;
+    /// <summary>Experiment: look ahead this many seconds (not GCDs), comparing plans over the same time.</summary>
+    public static double HorizonSeconds;
+    /// <summary>Experiment: potency per second credited for time a plan hasn't reached yet (equalises plans).</summary>
+    public static double FillRate;
+    [ThreadStatic] private static double horizonEnd;
+
     public static double Score(Sim s, JobBinding job)
     {
         var def = job.Def;
         var v = s.Damage;
+        if (HorizonSeconds > 0) v += FillRate * Math.Max(0, horizonEnd - s.T);
+        if (PureDamage) return v;
         v += s.Gauge * (def.Gauge?.ValuePerUnit ?? 0);
         // MP in hand, plus what MP-over-time buffs will still restore (only up to the cap).
         if (def.MpValue > 0)

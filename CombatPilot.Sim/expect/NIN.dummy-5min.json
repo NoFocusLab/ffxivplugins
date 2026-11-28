@@ -1,66 +1,109 @@
 {
- "job": "NIN",
- "seconds": 300,
- "gcdLength": 2.12,
- "maxLostGcdSeconds": 1.5,
- "openerValid": true,
- "perMinute": {
-  "Kunai's Bane": [
-   0.8,
-   1.25
+  "job": "NIN",
+  "seconds": 300,
+  "gcdLength": 2.12,
+  "maxLostGcdSeconds": 1.5,
+  "openerValid": true,
+  "perMinute": {
+    "Kunai's Bane": [
+      0.8,
+      1.25
+    ],
+    "Dokumori": [
+      0.4,
+      0.7
+    ],
+    "Kassatsu": [
+      0.8,
+      1.25
+    ],
+    "Hyosho Ranryu": [
+      0.8,
+      1.25
+    ],
+    "Ten Chi Jin": [
+      0.4,
+      0.7
+    ],
+    "Tenri Jindo": [
+      0.4,
+      0.7
+    ],
+    "Bunshin": [
+      0.6,
+      0.85
+    ],
+    "Phantom Kamaitachi": [
+      0.6,
+      0.85
+    ],
+    "Dream Within a Dream": [
+      0.8,
+      1.25
+    ],
+    "Meisui": [
+      0.4,
+      0.7
+    ],
+    "Raiton": [
+      1.4,
+      2.8
+    ],
+    "Suiton": [
+      0.5,
+      1.4
+    ],
+    "Fleeting Raiju": [
+      1.4,
+      3.2
+    ]
+  },
+  "neverTwiceInARow": [
+    "Gust Slash",
+    "Aeolian Edge",
+    "Armor Crush"
   ],
-  "Dokumori": [
-   0.4,
-   0.7
+  "windows": [
+    {
+      "after": "Kunai's Bane",
+      "seconds": 16.25,
+      "contains": {
+        "Hyosho Ranryu": 1,
+        "Raiton": 2,
+        "Dream Within a Dream": 1
+      },
+      "reportOnly": true
+    }
   ],
-  "Kassatsu": [
-   0.8,
-   1.25
+  "neverWhen": [
+    {
+      "action": "Armor Crush",
+      "status": "Kazematoi",
+      "atLeast": 4
+    },
+    {
+      "action": "Spinning Edge",
+      "status": "Raiju Ready",
+      "atLeast": 1
+    },
+    {
+      "action": "Gust Slash",
+      "status": "Raiju Ready",
+      "atLeast": 1
+    },
+    {
+      "action": "Aeolian Edge",
+      "status": "Raiju Ready",
+      "atLeast": 1
+    },
+    {
+      "action": "Armor Crush",
+      "status": "Raiju Ready",
+      "atLeast": 1
+    }
   ],
-  "Hyosho Ranryu": [
-   0.8,
-   1.25
-  ],
-  "Ten Chi Jin": [
-   0.4,
-   0.7
-  ],
-  "Tenri Jindo": [
-   0.4,
-   0.7
-  ],
-  "Bunshin": [
-   0.6,
-   0.85
-  ],
-  "Phantom Kamaitachi": [
-   0.6,
-   0.85
-  ],
-  "Dream Within a Dream": [
-   0.8,
-   1.25
-  ],
-  "Meisui": [
-   0.4,
-   0.7
-  ],
-  "Raiton": [
-   1.4,
-   2.8
-  ],
-  "Suiton": [
-   0.5,
-   1.4
-  ],
-  "Fleeting Raiju": [
-   1.4,
-   3.2
-  ]
- },
- "neverTwiceInARow": [
-  "Gust Slash",
-  "Aeolian Edge",
-  "Armor Crush"
- ]
+  "maxHeldSeconds": {
+    "Kunai's Bane": 5
+  },
+  "_source": "Window, Kazematoi, Raiju and Kunai's Bane rules mirror xivanalysis's Ninja module (7.0-7.5). Window contents are report-only: EchoSim's optimized rotation also fits one Raiton in odd windows."
 }

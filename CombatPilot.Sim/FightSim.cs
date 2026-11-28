@@ -8,7 +8,7 @@ using SimState = CombatPilot.Engine.Sim;
 namespace CombatPilot.Sim;
 
 /// <summary>One action that went out in a simulated fight.</summary>
-public sealed record Used(double At, string Name, bool Gcd, double Damage);
+public sealed record Used(double At, string Name, bool Gcd, double Damage, Dictionary<string, int> StacksBefore);
 
 public sealed class SimResult
 {
@@ -41,6 +41,8 @@ public sealed class FightSim
     private readonly FightTimeline fight;
     private readonly PlannerSettings set;
     private readonly double gcd;
+    /// <summary>A fixed reference rotation to run instead of the planner (null: planner). Unusable picks fall back to the planner.</summary>
+    public Func<SimState, bool, string?>? Policy;
     /// <summary>Record each decision with the alternatives weighed (failing checks print it).</summary>
     public bool Trace;
     public List<string> TraceLines { get; } = new();
@@ -51,7 +53,13 @@ public sealed class FightSim
         this.fight = fight;
         gcd = gcdLength;
         set = settings ?? new PlannerSettings();
+        if (Environment.GetEnvironmentVariable("SIM_BEAM") is { } bw) set.BeamWidth = int.Parse(bw);
         set.HorizonGcds = Math.Clamp(Math.Max(set.HorizonGcds, job.Def.MinHorizonGcds), 2, 12);
+        // Experiments: SIM_HORIZON=70 looks ~2.5 minutes ahead (offline only; live stays at 12 max).
+        if (Environment.GetEnvironmentVariable("SIM_HORIZON") is { } hz) set.HorizonGcds = int.Parse(hz);
+        Planner.PureDamage = Environment.GetEnvironmentVariable("SIM_PURE") == "1";
+        Planner.HorizonSeconds = Environment.GetEnvironmentVariable("SIM_SECONDS") is { } hs ? double.Parse(hs) : 0;
+        Planner.FillRate = Environment.GetEnvironmentVariable("SIM_FILL") is { } fr ? double.Parse(fr) : job.Def.PotencyPerSecond;
         set.NoPull = false;
         set.WalkWithin = gcd;
         if (job.Def.Travel is { } tr) { set.ReserveAction = tr.Action; set.ReserveKeep = tr.Keep; }
@@ -100,7 +108,8 @@ public sealed class FightSim
             HasTarget = !fight.In(fight.Downtime, now),
             InCombat = true,
             TargetEngaged = true,
-            TargetTtk = Math.Max(1, fight.Duration - now),
+            // Live, a training dummy never has a time to kill (0.15.3); a real fight ends.
+            TargetTtk = fight.Name.Contains("dummy", StringComparison.OrdinalIgnoreCase) ? 999 : Math.Max(1, fight.Duration - now),
             Position = new PositionInfo { Omni = true },
         };
         foreach (var (name, v) in w.Statuses)
@@ -125,6 +134,7 @@ public sealed class FightSim
     {
         var now = w.T;
         var hits = fight.In(fight.Downtime, now) ? 0 : a.IsAoe ? 1 + fight.Adds.Where(x => x[0] <= now && now < x[1]).Sum(x => (int)x[2]) : 1;
+        var before = w.Statuses.Where(x => x.Value.Until > now && x.Value.Stacks > 0).ToDictionary(x => x.Key, x => x.Value.Stacks);
         var dmg = w.Apply(a, job, hits, set.CritDhFactor, set.CritFactor);
         if (a.IsGcd)
         {
@@ -142,15 +152,28 @@ public sealed class FightSim
                 w.GcdReadyAt = w.LockUntil;
             }
         }
-        r.Log.Add(new Used(now, a.Name, a.IsGcd, dmg));
+        r.Log.Add(new Used(now, a.Name, a.IsGcd, dmg, before));
         return dmg;
     }
 
     /// <summary>The fight with the planner choosing everything (the opener is checked separately).</summary>
-    public SimResult Run()
+    public SimResult Run(bool opener = true)
     {
         var r = new SimResult { Job = job.Def.Job, Fight = fight.Name, Seconds = fight.Duration };
         var w = NewWorld();
+        // Like live: the job's opener runs first (button by button), then the planner takes over.
+        // Without it the simulator started every fight from the planner's own choices, so cooldowns
+        // lined up differently than in game and burst checks passed that failed live.
+        if (opener && job.Def.Openers.FirstOrDefault(o => o.MinLevel <= 100) is { } op)
+            foreach (var step in op.Steps)
+                for (var k = 0; k < step.Count; k++)
+                {
+                    if (step[k] == "Potion" || !job.ByName.TryGetValue(step[k], out var a)) continue;
+                    var at = a.IsGcd ? Math.Max(w.GcdReadyAt, w.LockUntil) : w.LockUntil;
+                    w.AdvanceTo(Math.Max(w.T, at));
+                    if (!w.Ready(a) || !w.Allowed(a, job)) continue;
+                    r.Potency += Press(w, a, r);
+                }
         var guard = 0;
         while (w.T < fight.Duration && guard++ < 20000)
         {
@@ -158,6 +181,16 @@ public sealed class FightSim
             var forGcd = w.GcdReadyAt <= w.T + 1e-6;
             if (!forGcd && w.T + SimState.OgcdLock > w.GcdReadyAt + 0.05) { w.AdvanceTo(w.GcdReadyAt); continue; }
             var g = Read(w);
+            if (Policy != null)
+            {
+                // A fixed reference rotation in place of the planner.
+                var pick = Policy(w, forGcd);
+                if (pick != null && job.ByName.TryGetValue(pick, out var pa) && w.Ready(pa) && w.Allowed(pa, job) &&
+                    (!forGcd || pa.IsGcd) && (forGcd || !pa.IsGcd))
+                { r.Potency += Press(w, pa, r); continue; }
+                if (pick != null) r.Errors.Add($"{w.T:0.0}s: policy picked {pick}, not usable");
+                if (!forGcd) { w.AdvanceTo(w.GcdReadyAt); continue; }
+            }
             var d = Planner.Decide(g, job, set, forGcd);
             if (d.Error != null) { r.Errors.Add($"{w.T:0.0}s: {d.Error}"); w.AdvanceTo(w.T + 0.1); continue; }
             if (d.Action == null)
