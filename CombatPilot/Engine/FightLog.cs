@@ -106,6 +106,8 @@ public sealed class FightLog
 
     private double lastGcdAt = -1, gcdSum;
     private string lastGcdName = "";
+    /// <summary>The GCD before the one being logged (its own length sets the allowed gap).</summary>
+    public string LastGcdName => lastGcdName;
 
     /// <summary>An action went out (seen by the Pilot).</summary>
     public void Used(string name, bool gcd, double gcdLength)

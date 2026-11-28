@@ -581,7 +581,8 @@ public sealed unsafe class Pilot : IDisposable
                 var gl = LastState?.GcdLength ?? 2.5;
                 var allow = gl + (Job.ByName.TryGetValue(used, out var sq) && sq.Def.Sequence is { } steps
                     ? (sq.Def.GcdTime > 0 ? sq.Def.GcdTime : 0.5 * (steps.Count - 1) + 1.5) + 0.1
-                    : sq != null ? Math.Max(0, sq.GcdTimeAt(gl) - gl) : 0);
+                    // Otherwise the gap is the previous GCD's own length (Slipstream 3.3 s, Emerald Rite 1.4 s).
+                    : Job.ByName.TryGetValue(Log.LastGcdName, out var prev) && prev.Def.Sequence == null ? prev.GcdTimeAt(gl) - gl : 0);
                 Log.Used(used, true, allow);
                 // Positional: judged where you stand as it goes out (the report's landed/missed).
                 if (Job.ByName.TryGetValue(used, out var ua) && ua.Def.Positional is { } need &&
@@ -710,7 +711,8 @@ public sealed unsafe class Pilot : IDisposable
     {
         var a = Job?.Actions.FirstOrDefault(x => x.Id == actionId);
         if (a != null) return a.Name;
-        return Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>().GetRowOrDefault(actionId)?.Name.ExtractText() ?? $"#{actionId}";
+        var n = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>().GetRowOrDefault(actionId)?.Name.ExtractText();
+        return string.IsNullOrEmpty(n) ? $"#{actionId}" : n; // unnamed rows by id (0.17.2's demi summons logged as "")
     }
 
     private void EndFight()

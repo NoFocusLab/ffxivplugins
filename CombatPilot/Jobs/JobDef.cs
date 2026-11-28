@@ -201,6 +201,12 @@ public sealed class ActionDef
     public int Hits { get; set; } = 1;
     /// <summary>Never chosen by the planner (mudras, the Ninjutsu button): only pressed as a step.</summary>
     public bool PlanNever { get; set; }
+    /// <summary>
+    /// Only when no other GCD is usable (Summoner's Ruin III: every guide and EchoSim spend the
+    /// primals first). Without it the look-ahead held Topaz Rites behind Ruin IIIs and ran out of
+    /// time for Ifrit before the next demi.
+    /// </summary>
+    public bool LastResort { get; set; }
     /// <summary>MP cost; null = the game's (Action sheet). Set it when a trait changes the cost (Paladin halves spell costs).</summary>
     public int? MpCost { get; set; }
     /// <summary>Cost multipliers while a status is up (Black Mage: Astral Fire doubles fire costs).</summary>

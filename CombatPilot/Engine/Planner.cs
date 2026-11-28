@@ -216,6 +216,9 @@ public static class Planner
                         Usable(at0, x, job, set) && (!nearNow || Reaches(x, g, set))))
                 { if (nearNow) excluded?.Add($"{a.Name}: ranged filler in melee range"); continue; }
                 // Never throw away a proc (Raiju Ready dropped by a melee GCD) while what uses it is there.
+                if (a.Def.LastResort && job.Actions.Any(x => x != a && x.IsGcd && !x.Def.PlanNever && !x.Def.LastResort && x.Def.Sequence == null &&
+                        Usable(at0, x, job, set) && (!nearNow || Reaches(x, g, set)) && !(nearNow && g.PlayerMoving && at0.CastFor(x) > 0)))
+                { if (nearNow) excluded?.Add($"{a.Name}: filler while another GCD is up"); continue; }
                 if ((set.StaticRules || job.Def.KeepProcs) && WastesProc(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would drop a proc"); continue; }
                 if (set.StaticRules && DelaysSetup(at0, a, job, set, g)) { if (nearNow) excluded?.Add($"{a.Name}: burst setup first"); continue; }
                 // Until the committed finisher is placed, the whole plan keeps to it (auto-move walks by the

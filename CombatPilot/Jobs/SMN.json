@@ -38,7 +38,7 @@
     "Lucid Dreaming": { "mpPerTick": 550 }
   },
   "actions": [
-    { "name": "Ruin III", "potency": 400, "castTime": 1.5, "ranged": true,
+    { "name": "Ruin III", "potency": 400, "castTime": 1.5, "ranged": true, "lastResort": true,
       "requires": [ { "not": { "status": "Demi Summoned" } } ],
       "boosts": [ { "status": "Swiftcast", "potency": 400 } ] },
     { "name": "Ruin IV", "potency": 520, "ranged": true, "falloff": 0.6,
@@ -52,18 +52,19 @@
 
     { "name": "Summon Solar Bahamut", "press": "Aethercharge", "ranged": true,
       "requires": [ { "not": { "status": "Lesser Next" } } ],
+      "consumes": ["Titan Attuned", "Ifrit Attuned", "Garuda Attuned", "Titan's Favor", "Ifrit's Favor", "Crimson Strike Ready", "Garuda's Favor"],
       "grants": [ { "status": "Solar Bahamut Summoned", "duration": 15, "stacks": 20 }, { "status": "Demi Summoned", "duration": 15 },
                   { "status": "Astral Flow Ready", "duration": 15 }, { "status": "Lesser Next", "duration": 999 },
                   { "status": "Titan's Arcanum", "duration": 60 }, { "status": "Ifrit's Arcanum", "duration": 60 }, { "status": "Garuda's Arcanum", "duration": 60 } ] },
     { "name": "Summon Bahamut", "press": "Aethercharge", "ranged": true,
       "requires": [ { "status": "Lesser Next" }, { "not": { "status": "Phoenix Primed" } } ],
-      "consumes": ["Lesser Next"],
+      "consumes": ["Lesser Next", "Titan Attuned", "Ifrit Attuned", "Garuda Attuned", "Titan's Favor", "Ifrit's Favor", "Crimson Strike Ready", "Garuda's Favor"],
       "grants": [ { "status": "Bahamut Summoned", "duration": 15, "stacks": 20 }, { "status": "Demi Summoned", "duration": 15 },
                   { "status": "Astral Flow Ready", "duration": 15 }, { "status": "Phoenix Primed", "duration": 999 },
                   { "status": "Titan's Arcanum", "duration": 60 }, { "status": "Ifrit's Arcanum", "duration": 60 }, { "status": "Garuda's Arcanum", "duration": 60 } ] },
     { "name": "Summon Phoenix", "press": "Aethercharge", "ranged": true,
       "requires": [ { "status": "Lesser Next" }, { "status": "Phoenix Primed" } ],
-      "consumes": ["Lesser Next", "Phoenix Primed"],
+      "consumes": ["Lesser Next", "Phoenix Primed", "Titan Attuned", "Ifrit Attuned", "Garuda Attuned", "Titan's Favor", "Ifrit's Favor", "Crimson Strike Ready", "Garuda's Favor"],
       "grants": [ { "status": "Phoenix Summoned", "duration": 15, "stacks": 20 }, { "status": "Demi Summoned", "duration": 15 },
                   { "status": "Astral Flow Ready", "duration": 15 },
                   { "status": "Titan's Arcanum", "duration": 60 }, { "status": "Ifrit's Arcanum", "duration": 60 }, { "status": "Garuda's Arcanum", "duration": 60 } ] },
@@ -145,5 +146,5 @@
   ],
   "safeOrder": ["Umbral Impulse", "Astral Impulse", "Fountain of Fire", "Crimson Strike", "Crimson Cyclone", "Ruby Rite", "Topaz Rite", "Emerald Rite", "Slipstream",
                 "Summon Titan II", "Summon Garuda II", "Summon Ifrit II", "Ruin IV", "Ruin III"],
-  "levelNotes": "Level 100 single target only so far: no AoE set (Precious Brilliance, Tri-disaster, Painflare, Brand of Purgatory), no Rekindle/Lux Solaris (healing), no below-90 summons. [Assumption] Summoning a primal ends the previous primal's favors (Crimson Cyclone/Strike, Slipstream, Mountain Buster) as well as its attunement; without that the planner carried Crimson Cyclone into the next Searing Light and lost a phase. Slipstream's ground DoT (30 per tick, 15 s) is modeled as a DoT. Swiftcast is held for raises (planNever) until the raise-hold toggle exists; EchoSim never uses it either. [Assumption] Mountain Buster, Crimson Cyclone/Strike, Slipstream and the demis' Astral Flow come up on Astral Flow's button; the Rites on Gemshine's; Impulses on Ruin III's; all three demis on Aethercharge's (0.17.0 pressed Summon Bahamut's own id and the game refused Solar Bahamut: 'Not yet ready'), the primals on Summon Topaz/Ruby/Emerald's (as BossMod presses them); Enkindles on Enkindle Bahamut's. Demi pet hits per GCD are 160/150 x 0.775."
+  "levelNotes": "Level 100 single target only so far: no AoE set (Precious Brilliance, Tri-disaster, Painflare, Brand of Purgatory), no Rekindle/Lux Solaris (healing), no below-90 summons. Summoning a demi ends any primal attunement and favor (seen live 0.17.2: Ruby Rites and Crimson Strike left up were lost to the demi, 13 Ruby Rites in 10 min). [Assumption] Summoning a primal ends the previous primal's favors (Crimson Cyclone/Strike, Slipstream, Mountain Buster) as well as its attunement; without that the planner carried Crimson Cyclone into the next Searing Light and lost a phase. Slipstream's ground DoT (30 per tick, 15 s) is modeled as a DoT. Swiftcast is held for raises (planNever) until the raise-hold toggle exists; EchoSim never uses it either. [Assumption] Mountain Buster, Crimson Cyclone/Strike, Slipstream and the demis' Astral Flow come up on Astral Flow's button; the Rites on Gemshine's; Impulses on Ruin III's; all three demis on Aethercharge's (0.17.0 pressed Summon Bahamut's own id and the game refused Solar Bahamut: 'Not yet ready'), the primals on Summon Topaz/Ruby/Emerald's (as BossMod presses them); Enkindles on Enkindle Bahamut's. The fight report counted 0.17.2's demi summons under a blank name (11 mismatches): [Assumption] the game reports them under another id. Demi pet hits per GCD are 160/150 x 0.775."
 }

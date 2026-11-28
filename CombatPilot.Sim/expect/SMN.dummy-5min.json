@@ -90,5 +90,79 @@
    0.95,
    1.05
   ]
- }
+ },
+ "neverWhen": [
+  {
+   "action": "Summon Solar Bahamut",
+   "status": "Ifrit Attuned",
+   "atLeast": 1,
+   "allowed": 0
+  },
+  {
+   "action": "Summon Solar Bahamut",
+   "status": "Titan Attuned",
+   "atLeast": 1,
+   "allowed": 0
+  },
+  {
+   "action": "Summon Solar Bahamut",
+   "status": "Garuda Attuned",
+   "atLeast": 1,
+   "allowed": 0
+  },
+  {
+   "action": "Summon Solar Bahamut",
+   "status": "Crimson Strike Ready",
+   "atLeast": 1,
+   "allowed": 0
+  },
+  {
+   "action": "Summon Bahamut",
+   "status": "Ifrit Attuned",
+   "atLeast": 1,
+   "allowed": 0
+  },
+  {
+   "action": "Summon Bahamut",
+   "status": "Titan Attuned",
+   "atLeast": 1,
+   "allowed": 0
+  },
+  {
+   "action": "Summon Bahamut",
+   "status": "Garuda Attuned",
+   "atLeast": 1,
+   "allowed": 0
+  },
+  {
+   "action": "Summon Bahamut",
+   "status": "Crimson Strike Ready",
+   "atLeast": 1,
+   "allowed": 0
+  },
+  {
+   "action": "Summon Phoenix",
+   "status": "Ifrit Attuned",
+   "atLeast": 1,
+   "allowed": 0
+  },
+  {
+   "action": "Summon Phoenix",
+   "status": "Titan Attuned",
+   "atLeast": 1,
+   "allowed": 0
+  },
+  {
+   "action": "Summon Phoenix",
+   "status": "Garuda Attuned",
+   "atLeast": 1,
+   "allowed": 0
+  },
+  {
+   "action": "Summon Phoenix",
+   "status": "Crimson Strike Ready",
+   "atLeast": 1,
+   "allowed": 0
+  }
+ ]
 }
