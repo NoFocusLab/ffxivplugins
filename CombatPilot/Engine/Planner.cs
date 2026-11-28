@@ -47,6 +47,8 @@ public sealed class PlannerSettings
     /// the next GCD may not switch to a finisher for the other side.
     /// </summary>
     public string? CommittedFinisher;
+    /// <summary>Hard rotation rules (no combo breaks, overcaps, dropped procs, held burst setup, ranged filler in melee). Off until they test clean at the live horizon.</summary>
+    public bool StaticRules;
     /// <summary>Travel action whose charges above Keep are all the planner may spend.</summary>
     public string? ReserveAction;
     public int ReserveKeep;
@@ -200,14 +202,19 @@ public static class Planner
                 // Never break a running combo while a next step is available (xivanalysis counts it as a
                 // misuse; EchoSim never does it). Seen: Gust Slash twice in a row, picked only because the
                 // shifted plan pulled Kunai's Bane into the look-ahead.
-                if (BreaksCombo(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would break the combo"); continue; }
+                if (set.StaticRules && BreaksCombo(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would break the combo"); continue; }
                 // Never overcap a stack (Armor Crush at 4+ Kazematoi) when the other step of the combo is there.
-                if (Overcaps(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would overcap"); continue; }
+                if (set.StaticRules && Overcaps(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would overcap"); continue; }
                 // A burst cooldown coming up that needs a setup buff (Kunai's Bane needs Suiton's Shadow
                 // Walker): set it up now rather than one more GCD later, every GCD (held 5-14 s otherwise).
+                // The ranged filler (Shield Lob, Throwing Dagger, Piercing Talon, Tomahawk) is for when you
+                // can't reach: never in melee range while a melee GCD can go (seen live: 21 Shield Lobs).
+                if (set.StaticRules && nearNow && a.Def.Ranged && !a.IsAoe && a.Potency <= 200 && a.Def.Requires.Count == 0 && a.Def.Boosts.Count == 0 &&
+                    job.Actions.Any(x => x.IsGcd && !x.Def.Ranged && x.Potency > 0 && Usable(at0, x, job, set) && Reaches(x, g, set)))
+                { excluded?.Add($"{a.Name}: ranged filler in melee range"); continue; }
                 // Never throw away a proc (Raiju Ready dropped by a melee GCD) while what uses it is there.
-                if (WastesProc(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would drop a proc"); continue; }
-                if (DelaysSetup(at0, a, job, set, g)) { if (nearNow) excluded?.Add($"{a.Name}: burst setup first"); continue; }
+                if (set.StaticRules && WastesProc(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would drop a proc"); continue; }
+                if (set.StaticRules && DelaysSetup(at0, a, job, set, g)) { if (nearNow) excluded?.Add($"{a.Name}: burst setup first"); continue; }
                 // Until the committed finisher is placed, the whole plan keeps to it (auto-move walks by the
                 // plan: committing only the first move let it walk to the other side, 8 Armor Crush misses).
                 if (set.CommittedFinisher is { } cf && a.Def.Positional != null && a.Name != cf &&

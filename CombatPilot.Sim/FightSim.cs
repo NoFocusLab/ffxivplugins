@@ -41,6 +41,9 @@ public sealed class FightSim
     private readonly FightTimeline fight;
     private readonly PlannerSettings set;
     private readonly double gcd;
+    /// <summary>The look-ahead live runs with (Configuration.HorizonGcds as set in game: 12).</summary>
+    public const int LiveHorizonGcds = 12;
+
     /// <summary>A fixed reference rotation to run instead of the planner (null: planner). Unusable picks fall back to the planner.</summary>
     public Func<SimState, bool, string?>? Policy;
     /// <summary>Record each decision with the alternatives weighed (failing checks print it).</summary>
@@ -54,10 +57,13 @@ public sealed class FightSim
         gcd = gcdLength;
         set = settings ?? new PlannerSettings();
         if (Environment.GetEnvironmentVariable("SIM_BEAM") is { } bw) set.BeamWidth = int.Parse(bw);
-        set.HorizonGcds = Math.Clamp(Math.Max(set.HorizonGcds, job.Def.MinHorizonGcds), 2, 12);
+        // Same as live: Combat Pilot plans max(your setting, the job's minimum) GCDs ahead, capped at 12,
+        // Your setting is 12 (default 6). The simulator used 6 here, so it never tested what the game ran.
+        set.HorizonGcds = Math.Clamp(Math.Max(LiveHorizonGcds, job.Def.MinHorizonGcds), 2, 12);
         // Experiments: SIM_HORIZON=70 looks ~2.5 minutes ahead (offline only; live stays at 12 max).
         if (Environment.GetEnvironmentVariable("SIM_HORIZON") is { } hz) set.HorizonGcds = int.Parse(hz);
         Planner.PureDamage = Environment.GetEnvironmentVariable("SIM_PURE") == "1";
+        set.StaticRules = Environment.GetEnvironmentVariable("SIM_RULES") == "1";
         Planner.HorizonSeconds = Environment.GetEnvironmentVariable("SIM_SECONDS") is { } hs ? double.Parse(hs) : 0;
         Planner.FillRate = Environment.GetEnvironmentVariable("SIM_FILL") is { } fr ? double.Parse(fr) : job.Def.PotencyPerSecond;
         set.NoPull = false;
