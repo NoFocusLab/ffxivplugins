@@ -132,6 +132,7 @@ public sealed unsafe class Pilot : IDisposable
         var inCombat = Plugin.Condition[ConditionFlag.InCombat];
         // Pet jobs: Carbuncle out at all times (resummoned after a death, a raise or a zone change).
         if (Mode == PilotMode.Live && !Paused && config.KeepPetOut && !Opener.Active && PetUpkeep(me, inCombat)) return;
+        if (Mode == PilotMode.Live && !Paused && config.FightBack && !Opener.Active) FightBack(me);
         if (!inCombat && !Opener.Active && !MayEngage()) { EndFight(); return; }
         if (!wasInFight)
         {
@@ -332,6 +333,46 @@ public sealed unsafe class Pilot : IDisposable
         Log.Note(inCombat ? "pet missing in combat: resummoned Carbuncle" : "pet: summoned Carbuncle");
         Plugin.Log.Debug("[Pilot] Summon Carbuncle");
         return true;
+    }
+
+    private DateTime lastFightBack = DateTime.MinValue;
+
+    /// <summary>
+    /// With no live enemy targeted, target the nearest enemy that is attacking you, your pet or a party
+    /// member (its target is one of you). The engage rules then treat it as a fight already started.
+    /// Leaves your own enemy target alone; never targets an enemy that isn't on one of you.
+    /// </summary>
+    private void FightBack(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter me)
+    {
+        if ((DateTime.UtcNow - lastFightBack).TotalSeconds < 0.3) return;
+        lastFightBack = DateTime.UtcNow;
+        if (me.IsDead) return;
+        foreach (var f in new[] { ConditionFlag.Mounted, ConditionFlag.BetweenAreas, ConditionFlag.OccupiedInCutSceneEvent, ConditionFlag.WatchingCutscene, ConditionFlag.OccupiedInEvent })
+            if (Plugin.Condition[f]) return;
+        if (Plugin.TargetManager.Target is Dalamud.Game.ClientState.Objects.Types.IBattleNpc cur && !cur.IsDead && cur.IsTargetable &&
+            (cur.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) != 0) return;
+
+        var ours = new HashSet<ulong> { me.GameObjectId };
+        foreach (var o in Plugin.ObjectTable)
+            if (o is Dalamud.Game.ClientState.Objects.Types.IBattleNpc pet && pet.OwnerId == me.EntityId) ours.Add(pet.GameObjectId);
+        foreach (var m in Plugin.PartyList) if (m.GameObject is { } go) ours.Add(go.GameObjectId);
+
+        Dalamud.Game.ClientState.Objects.Types.IBattleNpc? best = null;
+        var bestD = double.MaxValue;
+        foreach (var o in Plugin.ObjectTable)
+        {
+            if (o is not Dalamud.Game.ClientState.Objects.Types.IBattleNpc n || n.IsDead || !n.IsTargetable ||
+                (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) == 0 || n.CurrentHp == 0) continue;
+            if (!ours.Contains(n.TargetObjectId)) continue;
+            var d = System.Numerics.Vector3.Distance(me.Position, n.Position);
+            if (d > 30 || d >= bestD) continue;
+            best = n; bestD = d;
+        }
+        if (best == null) return;
+        Plugin.TargetManager.Target = best;
+        var who = best.TargetObjectId == me.GameObjectId ? "you" : "your pet/party";
+        Plugin.Log.Info($"[Pilot] fight back: {best.Name} ({bestD:0.0} y) is attacking {who}");
+        Log.Note($"fight back: targeted {best.Name} ({bestD:0.0} y), attacking {who}");
     }
 
     private static bool HasPet(Dalamud.Game.ClientState.Objects.Types.IGameObject me)

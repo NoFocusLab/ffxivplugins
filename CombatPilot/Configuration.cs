@@ -105,6 +105,11 @@ public class Configuration : IPluginConfiguration
 
     /// <summary>Pet jobs (Summoner): summon Carbuncle whenever it's missing (out of combat, or in combat when safe).</summary>
     public bool KeepPetOut { get; set; } = true;
+    /// <summary>
+    /// Fight back: when you have no enemy targeted, target the nearest enemy attacking you, your pet or
+    /// your party (quests, overworld, hunts). Never picks a fight: only enemies already targeting one of you.
+    /// </summary>
+    public bool FightBack { get; set; } = true;
 
     // ---- planner
     public int HorizonGcds { get; set; } = 6;

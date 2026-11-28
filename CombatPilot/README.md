@@ -256,6 +256,12 @@ estimated potency difference. One file per fight in the plugin's config folder (
 rolling, DPS, Inner Release stacks expired, Primal Rend to Ruination delay, Infuriate/Onslaught
 time at full charges. In Listen reports, an oGCD left unpressed counts once per stretch.
 
+## Fight back (0.18.0)
+Bar switch **Fight back** (on by default). When you have no enemy targeted, Combat Pilot targets the
+nearest enemy (within 30 y) whose target is you, your pet or a party member, and fights it under the
+usual engage rules. It never starts a fight with something that isn't already on one of you, and it
+leaves an enemy you targeted yourself alone. Each pick is noted in the fight log.
+
 ## Jobs
 - **Warrior** (and Marauder): patch 7.55 data from the official job guide.
 - **Summoner** (0.17.0, first version): level 100, single target. Demis, primals, Energy Drain,

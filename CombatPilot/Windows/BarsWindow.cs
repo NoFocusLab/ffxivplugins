@@ -69,6 +69,11 @@ public sealed unsafe class BarsWindow : Window
         var ei = Controls.Segmented("engage", "Engage", new[] { "Wait", "Fighting", "Any" }, (int)c.Engage,
             "Starting a fight: wait for combat / attack targets already fighting / attack any target (pulls, dummies).");
         if (ei >= 0) { c.Engage = (EngageMode)ei; changed = true; }
+        Sep();
+        if (Controls.Switch("fightback", "Fight back", c.FightBack,
+                "On: with no enemy targeted, target the nearest enemy attacking you, your pet or your party, and fight it.\n" +
+                "Never starts a fight on its own. Off: only what you target."))
+        { c.FightBack = !c.FightBack; changed = true; }
 
         // ---- row 2: rotation switches
         var first = true;
