@@ -127,7 +127,8 @@ public static class Program
             foreach (var nw in e.NeverWhen)
             {
                 var bad = r.Log.Where(u => u.Name == nw.Action && u.StacksBefore.GetValueOrDefault(nw.Status) >= nw.AtLeast).Select(u => u.At.ToString("0")).ToList();
-                if (bad.Count > 0) fails.Add($"{nw.Action} with {nw.Status} >= {nw.AtLeast}: {bad.Count}x (at {string.Join(", ", bad.Take(8))} s)");
+                if (bad.Count > nw.Allowed) fails.Add($"{nw.Action} with {nw.Status} >= {nw.AtLeast}: {bad.Count}x (at {string.Join(", ", bad.Take(8))} s)");
+                else if (bad.Count > 0) Console.WriteLine($"  note: {nw.Action} with {nw.Status} >= {nw.AtLeast}: {bad.Count}x (allowed {nw.Allowed})");
             }
             var rows = Data.Actions(e.Job);
             foreach (var (name, maxHeld) in e.MaxHeldSeconds)
@@ -138,6 +139,13 @@ public static class Program
                 for (var i = 1; i < uses.Count; i++) held += Math.Max(0, uses[i] - uses[i - 1] - row.Recast);
                 if (uses.Count > 0) held += Math.Max(0, r.Seconds - uses[^1] - row.Recast);
                 if (held > maxHeld) fails.Add($"{name} held {held:0.0}s in total (recast {row.Recast:0}s), expected at most {maxHeld:0}s (at {string.Join(", ", uses.Select(x => x.ToString("0")))} s)");
+            }
+
+            // Standing in melee the whole fight: a ranged filler GCD is never right.
+            if (fight.OutOfMelee.Count == 0)
+            {
+                var fillers = r.Log.Where(u => u.At > 0.5 && job.ByName.TryGetValue(u.Name, out var ba) && Planner.IsRangedFiller(ba) && !ba.Def.RangedOk).ToList(); // the pull itself may be ranged
+                if (fillers.Count > 0) fails.Add($"ranged filler in melee range: {string.Join(", ", fillers.Select(u => $"{u.Name} at {u.At:0}s"))}");
             }
 
             if (fails.Count == 0) Console.WriteLine($"  PASS {Path.GetFileName(file)}");

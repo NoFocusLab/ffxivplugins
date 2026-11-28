@@ -11,6 +11,7 @@
     "max": 100,
     "valuePerUnit": 10.0
   },
+  "strictCombos": true,
   "potencyPerSecond": 230,
   "statuses": {
     "Surging Tempest": {

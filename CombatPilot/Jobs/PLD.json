@@ -3,6 +3,7 @@
   "classJobs": ["PLD", "GLA"],
   "patch": "7.55",
   "source": "Official job guide (na.finalfantasyxiv.com/jobguide/paladin), level 100 values; rotation notes from The Balance Paladin basic guide. Potencies are re-read from the game's tooltips when they parse cleanly.",
+  "strictCombos": true,
   "potencyPerSecond": 220,
   "mpValue": 0.15,
   "statuses": {

@@ -7,6 +7,7 @@
   "gauge": { "name": "Ninki", "max": 100, "valuePerUnit": 7.0 },
   "potencyPerSecond": 260,
   "minHorizonGcds": 9,
+  "strictCombos": true,
   "statuses": {
     "Kunai's Bane": { "damageMult": 1.1 },
     "Trick Attack": { "damageMult": 1.1 },

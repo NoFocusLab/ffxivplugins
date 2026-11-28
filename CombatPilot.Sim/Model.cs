@@ -103,6 +103,8 @@ public sealed class NeverWhenRule
     public string Action { get; set; } = "";
     public string Status { get; set; } = "";
     public int AtLeast { get; set; } = 1;
+    /// <summary>Times it may happen before failing (a known, measured trade-off; still reported).</summary>
+    public int Allowed { get; set; }
 }
 
 public static class Data

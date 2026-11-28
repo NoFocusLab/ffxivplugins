@@ -202,16 +202,17 @@ public static class Planner
                 // Never break a running combo while a next step is available (xivanalysis counts it as a
                 // misuse; EchoSim never does it). Seen: Gust Slash twice in a row, picked only because the
                 // shifted plan pulled Kunai's Bane into the look-ahead.
-                if (set.StaticRules && BreaksCombo(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would break the combo"); continue; }
+                if (job.Def.StrictCombos && BreaksCombo(at0, a, job, set, g, nearNow)) { if (nearNow) excluded?.Add($"{a.Name}: would break the combo"); continue; }
                 // Never overcap a stack (Armor Crush at 4+ Kazematoi) when the other step of the combo is there.
                 if (set.StaticRules && Overcaps(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would overcap"); continue; }
                 // A burst cooldown coming up that needs a setup buff (Kunai's Bane needs Suiton's Shadow
                 // Walker): set it up now rather than one more GCD later, every GCD (held 5-14 s otherwise).
-                // The ranged filler (Shield Lob, Throwing Dagger, Piercing Talon, Tomahawk) is for when you
-                // can't reach: never in melee range while a melee GCD can go (seen live: 21 Shield Lobs).
-                if (set.StaticRules && nearNow && a.Def.Ranged && !a.IsAoe && a.Potency <= 200 && a.Def.Requires.Count == 0 && a.Def.Boosts.Count == 0 &&
-                    job.Actions.Any(x => x.IsGcd && !x.Def.Ranged && x.Potency > 0 && Usable(at0, x, job, set) && Reaches(x, g, set)))
-                { excluded?.Add($"{a.Name}: ranged filler in melee range"); continue; }
+                // A ranged filler GCD (Shield Lob, Throwing Dagger, Piercing Talon, Tomahawk) is only for when
+                // nothing in melee can reach. Never a choice the score gets to weigh: seen live, 21 Shield Lobs
+                // in melee range, picked only because a 12-GCD look-ahead found stalling "paid" later.
+                if (IsRangedFiller(a) && job.Actions.Any(x => x.IsGcd && !x.Def.Ranged && !x.IsAoe && x.Potency > 0 &&
+                        Usable(at0, x, job, set) && (!nearNow || Reaches(x, g, set))))
+                { if (nearNow) excluded?.Add($"{a.Name}: ranged filler in melee range"); continue; }
                 // Never throw away a proc (Raiju Ready dropped by a melee GCD) while what uses it is there.
                 if (set.StaticRules && WastesProc(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would drop a proc"); continue; }
                 if (set.StaticRules && DelaysSetup(at0, a, job, set, g)) { if (nearNow) excluded?.Add($"{a.Name}: burst setup first"); continue; }
@@ -330,17 +331,25 @@ public static class Planner
     }
 
     /// <summary>Damage so far plus what's left in hand, minus cooldown time wasted.</summary>
-    private static bool BreaksCombo(Sim s, BoundAction a, JobBinding job, PlannerSettings set)
+    /// <summary>A ranged GCD with nothing behind it: no requirement, no buff, no stacks, not a ninjutsu.</summary>
+    public static bool IsRangedFiller(BoundAction a) =>
+        a.IsGcd && a.Def.Ranged && !a.IsAoe && a.Def.Requires.Count == 0 && a.Def.Boosts.Count == 0 &&
+        a.Def.Sequence == null && a.Def.CastTime <= 0 && !a.Def.Grants.Any(gr => gr.Status != null);
+
+    private static bool BreaksCombo(Sim s, BoundAction a, JobBinding job, PlannerSettings set, GameState g, bool nearNow)
     {
+        // Only a step the planner could really press counts as "available" (else: nothing left, GCD held).
+        bool Pressable(BoundAction x) => x.IsGcd && !x.Def.PlanNever && Usable(s, x, job, set) && (!nearNow || (g.HasTarget && Reaches(x, g, set))) &&
+                                         (!x.IsAoe || Hits(x, g, set, s.T) > 1); // an area step on one target isn't a real option
         // A combo step pressed outside its combo ("uncomboed" in xivanalysis) while a combo can be
         // started instead (seen: Royal Authority twice in a row on a near-tie).
         if (a.Def.ComboFrom != null && !a.Def.KeepsCombo && !(s.Combo != null && s.ComboUntil > s.T && a.Def.Follows(s.Combo)) &&
-            job.Actions.Any(x => x.IsGcd && x.Def.ComboFrom == null && !x.IsAoe == !a.IsAoe &&
-                                 job.Actions.Any(y => y.Def.Follows(x.Name)) && Usable(s, x, job, set)))
+            job.Actions.Any(x => x.Def.ComboFrom == null && !x.IsAoe == !a.IsAoe &&
+                                 job.Actions.Any(y => y.Def.Follows(x.Name)) && Pressable(x)))
             return true;
         if (s.Combo == null || s.ComboUntil <= s.T) return false;
         if (a.Def.KeepsCombo || a.Def.Sequence != null || a.Def.Follows(s.Combo)) return false;
-        return job.Actions.Any(x => x.IsGcd && x.Def.Follows(s.Combo) && Usable(s, x, job, set));
+        return job.Actions.Any(x => x.Def.Follows(s.Combo) && Pressable(x));
     }
 
     private static bool DelaysSetup(Sim s, BoundAction a, JobBinding job, PlannerSettings set, GameState g)

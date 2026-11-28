@@ -28,6 +28,8 @@ public sealed class JobDef
     /// it clipped Power Surge and Chaotic Spring because the cost fell past the end of the plan.
     /// </summary>
     public int MinHorizonGcds { get; set; }
+    /// <summary>Never break a running combo or press a step uncomboed (tested per job in the simulator at live settings).</summary>
+    public bool StrictCombos { get; set; }
     public Dictionary<string, StatusDef> Statuses { get; set; } = new();
     public List<ActionDef> Actions { get; set; } = new();
     /// <summary>Simple fixed priority used if the planner fails (safe mode).</summary>
