@@ -192,7 +192,7 @@ public sealed class Mover
             {
                 if (!job.ByName.TryGetValue(name, out var a) || !a.IsGcd) continue;
                 if (a.Def.Positional != null) { need = a.Def.Positional; needIn = t; break; }
-                t += a.Def.GcdTime > 0 ? a.Def.GcdTime : g.GcdLength;
+                t += a.GcdTimeAt(g.GcdLength);
                 // Mudra sequences (Raiton, Ten Chi Jin) don't count: they're short and auto-move holds
                 // during them, so the finisher after one still needs the walk started now.
                 if (a.Def.Sequence != null) continue;

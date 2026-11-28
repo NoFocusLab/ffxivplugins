@@ -130,6 +130,8 @@ public sealed unsafe class Pilot : IDisposable
         }
 
         var inCombat = Plugin.Condition[ConditionFlag.InCombat];
+        // Pet jobs: Carbuncle out at all times (resummoned after a death, a raise or a zone change).
+        if (Mode == PilotMode.Live && !Paused && config.KeepPetOut && !Opener.Active && PetUpkeep(me, inCombat)) return;
         if (!inCombat && !Opener.Active && !MayEngage()) { EndFight(); return; }
         if (!wasInFight)
         {
@@ -307,6 +309,33 @@ public sealed unsafe class Pilot : IDisposable
     }
 
     /// <summary>Out of combat: may it start the fight on your target? Sets Status when not.</summary>
+    private DateTime lastPetPress = DateTime.MinValue;
+
+    /// <summary>
+    /// Summon Carbuncle when no pet of yours is out. Out of combat: as soon as you're free (not mounted,
+    /// moving, in a cutscene or between areas). In combat: only between GCDs, standing still, and not
+    /// while a demi is out (it replaces Carbuncle). [Assumption] primal summons need Carbuncle out.
+    /// </summary>
+    private bool PetUpkeep(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter me, bool inCombat)
+    {
+        if (Job == null || !Job.ByName.TryGetValue("Summon Carbuncle", out var sc)) return false;
+        if ((DateTime.UtcNow - lastPetPress).TotalSeconds < 4 || me.IsCasting || me.IsDead) return false;
+        foreach (var f in new[] { ConditionFlag.Mounted, ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51, ConditionFlag.OccupiedInCutSceneEvent,
+                     ConditionFlag.WatchingCutscene, ConditionFlag.Occupied, ConditionFlag.OccupiedInEvent, ConditionFlag.Crafting, ConditionFlag.Gathering, ConditionFlag.Jumping })
+            if (Plugin.Condition[f]) return false;
+        foreach (var o in Plugin.ObjectTable)
+            if (o is Dalamud.Game.ClientState.Objects.Types.IBattleNpc n && n.OwnerId == me.EntityId &&
+                n.BattleNpcKind == Dalamud.Game.ClientState.Objects.Enums.BattleNpcSubKind.Pet) return false;
+        var g = GameState.Read(Job);
+        if (g.PlayerMoving || g.AnimationLock > 0.05) return false;
+        if (inCombat && (g.Statuses.ContainsKey("Demi Summoned") || g.GcdRemaining > config.QueueWindow)) return false;
+        lastPetPress = DateTime.UtcNow;
+        if (!Press(sc, g)) return false;
+        Log.Note(inCombat ? "pet missing in combat: resummoned Carbuncle" : "pet: summoned Carbuncle");
+        Plugin.Log.Debug("[Pilot] Summon Carbuncle");
+        return true;
+    }
+
     private bool MayEngage()
     {
         if (config.Engage == EngageMode.WaitForCombat) { Status = "Waiting for combat (engage: wait)"; return false; }
@@ -539,8 +568,10 @@ public sealed unsafe class Pilot : IDisposable
                 // A sequence is logged when the GCD after it starts, so its own time is not a gap: mudras
                 // 0.5 s each plus the ninjutsu's 1.5 s (its gcdTime). Checked against the game log: Suiton
                 // 5.1 s after the GCD before it is perfect play, not 1 s lost.
-                var allow = (LastState?.GcdLength ?? 2.5) + (Job.ByName.TryGetValue(used, out var sq) && sq.Def.Sequence is { } steps
-                    ? (sq.Def.GcdTime > 0 ? sq.Def.GcdTime : 0.5 * (steps.Count - 1) + 1.5) + 0.1 : 0);
+                var gl = LastState?.GcdLength ?? 2.5;
+                var allow = gl + (Job.ByName.TryGetValue(used, out var sq) && sq.Def.Sequence is { } steps
+                    ? (sq.Def.GcdTime > 0 ? sq.Def.GcdTime : 0.5 * (steps.Count - 1) + 1.5) + 0.1
+                    : sq != null ? Math.Max(0, sq.GcdTimeAt(gl) - gl) : 0);
                 Log.Used(used, true, allow);
                 // Positional: judged where you stand as it goes out (the report's landed/missed).
                 if (Job.ByName.TryGetValue(used, out var ua) && ua.Def.Positional is { } need &&
@@ -657,6 +688,9 @@ public sealed unsafe class Pilot : IDisposable
             parts.Add($"facing {Facing.OffBy(me, tg):0}° off; {(g.PlayerMoving ? "moving" : "still")}; {ring:0.0} y from ring");
             if (g.Enemies.Count > 1) parts.Add($"{g.Enemies.Count} enemies near");
         }
+        if (g.DangerIn != null || g.CastLeeway != null)
+            parts.Add($"BossMod: next AoE {(g.DangerIn is { } di ? di.ToString("0.0") + "s" : "none")}, here {(g.SafeHere == true ? "safe" : g.SafeHere == false ? $"unsafe (run ~{g.RunFor:0.0}s)" : "?")}" +
+                      (g.CastLeeway is { } cl ? $", cast leeway {cl:0.0}s" : ""));
         if (job.Def.MpValue > 0) parts.Add($"MP {g.Mp}");
         if (g.Position is { Omni: false } pos) parts.Add($"at {pos.Side}");
         return string.Join("; ", parts);

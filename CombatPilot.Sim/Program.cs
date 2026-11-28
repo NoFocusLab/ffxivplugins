@@ -54,7 +54,8 @@ public static class Program
     {
         var def = Data.Job(jobName);
         var job = Data.Bind(def, 100, out var problems);
-        var sim = new FightSim(job, Fight(fightPath));
+        // SIM_GCD=2.34: your GCD (EchoSim comparisons use the same gear).
+        var sim = new FightSim(job, Fight(fightPath), double.TryParse(Environment.GetEnvironmentVariable("SIM_GCD"), out var gl) ? gl : 2.5);
         var r = sim.Run();
         r.BindProblems = problems;
         r.OpenerProblems = sim.CheckOpener(100);

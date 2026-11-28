@@ -187,11 +187,14 @@ public sealed partial class GameState
             s.GcdRemaining = gcd->IsActive ? Math.Max(0, gcd->Total - gcd->Elapsed) : 0;
             if (gcd->IsActive && gcd->Total > 1) s.GcdLength = gcd->Total;
         }
-        // Read the GCD length from a combo starter when the GCD isn't rolling (skill speed, haste).
-        var starter = job.Actions.FirstOrDefault(a => a.IsGcd && a.Def.ComboFrom == null && !a.IsAoe);
-        if (starter != null && !(gcd != null && gcd->IsActive))
+        // The GCD length from a plain GCD's adjusted recast (skill/spell speed, haste), always: the
+        // rolling timer is the last GCD's own length (Emerald Rite 1.4, Slipstream 3.3, a ninjutsu
+        // 1.5), which isn't the GCD the next press will get.
+        var starter = job.Actions.FirstOrDefault(a => a.IsGcd && a.Def.ComboFrom == null && !a.IsAoe && a.Def.Sequence == null && a.Def.GcdTime <= 0);
+        if (starter != null)
         {
             var t = ActionManager.GetAdjustedRecastTime(ActionType.Action, starter.Id) / 1000.0;
+            if (starter.Recast > 0 && Math.Abs(starter.Recast - 2.5) > 0.01) t = t * 2.5 / starter.Recast;
             if (t > 1) s.GcdLength = t;
         }
 
@@ -317,6 +320,15 @@ public sealed partial class GameState
         // zone, or there's no floor there (off a ledge, off the map).
         var zones = danger?.Zones() ?? -1;
         s.DangerNote = zones < 0 ? "BossMod not loaded: danger zones unchecked (floor still checked)" : $"BossMod: {zones} danger zone(s); floor checked";
+        // What's coming, for casts (step 1 of the movement plan: read and log; casts use it, nothing moves on it yet).
+        if (danger != null && zones > 0)
+        {
+            s.DangerIn = danger.NextZoneIn();
+            s.CastLeeway = danger.CastLeeway();
+            var (safe, dist) = danger.SafeHere(me.Position);
+            s.SafeHere = safe;
+            if (safe == false) s.RunFor = dist / danger.RunSpeed();
+        }
         var facing = new Vector3((float)Math.Sin(me.Rotation), 0, (float)Math.Cos(me.Rotation));
         foreach (var a in job.Actions)
         {

@@ -1,0 +1,94 @@
+{
+ "job": "SMN",
+ "_source": "The Balance Summoner basic guide (7.55) and EchoSim on Jay's gear (2.34 s GCD, 29,769 DPS over 10 min). Per 5 minutes: demis at 0/60/120/180/240 (Solar, Bahamut, Solar, Phoenix, Solar), each followed by all three primals; Energy Drain and Ruin IV once a minute; two Necrotize per Energy Drain. The last cycle's third primal (Ifrit after the 4:00 demi) lands at or past 5:00, so Ifrit, Crimson and Ruby Rite allow one phase short. Reference: 10 min at 2.34 s = 286 potency/s in this simulator vs EchoSim 29,769 DPS / ~106.7 per potency = ~279 [Estimate; EchoSim may not count the demis' per-GCD pet hits, ~12 potency/s].",
+ "seconds": 300,
+ "gcdLength": 2.34,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Summon Solar Bahamut": [
+   0.55,
+   0.65
+  ],
+  "Summon Bahamut": [
+   0.15,
+   0.25
+  ],
+  "Summon Phoenix": [
+   0.15,
+   0.25
+  ],
+  "Searing Light": [
+   0.55,
+   0.65
+  ],
+  "Searing Flash": [
+   0.55,
+   0.65
+  ],
+  "Enkindle Solar Bahamut": [
+   0.55,
+   0.65
+  ],
+  "Sunflare": [
+   0.55,
+   0.65
+  ],
+  "Deathflare": [
+   0.15,
+   0.25
+  ],
+  "Energy Drain": [
+   0.95,
+   1.05
+  ],
+  "Necrotize": [
+   1.8,
+   2.1
+  ],
+  "Ruin IV": [
+   0.95,
+   1.05
+  ],
+  "Summon Titan II": [
+   0.95,
+   1.05
+  ],
+  "Summon Ifrit II": [
+   0.75,
+   1.05
+  ],
+  "Summon Garuda II": [
+   0.95,
+   1.05
+  ],
+  "Topaz Rite": [
+   3.8,
+   4.1
+  ],
+  "Mountain Buster": [
+   3.8,
+   4.1
+  ],
+  "Ruby Rite": [
+   1.5,
+   2.1
+  ],
+  "Crimson Cyclone": [
+   0.75,
+   1.05
+  ],
+  "Crimson Strike": [
+   0.75,
+   1.05
+  ],
+  "Emerald Rite": [
+   3.8,
+   4.1
+  ],
+  "Slipstream": [
+   0.95,
+   1.05
+  ]
+ }
+}

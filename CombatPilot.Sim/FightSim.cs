@@ -79,6 +79,7 @@ public sealed class FightSim
             statusDefs = job.Def.Statuses,
             MpRegenPerTick = job.Def.MpRegenPerTick,
             Mp = 10000,
+            SpeedScale = gcd / 2.5,
         };
         var data = Data.Actions(job.Def.Job);
         foreach (var a in job.Actions)
@@ -144,7 +145,7 @@ public sealed class FightSim
         var dmg = w.Apply(a, job, hits, set.CritDhFactor, set.CritFactor);
         if (a.IsGcd)
         {
-            w.GcdReadyAt = now + (a.Def.GcdTime > 0 ? a.Def.GcdTime : gcd);
+            w.GcdReadyAt = now + a.GcdTimeAt(gcd);
             w.LastGcdAt = now;
             w.LockUntil = now + Math.Max(Math.Max(SimState.GcdLock, a.Def.WeaveFrom), w.LastCast > 0 ? w.LastCast + 0.1 : 0);
         }

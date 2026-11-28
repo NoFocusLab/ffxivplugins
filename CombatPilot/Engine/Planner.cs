@@ -105,7 +105,9 @@ public static class Planner
             if (!forGcd) root.WeavesLeft = Math.Max(0, WeavesBetween(Math.Max(0, start.LockUntil), start.GcdReadyAt) - set.ReservedWeaves);
             if (!forGcd && root.WeavesLeft == 0) { decision.Label = Skip; return decision; }
 
-            horizonEnd = start.T + HorizonSeconds;
+            horizonSec = HorizonSeconds > 0 ? HorizonSeconds : job.Def.HorizonSeconds;
+            fillRate = FillRate > 0 ? FillRate : job.Def.PotencyPerSecond;
+            horizonEnd = start.T + horizonSec;
             var frontier = new List<Node> { root };
             var done = new List<Node>();
             var guard = 0;
@@ -118,7 +120,7 @@ public static class Planner
                     foreach (var c in children)
                     {
                         if (c.Root.Length == 0) c.Root = c.Sim.Path.Count > 0 ? c.Sim.Path[0] : (n.NextIsGcd ? Hold : Skip);
-                        var finished = HorizonSeconds > 0 ? c.NextIsGcd && c.Sim.GcdReadyAt >= horizonEnd : c.Gcds >= set.HorizonGcds && c.NextIsGcd;
+                        var finished = horizonSec > 0 ? c.NextIsGcd && c.Sim.GcdReadyAt >= horizonEnd : c.Gcds >= set.HorizonGcds && c.NextIsGcd;
                         if (finished) { c.Score = Score(c.Sim, job); done.Add(c); }
                         else { c.Score = Score(c.Sim, job); next.Add(c); }
                     }
@@ -214,7 +216,7 @@ public static class Planner
                         Usable(at0, x, job, set) && (!nearNow || Reaches(x, g, set))))
                 { if (nearNow) excluded?.Add($"{a.Name}: ranged filler in melee range"); continue; }
                 // Never throw away a proc (Raiju Ready dropped by a melee GCD) while what uses it is there.
-                if (set.StaticRules && WastesProc(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would drop a proc"); continue; }
+                if ((set.StaticRules || job.Def.KeepProcs) && WastesProc(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would drop a proc"); continue; }
                 if (set.StaticRules && DelaysSetup(at0, a, job, set, g)) { if (nearNow) excluded?.Add($"{a.Name}: burst setup first"); continue; }
                 // Until the committed finisher is placed, the whole plan keeps to it (auto-move walks by the
                 // plan: committing only the first move let it walk to the other side, 8 Armor Crush misses).
@@ -225,6 +227,10 @@ public static class Planner
                 if (nearNow && (!g.HasTarget || !Reaches(a, g, set))) { excluded?.Add($"{a.Name}: {(g.HasTarget ? "can't reach" : "no target")}"); continue; }
                 // A hard cast can't start while you're moving.
                 if (nearNow && g.PlayerMoving && at0.CastFor(a) > 0) { excluded?.Add($"{a.Name}: moving"); continue; }
+                // A cast that can't finish before you have to move (BossMod: its leeway if it has one,
+                // else the next AoE when where you stand will be hit, less the run to safety; 0.5 s slide-cast).
+                if (nearNow && at0.CastFor(a) is > 0 and var cast && CastRoom(g) is { } room && cast - 0.5 > room)
+                { excluded?.Add($"{a.Name}: can't finish before moving ({room:0.0}s)"); continue; }
                 // A weaker area GCD that hits only your target while a stronger single-target GCD reaches
                 // it is never right (seen live: Death Blossom 10x in 5 min on one dummy, chosen by the
                 // Pilot itself). Only plain fillers: procs and buffed area hits (Primal Rend, Confiteor) stay; the simulator caught both.
@@ -240,7 +246,7 @@ public static class Planner
                     (!nearNow || job.Actions.Any(x => x.IsGcd && !x.Def.Ranged && !x.Def.RangedOk && Reaches(x, g, set)))) continue;
                 var c = at0.Clone();
                 c.Apply(a, job, Hits(a, g, set, c.T), set.CritDhFactor, set.CritFactor);
-                c.GcdReadyAt = t + (a.Def.GcdTime > 0 ? a.Def.GcdTime : g.GcdLength);
+                c.GcdReadyAt = t + a.GcdTimeAt(g.GcdLength);
                 c.LastGcdAt = t;
                 // Casting: no weaving until the cast (plus slide-cast margin) is done. Sequences
                 // (mudras): not until the last button.
@@ -368,6 +374,14 @@ public static class Planner
         return false;
     }
 
+    /// <summary>Seconds of casting that fit before a mechanic makes you move (null: no limit known).</summary>
+    public static double? CastRoom(GameState g)
+    {
+        if (g.CastLeeway is { } l) return l;
+        if (g.SafeHere == false && g.DangerIn is { } d) return Math.Max(0, d - g.RunFor);
+        return null;
+    }
+
     private static bool WastesProc(Sim s, BoundAction a, JobBinding job, PlannerSettings set)
     {
         foreach (var lost in a.Def.Consumes)
@@ -394,13 +408,15 @@ public static class Planner
     public static double HorizonSeconds;
     /// <summary>Experiment: potency per second credited for time a plan hasn't reached yet (equalises plans).</summary>
     public static double FillRate;
-    [ThreadStatic] private static double horizonEnd;
+    [ThreadStatic] private static double horizonEnd, horizonSec, fillRate;
 
     public static double Score(Sim s, JobBinding job)
     {
         var def = job.Def;
         var v = s.Damage;
-        if (HorizonSeconds > 0) v += FillRate * Math.Max(0, horizonEnd - s.T);
+        // Equal-time plans: time left before the horizon is worth the job's average rate, and a last
+        // GCD that runs past it pays for the overrun (so a long cast at the end isn't free).
+        if (horizonSec > 0) v += fillRate * (horizonEnd - Math.Max(s.T, s.GcdReadyAt));
         if (PureDamage) return v;
         v += s.Gauge * (def.Gauge?.ValuePerUnit ?? 0);
         // MP in hand, plus what MP-over-time buffs will still restore (only up to the cap).

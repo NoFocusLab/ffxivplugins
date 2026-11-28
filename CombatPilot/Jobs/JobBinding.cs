@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace CombatPilot.Jobs;
@@ -18,6 +19,16 @@ public sealed class BoundAction
     public int CooldownGroup { get; init; }
     public uint Icon { get; init; }
     public double Potency { get; set; }
+    /// <summary>The game's recast when it isn't the usual 2.5 s GCD (Emerald Rite 1.5, Slipstream 3.5); 0 otherwise.</summary>
+    public double Recast { get; set; }
+
+    /// <summary>
+    /// Seconds this GCD takes at your current GCD. A fixed gcdTime (mudras) stands; a longer or
+    /// shorter recast scales with spell/skill speed like the GCD does (EchoSim at 2.34: Emerald Rite
+    /// 1.40, Ruby Rite 2.81, Slipstream 3.27).
+    /// </summary>
+    public double GcdTimeAt(double gcd) =>
+        Def.GcdTime > 0 ? Def.GcdTime : Recast > 0 && Math.Abs(Recast - 2.5) > 0.01 ? Recast * gcd / 2.5 : gcd;
     public double ComboPotency { get; set; }
     /// <summary>"game" when read from the tooltip, "data" when from the job file.</summary>
     public string PotencySource { get; set; } = "data";

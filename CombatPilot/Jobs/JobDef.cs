@@ -28,8 +28,21 @@ public sealed class JobDef
     /// it clipped Power Surge and Chaotic Spring because the cost fell past the end of the plan.
     /// </summary>
     public int MinHorizonGcds { get; set; }
+    /// <summary>
+    /// Look ahead this many seconds instead of a GCD count (0: count GCDs). For jobs whose GCDs differ
+    /// in length (Summoner: Emerald Rite 1.5, Slipstream 3.5), a GCD count compares plans of unequal
+    /// time: four Emerald Rites looked worse than four Ruin IIIs although they take 40% less time.
+    /// Plans that end early are topped up at potencyPerSecond.
+    /// </summary>
+    public double HorizonSeconds { get; set; }
     /// <summary>Never break a running combo or press a step uncomboed (tested per job in the simulator at live settings).</summary>
     public bool StrictCombos { get; set; }
+    /// <summary>
+    /// Never press an action that throws away a proc or stacks while what spends them is usable
+    /// (Summoner: summoning the next primal with Emerald Rites or Crimson Strike still up). Per job,
+    /// tested in the simulator: the general version broke Paladin.
+    /// </summary>
+    public bool KeepProcs { get; set; }
     public Dictionary<string, StatusDef> Statuses { get; set; } = new();
     public List<ActionDef> Actions { get; set; } = new();
     /// <summary>Simple fixed priority used if the planner fails (safe mode).</summary>
@@ -120,6 +133,12 @@ public sealed class ActionDef
     /// <summary>A trait replaces this action with another at a higher level (Berserk -> Inner Release).</summary>
     public string? UpgradedTo { get; set; }
     public double Potency { get; set; }
+    /// <summary>
+    /// Pet actions (Summoner's primals and demis, Ninja's Bunshin): pets hit for this share of the
+    /// tooltip potency. Applied to the tooltip and the job file's number alike. EchoSim on Jay's gear:
+    /// Summoner pets land at 0.775 (Titan II 800 -> 620, Exodus 1500 -> 1162, Akh Morn 1300 -> 1007).
+    /// </summary>
+    public double PetMult { get; set; } = 1;
     /// <summary>Combo step it follows; several allowed, separated by "|" (Lance Barrage: "True Thrust|Raiden Thrust").</summary>
     public string? ComboFrom { get; set; }
     public double ComboPotency { get; set; }

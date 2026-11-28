@@ -88,6 +88,69 @@ public sealed class DangerBridge
         try { return zoneCount.InvokeFunc(); }
         catch (Exception) { return -1; }
     }
+
+    // ---- What's coming (BossMod's hints), for casts and movement. All "unknown" when BossMod isn't loaded.
+    private readonly ICallGateSubscriber<float> nextZone =
+        Plugin.PluginInterface.GetIpcSubscriber<float>("BossMod.Hints.ForbiddenZonesNextActivation");
+    private readonly ICallGateSubscriber<float> maxCast =
+        Plugin.PluginInterface.GetIpcSubscriber<float>("BossMod.Hints.MaxCastTime");
+    private readonly ICallGateSubscriber<Vector3, bool> posSafe =
+        Plugin.PluginInterface.GetIpcSubscriber<Vector3, bool>("BossMod.Hints.IsPositionSafe");
+    private readonly ICallGateSubscriber<float> speed =
+        Plugin.PluginInterface.GetIpcSubscriber<float>("BossMod.AI.PlayerSpeed");
+
+    /// <summary>Seconds until the next danger zone goes off (null: none or unknown).</summary>
+    public double? NextZoneIn()
+    {
+        try { var v = nextZone.InvokeFunc(); return v > 1e6 ? null : Math.Max(0, v); }
+        catch (Exception) { return null; }
+    }
+
+    /// <summary>
+    /// BossMod's leeway: how long a cast can run before you must move to be safe in time (null:
+    /// unknown). [Assumption, from BossMod's source] only filled while BossMod's own movement runs;
+    /// otherwise it reads "unlimited", which is reported as null too.
+    /// </summary>
+    public double? CastLeeway()
+    {
+        try { var v = maxCast.InvokeFunc(); return v > 1e6 ? null : Math.Max(0, v); }
+        catch (Exception) { return null; }
+    }
+
+    public bool? PositionSafe(Vector3 p)
+    {
+        try { return posSafe.InvokeFunc(p); }
+        catch (Exception) { return null; }
+    }
+
+    public double RunSpeed()
+    {
+        try { var v = speed.InvokeFunc(); return v > 1 ? v : 6; }
+        catch (Exception) { return 6; } // [Estimate] normal run speed, yalms per second
+    }
+
+    private DateTime runAt = DateTime.MinValue;
+    private (bool? Safe, double Distance) runCache = (null, 0);
+
+    /// <summary>
+    /// Is where you stand safe from every zone BossMod knows (including ones that haven't gone off yet),
+    /// and if not, how far is the nearest safe spot (rings of 16 points out to 20 y). Throttled to 4 a second.
+    /// </summary>
+    public (bool? Safe, double Distance) SafeHere(Vector3 me)
+    {
+        if ((DateTime.UtcNow - runAt).TotalSeconds < 0.25) return runCache;
+        runAt = DateTime.UtcNow;
+        var here = PositionSafe(me);
+        if (here != false) return runCache = (here, 0);
+        foreach (var r in new[] { 1.5, 3, 5, 8, 12, 16, 20 })
+            for (var i = 0; i < 16; i++)
+            {
+                var a = i * Math.PI / 8;
+                var p = new Vector3(me.X + (float)(r * Math.Sin(a)), me.Y, me.Z + (float)(r * Math.Cos(a)));
+                if (PositionSafe(p) == true) return runCache = (false, r);
+            }
+        return runCache = (false, 99);
+    }
 }
 
 /// <summary>

@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using Dalamud.Game.ClientState.JobGauge.Enums;
 using Dalamud.Game.ClientState.JobGauge.Types;
+using FFXIVClientStructs.FFXIV.Client.Game;
 using Lumina.Excel.Sheets;
 using Action = Lumina.Excel.Sheets.Action;
 
@@ -54,8 +56,9 @@ public sealed partial class JobBinding
                 CooldownGroup = row.CooldownGroup == GcdGroup || a.UsesCharge != null ? -1 : row.CooldownGroup,
                 Icon = row.Icon,
                 CanTargetParty = row.CanTargetParty,
-                Potency = a.Potency,
+                Potency = a.Potency * a.PetMult,
                 ComboPotency = a.ComboPotency,
+                Recast = row.CooldownGroup == GcdGroup ? row.Recast100ms / 10.0 : 0,
             };
             foreach (var also in a.PressAlso)
                 if (byName.TryGetValue(also, out var alsoRow)) bound.PressAlsoIds.Add(alsoRow.RowId);
@@ -93,7 +96,7 @@ public sealed partial class JobBinding
         var values = PotencyRe.Matches(text).Select(m => Num(m.Groups[1].Value)).Distinct().ToList();
         if (values.Count != 1) return;
         a.TooltipPotency = values[0];
-        a.Potency = values[0];
+        a.Potency = values[0] * a.Def.PetMult;
         a.PotencySource = "game";
         var combos = ComboRe.Matches(text).Select(m => Num(m.Groups[1].Value)).Distinct().ToList();
         if (combos.Count == 1 && a.Def.ComboPotency > 0) a.ComboPotency = combos[0];
@@ -193,6 +196,7 @@ public sealed partial class JobBinding
                 "WAR" => Plugin.JobGauges.Get<WARGauge>().BeastGauge,
                 "DRG" => Plugin.JobGauges.Get<DRGGauge>().FirstmindsFocusCount,
                 "NIN" => Plugin.JobGauges.Get<NINGauge>().Ninki,
+                "SMN" => Plugin.JobGauges.Get<SMNGauge>().AetherflowStacks,
                 _ => 0,
             };
         }
@@ -219,8 +223,60 @@ public sealed partial class JobBinding
                 var k = Plugin.JobGauges.Get<NINGauge>().Kazematoi;
                 if (k > 0) statuses["Kazematoi"] = (999, k);
             }
+            else if (Def.Job == "SMN") AddSummonerGauge(statuses);
         }
         catch (Exception) { }
+    }
+}
+
+public sealed partial class JobBinding
+{
+    /// <summary>
+    /// Summoner keeps its phases on the gauge and on its buttons, not as statuses. Mapped to the
+    /// statuses SMN.json plans with:
+    /// - which demi is out: what Ruin III's button shows (Umbral/Astral Impulse, Fountain of Fire), for the summon timer;
+    /// - which demi is next: Summon Bahamut's button showing Bahamut or Phoenix = "Lesser Next"; the gauge's Phoenix flag = "Phoenix Primed";
+    /// - arcanums: the gauge's ready flags, good until the next demi is ready (the simulator's 60 s);
+    /// - attunement: type, count and timer.
+    /// [Assumption] the summon and attunement timers are in milliseconds, like Dragoon's.
+    /// </summary>
+    private unsafe void AddSummonerGauge(Dictionary<string, (double Left, int Stacks)> statuses)
+    {
+        var g = Plugin.JobGauges.Get<SMNGauge>();
+        var am = ActionManager.Instance();
+        if (am == null) return;
+        bool Shows(string pressName, string shown) =>
+            ByName.TryGetValue(pressName, out var p) && ByName.TryGetValue(shown, out var s) && am->GetAdjustedActionId(p.PressId) == s.Id;
+
+        var summon = g.SummonTimerRemaining / 1000.0;
+        foreach (var (impulse, demi) in new[] { ("Umbral Impulse", "Solar Bahamut Summoned"), ("Astral Impulse", "Bahamut Summoned"), ("Fountain of Fire", "Phoenix Summoned") })
+            if (summon > 0 && Shows("Ruin III", impulse))
+            {
+                statuses[demi] = (summon, 20);
+                statuses["Demi Summoned"] = (summon, 1);
+            }
+        if (Shows("Summon Bahamut", "Summon Bahamut") || Shows("Summon Bahamut", "Summon Phoenix")) statuses["Lesser Next"] = (999, 1);
+        if (g.IsPhoenixReady) statuses["Phoenix Primed"] = (999, 1);
+
+        var demiCd = am->GetRecastGroupDetail(9); // cooldown group 10 (demi summons), zero-based
+        var untilDemi = demiCd != null && demiCd->IsActive ? Math.Max(3, demiCd->Total - demiCd->Elapsed) : 3;
+        if (g.IsTitanReady) statuses["Titan's Arcanum"] = (untilDemi, 1);
+        if (g.IsIfritReady) statuses["Ifrit's Arcanum"] = (untilDemi, 1);
+        if (g.IsGarudaReady) statuses["Garuda's Arcanum"] = (untilDemi, 1);
+
+        var count = g.AttunementCount;
+        var left = g.AttunementTimerRemaining / 1000.0;
+        if (count > 0 && left > 0)
+        {
+            var name = g.AttunementType switch
+            {
+                SummonAttunement.Titan => "Titan Attuned",
+                SummonAttunement.Ifrit => "Ifrit Attuned",
+                SummonAttunement.Garuda => "Garuda Attuned",
+                _ => null,
+            };
+            if (name != null) statuses[name] = (left, count);
+        }
     }
 }
 

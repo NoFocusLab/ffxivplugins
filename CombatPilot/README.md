@@ -9,7 +9,7 @@ the new starting point.
 `/pilot pause | resume` (or the kill-switch key, Ctrl+Shift+End by default) stops and restarts it,
 `/pilot report` opens the reports.
 
-**Jobs:** Warrior, Dragoon, Paladin, Ninja (7.55, level-aware). Dragoon notes: both combo branches, Draconian Fire into
+**Jobs:** Warrior, Dragoon, Paladin, Ninja, Summoner (7.55; Summoner level 100 single target for now). Dragoon notes: both combo branches, Draconian Fire into
 Raiden Thrust / Draconian Fury, Firstminds' Focus for Wyrmwind Thrust, Life Surge (a guaranteed crit
 on the next weaponskill, valued from your crit stats), Chaotic Spring's damage over time (refreshes
 are valued by the ticks they actually add), Life of the Dragon windows for Stardiver/Nastrond, and
@@ -258,6 +258,12 @@ time at full charges. In Listen reports, an oGCD left unpressed counts once per 
 
 ## Jobs
 - **Warrior** (and Marauder): patch 7.55 data from the official job guide.
+- **Summoner** (0.17.0, first version): level 100, single target. Demis, primals, Energy Drain,
+  Necrotize, Searing Light, Lucid Dreaming. Swiftcast is never planned (held for raises; EchoSim never
+  uses it either). Pet hits at x0.775 of the tooltip (EchoSim). Carbuncle is summoned whenever it's
+  missing (setting "KeepPetOut", on by default): out of combat when you're free, in combat between
+  GCDs while standing still and no demi is out. Casts are skipped when BossMod says you'll have to move
+  before they finish. Simulator at your 2.34 s GCD: 286 potency/s over 10 min (EchoSim ~279 [Estimate]).
 
 ## Not done yet / unverified
 - Unverified in game: tooltip potency parsing, RSR's `/rotation off|auto` commands, the oGCD-use

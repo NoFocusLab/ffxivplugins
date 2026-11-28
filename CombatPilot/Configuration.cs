@@ -103,6 +103,9 @@ public class Configuration : IPluginConfiguration
     /// <summary>Unload RotationSolver entirely while a job is Live (reloaded when you leave Live).</summary>
     public bool UnloadRsr { get; set; } = true;
 
+    /// <summary>Pet jobs (Summoner): summon Carbuncle whenever it's missing (out of combat, or in combat when safe).</summary>
+    public bool KeepPetOut { get; set; } = true;
+
     // ---- planner
     public int HorizonGcds { get; set; } = 6;
     public int BeamWidth { get; set; } = 48;

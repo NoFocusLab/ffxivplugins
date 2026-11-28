@@ -41,6 +41,8 @@ public sealed class Sim
     public double LastGcdAt = -10;
     /// <summary>Cast time of the last action applied (0 = instant).</summary>
     public double LastCast;
+    /// <summary>Your GCD / 2.5: cast times shrink with spell speed like the GCD (Ruin III 1.5 -> 1.40 at 2.34).</summary>
+    public double SpeedScale = 1;
 
     /// <summary>The job's status table (for MP-over-time); set once by the planner.</summary>
     public Dictionary<string, StatusDef>? statusDefs;
@@ -57,7 +59,7 @@ public sealed class Sim
     public Sim Clone() => new()
     {
         statusDefs = statusDefs,
-        T = T, GcdReadyAt = GcdReadyAt, LastGcdAt = LastGcdAt, LockUntil = LockUntil, Gauge = Gauge, Mp = Mp, MaxMp = MaxMp, MpFloor = MpFloor, MpRegenPerTick = MpRegenPerTick, Combo = Combo, ComboUntil = ComboUntil,
+        SpeedScale = SpeedScale, T = T, GcdReadyAt = GcdReadyAt, LastGcdAt = LastGcdAt, LockUntil = LockUntil, Gauge = Gauge, Mp = Mp, MaxMp = MaxMp, MpFloor = MpFloor, MpRegenPerTick = MpRegenPerTick, Combo = Combo, ComboUntil = ComboUntil,
         Statuses = new(Statuses), PartyBuffs = PartyBuffs, Downtime = Downtime, Pos = Pos, Cd = new(Cd), Idle = new(Idle), Damage = Damage, Path = new(Path),
     };
 
@@ -70,6 +72,7 @@ public sealed class Sim
             // "too long after the GCD" and Stardiver was never allowed (seen live: once in 12 minutes).
             LastGcdAt = g.GcdRemaining > 0.01 ? g.GcdRemaining - g.GcdLength : -10,
             LockUntil = g.AnimationLock,
+            SpeedScale = g.GcdLength / 2.5,
             Gauge = g.Gauge,
             Mp = g.Mp,
             MaxMp = g.MaxMp,
@@ -157,7 +160,7 @@ public sealed class Sim
 
     /// <summary>Cast time if pressed now (0 = instant).</summary>
     public double CastFor(BoundAction a) =>
-        a.Def.CastTime <= 0 ? 0 : BoostFor(a) is { Instant: true } ? 0 : a.Def.CastTime;
+        a.Def.CastTime <= 0 ? 0 : BoostFor(a) is { Instant: true } ? 0 : a.Def.CastTime * SpeedScale;
 
     public double DamageMult(JobBinding job)
     {

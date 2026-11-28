@@ -51,7 +51,7 @@
       "aoe": "self", "radius": 5, "consumes": ["Raiju Ready"], "grants": [ { "gauge": 5, "comboOnly": true } ]
     },
     {
-      "name": "Phantom Kamaitachi", "press": "Bunshin", "potency": 644, "rangedOk": true, "keepsCombo": true,
+      "name": "Phantom Kamaitachi", "press": "Bunshin", "potency": 700, "petMult": 0.92, "rangedOk": true, "keepsCombo": true,
       "aoe": "target", "radius": 5,
       "requires": [ { "status": "Phantom Kamaitachi Ready" } ],
       "consumes": ["Phantom Kamaitachi Ready"],

@@ -66,4 +66,12 @@ public sealed partial class GameState
     public string TargetNote = "";
     /// <summary>Why the game said a single-target action can't reach (code, ring-to-ring distance), for the log.</summary>
     public string RangeNote = "";
+    /// <summary>BossMod: seconds until the next danger zone goes off (null: none / not loaded).</summary>
+    public double? DangerIn;
+    /// <summary>BossMod: seconds a cast may run before you must move (null: unknown).</summary>
+    public double? CastLeeway;
+    /// <summary>BossMod: where you stand will be hit (false), is clear (true), or unknown (null).</summary>
+    public bool? SafeHere;
+    /// <summary>When not safe here: estimated seconds of running to the nearest safe spot.</summary>
+    public double RunFor;
 }
