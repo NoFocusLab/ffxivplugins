@@ -56,6 +56,7 @@ public sealed partial class JobBinding
                 CooldownGroup = row.CooldownGroup == GcdGroup || a.UsesCharge != null ? -1 : row.CooldownGroup,
                 Icon = row.Icon,
                 CanTargetParty = row.CanTargetParty,
+                TargetsEnemy = row.CanTargetHostile,
                 Potency = a.Potency * a.PetMult,
                 ComboPotency = a.ComboPotency,
                 Recast = row.CooldownGroup == GcdGroup ? row.Recast100ms / 10.0 : 0,

@@ -43,6 +43,8 @@ public sealed class BoundAction
 
     /// <summary>The game lets you aim it at a party member (with MovesToTarget: a "move to ally" dash).</summary>
     public bool CanTargetParty { get; init; }
+    /// <summary>The game aims it at an enemy (Summon Solar Bahamut has no potency of its own but still needs the target).</summary>
+    public bool TargetsEnemy { get; init; }
     /// <summary>An inventory item (potion), used with the item's id (HQ: id + 1,000,000).</summary>
     public bool IsItem { get; init; }
     /// <summary>MP cost (job file override, else the game's).</summary>

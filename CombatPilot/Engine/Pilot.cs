@@ -323,9 +323,7 @@ public sealed unsafe class Pilot : IDisposable
         foreach (var f in new[] { ConditionFlag.Mounted, ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51, ConditionFlag.OccupiedInCutSceneEvent,
                      ConditionFlag.WatchingCutscene, ConditionFlag.Occupied, ConditionFlag.OccupiedInEvent, ConditionFlag.Crafting, ConditionFlag.Gathering, ConditionFlag.Jumping })
             if (Plugin.Condition[f]) return false;
-        foreach (var o in Plugin.ObjectTable)
-            if (o is Dalamud.Game.ClientState.Objects.Types.IBattleNpc n && n.OwnerId == me.EntityId &&
-                n.BattleNpcKind == Dalamud.Game.ClientState.Objects.Enums.BattleNpcSubKind.Pet) return false;
+        if (HasPet(me)) return false;
         var g = GameState.Read(Job);
         if (g.PlayerMoving || g.AnimationLock > 0.05) return false;
         if (inCombat && (g.Statuses.ContainsKey("Demi Summoned") || g.GcdRemaining > config.QueueWindow)) return false;
@@ -334,6 +332,14 @@ public sealed unsafe class Pilot : IDisposable
         Log.Note(inCombat ? "pet missing in combat: resummoned Carbuncle" : "pet: summoned Carbuncle");
         Plugin.Log.Debug("[Pilot] Summon Carbuncle");
         return true;
+    }
+
+    private static bool HasPet(Dalamud.Game.ClientState.Objects.Types.IGameObject me)
+    {
+        foreach (var o in Plugin.ObjectTable)
+            if (o is Dalamud.Game.ClientState.Objects.Types.IBattleNpc n && n.OwnerId == me.EntityId &&
+                n.BattleNpcKind == Dalamud.Game.ClientState.Objects.Enums.BattleNpcSubKind.Pet) return true;
+        return false;
     }
 
     private bool MayEngage()
@@ -380,7 +386,9 @@ public sealed unsafe class Pilot : IDisposable
         if (id == lastPressId && (now - lastPress).TotalSeconds < 0.25) return false;
         lastPressId = id;
         lastPress = now;
-        var target = a.Def.Potency > 0 && g.HasTarget ? g.TargetId : 0xE000_0000UL;
+        // At the enemy when it deals damage or the game aims it at one: 0.17.0-0.17.1 sent Summon Solar
+        // Bahamut (no potency of its own) at yourself and the game refused it every time.
+        var target = (a.Def.Potency > 0 || a.TargetsEnemy) && g.HasTarget ? g.TargetId : 0xE000_0000UL;
         if (a.Def.AllyTarget)
         {
             if (PartnerFor(a) is not { } partner) return false;
@@ -440,7 +448,9 @@ public sealed unsafe class Pilot : IDisposable
         var code = am != null ? am->GetActionStatus(ActionType.Action, id, target) : 0;
         var why = code == 0 ? "no reason given (queued or locked)"
             : Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.LogMessage>().GetRowOrDefault(code)?.Text.ExtractText() ?? $"code {code}";
-        Log.Note($"{a.Name} refused: {why} (was {lastOffBy:0}° off facing; moving: {Mover.Moving})");
+        var me = Plugin.ObjectTable.LocalPlayer;
+        var pet = me != null && Job?.ByName.ContainsKey("Summon Carbuncle") == true ? (HasPet(me) ? "; pet out" : "; NO PET") : "";
+        Log.Note($"{a.Name} refused: {why} (code {code}, #{id} at {(target == 0xE000_0000UL ? "self" : "target")}{pet}; was {lastOffBy:0}° off facing; moving: {Mover.Moving}; in combat: {Plugin.Condition[ConditionFlag.InCombat]})");
     }
 
     // ================================================================ bar: queue, potions
