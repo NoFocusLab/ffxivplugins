@@ -235,7 +235,7 @@ public sealed partial class JobBinding
     /// Summoner keeps its phases on the gauge and on its buttons, not as statuses. Mapped to the
     /// statuses SMN.json plans with:
     /// - which demi is out: what Ruin III's button shows (Umbral/Astral Impulse, Fountain of Fire), for the summon timer;
-    /// - which demi is next: Summon Bahamut's button showing Bahamut or Phoenix = "Lesser Next"; the gauge's Phoenix flag = "Phoenix Primed";
+    /// - which demi is next: the gauge's flags (Solar Bahamut bit 8, Phoenix bit 4, as BossMod reads them);
     /// - arcanums: the gauge's ready flags, good until the next demi is ready (the simulator's 60 s);
     /// - attunement: type, count and timer.
     /// [Assumption] the summon and attunement timers are in milliseconds, like Dragoon's.
@@ -255,8 +255,10 @@ public sealed partial class JobBinding
                 statuses[demi] = (summon, 20);
                 statuses["Demi Summoned"] = (summon, 1);
             }
-        if (Shows("Summon Bahamut", "Summon Bahamut") || Shows("Summon Bahamut", "Summon Phoenix")) statuses["Lesser Next"] = (999, 1);
-        if (g.IsPhoenixReady) statuses["Phoenix Primed"] = (999, 1);
+        // Next demi from the gauge's flags (BossMod's reading): 8 = Solar Bahamut next, 4 = Phoenix next, neither = Bahamut.
+        var flags = (int)g.AetherFlags;
+        if ((flags & 8) == 0) statuses["Lesser Next"] = (999, 1);
+        if ((flags & 4) != 0) statuses["Phoenix Primed"] = (999, 1);
 
         var demiCd = am->GetRecastGroupDetail(9); // cooldown group 10 (demi summons), zero-based
         var untilDemi = demiCd != null && demiCd->IsActive ? Math.Max(3, demiCd->Total - demiCd->Elapsed) : 3;
