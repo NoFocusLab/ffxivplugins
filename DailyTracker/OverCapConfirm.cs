@@ -6,6 +6,7 @@ using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Memory;
 using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel.Sheets;
 
 namespace DailyTracker;
@@ -23,9 +24,11 @@ public sealed unsafe class OverCapConfirm : IDisposable
     private readonly QuestionableIpc qst;
     private readonly AlliedSocieties allied;
     private HashSet<uint>? dailyIds;
-    private string[]? promptLines;   // the warning's own text, line by line (client language)
-    private string? tomestoneWord;   // "Allagan Tomestone" in the client language
-    private AddonSelectYesno* lastAnswered;
+    private List<string>? warningLines; // first line of each Addon row with the warning's wording (client language)
+    private string? tomestoneWord;      // "Allagan Tomestone" in the client language
+    private DateTime lastAnswer = DateTime.MinValue;
+    private DateTime nextPoll = DateTime.MinValue;
+    private string lastLogged = "";
 
     public OverCapConfirm(Configuration config, QuestionableIpc qst, AlliedSocieties allied)
     {
@@ -33,70 +36,94 @@ public sealed unsafe class OverCapConfirm : IDisposable
         this.qst = qst;
         this.allied = allied;
         Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, "SelectYesno", OnYesNo);
-        Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostRefresh, "SelectYesno", OnYesNo);
+        // Also poll: catches a prompt that was already open (plugin loaded or updated with it up)
+        // or whose text wasn't filled in yet at setup.
+        Plugin.Framework.Update += OnUpdate;
     }
 
-    public void Dispose() => Plugin.AddonLifecycle.UnregisterListener(OnYesNo);
+    public void Dispose()
+    {
+        Plugin.AddonLifecycle.UnregisterListener(OnYesNo);
+        Plugin.Framework.Update -= OnUpdate;
+    }
 
-    private void OnYesNo(AddonEvent type, AddonArgs args)
+    private void OnYesNo(AddonEvent type, AddonArgs args) => Check((AddonSelectYesno*)args.Addon.Address);
+
+    private void OnUpdate(Dalamud.Plugin.Services.IFramework framework)
+    {
+        if (DateTime.UtcNow < nextPoll) return;
+        nextPoll = DateTime.UtcNow.AddMilliseconds(500);
+        if (!config.AcceptOverCapTomestones) return;
+        var a = Plugin.GameGui.GetAddonByName<AddonSelectYesno>("SelectYesno");
+        if (a != null && a->AtkUnitBase.IsVisible) Check(a);
+    }
+
+    private void Check(AddonSelectYesno* addon)
     {
         try
         {
-            if (!config.AcceptOverCapTomestones || !qst.IsRunning) return;
+            if (addon == null || !config.AcceptOverCapTomestones || !qst.IsRunning) return;
+            if ((DateTime.UtcNow - lastAnswer).TotalSeconds < 1.5) return; // just answered; window closing
             if (!uint.TryParse(qst.CurrentQuestId, out var id)) return;
             dailyIds ??= allied.All.SelectMany(s => s.Dailies).ToHashSet();
             if (!dailyIds.Contains(0x10000u | id)) return;
 
-            var addon = (AddonSelectYesno*)args.Addon.Address;
-            if (addon == lastAnswered) return; // PostSetup then PostRefresh: answer once
-
             var text = PromptText(addon);
             if (text.Length == 0 || !Load()) return;
-
             var lines = Lines(text);
-            if (lines.Count == 0 || !lines[0].StartsWith(promptLines![0], StringComparison.OrdinalIgnoreCase))
-            {
-                // Any other yes/no during a society daily: logged so a missed prompt can be traced.
-                Plugin.Log.Information($"Daily Tracker: yes/no during quest {id}, not the over-cap warning: [{string.Join(" | ", lines)}]");
-                return;
-            }
-            var listed = lines.Where(l => !promptLines.Contains(l)).ToList();
+            var isWarning = lines.Count > 0 && warningLines!.Any(w => lines[0].StartsWith(w, StringComparison.OrdinalIgnoreCase));
+            var listed = isWarning ? lines.Skip(1).Where(l => !l.EndsWith('?')).ToList() : new List<string>();
             var onlyTomes = listed.Count > 0 && listed.All(l => l.Contains(tomestoneWord!, StringComparison.OrdinalIgnoreCase));
-            Plugin.Log.Information($"Daily Tracker: over-cap prompt on quest {id}; listed [{string.Join(" | ", listed)}]; tomestones only: {onlyTomes}");
+            var summary = $"yes/no during quest {id}: [{string.Join(" | ", lines)}]; over-cap warning: {isWarning}; tomestones only: {onlyTomes}";
+            if (summary != lastLogged) { Plugin.Log.Information("Daily Tracker: " + summary); lastLogged = summary; }
             if (!onlyTomes) return;
 
-            lastAnswered = addon;
+            lastAnswer = DateTime.UtcNow;
             addon->AtkUnitBase.FireCallbackInt(0); // Yes
             Plugin.ChatGui.Print($"[Daily Tracker] At the tomestone cap: accepted the reward anyway for {AlliedSocieties.QuestName(0x10000u | id)}.");
         }
         catch (Exception ex) { Plugin.Log.Warning(ex, "Daily Tracker: over-cap prompt check failed"); }
     }
 
-    /// <summary>Find the warning's text in the game's Addon sheet (by its English wording) and the tomestone name.</summary>
+    /// <summary>Every Addon row with the warning's English wording, as its first line in the client language; and the tomestone name.</summary>
     private bool Load()
     {
-        if (promptLines != null) return promptLines.Length > 0;
-        promptLines = Array.Empty<string>();
-        var english = Plugin.DataManager.GetExcelSheet<Addon>(ClientLanguage.English)
-            .FirstOrDefault(r => r.Text.ExtractText().Contains("will not be able to receive all the following", StringComparison.OrdinalIgnoreCase));
-        if (english.RowId == 0) { Plugin.Log.Warning("Daily Tracker: couldn't find the over-cap warning in the Addon sheet."); return false; }
-        var local = Plugin.DataManager.GetExcelSheet<Addon>().GetRowOrDefault(english.RowId);
-        promptLines = Lines(local?.Text.ExtractText() ?? "").ToArray();
+        if (warningLines != null) return warningLines.Count > 0;
+        warningLines = new List<string>();
+        var local = Plugin.DataManager.GetExcelSheet<Addon>();
+        foreach (var row in Plugin.DataManager.GetExcelSheet<Addon>(ClientLanguage.English))
+        {
+            if (!row.Text.ExtractText().Contains("not be able to receive all", StringComparison.OrdinalIgnoreCase)) continue;
+            var first = Lines(local.GetRowOrDefault(row.RowId)?.Text.ExtractText() ?? "").FirstOrDefault();
+            if (first != null) warningLines.Add(first);
+            Plugin.Log.Information($"Daily Tracker: over-cap wording in Addon row {row.RowId}: '{first}'");
+        }
+        // English fallback in case the sheet search finds nothing.
+        if (warningLines.Count == 0) warningLines.Add("Warning: You will not be able to receive all");
         // Item 28 is the Allagan Tomestone of Poetics; its first two words name every tomestone.
         var poetics = Plugin.DataManager.GetExcelSheet<Item>().GetRowOrDefault(28)?.Name.ExtractText() ?? "Allagan Tomestone";
         tomestoneWord = string.Join(" ", poetics.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2));
-        Plugin.Log.Information($"Daily Tracker: over-cap warning is Addon row {english.RowId}: [{string.Join(" | ", promptLines)}]; tomestone word '{tomestoneWord}'");
-        return promptLines.Length > 0;
+        return true;
     }
 
     private static List<string> Lines(string s) =>
         s.Replace("\r", "").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
 
+    /// <summary>The prompt from the text node, or from the window's first value if the node is still empty.</summary>
     private static string PromptText(AddonSelectYesno* a)
     {
-        if (a == null || a->PromptText == null) return "";
-        // Read as SeString so item/colour payloads become plain text.
-        var ptr = *(nint*)&a->PromptText->NodeText;
-        return ptr == 0 ? "" : MemoryHelper.ReadSeStringNullTerminated(ptr).TextValue;
+        if (a == null) return "";
+        if (a->PromptText != null)
+        {
+            var ptr = *(nint*)&a->PromptText->NodeText;
+            var t = ptr == 0 ? "" : MemoryHelper.ReadSeStringNullTerminated(ptr).TextValue;
+            if (t.Length > 0) return t;
+        }
+        var unit = &a->AtkUnitBase;
+        if (unit->AtkValuesCount == 0 || unit->AtkValues == null) return "";
+        var v = unit->AtkValues;
+        if (!v->Type.ToString().Contains("String")) return "";
+        var sp = *(nint*)((byte*)v + 8);
+        return sp == 0 ? "" : MemoryHelper.ReadSeStringNullTerminated(sp).TextValue;
     }
 }
