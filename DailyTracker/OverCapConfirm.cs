@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Dalamud.Game;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
@@ -24,7 +25,8 @@ public sealed unsafe class OverCapConfirm : IDisposable
     private readonly QuestionableIpc qst;
     private readonly AlliedSocieties allied;
     private HashSet<uint>? dailyIds;
-    private List<string>? warningLines; // first line of each Addon row with the warning's wording (client language)
+    private List<Warning>? warnings;
+    private List<string>? warningLines; // first line of each, to spot the warning in another kind of window
     private string? tomestoneWord;      // "Allagan Tomestone" in the client language
     private DateTime lastAnswer = DateTime.MinValue;
     private DateTime nextPoll = DateTime.MinValue;
@@ -92,26 +94,51 @@ public sealed unsafe class OverCapConfirm : IDisposable
             if (addon == null) return;
             if ((DateTime.UtcNow - lastAnswer).TotalSeconds < 1.5) return; // just answered; window closing
             if (!Load()) { Note("couldn't load the warning text"); return; }
-            var texts = GameUi.Texts(addon);
-            var lines = texts.SelectMany(Lines).Distinct().ToList();
-            var first = lines.FirstOrDefault(l => warningLines!.Any(w => l.StartsWith(w, StringComparison.OrdinalIgnoreCase)));
-            if (first == null) { Note($"{name} open during quest {id}, not the over-cap warning: [{string.Join(" | ", lines)}]"); return; }
-            // Listed rewards: every line that isn't the warning's own wording or the question.
-            var listed = lines.Where(l => l != first && !l.EndsWith('?') && !warningLines!.Any(w => l.StartsWith(w, StringComparison.OrdinalIgnoreCase))
-                                          && !IsButton(l)).ToList();
-            var onlyTomes = listed.Count > 0 && listed.All(l => l.Contains(tomestoneWord!, StringComparison.OrdinalIgnoreCase));
-            Note($"{name} over-cap warning during quest {id}; listed [{string.Join(" | ", listed)}]; tomestones only: {onlyTomes}");
-            if (!onlyTomes) return;
+            // The whole prompt is the window's first value. Its line breaks don't survive as text
+            // ("Allagan TomestonesDo you still..."), so compare with whitespace collapsed.
+            var raw = GameUi.Str(addon, 0);
+            if (raw.Length == 0) raw = string.Join(" ", GameUi.Texts(addon));
+            var prompt = Norm(raw);
 
-            lastAnswer = DateTime.UtcNow;
-            addon->FireCallbackInt(0); // Yes
-            Plugin.ChatGui.Print($"[Daily Tracker] At the tomestone cap: accepted the reward anyway for {AlliedSocieties.QuestName(0x10000u | id)}.");
+            foreach (var w in warnings!)
+            {
+                // The sheet text minus its reward list: matched as a common start and end.
+                var pre = CommonPrefix(prompt, w.Text);
+                var suf = CommonSuffix(prompt, w.Text, pre);
+                if (pre < 20 || pre + suf < w.Text.Length) continue;
+                var listed = prompt.Substring(pre, prompt.Length - pre - suf).Trim();
+                var rest = Regex.Replace(listed, "(?i:" + Regex.Escape(tomestoneWord!) + @")\p{Ll}*", "").Trim(' ', ',', '.', ':', ';');
+                var ok = w.TomesOnly ? listed.Length == 0 : listed.Length > 0 && rest.Length == 0;
+                Note($"{name} over-cap warning (Addon row {w.Row}) during quest {id}; listed '{listed}'; tomestones only: {ok}");
+                if (!ok) return;
+
+                lastAnswer = DateTime.UtcNow;
+                addon->FireCallbackInt(0); // Yes
+                Plugin.ChatGui.Print($"[Daily Tracker] At the tomestone cap: accepted the reward anyway for {AlliedSocieties.QuestName(0x10000u | id)}.");
+                return;
+            }
+            Note($"{name} open during quest {id}, not an over-cap warning: '{prompt}'");
         }
         catch (Exception ex) { Plugin.Log.Warning(ex, "Daily Tracker: over-cap prompt check failed"); }
     }
 
-    /// <summary>Button captions ("Yes", "No") also show up among a window's texts.</summary>
-    private static bool IsButton(string l) => l.Length <= 12 && !l.Contains(' ');
+    private static string Norm(string s) => Regex.Replace(s, @"\s+", " ").Trim();
+
+    private static int CommonPrefix(string a, string b)
+    {
+        var n = 0;
+        while (n < a.Length && n < b.Length && char.ToLowerInvariant(a[n]) == char.ToLowerInvariant(b[n])) n++;
+        return n;
+    }
+
+    /// <summary>Common end of two strings, not overlapping the first <paramref name="pre"/> characters of either.</summary>
+    private static int CommonSuffix(string a, string b, int pre)
+    {
+        var n = 0;
+        while (n < a.Length - pre && n < b.Length - pre &&
+               char.ToLowerInvariant(a[a.Length - 1 - n]) == char.ToLowerInvariant(b[b.Length - 1 - n])) n++;
+        return n;
+    }
 
     /// <summary>Log a line once (not every half second).</summary>
     private void Note(string msg)
@@ -122,24 +149,38 @@ public sealed unsafe class OverCapConfirm : IDisposable
     }
 
     /// <summary>Every Addon row with the warning's English wording, as its first line in the client language; and the tomestone name.</summary>
+    private sealed record Warning(uint Row, string Text, bool TomesOnly);
+
+    /// <summary>
+    /// Every Addon row with the warning's English wording ("You will not be able to receive all ..."),
+    /// in the client language with whitespace collapsed. Rows that list rewards ("the following:")
+    /// are checked for tomestones-only; a row that already names only tomestones counts as is.
+    /// </summary>
     private bool Load()
     {
-        if (warningLines != null) return warningLines.Count > 0;
+        if (warnings != null) return warnings.Count > 0;
+        warnings = new List<Warning>();
         warningLines = new List<string>();
         var local = Plugin.DataManager.GetExcelSheet<Addon>();
         foreach (var row in Plugin.DataManager.GetExcelSheet<Addon>(ClientLanguage.English))
         {
-            if (!row.Text.ExtractText().Contains("not be able to receive all", StringComparison.OrdinalIgnoreCase)) continue;
-            var first = Lines(local.GetRowOrDefault(row.RowId)?.Text.ExtractText() ?? "").FirstOrDefault();
-            if (first != null) warningLines.Add(first);
-            Plugin.Log.Information($"Daily Tracker: over-cap wording in Addon row {row.RowId}: '{first}'");
+            var en = row.Text.ExtractText();
+            if (!en.Contains("not be able to receive all", StringComparison.OrdinalIgnoreCase)) continue;
+            var text = local.GetRowOrDefault(row.RowId)?.Text.ExtractText() ?? "";
+            if (text.Length == 0) continue;
+            var lower = en.ToLowerInvariant();
+            var tomesOnly = lower.Contains("tomestone") && !lower.Contains("seal") && !lower.Contains("gil") &&
+                            !lower.Contains("item") && !lower.Contains("cowrie");
+            var lists = lower.Contains("the following");
+            if (!lists && !tomesOnly) continue; // gil, seals, items...: never ours to answer
+            warnings.Add(new Warning(row.RowId, Norm(text), tomesOnly));
+            if (Lines(text).FirstOrDefault() is { } first) warningLines.Add(first);
+            Plugin.Log.Information($"Daily Tracker: over-cap wording, Addon row {row.RowId} ({(tomesOnly ? "tomestones" : "list")}): '{Norm(text)}'");
         }
-        // English fallback in case the sheet search finds nothing.
-        if (warningLines.Count == 0) warningLines.Add("Warning: You will not be able to receive all");
         // Item 28 is the Allagan Tomestone of Poetics; its first two words name every tomestone.
         var poetics = Plugin.DataManager.GetExcelSheet<Item>().GetRowOrDefault(28)?.Name.ExtractText() ?? "Allagan Tomestone";
         tomestoneWord = string.Join(" ", poetics.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2));
-        return true;
+        return warnings.Count > 0;
     }
 
     private static List<string> Lines(string s) =>
