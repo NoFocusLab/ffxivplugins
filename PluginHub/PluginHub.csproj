@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.1.1.0</Version>
+    <Version>0.1.2.0</Version>
     <Author>NoFocusLab</Author>
     <Name>Plugin Hub</Name>
     <Punchline>Hotbar-style bars of plugin buttons: click to open a plugin, right-click for its settings.</Punchline>
@@ -15,6 +15,7 @@
     <EmbeddedResource Include="..\CombatPilot\images\icon.png" LogicalName="PluginHub.Icons.CombatPilot.png" />
     <EmbeddedResource Include="..\CombatRecorder\images\icon.png" LogicalName="PluginHub.Icons.CombatRecorder.png" />
     <EmbeddedResource Include="..\CooldownGrid\images\icon.png" LogicalName="PluginHub.Icons.CooldownGrid.png" />
+    <EmbeddedResource Include="..\DailyTracker\images\icon.png" LogicalName="PluginHub.Icons.DailyTracker.png" />
     <EmbeddedResource Include="..\MapClickNav\images\icon.png" LogicalName="PluginHub.Icons.MapClickNav.png" />
     <EmbeddedResource Include="..\MateriaManager\images\icon.png" LogicalName="PluginHub.Icons.MateriaManager.png" />
     <EmbeddedResource Include="..\MaterialStash\images\icon.png" LogicalName="PluginHub.Icons.MaterialStash.png" />

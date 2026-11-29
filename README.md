@@ -5,6 +5,7 @@ Personal Dalamud plugins (API 15).
 | Plugin | What it does |
 |---|---|
 | [Cooldown Grid](CooldownGrid/README.md) | Clickable cooldown windows: Defensive (self), Defensive (group), Support, OT Sent Mits (casts on the co-tank), plus custom groups. |
+| [Daily Tracker](DailyTracker/README.md) | Small movable checklist of dailies/weeklies (allied societies, custom deliveries, timed map, Wondrous Tails, tomestones, Cactpots, your own items). Allied Societies window: ranks, today's quests, and queue 3 dailies per society for Questionable. |
 | [Map Click Nav](MapClickNav/README.md) | Ctrl+click any map: teleports if faster, mounts, and flies there with vnavmesh. |
 | [Combat Pilot](CombatPilot/README.md) | Your own damage rotation: plans a few GCDs ahead and re-plans every GCD (misses, mechanics, range handled). Live or Listen (alongside RSR) per job, with after-action reports. Warrior first. |
 | [Combat Recorder](CombatRecorder/README.md) | Records fights (actions, damage/heals, buffs, HP, positions) to local files for review; `/crec mark` to flag moments. |

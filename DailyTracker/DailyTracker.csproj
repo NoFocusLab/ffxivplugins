@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>NoFocusLab</Author>
+    <Name>Daily Tracker</Name>
+    <Punchline>A small movable checklist of your dailies and weeklies, plus allied society dailies run through Questionable.</Punchline>
+    <Description>A small window listing what's left today and this week: allied society allowances, custom deliveries, the timed gathering map, Wondrous Tails, weekly tomestones, leve allowances, Mini/Jumbo Cactpot (from Saucer Run) and your own checklist items. Pick what's shown. Click Allied Societies to see each society's rank and today's quests, tick the ones you want, and queue 3 dailies each for Questionable to run. Click Custom Deliveries to open vsatisfy.</Description>
+    <Tags>daily;weekly;tracker;allied societies;beast tribes;questionable</Tags>
+    <RepoUrl>https://github.com/NoFocusLab/ffxivplugins</RepoUrl>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+</Project>

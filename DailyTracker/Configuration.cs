@@ -1,0 +1,49 @@
+using System;
+using System.Collections.Generic;
+using Dalamud.Configuration;
+
+namespace DailyTracker;
+
+public enum ResetKind { Daily, Weekly }
+
+/// <summary>A checklist line the user added (Fashion Report, hunts...): ticked by hand, clears itself at the reset.</summary>
+[Serializable]
+public class ManualItem
+{
+    public string Name { get; set; } = "";
+    public ResetKind Reset { get; set; } = ResetKind.Daily;
+    /// <summary>When it was ticked (UTC). Counts as done while this is after the last reset.</summary>
+    public DateTime DoneAt { get; set; } = DateTime.MinValue;
+}
+
+[Serializable]
+public class Configuration : IPluginConfiguration
+{
+    public int Version { get; set; } = 1;
+
+    // ---- Tracker window
+    public bool ShowTracker { get; set; } = true;
+    public bool Locked { get; set; } = false;
+    /// <summary>Hide lines that are done for this reset.</summary>
+    public bool HideDone { get; set; } = false;
+    public bool ShowInCombat { get; set; } = false;
+    public bool ShowInDuties { get; set; } = false;
+    /// <summary>Built-in lines switched off (by <see cref="Checklist"/> key). Everything else is shown.</summary>
+    public HashSet<string> HiddenItems { get; set; } = new();
+    public List<ManualItem> ManualItems { get; set; } = new()
+    {
+        new ManualItem { Name = "Fashion Report", Reset = ResetKind.Weekly },
+    };
+
+    // ---- Allied societies
+    /// <summary>BeastTribe row ids ticked for "Queue dailies".</summary>
+    public HashSet<uint> SelectedSocieties { get; set; } = new();
+    /// <summary>Dailies to set up per ticked society (the game allows 3 per society a day).</summary>
+    public int PerSociety { get; set; } = 3;
+    /// <summary>Empty Questionable's priority list before adding the dailies.</summary>
+    public bool ClearQuestionablePriority { get; set; } = false;
+    /// <summary>Hide societies at max rank in the Allied Societies window.</summary>
+    public bool HideMaxed { get; set; } = false;
+
+    public void Save() => Plugin.PluginInterface.SavePluginConfig(this);
+}

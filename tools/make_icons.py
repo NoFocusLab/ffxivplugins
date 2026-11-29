@@ -113,6 +113,14 @@ GLYPHS = {
       <rect x="74" y="126" width="108" height="80" rx="8" fill="currentColor"/>
       <rect x="88" y="144" width="80" height="9" rx="4" fill="{W}" opacity="0.6"/>
       <rect x="88" y="166" width="80" height="9" rx="4" fill="{W}" opacity="0.6"/>"""),
+    # Calendar page with a tick: dailies and weeklies.
+    "DailyTracker": ("travel", f"""
+      <rect x="56" y="64" width="144" height="136" rx="16" fill="{W}"/>
+      <rect x="56" y="64" width="144" height="34" rx="16" fill="{SOFT}"/>
+      <rect x="84" y="46" width="14" height="36" rx="7" fill="{W}"/>
+      <rect x="158" y="46" width="14" height="36" rx="7" fill="{W}"/>
+      <path d="M92 150 L118 174 L166 122" fill="none" stroke="currentColor" stroke-width="18"
+            stroke-linecap="round" stroke-linejoin="round"/>"""),
     # 2x2 tiles: the hub itself.
     "PluginHub": ("utility", f"""
       <rect x="56" y="56" width="66" height="66" rx="14" fill="{W}"/>
