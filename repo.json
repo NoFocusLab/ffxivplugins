@@ -86,7 +86,7 @@
     "Author": "NoFocusLab",
     "Name": "Daily Tracker",
     "InternalName": "DailyTracker",
-    "AssemblyVersion": "0.3.1.0",
+    "AssemblyVersion": "0.3.2.0",
     "Description": "A small window listing what's left today and this week: allied society allowances, custom deliveries, the timed gathering map, Wondrous Tails, weekly tomestones, leve allowances, Mini/Jumbo Cactpot (from Saucer Run) and your own checklist items. Pick what's shown. Click Allied Societies to see each society's rank and today's quests, tick the ones you want, and queue 3 dailies each for Questionable to run. Click Custom Deliveries to open vsatisfy.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/NoFocusLab/ffxivplugins",
@@ -106,9 +106,9 @@
     "Punchline": "A small movable checklist of your dailies and weeklies, plus allied society dailies run through Questionable.",
     "AcceptsFeedback": true,
     "IconUrl": "https://raw.githubusercontent.com/NoFocusLab/ffxivplugins/main/DailyTracker/images/icon.png",
-    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/DailyTracker-v0.3.1.0/DailyTracker.zip",
-    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/DailyTracker-v0.3.1.0/DailyTracker.zip",
-    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/DailyTracker-v0.3.1.0/DailyTracker.zip"
+    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/DailyTracker-v0.3.2.0/DailyTracker.zip",
+    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/DailyTracker-v0.3.2.0/DailyTracker.zip",
+    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/DailyTracker-v0.3.2.0/DailyTracker.zip"
   },
   {
     "Author": "NoFocusLab",
