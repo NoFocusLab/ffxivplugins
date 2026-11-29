@@ -36,6 +36,20 @@ Tick the societies you want, then **Queue dailies and start Questionable**. For 
 
 **Stop Questionable** stops it. Ticks are remembered.
 
+### Switching class
+Questionable doesn't change class for society dailies, so a crafter or gatherer society's quest (or a combat
+society's quest while you're on a crafter) stalls. With **Switch class for each daily** on (default):
+- the queue is ordered so quests your current class can take come first, then grouped by class;
+- while Questionable runs, Daily Tracker watches the quest it's on. If your class can't take it, it stops
+  Questionable, waits until you're free (not in combat, a cutscene, talking to an NPC, crafting...), equips a
+  gearset for that class and starts Questionable again on the same quest;
+- the class comes from the quest's ClassJobCategory (crafter/gatherer dailies name one class). Dailies that
+  allow any class are treated as combat: your **Combat gearset** pick, or the highest-level combat gearset;
+- no gearset for the class: it stops and says which class is missing. A gearset that won't equip after 3 tries
+  (gear missing) also stops it. Each switch is printed in chat and logged (`/xllog`).
+
+Watching ends 20 seconds after Questionable stops.
+
 ### How "offered today" works
 Questionable has no "list today's dailies" call, but its `IsReadyToAcceptQuest` answers true only for an
 allied society daily that is offered today and not done or accepted. Daily Tracker asks that for each of a
@@ -49,3 +63,6 @@ only for their lines' clicks and counts.
 - [Verify] Rank names come from the game's BeastReputationRank sheet; later societies may use other names.
 - [Verify] The Saucer Run counts match Saucer Run's own window.
 - [Verify] Questionable picks up the queued dailies one after another (it takes priority quests as it goes).
+- [Verify] Class switch: combat society dailies can't be taken on a crafter/gatherer (they're treated as
+  combat-only); Questionable's current quest is reported before it walks to the quest giver, so the switch
+  happens before accepting; Questionable resumes cleanly after being stopped and restarted on the same quest.

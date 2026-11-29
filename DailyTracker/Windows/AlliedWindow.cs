@@ -48,12 +48,33 @@ public sealed class AlliedWindow : Window
         ImGui.SameLine();
         var clear = C.ClearQuestionablePriority;
         if (ImGui.Checkbox("Empty Questionable's priority list first", ref clear)) { C.ClearQuestionablePriority = clear; changed = true; }
+        var sw = C.SwitchClass;
+        if (ImGui.Checkbox("Switch class for each daily", ref sw)) { C.SwitchClass = sw; changed = true; }
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Questionable doesn't change class for society dailies. When the quest it's on needs another class\n" +
+                             "(a crafter or gatherer society's class, or a combat job), Daily Tracker stops it, equips a gearset\n" +
+                             "for that class and starts it again. Needs a gearset for each class.");
+        if (C.SwitchClass)
+        {
+            ImGui.SameLine();
+            var sets = ClassSwitcher.CombatGearsets();
+            var label = C.CombatGearset < 0 ? "Highest level" : sets.FirstOrDefault(s => s.Index == C.CombatGearset).Label ?? $"Gearset {C.CombatGearset + 1}";
+            ImGui.SetNextItemWidth(220);
+            if (ImGui.BeginCombo("Combat gearset", label))
+            {
+                if (ImGui.Selectable("Highest level", C.CombatGearset < 0)) { C.CombatGearset = -1; changed = true; }
+                foreach (var (index, text) in sets)
+                    if (ImGui.Selectable(text, C.CombatGearset == index)) { C.CombatGearset = index; changed = true; }
+                ImGui.EndCombo();
+            }
+        }
+        if (plugin.Switcher.Status.Length > 0) ImGui.TextColored(Warn, plugin.Switcher.Status);
         var hideMax = C.HideMaxed;
         if (ImGui.Checkbox("Hide societies at max rank", ref hideMax)) { C.HideMaxed = hideMax; changed = true; }
 
         if (ImGui.Button("Queue dailies and start Questionable")) allied.QueueSelected();
         ImGui.SameLine();
-        if (ImGui.Button("Stop Questionable")) qst.Stop();
+        if (ImGui.Button("Stop Questionable")) { plugin.Switcher.Stop(); qst.Stop(); }
         ImGui.SameLine();
         if (ImGui.SmallButton("Tick all unlocked"))
         {

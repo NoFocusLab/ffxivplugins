@@ -42,6 +42,10 @@ public class Configuration : IPluginConfiguration
     public int PerSociety { get; set; } = 3;
     /// <summary>Empty Questionable's priority list before adding the dailies.</summary>
     public bool ClearQuestionablePriority { get; set; } = false;
+    /// <summary>Change class (by gearset) for each daily while Questionable runs them; it doesn't do this itself.</summary>
+    public bool SwitchClass { get; set; } = true;
+    /// <summary>Gearset (0-based) to use for combat society dailies; -1 = the highest-level combat gearset.</summary>
+    public int CombatGearset { get; set; } = -1;
     /// <summary>Hide societies at max rank in the Allied Societies window.</summary>
     public bool HideMaxed { get; set; } = false;
 

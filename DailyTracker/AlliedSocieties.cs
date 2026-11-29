@@ -43,6 +43,8 @@ public sealed unsafe class AlliedSocieties
     private DateTime refreshedAt = DateTime.MinValue;
 
     public string Status { get; private set; } = "";
+    /// <summary>Changes class between dailies (set by the plugin after both are built).</summary>
+    public ClassSwitcher? Switcher { get; set; }
 
     public AlliedSocieties(Configuration config, QuestionableIpc qst)
     {
@@ -145,9 +147,19 @@ public sealed unsafe class AlliedSocieties
                 : "Nothing to queue: done for today, out of allowances, or no quests offered.";
             return;
         }
+        if (config.SwitchClass)
+        {
+            // Quests your current class can take first, then grouped by class, so it switches as little as possible.
+            var job = Plugin.ObjectTable.LocalPlayer?.ClassJob.RowId ?? 0;
+            queue = queue.Select((q, i) => (q, i, jobs: ClassSwitcher.JobsFor(q)))
+                .OrderBy(x => x.jobs.Contains(job) ? 0 : 1)
+                .ThenBy(x => x.jobs.Length == 1 ? x.jobs[0] : 0)
+                .ThenBy(x => x.i)
+                .Select(x => x.q).ToList();
+        }
         if (config.ClearQuestionablePriority) qst.ClearPriority();
         var added = queue.Count(qst.AddPriority);
-        var started = qst.Start(queue[0]);
+        var started = Switcher?.Begin(queue[0]) ?? qst.Start(queue[0]);
         Status = $"Queued {added} of {queue.Count} quests ({string.Join(", ", summary)})" +
                  (started ? "; Questionable started." : "; Questionable didn't start (open it to check).");
         Plugin.ChatGui.Print("[Daily Tracker] " + Status);
