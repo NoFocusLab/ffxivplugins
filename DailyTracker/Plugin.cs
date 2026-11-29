@@ -19,6 +19,7 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static IChatGui ChatGui { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
     [PluginService] internal static IFramework Framework { get; private set; } = null!;
+    [PluginService] internal static IAddonLifecycle AddonLifecycle { get; private set; } = null!;
 
     private const string CommandName = "/dailies";
     private const string AlliedCommand = "/allied";
@@ -28,6 +29,7 @@ public sealed class Plugin : IDalamudPlugin
     public QuestionableIpc Questionable { get; }
     public AlliedSocieties Allied { get; }
     public ClassSwitcher Switcher { get; }
+    public OverCapConfirm OverCap { get; }
 
     private readonly WindowSystem windowSystem = new("DailyTracker");
     public TrackerWindow Tracker { get; }
@@ -42,6 +44,7 @@ public sealed class Plugin : IDalamudPlugin
         Allied = new AlliedSocieties(Configuration, Questionable);
         Switcher = new ClassSwitcher(Configuration, Questionable, Allied);
         Allied.Switcher = Switcher;
+        OverCap = new OverCapConfirm(Configuration, Questionable, Allied);
 
         Tracker = new TrackerWindow(this);
         AlliedWindow = new AlliedWindow(this);
@@ -71,6 +74,7 @@ public sealed class Plugin : IDalamudPlugin
         PluginInterface.UiBuilder.OpenMainUi -= ToggleTracker;
         windowSystem.RemoveAllWindows();
         Switcher.Dispose();
+        OverCap.Dispose();
         CommandManager.RemoveHandler(CommandName);
         CommandManager.RemoveHandler(AlliedCommand);
     }

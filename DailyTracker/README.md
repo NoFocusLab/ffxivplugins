@@ -50,6 +50,13 @@ society's quest while you're on a crafter) stalls. With **Switch class for each 
 
 Watching ends 20 seconds after Questionable stops.
 
+### At the tomestone cap
+Turning in a daily while capped on tomestones asks "You will not be able to receive all the following:
+Allagan Tomestones. Do you still wish to proceed?". Questionable has no answer for that prompt, so the run
+stalls. **Accept rewards at the tomestone cap** (default on) presses Yes: only while Questionable is on a
+society daily, and only when tomestones are the only thing listed (items or other currencies are left for you).
+The tomestones over the cap are lost. Each time is printed in chat; the prompt text is logged (`/xllog`).
+
 ### How "offered today" works
 Questionable has no "list today's dailies" call, but its `IsReadyToAcceptQuest` answers true only for an
 allied society daily that is offered today and not done or accepted. Daily Tracker asks that for each of a
@@ -66,3 +73,5 @@ only for their lines' clicks and counts.
 - [Verify] Class switch: combat society dailies can't be taken on a crafter/gatherer (they're treated as
   combat-only); Questionable's current quest is reported before it walks to the quest giver, so the switch
   happens before accepting; Questionable resumes cleanly after being stopped and restarted on the same quest.
+- [Verify] Tomestone cap: the warning's prompt text is readable when the window opens, and Questionable carries on
+  after the Yes.

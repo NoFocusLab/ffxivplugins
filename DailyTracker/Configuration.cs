@@ -46,6 +46,8 @@ public class Configuration : IPluginConfiguration
     public bool SwitchClass { get; set; } = true;
     /// <summary>Gearset (0-based) to use for combat society dailies; -1 = the highest-level combat gearset.</summary>
     public int CombatGearset { get; set; } = -1;
+    /// <summary>At the tomestone cap, say Yes to "you will not be able to receive all the following" during society dailies.</summary>
+    public bool AcceptOverCapTomestones { get; set; } = true;
     /// <summary>Hide societies at max rank in the Allied Societies window.</summary>
     public bool HideMaxed { get; set; } = false;
 

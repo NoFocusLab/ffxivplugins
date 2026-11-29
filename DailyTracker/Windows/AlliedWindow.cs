@@ -68,6 +68,13 @@ public sealed class AlliedWindow : Window
                 ImGui.EndCombo();
             }
         }
+        var cap = C.AcceptOverCapTomestones;
+        if (ImGui.Checkbox("Accept rewards at the tomestone cap", ref cap)) { C.AcceptOverCapTomestones = cap; changed = true; }
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Turning in a daily at the tomestone cap asks \"You will not be able to receive all the following\".\n" +
+                             "Questionable has no answer for it, so the run stalls. With this on, Daily Tracker says Yes\n" +
+                             "(the tomestones over the cap are lost), only during society dailies and only when\n" +
+                             "tomestones are the only thing listed.");
         if (plugin.Switcher.Status.Length > 0) ImGui.TextColored(Warn, plugin.Switcher.Status);
         var hideMax = C.HideMaxed;
         if (ImGui.Checkbox("Hide societies at max rank", ref hideMax)) { C.HideMaxed = hideMax; changed = true; }
