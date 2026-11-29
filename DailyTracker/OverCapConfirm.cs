@@ -4,7 +4,7 @@ using System.Linq;
 using Dalamud.Game;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
-using Dalamud.Memory;
+using DailyTracker.Core;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel.Sheets;
@@ -29,6 +29,8 @@ public sealed unsafe class OverCapConfirm : IDisposable
     private DateTime lastAnswer = DateTime.MinValue;
     private DateTime nextPoll = DateTime.MinValue;
     private string lastLogged = "";
+    private DateTime nextScan = DateTime.MinValue;
+    private bool dumped;
 
     public OverCapConfirm(Configuration config, QuestionableIpc qst, AlliedSocieties allied)
     {
@@ -47,42 +49,76 @@ public sealed unsafe class OverCapConfirm : IDisposable
         Plugin.Framework.Update -= OnUpdate;
     }
 
-    private void OnYesNo(AddonEvent type, AddonArgs args) => Check((AddonSelectYesno*)args.Addon.Address);
+    private void OnYesNo(AddonEvent type, AddonArgs args)
+    {
+        if (OnSocietyDaily(out var id)) Check((AtkUnitBase*)args.Addon.Address, "SelectYesno", id);
+    }
 
     private void OnUpdate(Dalamud.Plugin.Services.IFramework framework)
     {
         if (DateTime.UtcNow < nextPoll) return;
         nextPoll = DateTime.UtcNow.AddMilliseconds(500);
-        if (!config.AcceptOverCapTomestones) return;
-        var a = Plugin.GameGui.GetAddonByName<AddonSelectYesno>("SelectYesno");
-        if (a != null && a->AtkUnitBase.IsVisible) Check(a);
+        if (!OnSocietyDaily(out var id)) return;
+        // The game keeps several SelectYesno windows; only the visible one counts.
+        var yes = GameUi.Get("SelectYesno");
+        if (yes != null) { Check(yes, "SelectYesno", id); return; }
+        // Not a SelectYesno on screen: look for the warning in any window, every 3 s, and log it.
+        if (DateTime.UtcNow < nextScan || !Load()) return;
+        nextScan = DateTime.UtcNow.AddSeconds(3);
+        foreach (var w in warningLines!)
+        {
+            if (GameUi.FindWithText(w) is not { } found) continue;
+            Note($"over-cap warning is in window '{found.Name}', not SelectYesno; not clicking. Texts: [{string.Join(" | ", GameUi.Texts((AtkUnitBase*)found.Addon))}]");
+            if (!dumped) { GameUi.Dump(found.Name, "over-cap warning"); dumped = true; }
+            return;
+        }
     }
 
-    private void Check(AddonSelectYesno* addon)
+    /// <summary>Option on, Questionable running, and the quest it's on is a society daily.</summary>
+    private bool OnSocietyDaily(out uint id)
+    {
+        id = 0;
+        if (!config.AcceptOverCapTomestones) return false;
+        if (!qst.IsRunning) return false;
+        if (!uint.TryParse(qst.CurrentQuestId, out id)) return false;
+        dailyIds ??= allied.All.SelectMany(s => s.Dailies).ToHashSet();
+        return dailyIds.Contains(0x10000u | id);
+    }
+
+    private void Check(AtkUnitBase* addon, string name, uint id)
     {
         try
         {
-            if (addon == null || !config.AcceptOverCapTomestones || !qst.IsRunning) return;
+            if (addon == null) return;
             if ((DateTime.UtcNow - lastAnswer).TotalSeconds < 1.5) return; // just answered; window closing
-            if (!uint.TryParse(qst.CurrentQuestId, out var id)) return;
-            dailyIds ??= allied.All.SelectMany(s => s.Dailies).ToHashSet();
-            if (!dailyIds.Contains(0x10000u | id)) return;
-
-            var text = PromptText(addon);
-            if (text.Length == 0 || !Load()) return;
-            var lines = Lines(text);
-            var isWarning = lines.Count > 0 && warningLines!.Any(w => lines[0].StartsWith(w, StringComparison.OrdinalIgnoreCase));
-            var listed = isWarning ? lines.Skip(1).Where(l => !l.EndsWith('?')).ToList() : new List<string>();
+            if (!Load()) { Note("couldn't load the warning text"); return; }
+            var texts = GameUi.Texts(addon);
+            var lines = texts.SelectMany(Lines).Distinct().ToList();
+            var first = lines.FirstOrDefault(l => warningLines!.Any(w => l.StartsWith(w, StringComparison.OrdinalIgnoreCase)));
+            if (first == null) { Note($"{name} open during quest {id}, not the over-cap warning: [{string.Join(" | ", lines)}]"); return; }
+            // Listed rewards: every line that isn't the warning's own wording or the question.
+            var listed = lines.Where(l => l != first && !l.EndsWith('?') && !warningLines!.Any(w => l.StartsWith(w, StringComparison.OrdinalIgnoreCase))
+                                          && !IsButton(l)).ToList();
             var onlyTomes = listed.Count > 0 && listed.All(l => l.Contains(tomestoneWord!, StringComparison.OrdinalIgnoreCase));
-            var summary = $"yes/no during quest {id}: [{string.Join(" | ", lines)}]; over-cap warning: {isWarning}; tomestones only: {onlyTomes}";
-            if (summary != lastLogged) { Plugin.Log.Information("Daily Tracker: " + summary); lastLogged = summary; }
+            Note($"{name} over-cap warning during quest {id}; listed [{string.Join(" | ", listed)}]; tomestones only: {onlyTomes}");
             if (!onlyTomes) return;
 
             lastAnswer = DateTime.UtcNow;
-            addon->AtkUnitBase.FireCallbackInt(0); // Yes
+            addon->FireCallbackInt(0); // Yes
             Plugin.ChatGui.Print($"[Daily Tracker] At the tomestone cap: accepted the reward anyway for {AlliedSocieties.QuestName(0x10000u | id)}.");
         }
         catch (Exception ex) { Plugin.Log.Warning(ex, "Daily Tracker: over-cap prompt check failed"); }
+    }
+
+    /// <summary>Button captions ("Yes", "No") also show up among a window's texts.</summary>
+    private static bool IsButton(string l) => l.Length <= 12 && !l.Contains(' ');
+
+    /// <summary>Log a line once (not every half second).</summary>
+    private void Note(string msg)
+    {
+        if (msg == lastLogged) return;
+        lastLogged = msg;
+        Plugin.Log.Information("Daily Tracker: " + msg);
     }
 
     /// <summary>Every Addon row with the warning's English wording, as its first line in the client language; and the tomestone name.</summary>
@@ -108,22 +144,4 @@ public sealed unsafe class OverCapConfirm : IDisposable
 
     private static List<string> Lines(string s) =>
         s.Replace("\r", "").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
-
-    /// <summary>The prompt from the text node, or from the window's first value if the node is still empty.</summary>
-    private static string PromptText(AddonSelectYesno* a)
-    {
-        if (a == null) return "";
-        if (a->PromptText != null)
-        {
-            var ptr = *(nint*)&a->PromptText->NodeText;
-            var t = ptr == 0 ? "" : MemoryHelper.ReadSeStringNullTerminated(ptr).TextValue;
-            if (t.Length > 0) return t;
-        }
-        var unit = &a->AtkUnitBase;
-        if (unit->AtkValuesCount == 0 || unit->AtkValues == null) return "";
-        var v = unit->AtkValues;
-        if (!v->Type.ToString().Contains("String")) return "";
-        var sp = *(nint*)((byte*)v + 8);
-        return sp == 0 ? "" : MemoryHelper.ReadSeStringNullTerminated(sp).TextValue;
-    }
 }
