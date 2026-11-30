@@ -1,0 +1,1966 @@
+{
+ "_source": "EchoSim (echoxiv.com/echosim) on Jay's gear, 10-minute single-target patchwork dummy, screenshots 2026-11-30. One Gemdraught. Opener = the first ~20-40 s visible in the Timeline tab; damage per hit as EchoSim shows it (crit/DH averaged).",
+ "_use": "Per-job ceiling for Combat Pilot: a job's simulator run should land within a few % of 'dps' at the same GCD before it goes live. Jobs already built (SMN, WAR, DRG, NIN, PLD) keep their numbers in expect/*.json.",
+ "_caveats": "Solo sim: party buffs given to others (cards, Chain Stratagem, Dance Partner, Brotherhood/Embolden on others) aren't counted. Several openers delay the first GCD 0.6 s to weave an oGCD at 0.00 (DRK, GNB, BRD, healers' Gemdraught): an EchoSim choice, not something to copy without checking it against The Balance.",
+ "jobs": {
+  "DRK": {
+   "name": "Dark Knight",
+   "gcd": 2.5,
+   "totalDamage": 14662280,
+   "gcds": 240,
+   "gcdUptimePct": 100.0,
+   "gcdDelaySeconds": 0.6,
+   "dps": 24437,
+   "actions": 327,
+   "prepull": [
+    {
+     "t": -1.0,
+     "action": "Unmend"
+    },
+    {
+     "t": -0.5,
+     "action": "Gemdraught"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Edge of Shadow",
+     "damage": 34844
+    },
+    {
+     "t": 0.6,
+     "action": "Hard Slash",
+     "gcd": true,
+     "damage": 24996
+    },
+    {
+     "t": 1.2,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 1.8,
+     "action": "Living Shadow"
+    },
+    {
+     "t": 3.1,
+     "action": "Syphon Strike",
+     "gcd": true,
+     "damage": 31660
+    },
+    {
+     "t": 5.6,
+     "action": "Souleater",
+     "gcd": true,
+     "damage": 39994
+    },
+    {
+     "t": 6.2,
+     "action": "Delirium"
+    },
+    {
+     "t": 8.1,
+     "action": "Disesteem",
+     "gcd": true,
+     "damage": 83330
+    },
+    {
+     "t": 8.7,
+     "action": "Salted Earth"
+    },
+    {
+     "t": 9.3,
+     "action": "Edge of Shadow",
+     "damage": 38329
+    },
+    {
+     "t": 10.6,
+     "action": "Scarlet Delirium",
+     "gcd": true,
+     "damage": 51661
+    },
+    {
+     "t": 11.2,
+     "action": "Shadowbringer",
+     "damage": 49995
+    },
+    {
+     "t": 11.8,
+     "action": "Edge of Shadow",
+     "damage": 38329
+    },
+    {
+     "t": 13.1,
+     "action": "Comeuppance",
+     "gcd": true,
+     "damage": 59997
+    },
+    {
+     "t": 13.7,
+     "action": "Carve and Spit",
+     "damage": 44995
+    },
+    {
+     "t": 14.3,
+     "action": "Edge of Shadow",
+     "damage": 38329
+    },
+    {
+     "t": 15.6,
+     "action": "Torcleaver",
+     "gcd": true,
+     "damage": 68328
+    },
+    {
+     "t": 16.2,
+     "action": "Shadowbringer",
+     "damage": 49995
+    },
+    {
+     "t": 18.1,
+     "action": "Bloodspiller",
+     "gcd": true,
+     "damage": 49995
+    }
+   ],
+   "notes": "Pre-pull header lists Gemdraught at -0.5 s but the timeline shows it at 1.20 s."
+  },
+  "GNB": {
+   "name": "Gunbreaker",
+   "gcd": 2.5,
+   "totalDamage": 15139064,
+   "gcds": 240,
+   "gcdUptimePct": 100.0,
+   "gcdDelaySeconds": 0.6,
+   "dps": 25232,
+   "actions": 377,
+   "prepull": [
+    {
+     "t": -0.7,
+     "action": "Lightning Shot"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Bloodfest"
+    },
+    {
+     "t": 0.6,
+     "action": "Keen Edge",
+     "gcd": true,
+     "damage": 22417
+    },
+    {
+     "t": 3.1,
+     "action": "Brutal Shell",
+     "gcd": true,
+     "damage": 28396
+    },
+    {
+     "t": 3.7,
+     "action": "No Mercy"
+    },
+    {
+     "t": 4.3,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 5.6,
+     "action": "Gnashing Fang",
+     "gcd": true,
+     "damage": 39453
+    },
+    {
+     "t": 6.2,
+     "action": "Jugular Rip",
+     "damage": 19726
+    },
+    {
+     "t": 6.8,
+     "action": "Bow Shock",
+     "damage": 13447
+    },
+    {
+     "t": 8.1,
+     "action": "Double Down",
+     "gcd": true,
+     "damage": 89682
+    },
+    {
+     "t": 8.7,
+     "action": "Blasting Zone",
+     "damage": 71745
+    },
+    {
+     "t": 10.6,
+     "action": "Sonic Break",
+     "gcd": true,
+     "damage": 30486
+    },
+    {
+     "t": 13.1,
+     "action": "Savage Claw",
+     "gcd": true,
+     "damage": 44837
+    },
+    {
+     "t": 13.7,
+     "action": "Abdomen Tear",
+     "damage": 23314
+    },
+    {
+     "t": 15.6,
+     "action": "Wicked Talon",
+     "gcd": true,
+     "damage": 50219
+    },
+    {
+     "t": 16.2,
+     "action": "Eye Gouge",
+     "damage": 26901
+    },
+    {
+     "t": 18.1,
+     "action": "Reign of Beasts",
+     "gcd": true,
+     "damage": 71745
+    },
+    {
+     "t": 20.6,
+     "action": "Noble Blood",
+     "gcd": true,
+     "damage": 80711
+    },
+    {
+     "t": 23.1,
+     "action": "Lion Heart",
+     "gcd": true,
+     "damage": 89682
+    },
+    {
+     "t": 25.6,
+     "action": "Solid Barrel",
+     "gcd": true,
+     "damage": 34375
+    }
+   ]
+  },
+  "SGE": {
+   "name": "Sage",
+   "gcd": 2.47,
+   "totalDamage": 11896752,
+   "gcds": 255,
+   "gcdUptimePct": 100.0,
+   "gcdDelaySeconds": 0.6,
+   "dps": 19828,
+   "actions": 266,
+   "prepull": [
+    {
+     "t": -5.0,
+     "action": "Eukrasia"
+    },
+    {
+     "t": -2.1,
+     "action": "Gemdraught"
+    },
+    {
+     "t": -1.5,
+     "action": "Toxikon II"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 0.6,
+     "action": "Eukrasian Dosis III",
+     "gcd": true
+    },
+    {
+     "t": 3.07,
+     "action": "Dosis III",
+     "gcd": true,
+     "damage": 40431
+    },
+    {
+     "t": 5.54,
+     "action": "Dosis III",
+     "gcd": true,
+     "damage": 40431
+    },
+    {
+     "t": 8.01,
+     "action": "Dosis III",
+     "gcd": true,
+     "damage": 40431
+    },
+    {
+     "t": 10.48,
+     "action": "Phlegma III",
+     "gcd": true,
+     "damage": 73422
+    },
+    {
+     "t": 11.08,
+     "action": "Psyche",
+     "damage": 73422
+    },
+    {
+     "t": 12.95,
+     "action": "Phlegma III",
+     "gcd": true,
+     "damage": 73422
+    },
+    {
+     "t": 15.42,
+     "action": "Dosis III",
+     "gcd": true,
+     "damage": 40431
+    },
+    {
+     "t": 17.89,
+     "action": "Dosis III",
+     "gcd": true,
+     "damage": 40431
+    },
+    {
+     "t": 20.36,
+     "action": "Dosis III",
+     "gcd": true,
+     "damage": 40431
+    },
+    {
+     "t": 22.83,
+     "action": "Dosis III",
+     "gcd": true,
+     "damage": 40431
+    },
+    {
+     "t": 25.3,
+     "action": "Eukrasia",
+     "gcd": true
+    },
+    {
+     "t": 26.28,
+     "action": "Eukrasian Dosis III",
+     "gcd": true
+    },
+    {
+     "t": 28.75,
+     "action": "Pneuma",
+     "gcd": true,
+     "damage": 40431
+    },
+    {
+     "t": 31.22,
+     "action": "Dosis III",
+     "gcd": true,
+     "damage": 40431
+    },
+    {
+     "t": 33.69,
+     "action": "Dosis III",
+     "gcd": true,
+     "damage": 40431
+    },
+    {
+     "t": 36.16,
+     "action": "Dosis III",
+     "gcd": true,
+     "damage": 40431
+    },
+    {
+     "t": 38.63,
+     "action": "Dosis III",
+     "gcd": true,
+     "damage": 40431
+    }
+   ],
+   "notes": "Over 243 GCDs because Eukrasia is a 1 s GCD. Pneuma shows 40,431 (same as Dosis III) in the screenshot [verify]."
+  },
+  "SCH": {
+   "name": "Scholar",
+   "gcd": 2.47,
+   "totalDamage": 10194308,
+   "gcds": 240,
+   "gcdUptimePct": 98.8,
+   "gcdDelaySeconds": 8.6,
+   "dps": 16991,
+   "actions": 307,
+   "prepull": [
+    {
+     "t": -1.5,
+     "action": "Broil IV"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 0.6,
+     "action": "Biolysis",
+     "gcd": true
+    },
+    {
+     "t": 1.2,
+     "action": "Aetherflow"
+    },
+    {
+     "t": 3.07,
+     "action": "Broil IV",
+     "gcd": true,
+     "damage": 34048
+    },
+    {
+     "t": 4.65,
+     "action": "Chain Stratagem"
+    },
+    {
+     "t": 5.54,
+     "action": "Broil IV",
+     "gcd": true,
+     "damage": 35772
+    },
+    {
+     "t": 7.12,
+     "action": "Energy Drain",
+     "damage": 11176
+    },
+    {
+     "t": 8.01,
+     "action": "Broil IV",
+     "gcd": true,
+     "damage": 35772
+    },
+    {
+     "t": 9.59,
+     "action": "Energy Drain",
+     "damage": 11176
+    },
+    {
+     "t": 10.48,
+     "action": "Broil IV",
+     "gcd": true,
+     "damage": 35772
+    },
+    {
+     "t": 12.06,
+     "action": "Energy Drain",
+     "damage": 11176
+    },
+    {
+     "t": 12.95,
+     "action": "Broil IV",
+     "gcd": true,
+     "damage": 35772
+    },
+    {
+     "t": 14.53,
+     "action": "Dissipation"
+    },
+    {
+     "t": 15.42,
+     "action": "Broil IV",
+     "gcd": true,
+     "damage": 35772
+    },
+    {
+     "t": 17.0,
+     "action": "Baneful Impaction"
+    },
+    {
+     "t": 17.89,
+     "action": "Broil IV",
+     "gcd": true,
+     "damage": 35772
+    },
+    {
+     "t": 19.47,
+     "action": "Energy Drain",
+     "damage": 11176
+    },
+    {
+     "t": 20.36,
+     "action": "Broil IV",
+     "gcd": true,
+     "damage": 35772
+    },
+    {
+     "t": 21.94,
+     "action": "Energy Drain",
+     "damage": 11176
+    }
+   ],
+   "notes": "Only job with real GCD loss (8.6 s, 98.8%). Chain Stratagem's value to the party isn't counted in a solo sim."
+  },
+  "AST": {
+   "name": "Astrologian",
+   "gcd": 2.47,
+   "totalDamage": 9019246,
+   "gcds": 242,
+   "gcdUptimePct": 99.6,
+   "gcdDelaySeconds": 2.5,
+   "dps": 15032,
+   "actions": 289,
+   "prepull": [
+    {
+     "t": -4.0,
+     "action": "Earthly Star"
+    },
+    {
+     "t": -2.1,
+     "action": "Fall Malefic"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 0.6,
+     "action": "Combust III",
+     "gcd": true
+    },
+    {
+     "t": 1.2,
+     "action": "Lightspeed"
+    },
+    {
+     "t": 3.07,
+     "action": "Fall Malefic",
+     "gcd": true,
+     "damage": 28726
+    },
+    {
+     "t": 5.54,
+     "action": "Fall Malefic",
+     "gcd": true,
+     "damage": 28726
+    },
+    {
+     "t": 7.12,
+     "action": "Divination"
+    },
+    {
+     "t": 8.01,
+     "action": "Fall Malefic",
+     "gcd": true,
+     "damage": 30449
+    },
+    {
+     "t": 9.59,
+     "action": "Lord of Crowns",
+     "damage": 45115
+    },
+    {
+     "t": 10.19,
+     "action": "Umbral Draw"
+    },
+    {
+     "t": 10.79,
+     "action": "Fall Malefic",
+     "gcd": true,
+     "damage": 30449
+    },
+    {
+     "t": 12.37,
+     "action": "Oracle",
+     "damage": 97000
+    },
+    {
+     "t": 13.26,
+     "action": "Fall Malefic",
+     "gcd": true,
+     "damage": 30449
+    },
+    {
+     "t": 14.84,
+     "action": "Stellar Detonation",
+     "damage": 34962
+    },
+    {
+     "t": 15.73,
+     "action": "Fall Malefic",
+     "gcd": true,
+     "damage": 30449
+    },
+    {
+     "t": 18.2,
+     "action": "Fall Malefic",
+     "gcd": true,
+     "damage": 30449
+    },
+    {
+     "t": 20.67,
+     "action": "Fall Malefic",
+     "gcd": true,
+     "damage": 30449
+    },
+    {
+     "t": 23.14,
+     "action": "Fall Malefic",
+     "gcd": true,
+     "damage": 30449
+    },
+    {
+     "t": 25.61,
+     "action": "Combust III",
+     "gcd": true
+    },
+    {
+     "t": 28.08,
+     "action": "Fall Malefic",
+     "gcd": true,
+     "damage": 28726
+    }
+   ],
+   "notes": "No damage cards played on others: card and Divination value to the party isn't counted solo."
+  },
+  "WHM": {
+   "name": "White Mage",
+   "gcd": 2.47,
+   "totalDamage": 11828611,
+   "gcds": 251,
+   "gcdUptimePct": 100.0,
+   "gcdDelaySeconds": 0.6,
+   "dps": 19714,
+   "actions": 272,
+   "prepull": [
+    {
+     "t": -1.5,
+     "action": "Glare III"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 0.6,
+     "action": "Dia",
+     "gcd": true,
+     "damage": 9040
+    },
+    {
+     "t": 3.07,
+     "action": "Glare III",
+     "gcd": true,
+     "damage": 37241
+    },
+    {
+     "t": 5.54,
+     "action": "Glare III",
+     "gcd": true,
+     "damage": 37241
+    },
+    {
+     "t": 7.12,
+     "action": "Presence of Mind"
+    },
+    {
+     "t": 8.01,
+     "action": "Afflatus Misery",
+     "gcd": true,
+     "damage": 148976
+    },
+    {
+     "t": 8.61,
+     "action": "Assize",
+     "damage": 42562
+    },
+    {
+     "t": 9.98,
+     "action": "Glare IV",
+     "gcd": true,
+     "damage": 68100
+    },
+    {
+     "t": 11.95,
+     "action": "Glare IV",
+     "gcd": true,
+     "damage": 68100
+    },
+    {
+     "t": 13.92,
+     "action": "Glare IV",
+     "gcd": true,
+     "damage": 68100
+    },
+    {
+     "t": 15.89,
+     "action": "Afflatus Rapture",
+     "gcd": true
+    },
+    {
+     "t": 17.86,
+     "action": "Glare III",
+     "gcd": true,
+     "damage": 37241
+    },
+    {
+     "t": 19.83,
+     "action": "Glare III",
+     "gcd": true,
+     "damage": 37241
+    },
+    {
+     "t": 21.8,
+     "action": "Afflatus Rapture",
+     "gcd": true
+    },
+    {
+     "t": 23.77,
+     "action": "Glare III",
+     "gcd": true,
+     "damage": 37241
+    },
+    {
+     "t": 26.24,
+     "action": "Glare III",
+     "gcd": true,
+     "damage": 37241
+    },
+    {
+     "t": 28.71,
+     "action": "Dia",
+     "gcd": true,
+     "damage": 9040
+    },
+    {
+     "t": 31.18,
+     "action": "Glare III",
+     "gcd": true,
+     "damage": 37241
+    },
+    {
+     "t": 33.65,
+     "action": "Glare III",
+     "gcd": true,
+     "damage": 37241
+    }
+   ],
+   "notes": "Misery at 8 s means the sim starts with a full Blood Lily [Assumption: pre-pull lily heals]."
+  },
+  "RPR": {
+   "name": "Reaper",
+   "gcd": 2.47,
+   "totalDamage": 20787709,
+   "gcds": 267,
+   "gcdUptimePct": 100.0,
+   "gcdDelaySeconds": 0.0,
+   "dps": 34646,
+   "actions": 376,
+   "prepull": [
+    {
+     "t": null,
+     "action": "Soulsow (any time)"
+    },
+    {
+     "t": -1.7,
+     "action": "Harpe"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Shadow of Death",
+     "gcd": true,
+     "damage": 25580
+    },
+    {
+     "t": 0.6,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 2.47,
+     "action": "Soul Slice",
+     "gcd": true,
+     "damage": 48771
+    },
+    {
+     "t": 3.67,
+     "action": "Arcane Circle"
+    },
+    {
+     "t": 4.27,
+     "action": "Gluttony",
+     "damage": 54100
+    },
+    {
+     "t": 4.94,
+     "action": "Executioner's Gibbet",
+     "gcd": true,
+     "damage": 79219
+    },
+    {
+     "t": 7.41,
+     "action": "Executioner's Gallows",
+     "gcd": true,
+     "damage": 79219
+    },
+    {
+     "t": 9.88,
+     "action": "Soul Slice",
+     "gcd": true,
+     "damage": 50234
+    },
+    {
+     "t": 12.35,
+     "action": "Plentiful Harvest",
+     "gcd": true,
+     "damage": 96611
+    },
+    {
+     "t": 12.95,
+     "action": "Enshroud"
+    },
+    {
+     "t": 13.55,
+     "action": "Sacrificium",
+     "damage": 67627
+    },
+    {
+     "t": 14.82,
+     "action": "Void Reaping",
+     "gcd": true,
+     "damage": 56032
+    },
+    {
+     "t": 16.3,
+     "action": "Cross Reaping",
+     "gcd": true,
+     "damage": 61829
+    },
+    {
+     "t": 16.9,
+     "action": "Lemure's Slice",
+     "damage": 27050
+    },
+    {
+     "t": 17.78,
+     "action": "Void Reaping",
+     "gcd": true,
+     "damage": 61829
+    },
+    {
+     "t": 19.26,
+     "action": "Cross Reaping",
+     "gcd": true,
+     "damage": 61829
+    },
+    {
+     "t": 19.86,
+     "action": "Lemure's Slice",
+     "damage": 27050
+    },
+    {
+     "t": 20.74,
+     "action": "Communio",
+     "gcd": true,
+     "damage": 106272
+    },
+    {
+     "t": 21.34,
+     "action": "Unveiled Gibbet",
+     "damage": 42508
+    }
+   ]
+  },
+  "MNK": {
+   "name": "Monk",
+   "gcd": 1.96,
+   "totalDamage": 19720953,
+   "gcds": 306,
+   "gcdUptimePct": 100.0,
+   "gcdDelaySeconds": 1.8,
+   "dps": 32868,
+   "actions": 399,
+   "prepull": [
+    {
+     "t": -1.0,
+     "action": "Meditation"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Dragon Kick",
+     "gcd": true,
+     "damage": 27002
+    },
+    {
+     "t": 0.6,
+     "action": "Perfect Balance"
+    },
+    {
+     "t": 1.2,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 1.96,
+     "action": "Leaping Opo",
+     "gcd": true,
+     "damage": 54172
+    },
+    {
+     "t": 2.56,
+     "action": "The Forbidden Chakra",
+     "damage": 33755
+    },
+    {
+     "t": 3.92,
+     "action": "Dragon Kick",
+     "gcd": true,
+     "damage": 27002
+    },
+    {
+     "t": 4.52,
+     "action": "Brotherhood"
+    },
+    {
+     "t": 5.12,
+     "action": "Riddle of Fire"
+    },
+    {
+     "t": 5.88,
+     "action": "Leaping Opo",
+     "gcd": true,
+     "damage": 65413
+    },
+    {
+     "t": 6.48,
+     "action": "Riddle of Wind"
+    },
+    {
+     "t": 7.84,
+     "action": "Elixir Burst",
+     "gcd": true,
+     "damage": 91707
+    },
+    {
+     "t": 9.8,
+     "action": "Dragon Kick",
+     "gcd": true,
+     "damage": 32605
+    },
+    {
+     "t": 11.76,
+     "action": "Wind's Reply",
+     "gcd": true,
+     "damage": 105972
+    },
+    {
+     "t": 13.72,
+     "action": "Fire's Reply",
+     "gcd": true,
+     "damage": 142657
+    },
+    {
+     "t": 15.68,
+     "action": "Leaping Opo",
+     "gcd": true,
+     "damage": 65413
+    },
+    {
+     "t": 16.28,
+     "action": "Perfect Balance"
+    },
+    {
+     "t": 17.64,
+     "action": "Dragon Kick",
+     "gcd": true,
+     "damage": 32605
+    },
+    {
+     "t": 18.24,
+     "action": "The Forbidden Chakra",
+     "damage": 40759
+    },
+    {
+     "t": 19.6,
+     "action": "Leaping Opo",
+     "gcd": true,
+     "damage": 65413
+    }
+   ]
+  },
+  "SAM": {
+   "name": "Samurai",
+   "gcd": 2.13,
+   "totalDamage": 21101485,
+   "gcds": 282,
+   "gcdUptimePct": 100.0,
+   "gcdDelaySeconds": 0.0,
+   "dps": 35169,
+   "actions": 388,
+   "prepull": [
+    {
+     "t": -14,
+     "action": "Meikyo Shisui"
+    },
+    {
+     "t": -5,
+     "action": "True North"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Gekko",
+     "gcd": true,
+     "damage": 35669
+    },
+    {
+     "t": 0.6,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 2.13,
+     "action": "Kasha",
+     "gcd": true,
+     "damage": 40306
+    },
+    {
+     "t": 2.73,
+     "action": "Ikishoten"
+    },
+    {
+     "t": 4.26,
+     "action": "Yukikaze",
+     "gcd": true,
+     "damage": 32627
+    },
+    {
+     "t": 6.39,
+     "action": "Tendo Setsugekka",
+     "gcd": true,
+     "damage": 147339
+    },
+    {
+     "t": 6.99,
+     "action": "Hissatsu: Senei",
+     "damage": 76776
+    },
+    {
+     "t": 8.52,
+     "action": "Tendo Kaeshi Setsugekka",
+     "gcd": true,
+     "damage": 147339
+    },
+    {
+     "t": 9.12,
+     "action": "Meikyo Shisui"
+    },
+    {
+     "t": 10.65,
+     "action": "Gekko",
+     "gcd": true,
+     "damage": 40306
+    },
+    {
+     "t": 11.25,
+     "action": "Zanshin",
+     "damage": 90211
+    },
+    {
+     "t": 12.78,
+     "action": "Higanbana",
+     "gcd": true,
+     "damage": 19191
+    },
+    {
+     "t": 14.91,
+     "action": "Ogi Namikiri",
+     "gcd": true,
+     "damage": 133944
+    },
+    {
+     "t": 15.51,
+     "action": "Shoha",
+     "damage": 61421
+    },
+    {
+     "t": 17.04,
+     "action": "Kaeshi: Namikiri",
+     "gcd": true,
+     "damage": 133944
+    },
+    {
+     "t": 19.17,
+     "action": "Kasha",
+     "gcd": true,
+     "damage": 40306
+    },
+    {
+     "t": 19.77,
+     "action": "Hissatsu: Shinten",
+     "damage": 23992
+    },
+    {
+     "t": 21.3,
+     "action": "Gekko",
+     "gcd": true,
+     "damage": 40306
+    },
+    {
+     "t": 21.9,
+     "action": "Hissatsu: Gyoten",
+     "damage": 9595
+    }
+   ],
+   "notes": "Uses Hissatsu: Gyoten (a dash) as filler: needs Combat Pilot's dash safety check."
+  },
+  "BRD": {
+   "name": "Bard",
+   "gcd": 2.5,
+   "totalDamage": 15061603,
+   "gcds": 251,
+   "gcdUptimePct": 99.8,
+   "gcdDelaySeconds": 3.1,
+   "dps": 25103,
+   "actions": 434,
+   "prepull": [],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Heartbreak Shot",
+     "damage": 18909
+    },
+    {
+     "t": 0.6,
+     "action": "Stormbite",
+     "gcd": true,
+     "damage": 10506
+    },
+    {
+     "t": 1.2,
+     "action": "The Wanderer's Minuet"
+    },
+    {
+     "t": 3.1,
+     "action": "Caustic Bite",
+     "gcd": true,
+     "damage": 15756
+    },
+    {
+     "t": 3.7,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 4.3,
+     "action": "Battle Voice"
+    },
+    {
+     "t": 5.6,
+     "action": "Burst Shot",
+     "gcd": true,
+     "damage": 24168
+    },
+    {
+     "t": 6.2,
+     "action": "Radiant Finale"
+    },
+    {
+     "t": 6.8,
+     "action": "Raging Strikes"
+    },
+    {
+     "t": 8.1,
+     "action": "Burst Shot",
+     "gcd": true,
+     "damage": 28349
+    },
+    {
+     "t": 8.7,
+     "action": "Barrage"
+    },
+    {
+     "t": 9.3,
+     "action": "Sidewinder",
+     "damage": 51548
+    },
+    {
+     "t": 10.6,
+     "action": "Refulgent Arrow",
+     "gcd": true,
+     "damage": 108253
+    },
+    {
+     "t": 11.2,
+     "action": "Empyreal Arrow",
+     "damage": 33506
+    },
+    {
+     "t": 11.8,
+     "action": "Heartbreak Shot",
+     "damage": 23193
+    },
+    {
+     "t": 13.1,
+     "action": "Radiant Encore",
+     "gcd": true,
+     "damage": 90214
+    },
+    {
+     "t": 13.7,
+     "action": "Pitch Perfect",
+     "damage": 46392
+    },
+    {
+     "t": 14.3,
+     "action": "Heartbreak Shot",
+     "damage": 23193
+    },
+    {
+     "t": 15.6,
+     "action": "Resonant Arrow",
+     "gcd": true,
+     "damage": 82479
+    },
+    {
+     "t": 16.2,
+     "action": "Heartbreak Shot",
+     "damage": 23193
+    }
+   ],
+   "notes": "No pre-pull. Opens with an oGCD at 0.00 and delays the first GCD 0.6 s."
+  },
+  "MCH": {
+   "name": "Machinist",
+   "gcd": 2.5,
+   "totalDamage": 19703768,
+   "gcds": 274,
+   "gcdUptimePct": 100.0,
+   "gcdDelaySeconds": 0.0,
+   "dps": 32840,
+   "actions": 453,
+   "prepull": [
+    {
+     "t": -1.5,
+     "action": "Reassemble"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Air Anchor",
+     "gcd": true,
+     "damage": 120443
+    },
+    {
+     "t": 0.6,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 1.2,
+     "action": "Double Check",
+     "damage": 18893
+    },
+    {
+     "t": 1.8,
+     "action": "Checkmate",
+     "damage": 18893
+    },
+    {
+     "t": 2.5,
+     "action": "Drill",
+     "gcd": true,
+     "damage": 69290
+    },
+    {
+     "t": 3.1,
+     "action": "Barrel Stabilizer"
+    },
+    {
+     "t": 3.7,
+     "action": "Double Check",
+     "damage": 18893
+    },
+    {
+     "t": 4.3,
+     "action": "Checkmate",
+     "damage": 18893
+    },
+    {
+     "t": 5.0,
+     "action": "Chain Saw",
+     "gcd": true,
+     "damage": 69290
+    },
+    {
+     "t": 7.5,
+     "action": "Excavator",
+     "gcd": true,
+     "damage": 69290
+    },
+    {
+     "t": 8.1,
+     "action": "Automaton Queen"
+    },
+    {
+     "t": 8.7,
+     "action": "Wildfire"
+    },
+    {
+     "t": 10.0,
+     "action": "Full Metal Field",
+     "gcd": true,
+     "damage": 164245
+    },
+    {
+     "t": 10.6,
+     "action": "Hypercharge"
+    },
+    {
+     "t": 11.2,
+     "action": "Double Check",
+     "damage": 18893
+    },
+    {
+     "t": 11.8,
+     "action": "Checkmate",
+     "damage": 18893
+    },
+    {
+     "t": 12.5,
+     "action": "Blazing Shot",
+     "gcd": true,
+     "damage": 27294
+    },
+    {
+     "t": 14.0,
+     "action": "Blazing Shot",
+     "gcd": true,
+     "damage": 27294
+    },
+    {
+     "t": 14.6,
+     "action": "Double Check",
+     "damage": 18893
+    }
+   ],
+   "notes": "Over 240 GCDs from 1.5 s Blazing Shots."
+  },
+  "DNC": {
+   "name": "Dancer",
+   "gcd": 2.5,
+   "totalDamage": 15544464,
+   "gcds": 276,
+   "gcdUptimePct": 99.8,
+   "gcdDelaySeconds": 2.5,
+   "dps": 25907,
+   "actions": 349,
+   "prepull": [
+    {
+     "t": -15,
+     "action": "Standard Step"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Double Standard Finish",
+     "gcd": true,
+     "damage": 89238
+    },
+    {
+     "t": 0.6,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 1.5,
+     "action": "Technical Step",
+     "gcd": true
+    },
+    {
+     "t": 3.0,
+     "action": "Dance Step",
+     "gcd": true
+    },
+    {
+     "t": 4.0,
+     "action": "Dance Step",
+     "gcd": true
+    },
+    {
+     "t": 5.0,
+     "action": "Dance Step",
+     "gcd": true
+    },
+    {
+     "t": 6.0,
+     "action": "Dance Step",
+     "gcd": true
+    },
+    {
+     "t": 7.0,
+     "action": "Quadruple Technical Finish",
+     "gcd": true,
+     "damage": 143309
+    },
+    {
+     "t": 7.6,
+     "action": "Devilment"
+    },
+    {
+     "t": 8.2,
+     "action": "Flourish"
+    },
+    {
+     "t": 8.8,
+     "action": "Tillana",
+     "gcd": true,
+     "damage": 79789
+    },
+    {
+     "t": 9.4,
+     "action": "Fan Dance IV",
+     "damage": 61169
+    },
+    {
+     "t": 10.0,
+     "action": "Fan Dance III",
+     "damage": 29250
+    },
+    {
+     "t": 11.3,
+     "action": "Dance of the Dawn",
+     "gcd": true,
+     "damage": 132982
+    },
+    {
+     "t": 13.8,
+     "action": "Last Dance",
+     "gcd": true,
+     "damage": 71806
+    },
+    {
+     "t": 16.3,
+     "action": "Finishing Move",
+     "gcd": true,
+     "damage": 113034
+    },
+    {
+     "t": 18.8,
+     "action": "Last Dance",
+     "gcd": true,
+     "damage": 71806
+    },
+    {
+     "t": 21.3,
+     "action": "Starfall Dance",
+     "gcd": true,
+     "damage": 140777
+    },
+    {
+     "t": 23.8,
+     "action": "Fountainfall",
+     "gcd": true,
+     "damage": 45209
+    }
+   ],
+   "notes": "No Closed Position: dance partner value isn't counted solo."
+  },
+  "BLM": {
+   "name": "Black Mage",
+   "gcd": 2.33,
+   "totalDamage": 20890106,
+   "gcds": 270,
+   "gcdUptimePct": 99.7,
+   "gcdDelaySeconds": 2.8,
+   "dps": 34817,
+   "actions": 329,
+   "prepull": [
+    {
+     "t": -4.0,
+     "action": "Fire III"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "High Thunder",
+     "gcd": true,
+     "damage": 20225
+    },
+    {
+     "t": 0.6,
+     "action": "Triplecast"
+    },
+    {
+     "t": 1.2,
+     "action": "Amplifier"
+    },
+    {
+     "t": 2.33,
+     "action": "Fire IV",
+     "gcd": true,
+     "damage": 72815
+    },
+    {
+     "t": 2.93,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 3.53,
+     "action": "Ley Lines"
+    },
+    {
+     "t": 4.66,
+     "action": "Fire IV",
+     "gcd": true,
+     "damage": 72815
+    },
+    {
+     "t": 6.64,
+     "action": "Fire IV",
+     "gcd": true,
+     "damage": 72815
+    },
+    {
+     "t": 8.62,
+     "action": "Fire IV",
+     "gcd": true,
+     "damage": 72815
+    },
+    {
+     "t": 10.6,
+     "action": "Fire IV",
+     "gcd": true,
+     "damage": 72815
+    },
+    {
+     "t": 12.58,
+     "action": "Xenoglossy",
+     "gcd": true,
+     "damage": 120015
+    },
+    {
+     "t": 13.18,
+     "action": "Manafont"
+    },
+    {
+     "t": 14.56,
+     "action": "Fire IV",
+     "gcd": true,
+     "damage": 72815
+    },
+    {
+     "t": 16.54,
+     "action": "Flare Star",
+     "gcd": true,
+     "damage": 121365
+    },
+    {
+     "t": 18.52,
+     "action": "Fire IV",
+     "gcd": true,
+     "damage": 72815
+    },
+    {
+     "t": 20.5,
+     "action": "Fire IV",
+     "gcd": true,
+     "damage": 72815
+    },
+    {
+     "t": 22.48,
+     "action": "Fire IV",
+     "gcd": true,
+     "damage": 72815
+    },
+    {
+     "t": 24.46,
+     "action": "Fire IV",
+     "gcd": true,
+     "damage": 72815
+    },
+    {
+     "t": 26.44,
+     "action": "Fire IV",
+     "gcd": true,
+     "damage": 72815
+    }
+   ]
+  },
+  "RDM": {
+   "name": "Red Mage",
+   "gcd": 2.34,
+   "totalDamage": 18514827,
+   "gcds": 273,
+   "gcdUptimePct": 99.3,
+   "gcdDelaySeconds": 4.6,
+   "dps": 30858,
+   "actions": 394,
+   "prepull": [
+    {
+     "t": -5.0,
+     "action": "Veraero III"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Verthunder III",
+     "gcd": true,
+     "damage": 46935
+    },
+    {
+     "t": 0.6,
+     "action": "Swiftcast"
+    },
+    {
+     "t": 1.2,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 2.34,
+     "action": "Verthunder III",
+     "gcd": true,
+     "damage": 46935
+    },
+    {
+     "t": 2.94,
+     "action": "Fleche",
+     "damage": 51206
+    },
+    {
+     "t": 3.54,
+     "action": "Acceleration"
+    },
+    {
+     "t": 4.68,
+     "action": "Verthunder III",
+     "gcd": true,
+     "damage": 46935
+    },
+    {
+     "t": 5.28,
+     "action": "Embolden"
+    },
+    {
+     "t": 5.88,
+     "action": "Manafication"
+    },
+    {
+     "t": 7.02,
+     "action": "Enchanted Riposte",
+     "gcd": true,
+     "damage": 38083
+    },
+    {
+     "t": 7.62,
+     "action": "Contre Sixte",
+     "damage": 47041
+    },
+    {
+     "t": 8.42,
+     "action": "Enchanted Zwerchhau",
+     "gcd": true,
+     "damage": 42563
+    },
+    {
+     "t": 9.02,
+     "action": "Engagement",
+     "damage": 20161
+    },
+    {
+     "t": 9.82,
+     "action": "Enchanted Redoublement",
+     "gcd": true,
+     "damage": 62725
+    },
+    {
+     "t": 10.42,
+     "action": "Corps-a-corps",
+     "damage": 14558
+    },
+    {
+     "t": 11.88,
+     "action": "Verholy",
+     "gcd": true,
+     "damage": 72805
+    },
+    {
+     "t": 12.48,
+     "action": "Vice of Thorns",
+     "damage": 106412
+    },
+    {
+     "t": 14.22,
+     "action": "Scorch",
+     "gcd": true,
+     "damage": 84009
+    },
+    {
+     "t": 14.82,
+     "action": "Engagement",
+     "damage": 20161
+    }
+   ],
+   "notes": "Corps-a-corps (a dash) in the opener: needs the dash safety check."
+  },
+  "VPR": {
+   "name": "Viper",
+   "gcd": 2.07,
+   "totalDamage": 22138957,
+   "gcds": 292,
+   "gcdUptimePct": 100.0,
+   "gcdDelaySeconds": 0.3,
+   "dps": 36898,
+   "actions": 510,
+   "prepull": [
+    {
+     "t": -0.5,
+     "action": "Slither"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Reaving Fangs",
+     "gcd": true,
+     "damage": 25492
+    },
+    {
+     "t": 0.6,
+     "action": "Serpent's Ire"
+    },
+    {
+     "t": 2.07,
+     "action": "Swiftskin's Sting",
+     "gcd": true,
+     "damage": 25492
+    },
+    {
+     "t": 4.14,
+     "action": "Vicewinder",
+     "gcd": true,
+     "damage": 45885
+    },
+    {
+     "t": 4.74,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 6.21,
+     "action": "Hunter's Coil",
+     "gcd": true,
+     "damage": 57782
+    },
+    {
+     "t": 6.81,
+     "action": "Twinfang Bite",
+     "damage": 15887
+    },
+    {
+     "t": 7.41,
+     "action": "Twinblood Bite",
+     "damage": 15887
+    },
+    {
+     "t": 8.28,
+     "action": "Swiftskin's Coil",
+     "gcd": true,
+     "damage": 63560
+    },
+    {
+     "t": 8.88,
+     "action": "Twinblood Bite",
+     "damage": 15887
+    },
+    {
+     "t": 9.48,
+     "action": "Twinfang Bite",
+     "damage": 15887
+    },
+    {
+     "t": 10.35,
+     "action": "Reawaken",
+     "gcd": true,
+     "damage": 70104
+    },
+    {
+     "t": 12.18,
+     "action": "First Generation",
+     "gcd": true,
+     "damage": 63560
+    },
+    {
+     "t": 12.78,
+     "action": "First Legacy",
+     "damage": 29907
+    },
+    {
+     "t": 13.87,
+     "action": "Second Generation",
+     "gcd": true,
+     "damage": 63560
+    },
+    {
+     "t": 14.47,
+     "action": "Second Legacy",
+     "damage": 29907
+    },
+    {
+     "t": 15.56,
+     "action": "Third Generation",
+     "gcd": true,
+     "damage": 63560
+    },
+    {
+     "t": 16.16,
+     "action": "Third Legacy",
+     "damage": 29907
+    },
+    {
+     "t": 17.25,
+     "action": "Fourth Generation",
+     "gcd": true,
+     "damage": 63560
+    }
+   ],
+   "notes": "Pre-pull Slither is a dash."
+  },
+  "PCT": {
+   "name": "Pictomancer",
+   "gcd": 2.34,
+   "totalDamage": 18672278,
+   "gcds": 224,
+   "gcdUptimePct": 99.6,
+   "gcdDelaySeconds": 4.5,
+   "dps": 31120,
+   "actions": 284,
+   "prepull": [
+    {
+     "t": -20,
+     "action": "Creature Motif"
+    },
+    {
+     "t": -16,
+     "action": "Weapon Motif"
+    },
+    {
+     "t": -12,
+     "action": "Landscape Motif"
+    },
+    {
+     "t": -4.5,
+     "action": "Rainbow Drip"
+    }
+   ],
+   "opener": [
+    {
+     "t": 0.0,
+     "action": "Gemdraught"
+    },
+    {
+     "t": 0.6,
+     "action": "Living Muse",
+     "damage": 85345
+    },
+    {
+     "t": 1.2,
+     "action": "Striking Muse"
+    },
+    {
+     "t": 1.8,
+     "action": "Creature Motif",
+     "gcd": true
+    },
+    {
+     "t": 4.9,
+     "action": "Starry Muse"
+    },
+    {
+     "t": 5.8,
+     "action": "Hammer Stamp",
+     "gcd": true,
+     "damage": 109289
+    },
+    {
+     "t": 6.4,
+     "action": "Subtractive Palette"
+    },
+    {
+     "t": 7.55,
+     "action": "Blizzard in Cyan",
+     "gcd": true,
+     "damage": 96329
+    },
+    {
+     "t": 9.86,
+     "action": "Stone in Yellow",
+     "gcd": true,
+     "damage": 100814
+    },
+    {
+     "t": 12.17,
+     "action": "Thunder in Magenta",
+     "gcd": true,
+     "damage": 105292
+    },
+    {
+     "t": 14.48,
+     "action": "Comet in Black",
+     "gcd": true,
+     "damage": 105292
+    },
+    {
+     "t": 15.08,
+     "action": "Living Muse",
+     "damage": 89612
+    },
+    {
+     "t": 15.68,
+     "action": "Mog of the Ages",
+     "damage": 112014
+    },
+    {
+     "t": 16.79,
+     "action": "Star Prism",
+     "gcd": true,
+     "damage": 123218
+    },
+    {
+     "t": 18.54,
+     "action": "Hammer Brush",
+     "gcd": true,
+     "damage": 113197
+    },
+    {
+     "t": 20.29,
+     "action": "Polishing Hammer",
+     "gcd": true,
+     "damage": 117102
+    },
+    {
+     "t": 22.04,
+     "action": "Rainbow Drip",
+     "gcd": true,
+     "damage": 112014
+    },
+    {
+     "t": 23.79,
+     "action": "Fire in Red",
+     "gcd": true,
+     "damage": 54885
+    },
+    {
+     "t": 25.54,
+     "action": "Aero in Green",
+     "gcd": true,
+     "damage": 56539
+    }
+   ],
+   "notes": "Creature Motif at 1.80 s shows a +1.8 s delay."
+  }
+ }
+}
