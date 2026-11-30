@@ -1,0 +1,754 @@
+{
+ "job": "PCT",
+ "classJobs": [
+  "PCT"
+ ],
+ "patch": "7.55",
+ "source": "Potencies from the game's tooltips, checked against EchoSim's per-hit damage on Jay's gear (106.7 damage per potency; Starry Muse 1.05; the hammers' critical direct hits); casts and recasts from the Action sheet; RSR's PCT rotation and the gauge (palette, paint, canvases, portraits); opener from EchoSim (31,120 DPS at 2.34 s).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Fire II in Red etc., Holy in White as filler only, no Tempera/Smudge). Motifs are 4 s GCDs (3 s cast); painted before the pull in the countdown. [Simplification] The creature muses are planned as 800 each and every second one gives a portrait (Mog of the Ages / Retribution of the Madeen planned as 1,050 on average); Hyperphantasia/Inspiration (faster casts in Starry Muse) aren't modelled; Rainbow Drip only with Rainbow Bright (instant) and EchoSim's hard-cast pre-pull Rainbow Drip is left out.",
+ "potencyPerSecond": 290,
+ "mainStat": "Intelligence",
+ "castsWhileMoving": false,
+ "mpValue": 0.03,
+ "gauge": {
+  "name": "Palette",
+  "max": 100,
+  "valuePerUnit": 8
+ },
+ "statuses": {
+  "Starry Muse": {
+   "damageMult": 1.05
+  },
+  "Aetherhues": {},
+  "Aetherhues II": {},
+  "Subtractive Palette": {
+   "maxStacks": 3,
+   "terminalValue": 300
+  },
+  "Monochrome Tones": {
+   "terminalValue": 300
+  },
+  "White Paint": {
+   "maxStacks": 5,
+   "terminalValue": 250
+  },
+  "Hammer Time": {
+   "maxStacks": 3,
+   "terminalValue": 500
+  },
+  "Hammer Brush Next": {
+   "terminalValue": 500
+  },
+  "Polishing Hammer Next": {
+   "terminalValue": 500
+  },
+  "Creature Canvas": {
+   "terminalValue": 300
+  },
+  "Weapon Canvas": {
+   "terminalValue": 300
+  },
+  "Landscape Canvas": {
+   "terminalValue": 300
+  },
+  "Portrait": {
+   "maxStacks": 2,
+   "terminalValue": 300
+  },
+  "Starstruck": {
+   "terminalValue": 900
+  },
+  "Subtractive Spectrum": {
+   "terminalValue": 500
+  },
+  "Rainbow Bright": {
+   "terminalValue": 800
+  },
+  "Swiftcast": {
+   "terminalValue": 100
+  },
+  "Lucid Dreaming": {
+   "mpPerTick": 550
+  }
+ },
+ "actions": [
+  {
+   "name": "Fire in Red",
+   "potency": 490,
+   "castTime": 1.5,
+   "ranged": true,
+   "requires": [
+    {
+     "not": {
+      "status": "Subtractive Palette"
+     }
+    },
+    {
+     "not": {
+      "status": "Aetherhues"
+     }
+    },
+    {
+     "not": {
+      "status": "Aetherhues II"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 490
+    }
+   ],
+   "grants": [
+    {
+     "status": "Aetherhues",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Aero in Green",
+   "press": "Fire in Red",
+   "potency": 530,
+   "castTime": 1.5,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Aetherhues"
+    },
+    {
+     "not": {
+      "status": "Subtractive Palette"
+     }
+    }
+   ],
+   "consumes": [
+    "Aetherhues"
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 530
+    }
+   ],
+   "grants": [
+    {
+     "status": "Aetherhues II",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Water in Blue",
+   "press": "Fire in Red",
+   "potency": 570,
+   "castTime": 1.5,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Aetherhues II"
+    },
+    {
+     "not": {
+      "status": "Subtractive Palette"
+     }
+    }
+   ],
+   "consumes": [
+    "Aetherhues II"
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 570
+    }
+   ],
+   "grants": [
+    {
+     "gauge": 25
+    },
+    {
+     "status": "White Paint",
+     "stacks": 1,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Blizzard in Cyan",
+   "potency": 860,
+   "castTime": 2.3,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Subtractive Palette"
+    },
+    {
+     "not": {
+      "status": "Aetherhues"
+     }
+    },
+    {
+     "not": {
+      "status": "Aetherhues II"
+     }
+    }
+   ],
+   "consumesStack": [
+    "Subtractive Palette"
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 860
+    }
+   ],
+   "grants": [
+    {
+     "status": "Aetherhues",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Stone in Yellow",
+   "press": "Blizzard in Cyan",
+   "potency": 900,
+   "castTime": 2.3,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Subtractive Palette"
+    },
+    {
+     "status": "Aetherhues"
+    }
+   ],
+   "consumes": [
+    "Aetherhues"
+   ],
+   "consumesStack": [
+    "Subtractive Palette"
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 900
+    }
+   ],
+   "grants": [
+    {
+     "status": "Aetherhues II",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Thunder in Magenta",
+   "press": "Blizzard in Cyan",
+   "potency": 940,
+   "castTime": 2.3,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Subtractive Palette"
+    },
+    {
+     "status": "Aetherhues II"
+    }
+   ],
+   "consumes": [
+    "Aetherhues II"
+   ],
+   "consumesStack": [
+    "Subtractive Palette"
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 940
+    }
+   ],
+   "grants": [
+    {
+     "status": "White Paint",
+     "stacks": 1,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Holy in White",
+   "potency": 520,
+   "ranged": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "White Paint"
+    },
+    {
+     "not": {
+      "status": "Monochrome Tones"
+     }
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "White Paint",
+     "stacks": 1
+    }
+   ]
+  },
+  {
+   "name": "Comet in Black",
+   "press": "Holy in White",
+   "potency": 940,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "White Paint"
+    },
+    {
+     "status": "Monochrome Tones"
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "White Paint",
+     "stacks": 1
+    }
+   ],
+   "consumes": [
+    "Monochrome Tones"
+   ]
+  },
+  {
+   "name": "Subtractive Palette",
+   "gaugeCost": 50,
+   "freeWith": "Subtractive Spectrum",
+   "requires": [
+    {
+     "not": {
+      "status": "Subtractive Palette"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Subtractive Palette",
+     "stacks": 3,
+     "duration": 30
+    },
+    {
+     "status": "Monochrome Tones",
+     "duration": 30,
+     "minLevel": 90
+    }
+   ]
+  },
+  {
+   "name": "Creature Motif",
+   "castTime": 3.0,
+   "gcdTime": 4.0,
+   "requires": [
+    {
+     "not": {
+      "status": "Creature Canvas"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 0
+    }
+   ],
+   "grants": [
+    {
+     "status": "Creature Canvas",
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Living Muse",
+   "potency": 800,
+   "ranged": true,
+   "charges": 3,
+   "requires": [
+    {
+     "status": "Creature Canvas"
+    }
+   ],
+   "consumes": [
+    "Creature Canvas"
+   ],
+   "grants": [
+    {
+     "status": "Portrait",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 30
+    }
+   ]
+  },
+  {
+   "name": "Mog of the Ages",
+   "potency": 1050,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Portrait",
+     "minStacks": 2
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Portrait",
+     "stacks": 2
+    }
+   ]
+  },
+  {
+   "name": "Weapon Motif",
+   "castTime": 3.0,
+   "gcdTime": 4.0,
+   "requires": [
+    {
+     "not": {
+      "status": "Weapon Canvas"
+     }
+    },
+    {
+     "not": {
+      "status": "Hammer Time"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 0
+    }
+   ],
+   "grants": [
+    {
+     "status": "Weapon Canvas",
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Striking Muse",
+   "press": "Steel Muse",
+   "charges": 2,
+   "requires": [
+    {
+     "status": "Weapon Canvas"
+    }
+   ],
+   "consumes": [
+    "Weapon Canvas"
+   ],
+   "grants": [
+    {
+     "status": "Hammer Time",
+     "stacks": 3,
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Hammer Stamp",
+   "potency": 560,
+   "critDh": true,
+   "ranged": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Hammer Time"
+    },
+    {
+     "not": {
+      "status": "Hammer Brush Next"
+     }
+    },
+    {
+     "not": {
+      "status": "Polishing Hammer Next"
+     }
+    }
+   ],
+   "consumesStack": [
+    "Hammer Time"
+   ],
+   "grants": [
+    {
+     "status": "Hammer Brush Next",
+     "duration": 30,
+     "minLevel": 86
+    }
+   ]
+  },
+  {
+   "name": "Hammer Brush",
+   "press": "Hammer Stamp",
+   "shownAs": "Hammer Brush Next",
+   "potency": 580,
+   "critDh": true,
+   "ranged": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Hammer Brush Next"
+    },
+    {
+     "status": "Hammer Time"
+    }
+   ],
+   "consumes": [
+    "Hammer Brush Next"
+   ],
+   "consumesStack": [
+    "Hammer Time"
+   ],
+   "grants": [
+    {
+     "status": "Polishing Hammer Next",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Polishing Hammer",
+   "press": "Hammer Stamp",
+   "shownAs": "Polishing Hammer Next",
+   "potency": 600,
+   "critDh": true,
+   "ranged": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Polishing Hammer Next"
+    },
+    {
+     "status": "Hammer Time"
+    }
+   ],
+   "consumes": [
+    "Polishing Hammer Next"
+   ],
+   "consumesStack": [
+    "Hammer Time"
+   ]
+  },
+  {
+   "name": "Landscape Motif",
+   "castTime": 3.0,
+   "gcdTime": 4.0,
+   "requires": [
+    {
+     "not": {
+      "status": "Landscape Canvas"
+     }
+    },
+    {
+     "not": {
+      "status": "Starry Muse"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 0
+    }
+   ],
+   "grants": [
+    {
+     "status": "Landscape Canvas",
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Starry Muse",
+   "press": "Scenic Muse",
+   "requires": [
+    {
+     "status": "Landscape Canvas"
+    }
+   ],
+   "consumes": [
+    "Landscape Canvas"
+   ],
+   "grants": [
+    {
+     "status": "Starry Muse",
+     "duration": 20
+    },
+    {
+     "status": "Subtractive Spectrum",
+     "duration": 30
+    },
+    {
+     "status": "Starstruck",
+     "duration": 20,
+     "minLevel": 100
+    },
+    {
+     "status": "Rainbow Bright",
+     "duration": 30,
+     "minLevel": 92
+    }
+   ]
+  },
+  {
+   "name": "Star Prism",
+   "potency": 1100,
+   "ranged": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Starstruck"
+    }
+   ],
+   "consumes": [
+    "Starstruck"
+   ]
+  },
+  {
+   "name": "Rainbow Drip",
+   "potency": 1000,
+   "ranged": true,
+   "keepsCombo": true,
+   "gcdTime": 2.5,
+   "requires": [
+    {
+     "status": "Rainbow Bright"
+    }
+   ],
+   "consumes": [
+    "Rainbow Bright"
+   ],
+   "grants": [
+    {
+     "status": "White Paint",
+     "stacks": 1,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Swiftcast",
+   "planNever": true,
+   "grants": [
+    {
+     "status": "Swiftcast",
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Lucid Dreaming",
+   "grants": [
+    {
+     "status": "Lucid Dreaming",
+     "duration": 21
+    }
+   ]
+  }
+ ],
+ "burst": [
+  "Starry Muse",
+  "Striking Muse"
+ ],
+ "bar": [
+  "Starry Muse",
+  "Living Muse",
+  "Striking Muse",
+  "Subtractive Palette",
+  "Swiftcast",
+  "Lucid Dreaming"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 0.3,
+   "minLevel": 100,
+   "prepullPresses": [
+    {
+     "action": "Creature Motif",
+     "at": 20
+    },
+    {
+     "action": "Weapon Motif",
+     "at": 16
+    },
+    {
+     "action": "Landscape Motif",
+     "at": 12
+    },
+    {
+     "action": "Living Muse",
+     "at": 0.6
+    }
+   ],
+   "source": "EchoSim on Jay's gear (7.55; its hard-cast Rainbow Drip at -4.5 s left out): motifs painted during the countdown, Living Muse on the pull, Creature Motif (Striking Muse, Starry Muse), Hammer Stamp (Subtractive Palette), the subtractive combo, Comet in Black (Living Muse, Mog of the Ages), Star Prism, Hammer Brush, Polishing Hammer, Rainbow Drip. Then the planner.",
+   "steps": [
+    [
+     "Creature Motif",
+     "Striking Muse",
+     "Starry Muse"
+    ],
+    [
+     "Hammer Stamp",
+     "Potion",
+     "Subtractive Palette"
+    ],
+    [
+     "Blizzard in Cyan"
+    ],
+    [
+     "Stone in Yellow"
+    ],
+    [
+     "Thunder in Magenta"
+    ],
+    [
+     "Comet in Black",
+     "Living Muse",
+     "Mog of the Ages"
+    ],
+    [
+     "Star Prism"
+    ],
+    [
+     "Hammer Brush"
+    ],
+    [
+     "Polishing Hammer"
+    ],
+    [
+     "Rainbow Drip"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Star Prism",
+  "Rainbow Drip",
+  "Comet in Black",
+  "Polishing Hammer",
+  "Hammer Brush",
+  "Hammer Stamp",
+  "Thunder in Magenta",
+  "Stone in Yellow",
+  "Blizzard in Cyan",
+  "Water in Blue",
+  "Aero in Green",
+  "Fire in Red"
+ ],
+ "levelNotes": "Level 100 single target only so far. Paint, canvases and portraits are read from the gauge; the muses are pressed through Living Muse / Steel Muse / Scenic Muse."
+}

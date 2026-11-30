@@ -1,0 +1,54 @@
+{
+ "job": "RDM",
+ "_source": "EchoSim on Jay's gear (2.34 s, 30,858 DPS, ~289 potency/s at 106.7 damage per potency). Simulator at 10 min: ~278 potency/s [Estimate], about 4% short (Manafication simplified to +50/+50 mana). Verfire/Verstone procs rolled with a fixed seed.",
+ "seconds": 300,
+ "gcdLength": 2.34,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Embolden": [
+   0.4,
+   0.65
+  ],
+  "Manafication": [
+   0.4,
+   0.65
+  ],
+  "Vice of Thorns": [
+   0.4,
+   0.65
+  ],
+  "Prefulgence": [
+   0.4,
+   0.65
+  ],
+  "Enchanted Riposte": [
+   1.4,
+   2.4
+  ],
+  "Enchanted Redoublement": [
+   1.4,
+   2.4
+  ],
+  "Resolution": [
+   1.4,
+   2.4
+  ],
+  "Fleche": [
+   1.8,
+   2.4
+  ],
+  "Contre Sixte": [
+   1.2,
+   1.65
+  ],
+  "Grand Impact": [
+   0.8,
+   1.65
+  ],
+  "Jolt III": [
+   3,
+   7
+  ]
+ }
+}

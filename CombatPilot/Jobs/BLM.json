@@ -1,0 +1,544 @@
+{
+ "job": "BLM",
+ "classJobs": [
+  "BLM",
+  "THM"
+ ],
+ "patch": "7.55",
+ "source": "Potencies checked against EchoSim's per-hit damage on Jay's gear (134.9 damage per potency including Enochian; Astral Fire III x1.8 on fire spells); recasts and casts from the Action sheet; RSR's BLM rotation and the gauge (Astral Fire/Umbral Ice and their stacks, Umbral Hearts, Polyglot, Paradox, Astral Soul); opener from EchoSim (34,817 DPS at 2.33 s).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Fire II/High Fire II, Blizzard II/Freeze, Flare, Thunder IV/High Thunder II, Foul, Transpose, Umbral Soul yet). Simplified phases: Fire III enters Astral Fire III (Thunderhead when coming from Umbral Ice or nothing), Fire IV x6 for Astral Soul (the planned gauge), Paradox, Despair, Flare Star; Blizzard III enters Umbral Ice III, Blizzard IV gives 3 Umbral Hearts and [simplification] a full MP bar. Fire potencies already include Astral Fire III (Fire IV 540, Flare Star 900 per EchoSim). [Assumption] Paradox 520 instant, Despair 630 (all MP), Fire III/Blizzard III 290; [Estimate] one Polyglot per Fire/Ice cycle (~30 s; Blizzard III grants it at most every 20 s, standing in for the 30 s Enochian timer) plus Amplifier; Paradox from Fire III out of Umbral Ice with Umbral Hearts; High Thunder refreshed with at most 4 s left (about one per 30 s) plus Amplifier; Ley Lines valued as +15% damage (it's speed). No MP regeneration in Astral Fire.",
+ "potencyPerSecond": 330,
+ "mainStat": "Intelligence",
+ "castsWhileMoving": false,
+ "mpValue": 0.04,
+ "mpRegenPerTick": 0,
+ "horizonSeconds": 30,
+ "gauge": {
+  "name": "Astral Soul",
+  "max": 6,
+  "valuePerUnit": 60
+ },
+ "statuses": {
+  "Astral Fire": {
+   "maxStacks": 3
+  },
+  "Umbral Ice": {
+   "maxStacks": 3,
+   "mpPerTick": 3000
+  },
+  "Umbral Hearts": {
+   "maxStacks": 3,
+   "terminalValue": 30
+  },
+  "Polyglot": {
+   "maxStacks": 3,
+   "terminalValue": 700
+  },
+  "Paradox Ready": {
+   "terminalValue": 350
+  },
+  "Firestarter": {
+   "terminalValue": 200
+  },
+  "Thunderhead": {
+   "terminalValue": 300
+  },
+  "Triplecast": {
+   "maxStacks": 3,
+   "terminalValue": 150
+  },
+  "Swiftcast": {
+   "terminalValue": 150
+  },
+  "Ley Lines": {
+   "damageMult": 1.15
+  },
+  "High Thunder": {},
+  "Polyglot Timer": {}
+ },
+ "actions": [
+  {
+   "name": "Fire III",
+   "potency": 290,
+   "castTime": 3.5,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Firestarter",
+     "potency": 290
+    },
+    {
+     "status": "Triplecast",
+     "potency": 290
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 290
+    }
+   ],
+   "mpCostWith": [
+    {
+     "status": "Umbral Ice",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Umbral Ice",
+    "Astral Fire",
+    "Firestarter"
+   ],
+   "grants": [
+    {
+     "status": "Astral Fire",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "Thunderhead",
+     "duration": 30,
+     "unlessStatus": [
+      "Astral Fire"
+     ],
+     "minLevel": 92
+    },
+    {
+     "status": "Paradox Ready",
+     "duration": 999,
+     "ifStatus": "Umbral Hearts",
+     "minLevel": 90
+    }
+   ],
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Umbral Ice"
+      },
+      {
+       "status": "Firestarter"
+      },
+      {
+       "not": {
+        "status": "Astral Fire"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Fire IV",
+   "potency": 540,
+   "castTime": 2.0,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Astral Fire"
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Triplecast",
+     "potency": 540
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 540
+    }
+   ],
+   "mpCostWith": [
+    {
+     "status": "Astral Fire",
+     "mult": 2
+    },
+    {
+     "status": "Umbral Hearts",
+     "mult": 0.5
+    }
+   ],
+   "consumesStack": [
+    "Umbral Hearts"
+   ],
+   "grants": [
+    {
+     "gauge": 1,
+     "minLevel": 100
+    }
+   ]
+  },
+  {
+   "name": "Paradox",
+   "potency": 520,
+   "ranged": true,
+   "mpCost": 1600,
+   "requires": [
+    {
+     "status": "Paradox Ready"
+    },
+    {
+     "status": "Astral Fire"
+    }
+   ],
+   "consumes": [
+    "Paradox Ready"
+   ],
+   "grants": [
+    {
+     "status": "Firestarter",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Despair",
+   "potency": 630,
+   "castTime": 3.0,
+   "ranged": true,
+   "mpCost": 800,
+   "requires": [
+    {
+     "status": "Astral Fire"
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Triplecast",
+     "potency": 630
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 630
+    }
+   ],
+   "grants": [
+    {
+     "mp": -10000
+    }
+   ]
+  },
+  {
+   "name": "Flare Star",
+   "potency": 900,
+   "castTime": 3.0,
+   "ranged": true,
+   "gaugeCost": 6,
+   "requires": [
+    {
+     "status": "Astral Fire"
+    },
+    {
+     "gauge": 6
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Triplecast",
+     "potency": 900
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 900
+    }
+   ]
+  },
+  {
+   "name": "Blizzard III",
+   "potency": 290,
+   "castTime": 3.5,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Triplecast",
+     "potency": 290
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 290
+    }
+   ],
+   "mpCostWith": [
+    {
+     "status": "Astral Fire",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Astral Fire",
+    "Umbral Ice"
+   ],
+   "grants": [
+    {
+     "status": "Umbral Ice",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "Thunderhead",
+     "duration": 30,
+     "unlessStatus": [
+      "Umbral Ice"
+     ],
+     "minLevel": 92
+    },
+    {
+     "status": "Polyglot",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 70,
+     "unlessStatus": [
+      "Polyglot Timer"
+     ]
+    },
+    {
+     "status": "Polyglot Timer",
+     "duration": 20,
+     "unlessStatus": [
+      "Polyglot Timer"
+     ],
+     "minLevel": 70
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Umbral Ice"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Blizzard IV",
+   "potency": 300,
+   "castTime": 2.0,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Umbral Ice"
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Triplecast",
+     "potency": 300
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 300
+    }
+   ],
+   "grants": [
+    {
+     "status": "Umbral Hearts",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "mp": 10000
+    }
+   ]
+  },
+  {
+   "name": "High Thunder",
+   "potency": 150,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Thunderhead"
+    },
+    {
+     "status": "High Thunder",
+     "maxLeft": 4
+    }
+   ],
+   "consumes": [
+    "Thunderhead"
+   ],
+   "dot": {
+    "status": "High Thunder",
+    "potency": 60,
+    "duration": 30
+   }
+  },
+  {
+   "name": "Xenoglossy",
+   "potency": 890,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Polyglot"
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Polyglot",
+     "stacks": 1
+    }
+   ]
+  },
+  {
+   "name": "Amplifier",
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Astral Fire"
+      },
+      {
+       "status": "Umbral Ice"
+      }
+     ]
+    }
+   ],
+   "grants": [
+    {
+     "status": "Polyglot",
+     "stacks": 1,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Triplecast",
+   "charges": 2,
+   "requires": [
+    {
+     "not": {
+      "status": "Triplecast"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Triplecast",
+     "stacks": 3,
+     "duration": 15
+    }
+   ]
+  },
+  {
+   "name": "Swiftcast",
+   "requires": [
+    {
+     "not": {
+      "status": "Swiftcast"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Swiftcast",
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Ley Lines",
+   "charges": 2,
+   "requires": [
+    {
+     "not": {
+      "status": "Ley Lines"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Ley Lines",
+     "duration": 20
+    }
+   ]
+  },
+  {
+   "name": "Manafont",
+   "requires": [
+    {
+     "status": "Astral Fire"
+    }
+   ],
+   "grants": [
+    {
+     "mp": 10000
+    },
+    {
+     "status": "Umbral Hearts",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "Thunderhead",
+     "duration": 30,
+     "minLevel": 92
+    }
+   ]
+  }
+ ],
+ "burst": [
+  "Ley Lines",
+  "Manafont",
+  "Amplifier"
+ ],
+ "bar": [
+  "Ley Lines",
+  "Triplecast",
+  "Manafont",
+  "Amplifier",
+  "Swiftcast"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 4.0,
+   "minLevel": 100,
+   "source": "EchoSim on Jay's gear (7.55): Fire III at -4 s, High Thunder (Triplecast, Amplifier), Fire IV x5 with Ley Lines, Xenoglossy (Manafont), Fire IV, Flare Star. Then the planner.",
+   "steps": [
+    [
+     "Fire III"
+    ],
+    [
+     "High Thunder",
+     "Triplecast",
+     "Amplifier"
+    ],
+    [
+     "Fire IV",
+     "Potion",
+     "Ley Lines"
+    ],
+    [
+     "Fire IV"
+    ],
+    [
+     "Fire IV"
+    ],
+    [
+     "Fire IV"
+    ],
+    [
+     "Fire IV"
+    ],
+    [
+     "Xenoglossy",
+     "Manafont"
+    ],
+    [
+     "Fire IV"
+    ],
+    [
+     "Flare Star"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Flare Star",
+  "Xenoglossy",
+  "High Thunder",
+  "Paradox",
+  "Fire IV",
+  "Despair",
+  "Blizzard IV",
+  "Blizzard III",
+  "Fire III"
+ ],
+ "levelNotes": "Level 100 single target only so far. Phases, hearts, Polyglot and Paradox are read from the gauge; Astral Soul is the planned gauge."
+}

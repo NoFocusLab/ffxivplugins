@@ -354,6 +354,12 @@ public sealed class Condition
     public double? MaxLeft { get; set; }
     /// <summary>At least one of these holds (Monk: in raptor form, or under Perfect Balance).</summary>
     public List<Condition>? Any { get; set; }
+    /// <summary>
+    /// With Status and MaxLead: true while Status's stacks are at most MaxLead above this status's stacks
+    /// (Red Mage: no more Black Mana spells while Black Mana leads White Mana by 30 or more).
+    /// </summary>
+    public string? StacksVs { get; set; }
+    public int MaxLead { get; set; }
     /// <summary>All of these hold (used inside Any/Not: Samurai's Higanbana needs exactly one Sen).</summary>
     public List<Condition>? All { get; set; }
     public int? Gauge { get; set; }
@@ -377,6 +383,8 @@ public sealed class Grant
     public string? IfStatus { get; set; }
     /// <summary>Only from this level (the trait that adds it).</summary>
     public int MinLevel { get; set; }
+    /// <summary>Not when one of these is up as the action starts (Red Mage: only a hard cast grants Dualcast).</summary>
+    public List<string> UnlessStatus { get; set; } = new();
     /// <summary>
     /// Chance it happens (0 or 1 = always): Bard's Hawk's Eye 35%, Dancer's procs 50%. The simulator rolls
     /// for it; the look-ahead counts the expected value instead (chance x the status's or gauge's worth).

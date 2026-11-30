@@ -316,6 +316,21 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Black Mage, Red Mage, Pictomancer** (0.22.0, first versions; level 100, single target).
+  - Black Mage: Astral Fire/Umbral Ice, Umbral Hearts, Polyglot and Paradox read from the gauge; Fire III
+    in, Fire IV for Astral Soul, Flare Star at 6, Paradox, Despair; Blizzard III/IV in ice; High Thunder
+    from Thunderhead (refreshed with 4 s or less left), Xenoglossy, Amplifier, Manafont, Triplecast, Ley
+    Lines. Fire III at -4 s in the countdown. ~6% short of EchoSim [Estimate] (Polyglot timer simplified).
+  - Red Mage: Black/White Mana and Mana Stacks read from the gauge; Jolt III / Verthunder III / Veraero III
+    with Dualcast, Verfire/Verstone procs, Acceleration into Grand Impact, the enchanted combo (only from
+    50/50 mana), Verflare/Verholy, Scorch, Resolution, Embolden into Vice of Thorns, Manafication into
+    Prefulgence, Fleche, Contre Sixte, Engagement, Corps-a-corps. Mana is kept within 30 of each other.
+    Veraero III at -5 s in the countdown. ~4% short of EchoSim [Estimate].
+  - Pictomancer: motifs painted during the countdown, the RGB and subtractive combos, Holy/Comet, the
+    hammers, Living Muse into Mog of the Ages/Retribution of the Madeen, Starry Muse into Star Prism and
+    Rainbow Drip. ~8% short of EchoSim [Estimate] (Starry Muse's faster casts aren't modelled).
+- Planner (0.22.0): a grant can be skipped while a status is up ("unlessStatus": Red Mage's Dualcast only
+  from hard casts), and a condition can compare two statuses' stacks ("stacksVs"/"maxLead").
 - Planner (0.21.0): chance procs (the simulator rolls them with a fixed seed; the look-ahead counts their
   expected worth), several damage-over-time effects per action (Iron Jaws), potency per stack used
   (Automaton Queen), several recasts shortened by one action, effects that pay on every weaponskill

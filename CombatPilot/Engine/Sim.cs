@@ -144,7 +144,8 @@ public sealed class Sim
     public bool Meets(Condition c, JobBinding job)
     {
         var ok = true;
-        if (c.Status != null && c.MaxLeft is { } ml) ok &= !Has(c.Status) || Statuses[c.Status].Until - T <= ml;
+        if (c.Status != null && c.StacksVs != null) ok &= StacksOf(c.Status) - StacksOf(c.StacksVs) <= c.MaxLead;
+        else if (c.Status != null && c.MaxLeft is { } ml) ok &= !Has(c.Status) || Statuses[c.Status].Until - T <= ml;
         else if (c.Status != null) ok &= c.MinStacks is { } n ? StacksOf(c.Status) >= n : Has(c.Status);
         if (c.Gauge is { } g) ok &= Gauge >= g;
         if (c.Not != null) ok &= !Meets(c.Not, job);
@@ -200,7 +201,8 @@ public sealed class Sim
         // "Only while X is up" is judged as the action starts, before it uses anything up (the
         // third Fell Cleave in Inner Release spends the last stack and still grants Burgeoning Fury;
         // found by the simulator: Primal Wrath never came up).
-        var upAtStart = d.Grants.Where(gr => gr.IfStatus != null).Select(gr => gr.IfStatus!).Where(Has).ToHashSet();
+        var upAtStart = d.Grants.Where(gr => gr.IfStatus != null).Select(gr => gr.IfStatus!)
+            .Concat(d.Grants.SelectMany(gr => gr.UnlessStatus)).Where(Has).ToHashSet();
         var potency = combo && a.ComboPotency > 0 ? a.ComboPotency : a.Potency;
         Mp -= MpCostOf(a);
         // Walking could do this job (True North while auto-move can reach the rear or flank).
@@ -299,6 +301,7 @@ public sealed class Sim
         foreach (var g in d.Grants)
         {
             if (g.ComboOnly && !combo) continue;
+            if (g.UnlessStatus.Count > 0 && g.UnlessStatus.Any(upAtStart.Contains)) continue;
             if (g.Chance > 0 && g.Chance < 1 && (g.IfStatus == null || upAtStart.Contains(g.IfStatus)) && g.MinLevel <= job.Level)
             {
                 if (Rng != null) { if (Rng.NextDouble() >= g.Chance) continue; }

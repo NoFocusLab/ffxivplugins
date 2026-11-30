@@ -1,0 +1,45 @@
+{
+ "job": "BLM",
+ "_source": "EchoSim on Jay's gear (2.33 s, 34,817 DPS, ~258 potency/s at 134.9 damage per potency). Simulator at 10 min: ~242 potency/s [Estimate], about 6% short (Polyglot timer, Ley Lines and Paradox in Umbral Ice simplified).",
+ "seconds": 300,
+ "gcdLength": 2.33,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Ley Lines": [
+   0.4,
+   0.85
+  ],
+  "Manafont": [
+   0.4,
+   0.65
+  ],
+  "Amplifier": [
+   0.4,
+   0.65
+  ],
+  "Flare Star": [
+   1.5,
+   2.4
+  ],
+  "Xenoglossy": [
+   1.5,
+   2.6
+  ],
+  "High Thunder": [
+   1.6,
+   2.4
+  ],
+  "Fire IV": [
+   10,
+   14
+  ],
+  "Blizzard III": [
+   1.4,
+   2.4
+  ]
+ },
+ "neverTwiceInARow": [
+  "Blizzard III"
+ ]
+}

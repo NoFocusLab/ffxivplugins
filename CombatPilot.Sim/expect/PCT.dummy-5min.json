@@ -1,0 +1,60 @@
+{
+ "job": "PCT",
+ "_source": "EchoSim on Jay's gear (2.34 s, 31,120 DPS, ~292 potency/s at 106.7 damage per potency). Simulator at 10 min: ~268 potency/s [Estimate], about 8% short (Hyperphantasia/Inspiration's faster casts in Starry Muse and EchoSim's pre-pull Rainbow Drip aren't modelled).",
+ "seconds": 300,
+ "gcdLength": 2.34,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Starry Muse": [
+   0.4,
+   0.65
+  ],
+  "Star Prism": [
+   0.4,
+   0.65
+  ],
+  "Rainbow Drip": [
+   0.4,
+   0.65
+  ],
+  "Striking Muse": [
+   0.8,
+   1.25
+  ],
+  "Hammer Stamp": [
+   0.8,
+   1.25
+  ],
+  "Polishing Hammer": [
+   0.8,
+   1.25
+  ],
+  "Living Muse": [
+   1.4,
+   2.2
+  ],
+  "Mog of the Ages": [
+   0.6,
+   1.1
+  ],
+  "Subtractive Palette": [
+   1.2,
+   1.8
+  ],
+  "Comet in Black": [
+   1.2,
+   1.8
+  ]
+ },
+ "windows": [
+  {
+   "after": "Starry Muse",
+   "seconds": 23,
+   "contains": {
+    "Star Prism": 1,
+    "Rainbow Drip": 1
+   }
+  }
+ ]
+}

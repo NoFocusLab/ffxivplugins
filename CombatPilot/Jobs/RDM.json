@@ -1,0 +1,807 @@
+{
+ "job": "RDM",
+ "classJobs": [
+  "RDM"
+ ],
+ "patch": "7.55",
+ "source": "Potencies from the game's tooltips, checked against EchoSim's per-hit damage on Jay's gear (106.7 damage per potency; Embolden and Manafication ~1.05 each); recasts and casts from the Action sheet; RSR's RDM rotation and the gauge (Black/White Mana, Mana Stacks); opener from EchoSim (30,858 DPS at 2.34 s).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Verthunder II/Veraero II, Impact, Moulinet yet). Mana is kept as stacks (0-100 each). Dualcast: a hard-cast spell makes the next one instant (Swiftcast and Acceleration don't grant it). Verfire/Verstone Ready 50% (100% with Acceleration), rolled by the simulator, expected worth in the look-ahead. [Assumption] Verflare/Verholy 650 and Scorch 750 (EchoSim), +11 mana and no proc; Manafication modelled as +50/+50 mana (its free enchanted combo), +5% for 15 s and Prefulgence Ready; Grand Impact (Acceleration) 600, +3/+3 mana. Black Mana spells wait while Black leads White by more than 24 (and the other way), so the enchanted combo stays usable. Swiftcast is only used by the opener (held for Verraise). The enchanted combo starts only with 50/50 mana and no Mana Stacks (so it always finishes).",
+ "potencyPerSecond": 290,
+ "strictCombos": true,
+ "mainStat": "Intelligence",
+ "castsWhileMoving": false,
+ "mpValue": 0.03,
+ "statuses": {
+  "Embolden": {
+   "damageMult": 1.05
+  },
+  "Manafication": {
+   "damageMult": 1.05
+  },
+  "Dualcast": {
+   "terminalValue": 150
+  },
+  "Acceleration": {
+   "terminalValue": 200
+  },
+  "Swiftcast": {
+   "terminalValue": 100
+  },
+  "Verfire Ready": {
+   "terminalValue": 120
+  },
+  "Verstone Ready": {
+   "terminalValue": 120
+  },
+  "Black Mana": {
+   "maxStacks": 100,
+   "terminalValue": 7
+  },
+  "White Mana": {
+   "maxStacks": 100,
+   "terminalValue": 7
+  },
+  "Mana Stack": {
+   "maxStacks": 3,
+   "terminalValue": 200
+  },
+  "Thorned Flourish": {
+   "terminalValue": 800
+  },
+  "Prefulgence Ready": {
+   "terminalValue": 1000
+  },
+  "Lucid Dreaming": {
+   "mpPerTick": 550
+  },
+  "Grand Impact Ready": {
+   "terminalValue": 300
+  }
+ },
+ "actions": [
+  {
+   "name": "Jolt",
+   "potency": 170,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 170
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 170
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "upgradedTo": "Jolt II"
+  },
+  {
+   "name": "Jolt II",
+   "potency": 280,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 280
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 280
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "upgradedTo": "Jolt III"
+  },
+  {
+   "name": "Jolt III",
+   "potency": 360,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 360
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 360
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Verthunder III",
+   "potency": 440,
+   "castTime": 5.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 440
+    },
+    {
+     "status": "Acceleration",
+     "potency": 440
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 440
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 6,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verfire Ready",
+     "duration": 30,
+     "chance": 0.5,
+     "unlessStatus": [
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verfire Ready",
+     "duration": 30,
+     "ifStatus": "Acceleration"
+    }
+   ],
+   "requires": [
+    {
+     "status": "Black Mana",
+     "stacksVs": "White Mana",
+     "maxLead": 24
+    }
+   ]
+  },
+  {
+   "name": "Veraero III",
+   "potency": 440,
+   "castTime": 5.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 440
+    },
+    {
+     "status": "Acceleration",
+     "potency": 440
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 440
+    }
+   ],
+   "grants": [
+    {
+     "status": "White Mana",
+     "stacks": 6,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verstone Ready",
+     "duration": 30,
+     "chance": 0.5,
+     "unlessStatus": [
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verstone Ready",
+     "duration": 30,
+     "ifStatus": "Acceleration"
+    }
+   ],
+   "requires": [
+    {
+     "status": "White Mana",
+     "stacksVs": "Black Mana",
+     "maxLead": 24
+    }
+   ]
+  },
+  {
+   "name": "Verfire",
+   "potency": 380,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 380
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 380
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 5,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "requires": [
+    {
+     "status": "Verfire Ready"
+    },
+    {
+     "status": "Black Mana",
+     "stacksVs": "White Mana",
+     "maxLead": 24
+    }
+   ],
+   "consumes": [
+    "Verfire Ready"
+   ]
+  },
+  {
+   "name": "Verstone",
+   "potency": 380,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 380
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 380
+    }
+   ],
+   "grants": [
+    {
+     "status": "White Mana",
+     "stacks": 5,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "requires": [
+    {
+     "status": "Verstone Ready"
+    },
+    {
+     "status": "White Mana",
+     "stacksVs": "Black Mana",
+     "maxLead": 24
+    }
+   ],
+   "consumes": [
+    "Verstone Ready"
+   ]
+  },
+  {
+   "name": "Grand Impact",
+   "press": "Jolt III",
+   "shownAs": "Grand Impact Ready",
+   "potency": 600,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Grand Impact Ready"
+    }
+   ],
+   "consumes": [
+    "Grand Impact Ready"
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 3,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Enchanted Riposte",
+   "press": "Riposte",
+   "potency": 340,
+   "requires": [
+    {
+     "status": "Black Mana",
+     "minStacks": 50
+    },
+    {
+     "status": "White Mana",
+     "minStacks": 50
+    },
+    {
+     "not": {
+      "status": "Mana Stack"
+     }
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Black Mana",
+     "stacks": 20
+    },
+    {
+     "status": "White Mana",
+     "stacks": 20
+    }
+   ],
+   "grants": [
+    {
+     "status": "Mana Stack",
+     "stacks": 1,
+     "duration": 999
+    }
+   ],
+   "gcdTime": 1.5
+  },
+  {
+   "name": "Enchanted Zwerchhau",
+   "press": "Zwerchhau",
+   "potency": 190,
+   "requires": [
+    {
+     "status": "Black Mana",
+     "minStacks": 15
+    },
+    {
+     "status": "White Mana",
+     "minStacks": 15
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Black Mana",
+     "stacks": 15
+    },
+    {
+     "status": "White Mana",
+     "stacks": 15
+    }
+   ],
+   "grants": [
+    {
+     "status": "Mana Stack",
+     "stacks": 1,
+     "duration": 999
+    }
+   ],
+   "comboFrom": "Enchanted Riposte",
+   "comboPotency": 380,
+   "gcdTime": 1.5,
+   "requiresCombo": true
+  },
+  {
+   "name": "Enchanted Redoublement",
+   "press": "Redoublement",
+   "potency": 190,
+   "requires": [
+    {
+     "status": "Black Mana",
+     "minStacks": 15
+    },
+    {
+     "status": "White Mana",
+     "minStacks": 15
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Black Mana",
+     "stacks": 15
+    },
+    {
+     "status": "White Mana",
+     "stacks": 15
+    }
+   ],
+   "grants": [
+    {
+     "status": "Mana Stack",
+     "stacks": 1,
+     "duration": 999
+    }
+   ],
+   "comboFrom": "Enchanted Zwerchhau",
+   "comboPotency": 560,
+   "gcdTime": 2.2,
+   "requiresCombo": true
+  },
+  {
+   "name": "Verflare",
+   "press": "Verthunder III",
+   "potency": 650,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Mana Stack",
+     "minStacks": 3
+    }
+   ],
+   "consumes": [
+    "Mana Stack"
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 11,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Verholy",
+   "press": "Veraero III",
+   "potency": 650,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Mana Stack",
+     "minStacks": 3
+    }
+   ],
+   "consumes": [
+    "Mana Stack"
+   ],
+   "grants": [
+    {
+     "status": "White Mana",
+     "stacks": 11,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Scorch",
+   "potency": 750,
+   "ranged": true,
+   "comboFrom": "Verflare|Verholy",
+   "requiresCombo": true,
+   "comboPotency": 750,
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 4,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 4,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Resolution",
+   "potency": 850,
+   "ranged": true,
+   "comboFrom": "Scorch",
+   "requiresCombo": true,
+   "comboPotency": 850,
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 4,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 4,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Manafication",
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 50,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 50,
+     "duration": 999
+    },
+    {
+     "status": "Manafication",
+     "duration": 15
+    },
+    {
+     "status": "Prefulgence Ready",
+     "duration": 30,
+     "minLevel": 100
+    }
+   ]
+  },
+  {
+   "name": "Embolden",
+   "grants": [
+    {
+     "status": "Embolden",
+     "duration": 20
+    },
+    {
+     "status": "Thorned Flourish",
+     "duration": 30,
+     "minLevel": 92
+    }
+   ]
+  },
+  {
+   "name": "Vice of Thorns",
+   "potency": 950,
+   "requires": [
+    {
+     "status": "Thorned Flourish"
+    }
+   ],
+   "consumes": [
+    "Thorned Flourish"
+   ]
+  },
+  {
+   "name": "Prefulgence",
+   "potency": 1200,
+   "requires": [
+    {
+     "status": "Prefulgence Ready"
+    }
+   ],
+   "consumes": [
+    "Prefulgence Ready"
+   ]
+  },
+  {
+   "name": "Fleche",
+   "potency": 480
+  },
+  {
+   "name": "Contre Sixte",
+   "potency": 420
+  },
+  {
+   "name": "Engagement",
+   "potency": 180,
+   "charges": 2
+  },
+  {
+   "name": "Corps-a-corps",
+   "potency": 130,
+   "charges": 2,
+   "rangedOk": true,
+   "movesToTarget": true
+  },
+  {
+   "name": "Acceleration",
+   "charges": 2,
+   "requires": [
+    {
+     "not": {
+      "status": "Acceleration"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Acceleration",
+     "duration": 20
+    },
+    {
+     "status": "Grand Impact Ready",
+     "duration": 30,
+     "minLevel": 96
+    }
+   ]
+  },
+  {
+   "name": "Swiftcast",
+   "planNever": true,
+   "grants": [
+    {
+     "status": "Swiftcast",
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Lucid Dreaming",
+   "grants": [
+    {
+     "status": "Lucid Dreaming",
+     "duration": 21
+    }
+   ]
+  }
+ ],
+ "travel": {
+  "action": "Corps-a-corps",
+  "keep": 1
+ },
+ "burst": [
+  "Embolden",
+  "Manafication"
+ ],
+ "bar": [
+  "Embolden",
+  "Manafication",
+  "Acceleration",
+  "Swiftcast",
+  "Corps-a-corps",
+  "Lucid Dreaming"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 5.0,
+   "minLevel": 100,
+   "source": "EchoSim on Jay's gear (7.55): Veraero III hard-cast from -5 s, Verthunder III (Dualcast; Swiftcast), Verthunder III (Swiftcast; Fleche, Acceleration), Verthunder III (Acceleration; Embolden, Manafication), the enchanted combo with Contre Sixte, Engagement and Corps-a-corps, Verholy (Vice of Thorns), Scorch (Engagement), Resolution. Then the planner.",
+   "steps": [
+    [
+     "Veraero III"
+    ],
+    [
+     "Verthunder III",
+     "Swiftcast",
+     "Potion"
+    ],
+    [
+     "Verthunder III",
+     "Fleche",
+     "Acceleration"
+    ],
+    [
+     "Verthunder III",
+     "Embolden",
+     "Manafication"
+    ],
+    [
+     "Enchanted Riposte",
+     "Contre Sixte"
+    ],
+    [
+     "Enchanted Zwerchhau",
+     "Engagement"
+    ],
+    [
+     "Enchanted Redoublement",
+     "Corps-a-corps"
+    ],
+    [
+     "Verholy",
+     "Vice of Thorns"
+    ],
+    [
+     "Scorch",
+     "Engagement"
+    ],
+    [
+     "Resolution",
+     "Prefulgence"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Resolution",
+  "Scorch",
+  "Verflare",
+  "Verholy",
+  "Grand Impact",
+  "Enchanted Redoublement",
+  "Enchanted Zwerchhau",
+  "Enchanted Riposte",
+  "Verfire",
+  "Verstone",
+  "Verthunder III",
+  "Veraero III",
+  "Jolt III"
+ ],
+ "levelNotes": "Level 100 single target only so far. Mana and Mana Stacks are read from the gauge; Verflare/Verholy are pressed on Verthunder III/Veraero III.",
+ "horizonSeconds": 25
+}

@@ -223,6 +223,8 @@ public sealed partial class JobBinding
                 "BRD" => Plugin.JobGauges.Get<BRDGauge>().SoulVoice,
                 "MCH" => Plugin.JobGauges.Get<MCHGauge>().Heat,
                 "DNC" => Plugin.JobGauges.Get<DNCGauge>().Esprit,
+                "BLM" => Plugin.JobGauges.Get<BLMGauge>().AstralSoulStacks,
+                "PCT" => Plugin.JobGauges.Get<PCTGauge>().PalleteGauge,
                 _ => 0,
             };
         }
@@ -317,6 +319,31 @@ public sealed partial class JobBinding
             {
                 var g = Plugin.JobGauges.Get<DNCGauge>();
                 if (g.Feathers > 0) statuses["Fourfold Feather"] = (999, g.Feathers);
+            }
+            else if (Def.Job == "BLM")
+            {
+                var g = Plugin.JobGauges.Get<BLMGauge>();
+                if (g.InAstralFire) statuses["Astral Fire"] = (999, g.AstralFireStacks);
+                if (g.InUmbralIce) statuses["Umbral Ice"] = (999, g.UmbralIceStacks);
+                if (g.UmbralHearts > 0) statuses["Umbral Hearts"] = (999, g.UmbralHearts);
+                if (g.PolyglotStacks > 0) statuses["Polyglot"] = (999, g.PolyglotStacks);
+                if (g.IsParadoxActive) statuses["Paradox Ready"] = (999, 1);
+            }
+            else if (Def.Job == "RDM")
+            {
+                var g = Plugin.JobGauges.Get<RDMGauge>();
+                if (g.BlackMana > 0) statuses["Black Mana"] = (999, g.BlackMana);
+                if (g.WhiteMana > 0) statuses["White Mana"] = (999, g.WhiteMana);
+                if (g.ManaStacks > 0) statuses["Mana Stack"] = (999, g.ManaStacks);
+            }
+            else if (Def.Job == "PCT")
+            {
+                var g = Plugin.JobGauges.Get<PCTGauge>();
+                if (g.Paint > 0) statuses["White Paint"] = (999, g.Paint);
+                if (g.CreatureMotifDrawn) statuses["Creature Canvas"] = (999, 1);
+                if (g.WeaponMotifDrawn) statuses["Weapon Canvas"] = (999, 1);
+                if (g.LandscapeMotifDrawn) statuses["Landscape Canvas"] = (999, 1);
+                if (g.MooglePortraitReady || g.MadeenPortraitReady) statuses["Portrait"] = (999, 2);
             }
             else if (Def.Job == "RPR")
             {
