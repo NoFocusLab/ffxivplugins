@@ -1,0 +1,988 @@
+{
+ "job": "VPR",
+ "classJobs": [
+  "VPR"
+ ],
+ "patch": "7.55",
+ "source": "Potencies from the game's tooltips and EchoSim's per-hit damage on Jay's gear (85.0 damage per potency; Hunter's Instinct 1.10); recasts from the Action sheet (the coils' 3.0 s and Reawaken's 2.2 s / Generations' 2.0 s GCDs); RSR's VPR_Reborn/ViperRotation for the buttons; opener from EchoSim (36,898 DPS at 2.07 s).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Steel/Reaving Maw, Vicepit or Dens yet). [Estimate] Swiftscaled's 15% speed is valued as a 15% damage buff so it's kept up (the simulator runs at your Swiftscaled GCD, so its potency/s reads high). [Assumption] Steel Fangs and Reaving Fangs are 200 (300 with the Honed buff the other grants); Vicewinder 540 and grants a Rattling Coil; Uncoiled Fury 680 and Uncoiled Twinfang/Twinblood 120; Death Rattle 280; coils add 5 Serpent Offerings, the third combo hit 10.",
+ "potencyPerSecond": 360,
+ "strictCombos": true,
+ "keepProcs": true,
+ "mainStat": "Dexterity",
+ "horizonSeconds": 28,
+ "gauge": {
+  "name": "Serpent Offerings",
+  "max": 100,
+  "valuePerUnit": 12
+ },
+ "statuses": {
+  "Hunter's Instinct": {
+   "damageMult": 1.1,
+   "maintained": true
+  },
+  "Swiftscaled": {
+   "damageMult": 1.15,
+   "maintained": true
+  },
+  "Honed Steel": {
+   "terminalValue": 80
+  },
+  "Honed Reavers": {
+   "terminalValue": 80
+  },
+  "Flankstung Venom": {
+   "terminalValue": 80
+  },
+  "Flanksbane Venom": {
+   "terminalValue": 80
+  },
+  "Hindstung Venom": {
+   "terminalValue": 80
+  },
+  "Hindsbane Venom": {
+   "terminalValue": 80
+  },
+  "Death Rattle Ready": {
+   "terminalValue": 200,
+   "endsOnGcd": true
+  },
+  "Hunter's Coil Ready": {
+   "terminalValue": 500
+  },
+  "Swiftskin's Coil Ready": {
+   "terminalValue": 500
+  },
+  "Hunter's Venom": {
+   "terminalValue": 40
+  },
+  "Swiftskin's Venom": {
+   "terminalValue": 40
+  },
+  "Twinfang Ready": {
+   "terminalValue": 100
+  },
+  "Twinblood Ready": {
+   "terminalValue": 100
+  },
+  "Rattling Coil": {
+   "maxStacks": 3,
+   "terminalValue": 500
+  },
+  "Uncoiled Twinfang Ready": {
+   "terminalValue": 100
+  },
+  "Uncoiled Twinblood Ready": {
+   "terminalValue": 100
+  },
+  "Ready to Reawaken": {
+   "terminalValue": 1800
+  },
+  "Reawakened": {},
+  "Anguine Tribute": {
+   "maxStacks": 5
+  },
+  "First Generation Next": {
+   "terminalValue": 600
+  },
+  "Second Generation Next": {
+   "terminalValue": 600
+  },
+  "Third Generation Next": {
+   "terminalValue": 600
+  },
+  "Fourth Generation Next": {
+   "terminalValue": 600
+  },
+  "Ouroboros Next": {
+   "terminalValue": 1000
+  },
+  "First Legacy Ready": {
+   "terminalValue": 250,
+   "endsOnGcd": true
+  },
+  "Second Legacy Ready": {
+   "terminalValue": 250,
+   "endsOnGcd": true
+  },
+  "Third Legacy Ready": {
+   "terminalValue": 250,
+   "endsOnGcd": true
+  },
+  "Fourth Legacy Ready": {
+   "terminalValue": 250,
+   "endsOnGcd": true
+  }
+ },
+ "actions": [
+  {
+   "name": "Steel Fangs",
+   "potency": 200,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Honed Steel",
+     "potency": 300
+    }
+   ],
+   "grants": [
+    {
+     "status": "Honed Reavers",
+     "duration": 60
+    }
+   ]
+  },
+  {
+   "name": "Reaving Fangs",
+   "potency": 200,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Honed Reavers",
+     "potency": 300
+    }
+   ],
+   "grants": [
+    {
+     "status": "Honed Steel",
+     "duration": 60
+    }
+   ]
+  },
+  {
+   "name": "Hunter's Sting",
+   "press": "Steel Fangs",
+   "comboFrom": "Steel Fangs|Reaving Fangs",
+   "requiresCombo": true,
+   "potency": 300,
+   "comboPotency": 300,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Hunter's Instinct",
+     "duration": 40,
+     "comboOnly": true
+    }
+   ]
+  },
+  {
+   "name": "Swiftskin's Sting",
+   "press": "Reaving Fangs",
+   "comboFrom": "Steel Fangs|Reaving Fangs",
+   "requiresCombo": true,
+   "potency": 300,
+   "comboPotency": 300,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Swiftscaled",
+     "duration": 40,
+     "comboOnly": true
+    }
+   ]
+  },
+  {
+   "name": "Flanksting Strike",
+   "press": "Steel Fangs",
+   "comboFrom": "Hunter's Sting",
+   "requiresCombo": true,
+   "potency": 340,
+   "comboPotency": 340,
+   "positional": "flank",
+   "positionalBonus": 60,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Flankstung Venom",
+     "potency": 440,
+     "comboOnly": true
+    }
+   ],
+   "consumes": [
+    "Flanksbane Venom",
+    "Hindstung Venom",
+    "Hindsbane Venom"
+   ],
+   "grants": [
+    {
+     "status": "Hindstung Venom",
+     "duration": 60,
+     "comboOnly": true
+    },
+    {
+     "gauge": 10,
+     "comboOnly": true
+    },
+    {
+     "status": "Death Rattle Ready",
+     "duration": 15,
+     "comboOnly": true,
+     "minLevel": 55
+    }
+   ]
+  },
+  {
+   "name": "Flanksbane Fang",
+   "press": "Reaving Fangs",
+   "comboFrom": "Hunter's Sting",
+   "requiresCombo": true,
+   "potency": 340,
+   "comboPotency": 340,
+   "positional": "flank",
+   "positionalBonus": 60,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Flanksbane Venom",
+     "potency": 440,
+     "comboOnly": true
+    }
+   ],
+   "consumes": [
+    "Flankstung Venom",
+    "Hindstung Venom",
+    "Hindsbane Venom"
+   ],
+   "grants": [
+    {
+     "status": "Hindsbane Venom",
+     "duration": 60,
+     "comboOnly": true
+    },
+    {
+     "gauge": 10,
+     "comboOnly": true
+    },
+    {
+     "status": "Death Rattle Ready",
+     "duration": 15,
+     "comboOnly": true,
+     "minLevel": 55
+    }
+   ]
+  },
+  {
+   "name": "Hindsting Strike",
+   "press": "Steel Fangs",
+   "comboFrom": "Swiftskin's Sting",
+   "requiresCombo": true,
+   "potency": 340,
+   "comboPotency": 340,
+   "positional": "rear",
+   "positionalBonus": 60,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Hindstung Venom",
+     "potency": 440,
+     "comboOnly": true
+    }
+   ],
+   "consumes": [
+    "Flankstung Venom",
+    "Flanksbane Venom",
+    "Hindsbane Venom"
+   ],
+   "grants": [
+    {
+     "status": "Flanksbane Venom",
+     "duration": 60,
+     "comboOnly": true
+    },
+    {
+     "gauge": 10,
+     "comboOnly": true
+    },
+    {
+     "status": "Death Rattle Ready",
+     "duration": 15,
+     "comboOnly": true,
+     "minLevel": 55
+    }
+   ]
+  },
+  {
+   "name": "Hindsbane Fang",
+   "press": "Reaving Fangs",
+   "comboFrom": "Swiftskin's Sting",
+   "requiresCombo": true,
+   "potency": 340,
+   "comboPotency": 340,
+   "positional": "rear",
+   "positionalBonus": 60,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Hindsbane Venom",
+     "potency": 440,
+     "comboOnly": true
+    }
+   ],
+   "consumes": [
+    "Flankstung Venom",
+    "Flanksbane Venom",
+    "Hindstung Venom"
+   ],
+   "grants": [
+    {
+     "status": "Flankstung Venom",
+     "duration": 60,
+     "comboOnly": true
+    },
+    {
+     "gauge": 10,
+     "comboOnly": true
+    },
+    {
+     "status": "Death Rattle Ready",
+     "duration": 15,
+     "comboOnly": true,
+     "minLevel": 55
+    }
+   ]
+  },
+  {
+   "name": "Death Rattle",
+   "press": "Serpent's Tail",
+   "shownAs": "Death Rattle Ready",
+   "potency": 280,
+   "requires": [
+    {
+     "status": "Death Rattle Ready"
+    }
+   ],
+   "consumes": [
+    "Death Rattle Ready"
+   ]
+  },
+  {
+   "name": "Vicewinder",
+   "potency": 540,
+   "keepsCombo": true,
+   "charges": 2,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    },
+    {
+     "not": {
+      "status": "Hunter's Coil Ready"
+     }
+    },
+    {
+     "not": {
+      "status": "Swiftskin's Coil Ready"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Hunter's Coil Ready",
+     "duration": 30
+    },
+    {
+     "status": "Swiftskin's Coil Ready",
+     "duration": 30
+    },
+    {
+     "status": "Rattling Coil",
+     "stacks": 1,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Hunter's Coil",
+   "potency": 630,
+   "keepsCombo": true,
+   "positional": "flank",
+   "positionalBonus": 50,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    },
+    {
+     "status": "Hunter's Coil Ready"
+    }
+   ],
+   "consumes": [
+    "Hunter's Coil Ready"
+   ],
+   "grants": [
+    {
+     "status": "Hunter's Instinct",
+     "duration": 40
+    },
+    {
+     "status": "Hunter's Venom",
+     "duration": 30
+    },
+    {
+     "status": "Twinfang Ready",
+     "duration": 30
+    },
+    {
+     "status": "Twinblood Ready",
+     "duration": 30
+    },
+    {
+     "gauge": 5
+    }
+   ]
+  },
+  {
+   "name": "Swiftskin's Coil",
+   "potency": 630,
+   "keepsCombo": true,
+   "positional": "rear",
+   "positionalBonus": 50,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    },
+    {
+     "status": "Swiftskin's Coil Ready"
+    }
+   ],
+   "consumes": [
+    "Swiftskin's Coil Ready"
+   ],
+   "grants": [
+    {
+     "status": "Swiftscaled",
+     "duration": 40
+    },
+    {
+     "status": "Swiftskin's Venom",
+     "duration": 30
+    },
+    {
+     "status": "Twinfang Ready",
+     "duration": 30
+    },
+    {
+     "status": "Twinblood Ready",
+     "duration": 30
+    },
+    {
+     "gauge": 5
+    }
+   ]
+  },
+  {
+   "name": "Twinfang Bite",
+   "press": "Twinfang",
+   "shownAs": "Twinfang Ready",
+   "potency": 120,
+   "requires": [
+    {
+     "status": "Twinfang Ready"
+    }
+   ],
+   "consumes": [
+    "Twinfang Ready"
+   ],
+   "boosts": [
+    {
+     "status": "Hunter's Venom",
+     "potency": 170
+    }
+   ],
+   "grants": [
+    {
+     "status": "Swiftskin's Venom",
+     "duration": 30,
+     "ifStatus": "Twinblood Ready"
+    }
+   ]
+  },
+  {
+   "name": "Twinblood Bite",
+   "press": "Twinblood",
+   "shownAs": "Twinblood Ready",
+   "potency": 120,
+   "requires": [
+    {
+     "status": "Twinblood Ready"
+    }
+   ],
+   "consumes": [
+    "Twinblood Ready"
+   ],
+   "boosts": [
+    {
+     "status": "Swiftskin's Venom",
+     "potency": 170
+    }
+   ],
+   "grants": [
+    {
+     "status": "Hunter's Venom",
+     "duration": 30,
+     "ifStatus": "Twinfang Ready"
+    }
+   ]
+  },
+  {
+   "name": "Uncoiled Fury",
+   "potency": 680,
+   "keepsCombo": true,
+   "rangedOk": true,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    },
+    {
+     "status": "Rattling Coil"
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Rattling Coil",
+     "stacks": 1
+    }
+   ],
+   "grants": [
+    {
+     "status": "Uncoiled Twinfang Ready",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Uncoiled Twinfang",
+   "press": "Twinfang",
+   "shownAs": "Uncoiled Twinfang Ready",
+   "potency": 120,
+   "rangedOk": true,
+   "requires": [
+    {
+     "status": "Uncoiled Twinfang Ready"
+    }
+   ],
+   "consumes": [
+    "Uncoiled Twinfang Ready"
+   ],
+   "grants": [
+    {
+     "status": "Uncoiled Twinblood Ready",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Uncoiled Twinblood",
+   "press": "Twinblood",
+   "shownAs": "Uncoiled Twinblood Ready",
+   "potency": 120,
+   "rangedOk": true,
+   "requires": [
+    {
+     "status": "Uncoiled Twinblood Ready"
+    }
+   ],
+   "consumes": [
+    "Uncoiled Twinblood Ready"
+   ]
+  },
+  {
+   "name": "Serpent's Ire",
+   "grants": [
+    {
+     "status": "Rattling Coil",
+     "stacks": 1,
+     "duration": 999
+    },
+    {
+     "status": "Ready to Reawaken",
+     "duration": 30,
+     "minLevel": 100
+    }
+   ]
+  },
+  {
+   "name": "Reawaken",
+   "potency": 750,
+   "keepsCombo": true,
+   "gaugeCost": 50,
+   "freeWith": "Ready to Reawaken",
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    },
+    {
+     "not": {
+      "status": "Hunter's Coil Ready"
+     }
+    },
+    {
+     "not": {
+      "status": "Swiftskin's Coil Ready"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Reawakened",
+     "duration": 30
+    },
+    {
+     "status": "Anguine Tribute",
+     "stacks": 5,
+     "duration": 30
+    },
+    {
+     "status": "First Generation Next",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "First Generation",
+   "press": "Steel Fangs",
+   "shownAs": "First Generation Next",
+   "potency": 680,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "First Generation Next"
+    }
+   ],
+   "consumes": [
+    "First Generation Next"
+   ],
+   "consumesStack": [
+    "Anguine Tribute"
+   ],
+   "grants": [
+    {
+     "status": "First Legacy Ready",
+     "duration": 10,
+     "minLevel": 100
+    },
+    {
+     "status": "Second Generation Next",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "First Legacy",
+   "press": "Serpent's Tail",
+   "shownAs": "First Legacy Ready",
+   "potency": 320,
+   "requires": [
+    {
+     "status": "First Legacy Ready"
+    }
+   ],
+   "consumes": [
+    "First Legacy Ready"
+   ]
+  },
+  {
+   "name": "Second Generation",
+   "press": "Reaving Fangs",
+   "shownAs": "Second Generation Next",
+   "potency": 680,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Second Generation Next"
+    }
+   ],
+   "consumes": [
+    "Second Generation Next"
+   ],
+   "consumesStack": [
+    "Anguine Tribute"
+   ],
+   "grants": [
+    {
+     "status": "Second Legacy Ready",
+     "duration": 10,
+     "minLevel": 100
+    },
+    {
+     "status": "Third Generation Next",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Second Legacy",
+   "press": "Serpent's Tail",
+   "shownAs": "Second Legacy Ready",
+   "potency": 320,
+   "requires": [
+    {
+     "status": "Second Legacy Ready"
+    }
+   ],
+   "consumes": [
+    "Second Legacy Ready"
+   ]
+  },
+  {
+   "name": "Third Generation",
+   "press": "Hunter's Coil",
+   "shownAs": "Third Generation Next",
+   "potency": 680,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Third Generation Next"
+    }
+   ],
+   "consumes": [
+    "Third Generation Next"
+   ],
+   "consumesStack": [
+    "Anguine Tribute"
+   ],
+   "grants": [
+    {
+     "status": "Third Legacy Ready",
+     "duration": 10,
+     "minLevel": 100
+    },
+    {
+     "status": "Fourth Generation Next",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Third Legacy",
+   "press": "Serpent's Tail",
+   "shownAs": "Third Legacy Ready",
+   "potency": 320,
+   "requires": [
+    {
+     "status": "Third Legacy Ready"
+    }
+   ],
+   "consumes": [
+    "Third Legacy Ready"
+   ]
+  },
+  {
+   "name": "Fourth Generation",
+   "press": "Swiftskin's Coil",
+   "shownAs": "Fourth Generation Next",
+   "potency": 680,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Fourth Generation Next"
+    }
+   ],
+   "consumes": [
+    "Fourth Generation Next"
+   ],
+   "consumesStack": [
+    "Anguine Tribute"
+   ],
+   "grants": [
+    {
+     "status": "Fourth Legacy Ready",
+     "duration": 10,
+     "minLevel": 100
+    },
+    {
+     "status": "Ouroboros Next",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Fourth Legacy",
+   "press": "Serpent's Tail",
+   "shownAs": "Fourth Legacy Ready",
+   "potency": 320,
+   "requires": [
+    {
+     "status": "Fourth Legacy Ready"
+    }
+   ],
+   "consumes": [
+    "Fourth Legacy Ready"
+   ]
+  },
+  {
+   "name": "Ouroboros",
+   "press": "Reawaken",
+   "shownAs": "Ouroboros Next",
+   "potency": 1150,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Ouroboros Next"
+    }
+   ],
+   "consumes": [
+    "Ouroboros Next",
+    "Reawakened",
+    "Anguine Tribute"
+   ]
+  },
+  {
+   "name": "Writhing Snap",
+   "potency": 200,
+   "ranged": true,
+   "keepsCombo": true,
+   "lastResort": true
+  },
+  {
+   "name": "Slither",
+   "charges": 3,
+   "rangedOk": true,
+   "movesToTarget": true
+  }
+ ],
+ "travel": {
+  "action": "Slither",
+  "keep": 1
+ },
+ "burst": [
+  "Serpent's Ire",
+  "Reawaken"
+ ],
+ "bar": [
+  "Serpent's Ire",
+  "Reawaken",
+  "Vicewinder",
+  "Uncoiled Fury",
+  "Slither",
+  "Writhing Snap"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 0.3,
+   "minLevel": 100,
+   "source": "EchoSim on Jay's gear (7.55; its Slither pre-pull dash left out): Reaving Fangs (Serpent's Ire), Swiftskin's Sting, Vicewinder, Hunter's Coil and Swiftskin's Coil with their Twinfang/Twinblood, then Reawaken and the four Generations with their Legacies, Ouroboros. Then the planner.",
+   "steps": [
+    [
+     "Reaving Fangs",
+     "Serpent's Ire"
+    ],
+    [
+     "Swiftskin's Sting"
+    ],
+    [
+     "Vicewinder",
+     "Potion"
+    ],
+    [
+     "Hunter's Coil",
+     "Twinfang Bite",
+     "Twinblood Bite"
+    ],
+    [
+     "Swiftskin's Coil",
+     "Twinblood Bite",
+     "Twinfang Bite"
+    ],
+    [
+     "Reawaken"
+    ],
+    [
+     "First Generation",
+     "First Legacy"
+    ],
+    [
+     "Second Generation",
+     "Second Legacy"
+    ],
+    [
+     "Third Generation",
+     "Third Legacy"
+    ],
+    [
+     "Fourth Generation",
+     "Fourth Legacy"
+    ],
+    [
+     "Ouroboros"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Ouroboros",
+  "Fourth Generation",
+  "Third Generation",
+  "Second Generation",
+  "First Generation",
+  "Hunter's Coil",
+  "Swiftskin's Coil",
+  "Flanksting Strike",
+  "Flanksbane Fang",
+  "Hindsting Strike",
+  "Hindsbane Fang",
+  "Hunter's Sting",
+  "Swiftskin's Sting",
+  "Steel Fangs",
+  "Reaving Fangs"
+ ],
+ "levelNotes": "Level 100 single target only so far. The Generations are pressed on Steel Fangs, Reaving Fangs, Hunter's Coil and Swiftskin's Coil, Ouroboros on Reawaken; Legacies and Death Rattle on Serpent's Tail; Twinfang/Twinblood on their buttons. [Assumption] which coil is still to come after Vicewinder is read from the gauge's DreadCombo."
+}

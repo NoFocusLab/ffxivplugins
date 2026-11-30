@@ -1,0 +1,56 @@
+{
+ "job": "VPR",
+ "_source": "EchoSim on Jay's gear (2.07 s with Swiftscaled, 36,898 DPS incl. auto-attacks ~37 potency/s and a potion). Simulator at 10 min: 440.2 potency/s, which counts Swiftscaled as +15% damage ([Estimate] proxy for its speed): ~383 real vs EchoSim ~397 without auto-attacks [Estimate], about 3% short.",
+ "seconds": 300,
+ "gcdLength": 2.07,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Serpent's Ire": [
+   0.4,
+   0.65
+  ],
+  "Reawaken": [
+   1.2,
+   2.0
+  ],
+  "Ouroboros": [
+   1.2,
+   2.0
+  ],
+  "Vicewinder": [
+   1.3,
+   1.8
+  ],
+  "Hunter's Coil": [
+   1.3,
+   1.8
+  ],
+  "Swiftskin's Coil": [
+   1.3,
+   1.8
+  ],
+  "Twinfang Bite": [
+   2.6,
+   3.6
+  ],
+  "Uncoiled Fury": [
+   1.5,
+   2.6
+  ],
+  "Death Rattle": [
+   3.0,
+   5.0
+  ]
+ },
+ "windows": [
+  {
+   "after": "Reawaken",
+   "seconds": 14,
+   "contains": {
+    "Ouroboros": 1,
+    "Fourth Legacy": 1
+   }
+  }
+ ]
+}

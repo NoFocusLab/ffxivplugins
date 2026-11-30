@@ -1,0 +1,55 @@
+{
+ "job": "MNK",
+ "_source": "EchoSim on Jay's gear (1.96 s, 32,868 DPS incl. auto-attacks ~45 potency/s and a potion). Simulator at 10 min: 317.0 potency/s vs EchoSim ~389.5 total / ~344 without auto-attacks [Estimate]: about 8% short; chakra gain per weaponskill is an [Estimate].",
+ "seconds": 300,
+ "gcdLength": 1.96,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Perfect Balance": [
+   1.2,
+   1.9
+  ],
+  "Riddle of Fire": [
+   0.8,
+   1.25
+  ],
+  "Fire's Reply": [
+   0.8,
+   1.25
+  ],
+  "Brotherhood": [
+   0.4,
+   0.65
+  ],
+  "Riddle of Wind": [
+   0.5,
+   0.9
+  ],
+  "Wind's Reply": [
+   0.5,
+   0.9
+  ],
+  "the Forbidden Chakra": [
+   2.0,
+   3.6
+  ],
+  "Celestial Revolution": [
+   0,
+   0.25
+  ],
+  "Phantom Rush": [
+   0.3,
+   0.7
+  ]
+ },
+ "windows": [
+  {
+   "after": "Riddle of Fire",
+   "seconds": 20,
+   "contains": {
+    "Fire's Reply": 1
+   }
+  }
+ ]
+}

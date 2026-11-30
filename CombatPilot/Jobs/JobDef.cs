@@ -79,6 +79,19 @@ public sealed class OpenerDef
     public int MinLevel { get; set; }
     /// <summary>Each step: a GCD, then the oGCDs woven after it. "Potion" is skipped when potions are off.</summary>
     public List<List<string>> Steps { get; set; } = new();
+    /// <summary>
+    /// Pressed during the countdown before the first GCD, each at its time (seconds before 0):
+    /// Samurai's Meikyo Shisui at 14, Monk's Forbidden Meditation at 1.
+    /// </summary>
+    public List<PrepullPress> PrepullPresses { get; set; } = new();
+    /// <summary>Gauge at the pull (simulator only; in game the gauge is read): Monk's 5 chakra from meditating.</summary>
+    public int StartGauge { get; set; }
+}
+
+public sealed class PrepullPress
+{
+    public string Action { get; set; } = "";
+    public double At { get; set; }
 }
 
 public sealed class TravelDef
@@ -163,6 +176,13 @@ public sealed class ActionDef
     public DotDef? Dot { get; set; }
     /// <summary>Guaranteed critical direct hit.</summary>
     public bool CritDh { get; set; }
+    /// <summary>Guaranteed critical hit (not direct hit): Samurai's Iaijutsu and Ogi Namikiri.</summary>
+    public bool Crit { get; set; }
+    /// <summary>
+    /// Counts as a combo step while this status is up, using one stack (Samurai's Meikyo Shisui:
+    /// Gekko, Kasha and Yukikaze get their combo potency and bonuses without the combo).
+    /// </summary>
+    public string? ComboWith { get; set; }
     /// <summary>Usable from range (no melee needed).</summary>
     public bool Ranged { get; set; }
     public bool RangedOk { get; set; }
@@ -307,6 +327,15 @@ public sealed class Condition
     public string? Status { get; set; }
     /// <summary>With Status: at least this many stacks (Reaper: 5 Soul stacks = 50 Soul).</summary>
     public int? MinStacks { get; set; }
+    /// <summary>
+    /// With Status: true when it's missing or has at most this many seconds left (Samurai: Higanbana only
+    /// when its damage over time is about to run out; refreshing it early spends a Sen for nothing).
+    /// </summary>
+    public double? MaxLeft { get; set; }
+    /// <summary>At least one of these holds (Monk: in raptor form, or under Perfect Balance).</summary>
+    public List<Condition>? Any { get; set; }
+    /// <summary>All of these hold (used inside Any/Not: Samurai's Higanbana needs exactly one Sen).</summary>
+    public List<Condition>? All { get; set; }
     public int? Gauge { get; set; }
     public Condition? Not { get; set; }
 }

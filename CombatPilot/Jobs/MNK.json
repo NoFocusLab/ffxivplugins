@@ -1,0 +1,899 @@
+{
+ "job": "MNK",
+ "classJobs": [
+  "MNK",
+  "PGL"
+ ],
+ "patch": "7.55",
+ "source": "Potencies checked hit by hit against EchoSim on Jay's gear (84.4 damage per potency; Leaping Opo's guaranteed crit x1.40, Riddle of Fire 1.15, Brotherhood 1.05); the game's tooltips where they read cleanly; recasts from the Action sheet; RSR's MNK_Reborn and MonkRotation for the gauge reads (chakra, beast chakra, nadi, the three furies) and the Masterful Blitz button; opener from EchoSim (32,868 DPS at 1.96 s).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Arm of the Destroyer/Four-point Fury/Rockbreaker yet). Chakra is planned in tenths (gauge 0-50, 0-100 under Brotherhood): [Estimate] a weaponskill opens one about 30% of the time (+3), Leaping Opo always (guaranteed crit, +10), every weaponskill under Meditative Brotherhood (+7 more). Perfect Balance is planned two ways: three Opo-opo GCDs into Elixir Burst (Lunar), or one of each form into Rising Phoenix (Solar); both Nadi into Phantom Rush. [Assumption] a Masterful Blitz and Fire's Reply leave you in opo-opo form; Dragon Kick always grants Opo-opo's Fury.",
+ "potencyPerSecond": 300,
+ "mainStat": "Strength",
+ "minHorizonGcds": 9,
+ "gauge": {
+  "name": "Chakra (tenths)",
+  "max": 50,
+  "valuePerUnit": 8,
+  "maxWith": {
+   "status": "Brotherhood",
+   "max": 100
+  }
+ },
+ "statuses": {
+  "Perfect Balance": {
+   "maxStacks": 3,
+   "terminalValue": 250,
+   "critFor": [
+    "Leaping Opo"
+   ]
+  },
+  "Opo-opo Form": {
+   "critFor": [
+    "Leaping Opo"
+   ]
+  },
+  "Raptor Form": {},
+  "Coeurl Form": {},
+  "Opo-opo's Fury": {
+   "maxStacks": 1,
+   "terminalValue": 150
+  },
+  "Raptor's Fury": {
+   "maxStacks": 1,
+   "terminalValue": 150
+  },
+  "Coeurl's Fury": {
+   "maxStacks": 2,
+   "terminalValue": 100
+  },
+  "Opo Chakra": {
+   "maxStacks": 3
+  },
+  "Raptor Chakra": {
+   "maxStacks": 3
+  },
+  "Coeurl Chakra": {
+   "maxStacks": 3
+  },
+  "Beast Chakra": {
+   "maxStacks": 3,
+   "terminalValue": 100
+  },
+  "Lunar Nadi": {
+   "terminalValue": 250
+  },
+  "Solar Nadi": {
+   "terminalValue": 250
+  },
+  "Riddle of Fire": {
+   "damageMult": 1.15
+  },
+  "Brotherhood": {
+   "damageMult": 1.05
+  },
+  "Meditative Brotherhood": {
+   "extraGauge": 7
+  },
+  "Fire's Rumination": {
+   "terminalValue": 1000
+  },
+  "Wind's Rumination": {
+   "terminalValue": 700
+  }
+ },
+ "actions": [
+  {
+   "name": "Bootshine",
+   "upgradedTo": "Leaping Opo",
+   "potency": 220,
+   "consumes": [
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "grants": [
+    {
+     "status": "Raptor Form",
+     "duration": 30
+    },
+    {
+     "gauge": 10
+    },
+    {
+     "status": "Opo Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    },
+    {
+     "status": "Beast Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    }
+   ]
+  },
+  {
+   "name": "Dragon Kick",
+   "potency": 320,
+   "consumes": [
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "consumesStack": [
+    "Perfect Balance"
+   ],
+   "grants": [
+    {
+     "status": "Opo-opo's Fury",
+     "stacks": 1,
+     "duration": 999
+    },
+    {
+     "status": "Raptor Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    },
+    {
+     "status": "Opo Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    },
+    {
+     "status": "Beast Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    }
+   ]
+  },
+  {
+   "name": "Leaping Opo",
+   "potency": 260,
+   "consumes": [
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "boosts": [
+    {
+     "status": "Opo-opo's Fury",
+     "potency": 460
+    }
+   ],
+   "grants": [
+    {
+     "status": "Raptor Form",
+     "duration": 30
+    },
+    {
+     "gauge": 10
+    },
+    {
+     "status": "Opo Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    },
+    {
+     "status": "Beast Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    }
+   ]
+  },
+  {
+   "name": "True Strike",
+   "upgradedTo": "Rising Raptor",
+   "potency": 300,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Raptor Form"
+      },
+      {
+       "status": "Perfect Balance"
+      }
+     ]
+    }
+   ],
+   "consumes": [
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "consumesStack": [
+    "Perfect Balance"
+   ],
+   "grants": [
+    {
+     "status": "Coeurl Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    },
+    {
+     "status": "Raptor Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    },
+    {
+     "status": "Beast Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    }
+   ]
+  },
+  {
+   "name": "Twin Snakes",
+   "potency": 420,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Raptor Form"
+      },
+      {
+       "status": "Perfect Balance"
+      }
+     ]
+    }
+   ],
+   "consumes": [
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "consumesStack": [
+    "Perfect Balance"
+   ],
+   "grants": [
+    {
+     "status": "Raptor's Fury",
+     "stacks": 1,
+     "duration": 999
+    },
+    {
+     "status": "Coeurl Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    },
+    {
+     "status": "Raptor Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    },
+    {
+     "status": "Beast Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    }
+   ]
+  },
+  {
+   "name": "Rising Raptor",
+   "potency": 340,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Raptor Form"
+      },
+      {
+       "status": "Perfect Balance"
+      }
+     ]
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Raptor's Fury",
+     "potency": 540
+    }
+   ],
+   "consumes": [
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "consumesStack": [
+    "Perfect Balance"
+   ],
+   "grants": [
+    {
+     "status": "Coeurl Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    },
+    {
+     "status": "Raptor Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    },
+    {
+     "status": "Beast Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    }
+   ]
+  },
+  {
+   "name": "Snap Punch",
+   "upgradedTo": "Pouncing Coeurl",
+   "potency": 270,
+   "positional": "flank",
+   "positionalBonus": 60,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Coeurl Form"
+      },
+      {
+       "status": "Perfect Balance"
+      }
+     ]
+    }
+   ],
+   "consumes": [
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "consumesStack": [
+    "Perfect Balance"
+   ],
+   "grants": [
+    {
+     "status": "Opo-opo Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    },
+    {
+     "status": "Coeurl Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    },
+    {
+     "status": "Beast Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    }
+   ]
+  },
+  {
+   "name": "Demolish",
+   "potency": 360,
+   "positional": "rear",
+   "positionalBonus": 60,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Coeurl Form"
+      },
+      {
+       "status": "Perfect Balance"
+      }
+     ]
+    }
+   ],
+   "consumes": [
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "consumesStack": [
+    "Perfect Balance"
+   ],
+   "grants": [
+    {
+     "status": "Coeurl's Fury",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "Opo-opo Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    },
+    {
+     "status": "Coeurl Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    },
+    {
+     "status": "Beast Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    }
+   ]
+  },
+  {
+   "name": "Pouncing Coeurl",
+   "potency": 310,
+   "positional": "flank",
+   "positionalBonus": 60,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Coeurl Form"
+      },
+      {
+       "status": "Perfect Balance"
+      }
+     ]
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Coeurl's Fury",
+     "potency": 460
+    }
+   ],
+   "consumes": [
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "consumesStack": [
+    "Perfect Balance"
+   ],
+   "grants": [
+    {
+     "status": "Opo-opo Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    },
+    {
+     "status": "Coeurl Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    },
+    {
+     "status": "Beast Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    }
+   ]
+  },
+  {
+   "name": "Elixir Burst",
+   "press": "Masterful Blitz",
+   "potency": 900,
+   "requires": [
+    {
+     "status": "Opo Chakra",
+     "minStacks": 3
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "status": "Lunar Nadi"
+       },
+       {
+        "status": "Solar Nadi"
+       }
+      ]
+     }
+    }
+   ],
+   "consumes": [
+    "Opo Chakra",
+    "Raptor Chakra",
+    "Coeurl Chakra",
+    "Beast Chakra",
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "grants": [
+    {
+     "status": "Lunar Nadi",
+     "duration": 999
+    },
+    {
+     "status": "Opo-opo Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    }
+   ]
+  },
+  {
+   "name": "Rising Phoenix",
+   "press": "Masterful Blitz",
+   "potency": 900,
+   "requires": [
+    {
+     "status": "Opo Chakra"
+    },
+    {
+     "status": "Raptor Chakra"
+    },
+    {
+     "status": "Coeurl Chakra"
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "status": "Lunar Nadi"
+       },
+       {
+        "status": "Solar Nadi"
+       }
+      ]
+     }
+    }
+   ],
+   "consumes": [
+    "Opo Chakra",
+    "Raptor Chakra",
+    "Coeurl Chakra",
+    "Beast Chakra",
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "grants": [
+    {
+     "status": "Solar Nadi",
+     "duration": 999
+    },
+    {
+     "status": "Opo-opo Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    }
+   ]
+  },
+  {
+   "name": "Phantom Rush",
+   "press": "Masterful Blitz",
+   "potency": 1500,
+   "requires": [
+    {
+     "status": "Lunar Nadi"
+    },
+    {
+     "status": "Solar Nadi"
+    },
+    {
+     "status": "Beast Chakra",
+     "minStacks": 3
+    }
+   ],
+   "consumes": [
+    "Opo Chakra",
+    "Raptor Chakra",
+    "Coeurl Chakra",
+    "Beast Chakra",
+    "Lunar Nadi",
+    "Solar Nadi",
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "grants": [
+    {
+     "status": "Opo-opo Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    }
+   ]
+  },
+  {
+   "name": "Celestial Revolution",
+   "press": "Masterful Blitz",
+   "potency": 600,
+   "requires": [
+    {
+     "status": "Beast Chakra",
+     "minStacks": 3
+    },
+    {
+     "not": {
+      "status": "Opo Chakra",
+      "minStacks": 3
+     }
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "status": "Opo Chakra"
+       },
+       {
+        "status": "Raptor Chakra"
+       },
+       {
+        "status": "Coeurl Chakra"
+       }
+      ]
+     }
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "status": "Lunar Nadi"
+       },
+       {
+        "status": "Solar Nadi"
+       }
+      ]
+     }
+    }
+   ],
+   "consumes": [
+    "Opo Chakra",
+    "Raptor Chakra",
+    "Coeurl Chakra",
+    "Beast Chakra",
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "grants": [
+    {
+     "status": "Lunar Nadi",
+     "duration": 999
+    },
+    {
+     "status": "Opo-opo Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    }
+   ]
+  },
+  {
+   "name": "Perfect Balance",
+   "charges": 2,
+   "requires": [
+    {
+     "not": {
+      "status": "Perfect Balance"
+     }
+    },
+    {
+     "not": {
+      "status": "Beast Chakra"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Perfect Balance",
+     "stacks": 3,
+     "duration": 20
+    }
+   ]
+  },
+  {
+   "name": "Riddle of Fire",
+   "grants": [
+    {
+     "status": "Riddle of Fire",
+     "duration": 20
+    },
+    {
+     "status": "Fire's Rumination",
+     "duration": 20,
+     "minLevel": 100
+    }
+   ]
+  },
+  {
+   "name": "Fire's Reply",
+   "potency": 1400,
+   "rangedOk": true,
+   "requires": [
+    {
+     "status": "Fire's Rumination"
+    }
+   ],
+   "consumes": [
+    "Fire's Rumination",
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "grants": [
+    {
+     "status": "Opo-opo Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    }
+   ]
+  },
+  {
+   "name": "Riddle of Wind",
+   "grants": [
+    {
+     "status": "Wind's Rumination",
+     "duration": 15,
+     "minLevel": 96
+    }
+   ]
+  },
+  {
+   "name": "Wind's Reply",
+   "potency": 1040,
+   "rangedOk": true,
+   "requires": [
+    {
+     "status": "Wind's Rumination"
+    }
+   ],
+   "consumes": [
+    "Wind's Rumination"
+   ],
+   "grants": [
+    {
+     "gauge": 3
+    }
+   ]
+  },
+  {
+   "name": "Brotherhood",
+   "grants": [
+    {
+     "status": "Brotherhood",
+     "duration": 20
+    },
+    {
+     "status": "Meditative Brotherhood",
+     "duration": 20
+    }
+   ]
+  },
+  {
+   "name": "Steel Peak",
+   "upgradedTo": "the Forbidden Chakra",
+   "potency": 180,
+   "gaugeCost": 50
+  },
+  {
+   "name": "the Forbidden Chakra",
+   "potency": 400,
+   "gaugeCost": 50
+  },
+  {
+   "name": "Forbidden Meditation",
+   "planNever": true,
+   "grants": [
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Thunderclap",
+   "charges": 3,
+   "rangedOk": true,
+   "movesToTarget": true
+  }
+ ],
+ "travel": {
+  "action": "Thunderclap",
+  "keep": 1
+ },
+ "burst": [
+  "Brotherhood",
+  "Riddle of Fire",
+  "Perfect Balance"
+ ],
+ "bar": [
+  "Brotherhood",
+  "Riddle of Fire",
+  "Riddle of Wind",
+  "Perfect Balance",
+  "Thunderclap"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 0.3,
+   "minLevel": 100,
+   "startGauge": 50,
+   "prepullPresses": [
+    {
+     "action": "Forbidden Meditation",
+     "at": 2.5
+    }
+   ],
+   "source": "EchoSim on Jay's gear (7.55): meditate to 5 chakra before the pull, Dragon Kick, Perfect Balance into Leaping Opo / Dragon Kick / Leaping Opo for Elixir Burst with Brotherhood and Riddle of Fire, the Forbidden Chakra early, then Dragon Kick, Wind's Reply, Fire's Reply. After Leaping Opo with the next Perfect Balance the planner takes over.",
+   "steps": [
+    [
+     "Dragon Kick",
+     "Perfect Balance",
+     "Potion"
+    ],
+    [
+     "Leaping Opo",
+     "the Forbidden Chakra"
+    ],
+    [
+     "Dragon Kick",
+     "Brotherhood",
+     "Riddle of Fire"
+    ],
+    [
+     "Leaping Opo",
+     "Riddle of Wind"
+    ],
+    [
+     "Elixir Burst"
+    ],
+    [
+     "Dragon Kick"
+    ],
+    [
+     "Wind's Reply"
+    ],
+    [
+     "Fire's Reply"
+    ],
+    [
+     "Leaping Opo",
+     "Perfect Balance"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Phantom Rush",
+  "Elixir Burst",
+  "Rising Phoenix",
+  "Fire's Reply",
+  "Wind's Reply",
+  "Leaping Opo",
+  "Rising Raptor",
+  "Pouncing Coeurl",
+  "Dragon Kick",
+  "Twin Snakes",
+  "Demolish"
+ ],
+ "levelNotes": "Level 100 single target only so far. Masterful Blitz is pressed for Elixir Burst, Rising Phoenix and Phantom Rush (the button shows the right one). Celestial Revolution (two kinds of beast chakra, 600 [Assumption]) is there so a mixed Perfect Balance has a way out; the planner avoids it."
+}

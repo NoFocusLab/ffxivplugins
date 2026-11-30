@@ -202,6 +202,10 @@ public sealed partial class JobBinding
                 "GNB" => Plugin.JobGauges.Get<GNBGauge>().Ammo,
                 // Reaper's planned gauge is Shroud (Enshroud's cost); Soul is kept as stacks (AddGaugeStatuses).
                 "RPR" => Plugin.JobGauges.Get<RPRGauge>().Shroud,
+                // Monk's chakra in tenths, so a weaponskill's average chance to open one can be planned (MNK.json).
+                "MNK" => Plugin.JobGauges.Get<MNKGauge>().Chakra * 10,
+                "SAM" => Plugin.JobGauges.Get<SAMGauge>().Kenki,
+                "VPR" => Plugin.JobGauges.Get<VPRGauge>().SerpentOffering,
                 _ => 0,
             };
         }
@@ -234,6 +238,41 @@ public sealed partial class JobBinding
                 // Darkside lives on the gauge in Dawntrail. [Assumption] timer in milliseconds, like Dragoon's.
                 var left = Plugin.JobGauges.Get<DRKGauge>().DarksideTimeRemaining / 1000.0;
                 if (left > 0) statuses["Darkside"] = (left, 1);
+            }
+            else if (Def.Job == "MNK")
+            {
+                var g = Plugin.JobGauges.Get<MNKGauge>();
+                var opo = g.BeastChakra.Count(b => b == BeastChakra.OpoOpo);
+                var raptor = g.BeastChakra.Count(b => b == BeastChakra.Raptor);
+                var coeurl = g.BeastChakra.Count(b => b == BeastChakra.Coeurl);
+                if (opo > 0) statuses["Opo Chakra"] = (999, opo);
+                if (raptor > 0) statuses["Raptor Chakra"] = (999, raptor);
+                if (coeurl > 0) statuses["Coeurl Chakra"] = (999, coeurl);
+                if (opo + raptor + coeurl > 0) statuses["Beast Chakra"] = (999, opo + raptor + coeurl);
+                if (g.Nadi.HasFlag(Nadi.Lunar)) statuses["Lunar Nadi"] = (999, 1);
+                if (g.Nadi.HasFlag(Nadi.Solar)) statuses["Solar Nadi"] = (999, 1);
+                if (g.OpoOpoFury > 0) statuses["Opo-opo's Fury"] = (999, g.OpoOpoFury);
+                if (g.RaptorFury > 0) statuses["Raptor's Fury"] = (999, g.RaptorFury);
+                if (g.CoeurlFury > 0) statuses["Coeurl's Fury"] = (999, g.CoeurlFury);
+            }
+            else if (Def.Job == "SAM")
+            {
+                var g = Plugin.JobGauges.Get<SAMGauge>();
+                if (g.HasSetsu) statuses["Setsu"] = (999, 1);
+                if (g.HasGetsu) statuses["Getsu"] = (999, 1);
+                if (g.HasKa) statuses["Ka"] = (999, 1);
+                if (g.MeditationStacks > 0) statuses["Meditation"] = (999, g.MeditationStacks);
+            }
+            else if (Def.Job == "VPR")
+            {
+                var g = Plugin.JobGauges.Get<VPRGauge>();
+                if (g.RattlingCoilStacks > 0) statuses["Rattling Coil"] = (999, g.RattlingCoilStacks);
+                if (g.AnguineTribute > 0) statuses["Anguine Tribute"] = (30, g.AnguineTribute);
+                // [Assumption] DreadCombo after Vicewinder: 1 = both coils to come, 2 = Hunter's Coil used
+                // (Swiftskin's to come), 3 = Swiftskin's Coil used (Hunter's to come).
+                var dread = (int)g.DreadCombo;
+                if (dread is 1 or 3) statuses["Hunter's Coil Ready"] = (30, 1);
+                if (dread is 1 or 2) statuses["Swiftskin's Coil Ready"] = (30, 1);
             }
             else if (Def.Job == "RPR")
             {

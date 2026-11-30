@@ -1,0 +1,632 @@
+{
+ "job": "SAM",
+ "classJobs": [
+  "SAM"
+ ],
+ "patch": "7.55",
+ "source": "Potencies from the game's tooltips, checked hit by hit against EchoSim on Jay's gear (84.9 damage per potency; Fugetsu 1.13; guaranteed crits x1.40 on Iaijutsu, Tsubame-gaeshi and Ogi/Kaeshi Namikiri); recasts from the Action sheet; RSR's SAM_Reborn/SamuraiRotation for the buttons (Iaijutsu, Tsubame-gaeshi, Ogi Namikiri -> Kaeshi: Namikiri) and gauge (Kenki, Sen, Meditation); opener from EchoSim (35,169 DPS at 2.13 s).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Fuko/Mangetsu/Oka, Tenka Goken, Kyuten, Guren yet). [Estimate] Fuka's 13% speed is valued as a 13% damage buff so it's kept up (the simulator runs at your Fuka GCD, so its potency/s reads ~13% high). Hissatsu: Gyoten (a dash) is never planned; Shinten spends Kenki at the same rate.",
+ "potencyPerSecond": 330,
+ "strictCombos": true,
+ "mainStat": "Strength",
+ "minHorizonGcds": 9,
+ "gauge": {
+  "name": "Kenki",
+  "max": 100,
+  "valuePerUnit": 9
+ },
+ "statuses": {
+  "Fugetsu": {
+   "damageMult": 1.13,
+   "maintained": true
+  },
+  "Fuka": {
+   "damageMult": 1.13,
+   "maintained": true
+  },
+  "Meikyo Shisui": {
+   "maxStacks": 3,
+   "terminalValue": 300
+  },
+  "Tendo": {
+   "terminalValue": 500
+  },
+  "Setsu": {
+   "maxStacks": 1,
+   "terminalValue": 180
+  },
+  "Getsu": {
+   "maxStacks": 1,
+   "terminalValue": 180
+  },
+  "Ka": {
+   "maxStacks": 1,
+   "terminalValue": 180
+  },
+  "Meditation": {
+   "maxStacks": 3,
+   "terminalValue": 180
+  },
+  "Ogi Namikiri Ready": {
+   "terminalValue": 1200
+  },
+  "Kaeshi Namikiri Next": {
+   "terminalValue": 1200
+  },
+  "Zanshin Ready": {
+   "terminalValue": 700
+  },
+  "Kaeshi Setsugekka Next": {
+   "terminalValue": 750
+  },
+  "Tendo Kaeshi Next": {
+   "terminalValue": 1300
+  }
+ },
+ "actions": [
+  {
+   "name": "Hakaze",
+   "upgradedTo": "Gyofu",
+   "potency": 200,
+   "grants": [
+    {
+     "gauge": 5
+    }
+   ]
+  },
+  {
+   "name": "Gyofu",
+   "potency": 240,
+   "grants": [
+    {
+     "gauge": 5
+    }
+   ]
+  },
+  {
+   "name": "Jinpu",
+   "potency": 140,
+   "comboFrom": "Gyofu|Hakaze",
+   "comboPotency": 300,
+   "grants": [
+    {
+     "gauge": 5,
+     "comboOnly": true
+    },
+    {
+     "status": "Fugetsu",
+     "duration": 40,
+     "comboOnly": true
+    }
+   ]
+  },
+  {
+   "name": "Shifu",
+   "potency": 140,
+   "comboFrom": "Gyofu|Hakaze",
+   "comboPotency": 300,
+   "grants": [
+    {
+     "gauge": 5,
+     "comboOnly": true
+    },
+    {
+     "status": "Fuka",
+     "duration": 40,
+     "comboOnly": true
+    }
+   ]
+  },
+  {
+   "name": "Yukikaze",
+   "potency": 160,
+   "comboFrom": "Gyofu|Hakaze",
+   "comboPotency": 340,
+   "comboWith": "Meikyo Shisui",
+   "grants": [
+    {
+     "gauge": 15,
+     "comboOnly": true
+    },
+    {
+     "status": "Setsu",
+     "duration": 999,
+     "comboOnly": true
+    }
+   ]
+  },
+  {
+   "name": "Gekko",
+   "potency": 160,
+   "comboFrom": "Jinpu",
+   "comboPotency": 370,
+   "positional": "rear",
+   "positionalBonus": 50,
+   "comboWith": "Meikyo Shisui",
+   "grants": [
+    {
+     "gauge": 10,
+     "comboOnly": true
+    },
+    {
+     "status": "Getsu",
+     "duration": 999,
+     "comboOnly": true
+    },
+    {
+     "status": "Fugetsu",
+     "duration": 40,
+     "ifStatus": "Meikyo Shisui"
+    }
+   ]
+  },
+  {
+   "name": "Kasha",
+   "potency": 160,
+   "comboFrom": "Shifu",
+   "comboPotency": 370,
+   "positional": "flank",
+   "positionalBonus": 50,
+   "comboWith": "Meikyo Shisui",
+   "grants": [
+    {
+     "gauge": 10,
+     "comboOnly": true
+    },
+    {
+     "status": "Ka",
+     "duration": 999,
+     "comboOnly": true
+    },
+    {
+     "status": "Fuka",
+     "duration": 40,
+     "ifStatus": "Meikyo Shisui"
+    }
+   ]
+  },
+  {
+   "name": "Enpi",
+   "potency": 100,
+   "ranged": true,
+   "keepsCombo": true,
+   "lastResort": true,
+   "grants": [
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Higanbana",
+   "press": "Iaijutsu",
+   "potency": 200,
+   "castTime": 1.8,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "any": [
+      {
+       "all": [
+        {
+         "status": "Setsu"
+        },
+        {
+         "not": {
+          "status": "Getsu"
+         }
+        },
+        {
+         "not": {
+          "status": "Ka"
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "status": "Getsu"
+        },
+        {
+         "not": {
+          "status": "Setsu"
+         }
+        },
+        {
+         "not": {
+          "status": "Ka"
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "status": "Ka"
+        },
+        {
+         "not": {
+          "status": "Setsu"
+         }
+        },
+        {
+         "not": {
+          "status": "Getsu"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "status": "Higanbana",
+     "maxLeft": 8
+    }
+   ],
+   "consumes": [
+    "Setsu",
+    "Getsu",
+    "Ka"
+   ],
+   "dot": {
+    "status": "Higanbana",
+    "potency": 50,
+    "duration": 60
+   },
+   "grants": [
+    {
+     "status": "Meditation",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Midare Setsugekka",
+   "press": "Iaijutsu",
+   "potency": 640,
+   "crit": true,
+   "castTime": 1.8,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Setsu"
+    },
+    {
+     "status": "Getsu"
+    },
+    {
+     "status": "Ka"
+    },
+    {
+     "not": {
+      "status": "Tendo"
+     }
+    }
+   ],
+   "consumes": [
+    "Setsu",
+    "Getsu",
+    "Ka"
+   ],
+   "grants": [
+    {
+     "status": "Meditation",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 80
+    },
+    {
+     "status": "Kaeshi Setsugekka Next",
+     "duration": 30,
+     "minLevel": 76
+    }
+   ]
+  },
+  {
+   "name": "Tendo Setsugekka",
+   "press": "Iaijutsu",
+   "potency": 1100,
+   "crit": true,
+   "castTime": 1.8,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Tendo"
+    },
+    {
+     "status": "Setsu"
+    },
+    {
+     "status": "Getsu"
+    },
+    {
+     "status": "Ka"
+    }
+   ],
+   "consumes": [
+    "Setsu",
+    "Getsu",
+    "Ka",
+    "Tendo"
+   ],
+   "grants": [
+    {
+     "status": "Meditation",
+     "stacks": 1,
+     "duration": 999
+    },
+    {
+     "status": "Tendo Kaeshi Next",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Kaeshi: Setsugekka",
+   "press": "Tsubame-gaeshi",
+   "shownAs": "Kaeshi Setsugekka Next",
+   "potency": 640,
+   "crit": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Kaeshi Setsugekka Next"
+    }
+   ],
+   "consumes": [
+    "Kaeshi Setsugekka Next"
+   ]
+  },
+  {
+   "name": "Tendo Kaeshi Setsugekka",
+   "press": "Tsubame-gaeshi",
+   "shownAs": "Tendo Kaeshi Next",
+   "potency": 1100,
+   "crit": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Tendo Kaeshi Next"
+    }
+   ],
+   "consumes": [
+    "Tendo Kaeshi Next"
+   ]
+  },
+  {
+   "name": "Ogi Namikiri",
+   "potency": 1000,
+   "crit": true,
+   "castTime": 1.8,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Ogi Namikiri Ready"
+    }
+   ],
+   "consumes": [
+    "Ogi Namikiri Ready"
+   ],
+   "grants": [
+    {
+     "status": "Meditation",
+     "stacks": 1,
+     "duration": 999
+    },
+    {
+     "status": "Kaeshi Namikiri Next",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Kaeshi: Namikiri",
+   "press": "Ogi Namikiri",
+   "shownAs": "Kaeshi Namikiri Next",
+   "potency": 1000,
+   "crit": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Kaeshi Namikiri Next"
+    }
+   ],
+   "consumes": [
+    "Kaeshi Namikiri Next"
+   ]
+  },
+  {
+   "name": "Meikyo Shisui",
+   "charges": 2,
+   "requires": [
+    {
+     "not": {
+      "status": "Meikyo Shisui"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Meikyo Shisui",
+     "stacks": 3,
+     "duration": 20
+    },
+    {
+     "status": "Tendo",
+     "duration": 30,
+     "minLevel": 100
+    }
+   ]
+  },
+  {
+   "name": "Ikishoten",
+   "grants": [
+    {
+     "gauge": 50
+    },
+    {
+     "status": "Ogi Namikiri Ready",
+     "duration": 30,
+     "minLevel": 90
+    },
+    {
+     "status": "Zanshin Ready",
+     "duration": 30,
+     "minLevel": 96
+    }
+   ]
+  },
+  {
+   "name": "Hissatsu: Shinten",
+   "potency": 250,
+   "gaugeCost": 25
+  },
+  {
+   "name": "Hissatsu: Senei",
+   "potency": 800,
+   "gaugeCost": 25
+  },
+  {
+   "name": "Zanshin",
+   "potency": 940,
+   "gaugeCost": 50,
+   "requires": [
+    {
+     "status": "Zanshin Ready"
+    }
+   ],
+   "consumes": [
+    "Zanshin Ready"
+   ]
+  },
+  {
+   "name": "Shoha",
+   "potency": 640,
+   "requires": [
+    {
+     "status": "Meditation",
+     "minStacks": 3
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Meditation",
+     "stacks": 3
+    }
+   ]
+  },
+  {
+   "name": "Hissatsu: Gyoten",
+   "potency": 100,
+   "gaugeCost": 10,
+   "rangedOk": true,
+   "movesToTarget": true,
+   "planNever": true
+  },
+  {
+   "name": "True North",
+   "charges": 2,
+   "grants": [
+    {
+     "status": "True North",
+     "duration": 10
+    }
+   ],
+   "costIfCanMove": 150
+  }
+ ],
+ "travel": {
+  "action": "Hissatsu: Gyoten",
+  "keep": 0
+ },
+ "burst": [
+  "Ikishoten",
+  "Hissatsu: Senei",
+  "Meikyo Shisui"
+ ],
+ "bar": [
+  "Ikishoten",
+  "Meikyo Shisui",
+  "Hissatsu: Senei",
+  "Hissatsu: Gyoten",
+  "True North"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 0.3,
+   "minLevel": 100,
+   "prepullPresses": [
+    {
+     "action": "Meikyo Shisui",
+     "at": 14
+    },
+    {
+     "action": "True North",
+     "at": 5
+    }
+   ],
+   "source": "EchoSim on Jay's gear (7.55): Meikyo Shisui at -14 s and True North at -5 s, then Gekko, Kasha (Ikishoten), Yukikaze, Tendo Setsugekka (Senei), Tendo Kaeshi Setsugekka (Meikyo), Gekko (Zanshin), Higanbana, Ogi Namikiri (Shoha), Kaeshi: Namikiri, Kasha (Shinten), Gekko. Then the planner.",
+   "steps": [
+    [
+     "Gekko",
+     "Potion"
+    ],
+    [
+     "Kasha",
+     "Ikishoten"
+    ],
+    [
+     "Yukikaze"
+    ],
+    [
+     "Tendo Setsugekka",
+     "Hissatsu: Senei"
+    ],
+    [
+     "Tendo Kaeshi Setsugekka",
+     "Meikyo Shisui"
+    ],
+    [
+     "Gekko",
+     "Zanshin"
+    ],
+    [
+     "Higanbana"
+    ],
+    [
+     "Ogi Namikiri",
+     "Shoha"
+    ],
+    [
+     "Kaeshi: Namikiri"
+    ],
+    [
+     "Kasha",
+     "Hissatsu: Shinten"
+    ],
+    [
+     "Gekko"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Tendo Kaeshi Setsugekka",
+  "Kaeshi: Namikiri",
+  "Ogi Namikiri",
+  "Tendo Setsugekka",
+  "Kaeshi: Setsugekka",
+  "Midare Setsugekka",
+  "Gekko",
+  "Kasha",
+  "Yukikaze",
+  "Jinpu",
+  "Shifu",
+  "Gyofu"
+ ],
+ "levelNotes": "Level 100 single target only so far. Iaijutsu, Tsubame-gaeshi and Ogi Namikiri are pressed through their buttons. Higanbana needs exactly one Sen. Higanbana only when its damage over time has 8 s or less left."
+}

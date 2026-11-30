@@ -25,6 +25,7 @@ public sealed unsafe class OpenerRunner
     private int offScript;
     private DateTime slotSince = DateTime.MaxValue;
     private bool firedThisCountdown;
+    private readonly HashSet<string> prepullDone = new();
     private float lastCountdown;
 
     /// <summary>
@@ -69,9 +70,18 @@ public sealed unsafe class OpenerRunner
     public BoundAction? CheckCountdown(JobBinding job, JobToggles t, GameState g)
     {
         var cd = Countdown();
-        if (cd == null) { firedThisCountdown = false; if (!Active) Status = ""; return null; }
+        if (cd == null) { firedThisCountdown = false; prepullDone.Clear(); if (!Active) Status = ""; return null; }
         var def = Pick(job, t);
         if (def == null || !t.OpenerOnCountdown || Active || firedThisCountdown) return null;
+        // Pre-pull presses (Meikyo Shisui at -14 s), each once per countdown, when its time comes.
+        foreach (var p in def.PrepullPresses)
+        {
+            if (prepullDone.Contains(p.Action) || cd > p.At || cd < def.Prepull) continue;
+            if (!job.ByName.TryGetValue(p.Action, out var pa)) { prepullDone.Add(p.Action); continue; }
+            prepullDone.Add(p.Action);
+            Status = $"Opener \"{def.Name}\": pre-pull {p.Action}";
+            return pa;
+        }
         Status = $"Opener \"{def.Name}\" at {def.Prepull:0.0}s ({cd:0.0}s left)" + (g.HasTarget ? "" : " - no target yet");
         if (cd > def.Prepull || !g.HasTarget) return null;
         firedThisCountdown = true;

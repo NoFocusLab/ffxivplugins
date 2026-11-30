@@ -173,6 +173,8 @@ public sealed class FightSim
         // Without it the simulator started every fight from the planner's own choices, so cooldowns
         // lined up differently than in game and burst checks passed that failed live.
         if (opener && job.Def.Openers.FirstOrDefault(o => o.MinLevel <= 100) is { } op)
+        {
+            Prepull(w, op, r);
             foreach (var step in op.Steps)
                 for (var k = 0; k < step.Count; k++)
                 {
@@ -182,6 +184,7 @@ public sealed class FightSim
                     if (!w.Ready(a) || !w.Allowed(a, job)) continue;
                     r.Potency += Press(w, a, r);
                 }
+        }
         var guard = 0;
         while (w.T < fight.Duration && guard++ < 20000)
         {
@@ -226,6 +229,24 @@ public sealed class FightSim
     }
 
     /// <summary>
+    /// Pre-pull presses and the gauge at the pull. They happened before 0, so they don't hold up the
+    /// first GCD; their cooldowns start at the pull ([Estimate] a few seconds pessimistic).
+    /// </summary>
+    private void Prepull(SimState w, OpenerDef op, SimResult r)
+    {
+        if (op.StartGauge > 0) w.Gauge = op.StartGauge;
+        foreach (var p in op.PrepullPresses)
+        {
+            if (!job.ByName.TryGetValue(p.Action, out var a) || !w.Ready(a) || !w.Allowed(a, job)) continue;
+            Press(w, a, r);
+        }
+        w.GcdReadyAt = 0;
+        w.LockUntil = 0;
+        w.LastGcdAt = -10;
+        if (op.StartGauge > 0) w.Gauge = op.StartGauge;
+    }
+
+    /// <summary>
     /// The job file's opener, step by step from the pull: each step must be usable (cooldown,
     /// requirements, combo) when its turn comes. Catches openers that don't fit the job data.
     /// </summary>
@@ -236,6 +257,9 @@ public sealed class FightSim
         if (op == null) return problems;
         var w = NewWorld();
         var r = new SimResult();
+        foreach (var p in op.PrepullPresses)
+            if (!job.ByName.ContainsKey(p.Action)) problems.Add($"pre-pull: {p.Action} isn't a bound action at level {level}");
+        Prepull(w, op, r);
         for (var i = 0; i < op.Steps.Count; i++)
         {
             for (var k = 0; k < op.Steps[i].Count; k++)

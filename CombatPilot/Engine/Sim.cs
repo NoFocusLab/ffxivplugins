@@ -142,9 +142,12 @@ public sealed class Sim
     public bool Meets(Condition c, JobBinding job)
     {
         var ok = true;
-        if (c.Status != null) ok &= c.MinStacks is { } n ? StacksOf(c.Status) >= n : Has(c.Status);
+        if (c.Status != null && c.MaxLeft is { } ml) ok &= !Has(c.Status) || Statuses[c.Status].Until - T <= ml;
+        else if (c.Status != null) ok &= c.MinStacks is { } n ? StacksOf(c.Status) >= n : Has(c.Status);
         if (c.Gauge is { } g) ok &= Gauge >= g;
         if (c.Not != null) ok &= !Meets(c.Not, job);
+        if (c.Any is { Count: > 0 } any) ok &= any.Any(x => Meets(x, job));
+        if (c.All is { Count: > 0 } all) ok &= all.All(x => Meets(x, job));
         return ok;
     }
 
@@ -153,7 +156,7 @@ public sealed class Sim
     {
         var d = a.Def;
         if (d.Requires.Any(c => !Meets(c, job))) return false;
-        if (d.RequiresCombo && !(d.Follows(Combo) && ComboUntil > T)) return false;
+        if (d.RequiresCombo && !(d.Follows(Combo) && ComboUntil > T) && !(d.ComboWith != null && Has(d.ComboWith))) return false;
         var mp = MpCostOf(a);
         if (mp > 0 && Mp - mp < MpFloor) return false;
         if (d.UsesCharge is { } u && !u.FreeWith.Any(Has) && job.ByName.TryGetValue(u.Action, out var src) &&
@@ -188,7 +191,10 @@ public sealed class Sim
     public double Apply(BoundAction a, JobBinding job, int hits, double critDhFactor, double critFactor = 1.35)
     {
         var d = a.Def;
-        var combo = d.Follows(Combo) && ComboUntil > T;
+        var realCombo = d.Follows(Combo) && ComboUntil > T;
+        // Meikyo Shisui-style: counts as the combo step without one (uses a stack below).
+        var comboByStatus = !realCombo && d.ComboWith != null && Has(d.ComboWith);
+        var combo = realCombo || comboByStatus;
         // "Only while X is up" is judged as the action starts, before it uses anything up (the
         // third Fell Cleave in Inner Release spends the last stack and still grants Burgeoning Fury;
         // found by the simulator: Primal Wrath never came up).
@@ -209,13 +215,14 @@ public sealed class Sim
             potency += d.PositionalBonus;
 
         // Guaranteed crit+DH: the action's own, or a stack of a status that grants it to this action.
+        if (comboByStatus) UseStack(d.ComboWith!);
         var critDh = d.CritDh;
         string? stackUsed = null;
         foreach (var (name, sd) in job.Def.Statuses)
             if (sd.CritDhFor.Contains(d.Name) && Has(name)) { critDh = true; stackUsed = name; break; }
         // Guaranteed crit only (Life Surge: "*" = the next weaponskill that deals damage).
-        var crit = false;
-        if (!critDh && potency > 0)
+        var crit = d.Crit && !critDh;
+        if (!critDh && !crit && potency > 0)
             foreach (var (name, sd) in job.Def.Statuses)
                 if (sd.CritFor.Count > 0 && Has(name) && (sd.CritFor.Contains(d.Name) || (a.IsGcd && sd.CritFor.Contains("*"))))
                 { crit = true; stackUsed = name; break; }

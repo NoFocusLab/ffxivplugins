@@ -1,0 +1,63 @@
+{
+ "job": "SAM",
+ "_source": "EchoSim on Jay's gear (2.13 s with Fuka, 35,169 DPS incl. auto-attacks ~44 potency/s and a potion). Simulator at 10 min: 381.4 potency/s, which counts Fuka as +13% damage ([Estimate] proxy for its speed): ~337.5 real vs EchoSim ~370 without auto-attacks [Estimate], about 9% short.",
+ "seconds": 300,
+ "gcdLength": 2.13,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Meikyo Shisui": [
+   1.0,
+   1.5
+  ],
+  "Tendo Setsugekka": [
+   1.0,
+   1.5
+  ],
+  "Tendo Kaeshi Setsugekka": [
+   1.0,
+   1.5
+  ],
+  "Higanbana": [
+   0.7,
+   1.2
+  ],
+  "Ikishoten": [
+   0.4,
+   0.65
+  ],
+  "Ogi Namikiri": [
+   0.4,
+   0.65
+  ],
+  "Kaeshi: Namikiri": [
+   0.4,
+   0.65
+  ],
+  "Hissatsu: Senei": [
+   0.4,
+   0.65
+  ],
+  "Zanshin": [
+   0.4,
+   0.65
+  ],
+  "Shoha": [
+   0.9,
+   1.7
+  ]
+ },
+ "neverTwiceInARow": [
+  "Jinpu",
+  "Shifu"
+ ],
+ "windows": [
+  {
+   "after": "Ogi Namikiri",
+   "seconds": 8,
+   "contains": {
+    "Kaeshi: Namikiri": 1
+   }
+  }
+ ]
+}

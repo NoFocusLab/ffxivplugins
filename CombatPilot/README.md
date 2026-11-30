@@ -9,7 +9,7 @@ the new starting point.
 `/pilot pause | resume` (or the kill-switch key, Ctrl+Shift+End by default) stops and restarts it,
 `/pilot report` opens the reports.
 
-**Jobs:** Warrior, Dragoon, Paladin, Ninja, Summoner, Dark Knight, Gunbreaker, Reaper (7.55; Summoner, Dark Knight, Gunbreaker and Reaper level 100 single target for now). Dragoon notes: both combo branches, Draconian Fire into
+**Jobs:** Warrior, Dragoon, Paladin, Ninja, Summoner, Dark Knight, Gunbreaker, Reaper, Monk, Samurai, Viper (7.55; the jobs added since Summoner are level 100 single target for now). Dragoon notes: both combo branches, Draconian Fire into
 Raiden Thrust / Draconian Fury, Firstminds' Focus for Wyrmwind Thrust, Life Surge (a guaranteed crit
 on the next weaponskill, valued from your crit stats), Chaotic Spring's damage over time (refreshes
 are valued by the ticks they actually add), Life of the Dragon windows for Stardiver/Nastrond, and
@@ -288,6 +288,24 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
     Sacrificium, Communio, Perfectio), Arcane Circle into Plentiful Harvest and a free Enshroud.
     The last Lemure Shroud is kept for Communio. Harpe and Harvest Moon only when nothing in melee
     reaches. Simulator 364.6 potency/s at 2.47 s (EchoSim ~375 without auto-attacks [Estimate], ~3% short).
+- **Monk, Samurai, Viper** (0.20.0, first versions; level 100, single target). Same sources as above.
+  - Monk: forms (and Perfect Balance in place of them), the three furies, beast chakra and Nadi into
+    Elixir Burst / Rising Phoenix / Phantom Rush on Masterful Blitz's button, Riddle of Fire into Fire's
+    Reply, Riddle of Wind into Wind's Reply, Brotherhood, the Forbidden Chakra. Meditates to 5 chakra
+    during the countdown. [Estimate] chakra per weaponskill (planned in tenths). Simulator 317 potency/s
+    at 1.96 s (EchoSim ~344 without auto-attacks [Estimate], ~8% short).
+  - Samurai: the three combos and Sen, Meikyo Shisui (finishers count as combo, Tendo at 100),
+    Iaijutsu and Tsubame-gaeshi through their buttons, Higanbana only when its DoT is nearly out,
+    Ikishoten into Ogi Namikiri / Kaeshi: Namikiri and Zanshin, Senei, Shinten, Shoha. Meikyo at -14 s
+    and True North at -5 s in the countdown. Gyoten (a dash) never planned. Simulator ~337 real potency/s
+    at 2.13 s (EchoSim ~370 without auto-attacks [Estimate], ~9% short).
+  - Viper: Steel/Reaving Fangs combos with the Honed buffs and the four venoms, Death Rattle,
+    Vicewinder into both coils with Twinfang/Twinblood, Uncoiled Fury, Serpent's Ire, Reawaken into the
+    four Generations and Legacies and Ouroboros. Simulator ~383 real potency/s at 2.07 s (EchoSim ~397
+    without auto-attacks [Estimate], ~3% short).
+  - Fuka and Swiftscaled are speed buffs; the planner values them as +13%/+15% damage so it keeps them up.
+- Planner (0.20.0): job-file conditions "any"/"all", "maxLeft" (a status about to run out), guaranteed
+  crits per action, "comboWith" (Meikyo Shisui), and pre-pull presses during the countdown.
 - Planner (0.19.0): a proc the next weaponskill throws away is woven at once (Gunbreaker's
   Continuations); new job-file fields: stack thresholds and stack costs, statuses that end on the
   next GCD, a gauge cap raised by a buff, MP and gauge per weaponskill (Blood Weapon).
