@@ -30,6 +30,8 @@ public class Configuration : IPluginConfiguration
     public bool ShowInDuties { get; set; } = false;
     /// <summary>Built-in lines switched off (by <see cref="Checklist"/> key). Everything else is shown.</summary>
     public HashSet<string> HiddenItems { get; set; } = new();
+    // Replace, don't append: otherwise every load adds the saved items to the default Fashion Report.
+    [Newtonsoft.Json.JsonProperty(ObjectCreationHandling = Newtonsoft.Json.ObjectCreationHandling.Replace)]
     public List<ManualItem> ManualItems { get; set; } = new()
     {
         new ManualItem { Name = "Fashion Report", Reset = ResetKind.Weekly },

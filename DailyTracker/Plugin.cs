@@ -40,6 +40,12 @@ public sealed class Plugin : IDalamudPlugin
     public Plugin()
     {
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+        // Earlier versions appended a Fashion Report on every load: keep one of each (the latest tick).
+        var dedup = Configuration.ManualItems
+            .GroupBy(m => (m.Name.Trim().ToLowerInvariant(), m.Reset))
+            .Select(g => g.OrderByDescending(m => m.DoneAt).First())
+            .ToList();
+        if (dedup.Count != Configuration.ManualItems.Count) { Configuration.ManualItems = dedup; Configuration.Save(); }
         Checklist = new Checklist(Configuration);
         Questionable = new QuestionableIpc();
         Allied = new AlliedSocieties(Configuration, Questionable);
