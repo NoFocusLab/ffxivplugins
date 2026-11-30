@@ -101,6 +101,10 @@ public sealed unsafe class Pilot : IDisposable
         var cj = me.ClassJob.RowId;
         if (cj != jobId || me.Level != level || Job == null)
         {
+            // A stall pause belongs to the job it happened on: a new job starts unpaused (Jay, 2026-11-30:
+            // Pictomancer stalled and paused, then Red Mage "wouldn't run").
+            if (cj != jobId && jobId != 0 && Paused) SetPaused(false, "new job");
+            SafeMode = false; stallSince = safeSince = null;
             jobId = cj;
             level = me.Level;
             var abbr = me.ClassJob.ValueNullable?.Abbreviation.ExtractText() ?? "";
@@ -133,6 +137,7 @@ public sealed unsafe class Pilot : IDisposable
         // Pet jobs: Carbuncle out at all times (resummoned after a death, a raise or a zone change).
         if (Mode == PilotMode.Live && !Paused && config.KeepPetOut && !Opener.Active && PetUpkeep(me, inCombat)) return;
         if (Mode == PilotMode.Live && !Paused && config.FightBack && !Opener.Active) FightBack(me);
+        if (Mode == PilotMode.Live && !Paused && !Opener.Active && DowntimeUpkeep(me)) return;
         if (!inCombat && !Opener.Active && !MayEngage()) { EndFight(); return; }
         if (!wasInFight)
         {
@@ -333,6 +338,37 @@ public sealed unsafe class Pilot : IDisposable
         Log.Note(inCombat ? "pet missing in combat: resummoned Carbuncle" : "pet: summoned Carbuncle");
         Plugin.Log.Debug("[Pilot] Summon Carbuncle");
         return true;
+    }
+
+    private DateTime lastDowntimePress = DateTime.MinValue;
+
+    /// <summary>
+    /// With no enemy to hit (no live hostile target, in or out of combat), use the job file's downtime
+    /// actions: Monk builds chakra to 5, Pictomancer paints its motifs. Standing still, GCD ready.
+    /// </summary>
+    private bool DowntimeUpkeep(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter me)
+    {
+        if (Job == null || Job.Def.Downtime.Count == 0) return false;
+        if ((DateTime.UtcNow - lastDowntimePress).TotalSeconds < 0.8 || me.IsCasting || me.IsDead) return false;
+        if (Plugin.TargetManager.Target is Dalamud.Game.ClientState.Objects.Types.IBattleNpc t && !t.IsDead && t.IsTargetable &&
+            (t.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) != 0) return false;
+        foreach (var f in new[] { ConditionFlag.Mounted, ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51, ConditionFlag.OccupiedInCutSceneEvent,
+                     ConditionFlag.WatchingCutscene, ConditionFlag.Occupied, ConditionFlag.OccupiedInEvent, ConditionFlag.Crafting, ConditionFlag.Gathering,
+                     ConditionFlag.Jumping })
+            if (Plugin.Condition[f]) return false;
+        var g = GameState.Read(Job);
+        if (g.PlayerMoving || g.AnimationLock > 0.05 || g.GcdRemaining > 0.05) return false;
+        var sim = Sim.From(g);
+        foreach (var d in Job.Def.Downtime)
+        {
+            if (!Job.ByName.TryGetValue(d.Action, out var a)) continue;
+            if (d.Requires.Any(c => !sim.Meets(c, Job)) || !sim.Allowed(a, Job)) continue;
+            lastDowntimePress = DateTime.UtcNow;
+            if (!Press(a, g)) return false;
+            Log.Note($"downtime: {d.Action}");
+            return true;
+        }
+        return false;
     }
 
     private DateTime lastFightBack = DateTime.MinValue;

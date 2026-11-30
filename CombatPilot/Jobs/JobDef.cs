@@ -55,6 +55,11 @@ public sealed class JobDef
     public string MainStat { get; set; } = "Strength";
     /// <summary>Actions shown as buttons on the bar (click = queue it). Empty: every oGCD.</summary>
     public List<string> Bar { get; set; } = new();
+    /// <summary>
+    /// Used with no enemy to hit (between pulls, or a boss untargetable mid-fight), in order, while their
+    /// conditions hold: Monk's chakra, Pictomancer's motifs.
+    /// </summary>
+    public List<DowntimeUse> Downtime { get; set; } = new();
     /// <summary>False for casters: walking costs casts, so moving is weighed more heavily.</summary>
     public bool CastsWhileMoving { get; set; } = true;
     /// <summary>Status that makes every positional land (role action True North).</summary>
@@ -345,6 +350,13 @@ public sealed class DotDef
     public double Duration { get; set; }
     /// <summary>Only when the action lands as a combo step.</summary>
     public bool ComboOnly { get; set; }
+}
+
+public sealed class DowntimeUse
+{
+    public string Action { get; set; } = "";
+    /// <summary>On top of the action's own requirements (Monk: chakra below 5).</summary>
+    public List<Condition> Requires { get; set; } = new();
 }
 
 public sealed class Condition

@@ -982,5 +982,17 @@
   "Twin Snakes",
   "Demolish"
  ],
- "levelNotes": "Level 100 single target only so far. Masterful Blitz is pressed for Elixir Burst, Rising Phoenix and Phantom Rush (the button shows the right one). Celestial Revolution (two kinds of beast chakra, 600 [Assumption]) is there so a mixed Perfect Balance has a way out; the planner avoids it."
+ "levelNotes": "Level 100 single target only so far. Masterful Blitz is pressed for Elixir Burst, Rising Phoenix and Phantom Rush (the button shows the right one). Celestial Revolution (two kinds of beast chakra, 600 [Assumption]) is there so a mixed Perfect Balance has a way out; the planner avoids it.",
+ "downtime": [
+  {
+   "action": "Forbidden Meditation",
+   "requires": [
+    {
+     "not": {
+      "gauge": 50
+     }
+    }
+   ]
+  }
+ ]
 }

@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Potencies from the game's tooltips, checked against EchoSim's per-hit damage on Jay's gear (106.7 damage per potency; Starry Muse 1.05; the hammers' critical direct hits); casts and recasts from the Action sheet; RSR's PCT rotation and the gauge (palette, paint, canvases, portraits); opener from EchoSim (31,120 DPS at 2.34 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Fire II in Red etc., Holy in White as filler only, no Tempera/Smudge). Motifs are 4 s GCDs (3 s cast); painted before the pull in the countdown. [Simplification] The creature muses are planned as 800 each and every second one gives a portrait (Mog of the Ages / Retribution of the Madeen planned as 1,050 on average); Hyperphantasia/Inspiration (faster casts in Starry Muse) aren't modelled; Rainbow Drip only with Rainbow Bright (instant) and EchoSim's hard-cast pre-pull Rainbow Drip is left out.",
+ "dataPolicy": "Current patch only. Level 100 single target (no Fire II in Red etc., Holy in White as filler only, no Tempera/Smudge). Motifs are 4 s GCDs (3 s cast); painted before the pull in the countdown. [Simplification] The creature muses are planned as 800 each and every second one gives a portrait (Mog of the Ages / Retribution of the Madeen planned as 1,050 on average); Hyperphantasia/Inspiration (faster casts in Starry Muse) aren't modelled; Rainbow Drip only with Rainbow Bright (instant) and EchoSim's hard-cast pre-pull Rainbow Drip is left out. Live fixes (0.22.3): Comet in Black is pressed by its own id (pressing it through Holy in White sent Rainbow Drip out instead, twice, and stalled the pilot); motifs are painted whenever there's nothing to hit.",
  "potencyPerSecond": 290,
  "mainStat": "Intelligence",
  "castsWhileMoving": false,
@@ -302,7 +302,6 @@
   },
   {
    "name": "Comet in Black",
-   "press": "Holy in White",
    "potency": 940,
    "ranged": true,
    "requires": [
@@ -750,5 +749,16 @@
   "Aero in Green",
   "Fire in Red"
  ],
- "levelNotes": "Level 100 single target only so far. Paint, canvases and portraits are read from the gauge; the muses are pressed through Living Muse / Steel Muse / Scenic Muse."
+ "levelNotes": "Level 100 single target only so far. Paint, canvases and portraits are read from the gauge; the muses are pressed through Living Muse / Steel Muse / Scenic Muse.",
+ "downtime": [
+  {
+   "action": "Creature Motif"
+  },
+  {
+   "action": "Weapon Motif"
+  },
+  {
+   "action": "Landscape Motif"
+  }
+ ]
 }

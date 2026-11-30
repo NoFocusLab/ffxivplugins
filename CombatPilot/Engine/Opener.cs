@@ -26,6 +26,7 @@ public sealed unsafe class OpenerRunner
     private DateTime slotSince = DateTime.MaxValue;
     private bool firedThisCountdown;
     private readonly HashSet<string> prepullDone = new();
+    private readonly Dictionary<string, (int Count, DateTime Last)> prepullTries = new();
     private float lastCountdown;
 
     /// <summary>
@@ -70,7 +71,7 @@ public sealed unsafe class OpenerRunner
     public BoundAction? CheckCountdown(JobBinding job, JobToggles t, GameState g)
     {
         var cd = Countdown();
-        if (cd == null) { firedThisCountdown = false; prepullDone.Clear(); if (!Active) Status = ""; return null; }
+        if (cd == null) { firedThisCountdown = false; prepullDone.Clear(); prepullTries.Clear(); if (!Active) Status = ""; return null; }
         var def = Pick(job, t);
         if (def == null || !t.OpenerOnCountdown || Active || firedThisCountdown) return null;
         // Pre-pull presses (Meikyo Shisui at -14 s), each once per countdown, when its time comes.
@@ -78,7 +79,14 @@ public sealed unsafe class OpenerRunner
         {
             if (prepullDone.Contains(p.Action) || cd > p.At || cd < def.Prepull) continue;
             if (!job.ByName.TryGetValue(p.Action, out var pa)) { prepullDone.Add(p.Action); continue; }
-            prepullDone.Add(p.Action);
+            // Done once its effect shows (a motif's canvas) or after a few tries; a press the game refused
+            // (queued or locked, as Pictomancer's first motif was) is tried again 0.6 s later.
+            var effect = pa.Def.Grants.FirstOrDefault(gr => gr.Status != null)?.Status;
+            prepullTries.TryGetValue(p.Action, out var tries);
+            if ((effect != null && g.Statuses.ContainsKey(effect)) || tries.Count >= 5) { prepullDone.Add(p.Action); continue; }
+            if ((DateTime.UtcNow - tries.Last).TotalSeconds < 0.6) return null;
+            prepullTries[p.Action] = (tries.Count + 1, DateTime.UtcNow);
+            if (effect == null) prepullDone.Add(p.Action);
             Status = $"Opener \"{def.Name}\": pre-pull {p.Action}";
             return pa;
         }

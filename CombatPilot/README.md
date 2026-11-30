@@ -316,6 +316,13 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Fixes from Jay's Pictomancer / Monk notes (0.22.3).**
+  - Downtime upkeep (job-file "downtime"): with no enemy to hit, in or out of combat, Monk builds
+    chakra to 5 and Pictomancer paints any missing motif.
+  - Pictomancer: Comet in Black pressed by its own id (through Holy in White's button the game sent
+    Rainbow Drip instead, which stalled the pilot into a pause); countdown motifs the game refused are
+    tried again (up to 5 times, 0.6 s apart) until the canvas shows.
+  - A stall pause no longer carries over to another job (Red Mage after Pictomancer "wouldn't run").
 - **Live fixes from batch 2 (0.22.2).**
   - Monk: the opo-opo actions only in Opo-opo form (or Perfect Balance / Formless Fist / no form). Live it
     had pressed Dragon Kick 10.6 times a minute, often in Raptor or Coeurl form, skipping Demolish.
