@@ -198,6 +198,10 @@ public sealed partial class JobBinding
                 "DRG" => Plugin.JobGauges.Get<DRGGauge>().FirstmindsFocusCount,
                 "NIN" => Plugin.JobGauges.Get<NINGauge>().Ninki,
                 "SMN" => Plugin.JobGauges.Get<SMNGauge>().AetherflowStacks,
+                "DRK" => Plugin.JobGauges.Get<DRKGauge>().Blood,
+                "GNB" => Plugin.JobGauges.Get<GNBGauge>().Ammo,
+                // Reaper's planned gauge is Shroud (Enshroud's cost); Soul is kept as stacks (AddGaugeStatuses).
+                "RPR" => Plugin.JobGauges.Get<RPRGauge>().Shroud,
                 _ => 0,
             };
         }
@@ -225,6 +229,20 @@ public sealed partial class JobBinding
                 if (k > 0) statuses["Kazematoi"] = (999, k);
             }
             else if (Def.Job == "SMN") AddSummonerGauge(statuses);
+            else if (Def.Job == "DRK")
+            {
+                // Darkside lives on the gauge in Dawntrail. [Assumption] timer in milliseconds, like Dragoon's.
+                var left = Plugin.JobGauges.Get<DRKGauge>().DarksideTimeRemaining / 1000.0;
+                if (left > 0) statuses["Darkside"] = (left, 1);
+            }
+            else if (Def.Job == "RPR")
+            {
+                // Soul (0-100) as stacks of 10; Lemure and Void Shroud while Enshrouded.
+                var g = Plugin.JobGauges.Get<RPRGauge>();
+                if (g.Soul >= 10) statuses["Soul"] = (999, g.Soul / 10);
+                if (g.LemureShroud > 0) statuses["Lemure Shroud"] = (Math.Max(1, g.EnshroudedTimeRemaining / 1000.0), g.LemureShroud);
+                if (g.VoidShroud > 0) statuses["Void Shroud"] = (Math.Max(1, g.EnshroudedTimeRemaining / 1000.0), g.VoidShroud);
+            }
         }
         catch (Exception) { }
     }

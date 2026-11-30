@@ -57,6 +57,7 @@ public sealed class FightSim
         gcd = gcdLength;
         set = settings ?? new PlannerSettings();
         if (Environment.GetEnvironmentVariable("SIM_BEAM") is { } bw) set.BeamWidth = int.Parse(bw);
+        if (Environment.GetEnvironmentVariable("SIM_ROOTKEEP") is { } rk) Planner.RootKeep = int.Parse(rk);
         // Same as live: Combat Pilot plans max(your setting, the job's minimum) GCDs ahead, capped at 12,
         // Your setting is 12 (default 6). The simulator used 6 here, so it never tested what the game ran.
         set.HorizonGcds = Math.Clamp(Math.Max(LiveHorizonGcds, job.Def.MinHorizonGcds), 2, 12);

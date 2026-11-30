@@ -87,6 +87,14 @@ public sealed class Sim
         return s;
     }
 
+    /// <summary>The gauge's cap now (raised while its MaxWith status is up).</summary>
+    public int GaugeMax(JobBinding job)
+    {
+        var g = job.Def.Gauge;
+        if (g == null) return 100;
+        return g.MaxWith is { } w && Has(w.Status) ? Math.Max(g.Max, w.Max) : g.Max;
+    }
+
     public bool Has(string status) => Statuses.TryGetValue(status, out var v) && v.Until > T && v.Stacks > 0;
     public int StacksOf(string status) => Has(status) ? Statuses[status].Stacks : 0;
 
@@ -134,7 +142,7 @@ public sealed class Sim
     public bool Meets(Condition c, JobBinding job)
     {
         var ok = true;
-        if (c.Status != null) ok &= Has(c.Status);
+        if (c.Status != null) ok &= c.MinStacks is { } n ? StacksOf(c.Status) >= n : Has(c.Status);
         if (c.Gauge is { } g) ok &= Gauge >= g;
         if (c.Not != null) ok &= !Meets(c.Not, job);
         return ok;
@@ -151,6 +159,7 @@ public sealed class Sim
         if (d.UsesCharge is { } u && !u.FreeWith.Any(Has) && job.ByName.TryGetValue(u.Action, out var src) &&
             Cd.TryGetValue(src.CooldownGroup, out var sc) && sc.Charges <= 0) return false;
         if (d.GaugeCost > 0 && Gauge < d.GaugeCost && !(d.FreeWith != null && Has(d.FreeWith))) return false;
+        foreach (var cost in d.StackCost) if (StacksOf(cost.Status) < cost.Stacks) return false;
         return true;
     }
 
@@ -240,18 +249,21 @@ public sealed class Sim
         if (stackUsed != null && stackUsed != d.FreeWith) UseStack(stackUsed);
         if (boost is { Consume: true }) UseStack(boost.Status);
         foreach (var c in d.ConsumesStack) UseStack(c);
-        // Shadows (Bunshin): an extra hit on each damaging weaponskill (not ninjutsu).
+        foreach (var cost in d.StackCost) for (var i = 0; i < cost.Stacks; i++) UseStack(cost.Status);
+        // Shadows (Bunshin): an extra hit on each damaging weaponskill (not ninjutsu). Blood Weapon:
+        // gauge and MP on each one.
         if (a.IsGcd && d.Sequence == null && potency > 0 && hits > 0)
             foreach (var (name, sd) in job.Def.Statuses)
             {
-                if (sd.ExtraPerWeaponskill <= 0 || !Has(name)) continue;
-                if (!down)
+                if ((sd.ExtraPerWeaponskill <= 0 && sd.ExtraGauge <= 0 && sd.ExtraMp <= 0) || !Has(name)) continue;
+                if (!down && sd.ExtraPerWeaponskill > 0)
                 {
                     var extra = sd.ExtraPerWeaponskill * DamageMult(job);
                     dmg += extra;
                     Damage += extra * Math.Max(0.5, 1 - TimePreference * T);
                 }
-                Gauge = Math.Min(job.Def.Gauge?.Max ?? 100, Gauge + sd.ExtraGauge);
+                Gauge = Math.Min(GaugeMax(job), Gauge + sd.ExtraGauge);
+                if (sd.ExtraMp > 0) Mp = Math.Min(MaxMp, Mp + sd.ExtraMp);
                 UseStack(name);
             }
         // A charge of another action (a mudra), unless something makes it free (Kassatsu).
@@ -263,13 +275,17 @@ public sealed class Sim
             Cd[chargeOf.CooldownGroup] = mc;
         }
         foreach (var c in d.Consumes) Statuses.Remove(c);
+        // A weaponskill or spell ends the Continuation-style procs (before this one grants its own).
+        if (a.IsGcd)
+            foreach (var (name, sd) in job.Def.Statuses)
+                if (sd.EndsOnGcd) Statuses.Remove(name);
 
         foreach (var g in d.Grants)
         {
             if (g.ComboOnly && !combo) continue;
             if (g.IfStatus != null && !upAtStart.Contains(g.IfStatus)) continue;
             if (g.MinLevel > job.Level) continue;
-            if (g.Gauge != 0) Gauge = Math.Min(job.Def.Gauge?.Max ?? 100, Gauge + g.Gauge);
+            if (g.Gauge != 0) Gauge = Math.Min(Math.Max(GaugeMax(job), Gauge), Gauge + g.Gauge);
             if (g.Mp != 0) Mp = Math.Min(MaxMp, Mp + g.Mp);
             if (g.Status != null) Grant(g, job);
         }

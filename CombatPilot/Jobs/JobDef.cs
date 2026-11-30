@@ -93,6 +93,14 @@ public sealed class GaugeDef
     public int Max { get; set; } = 100;
     /// <summary>[Estimate] potency one point of gauge is worth when left over at the end of the look-ahead.</summary>
     public double ValuePerUnit { get; set; }
+    /// <summary>A higher cap while a status is up (Gunbreaker: 6 cartridges under Bloodfest).</summary>
+    public GaugeMaxWith? MaxWith { get; set; }
+}
+
+public sealed class GaugeMaxWith
+{
+    public string Status { get; set; } = "";
+    public int Max { get; set; }
 }
 
 public sealed class StatusDef
@@ -114,8 +122,15 @@ public sealed class StatusDef
     public int MaxStacks { get; set; } = 0;
     /// <summary>While up, every damaging weaponskill adds this potency and uses a stack (Bunshin's shadow).</summary>
     public double ExtraPerWeaponskill { get; set; }
-    /// <summary>Gauge each of those extra hits gives.</summary>
+    /// <summary>Gauge each of those extra hits gives (Dark Knight's Blood Weapon: 10 Blood per weaponskill).</summary>
     public int ExtraGauge { get; set; }
+    /// <summary>MP each of those weaponskills restores (Blood Weapon: 600).</summary>
+    public int ExtraMp { get; set; }
+    /// <summary>
+    /// Ends when any weaponskill or spell is used (Gunbreaker's Ready to Rip/Tear/Gouge/Blast: the
+    /// Continuation has to be woven before the next GCD or it's lost).
+    /// </summary>
+    public bool EndsOnGcd { get; set; }
     /// <summary>MP regained per 3 s tick while up (Lucid Dreaming 550).</summary>
     public int MpPerTick { get; set; }
     /// <summary>At MaxStacks, this status is replaced by AtMax (Burgeoning Fury -> Wrathful).</summary>
@@ -195,6 +210,11 @@ public sealed class ActionDef
     public ChargeUse? UsesCharge { get; set; }
     /// <summary>Statuses this uses one stack of (Fleeting Raiju: Raiju Ready).</summary>
     public List<string> ConsumesStack { get; set; } = new();
+    /// <summary>
+    /// Stacks of a status it costs (a second gauge kept as stacks: Reaper's Soul in 10s, Lemure's
+    /// Slice: 2 Void Shroud). Not usable with fewer.
+    /// </summary>
+    public List<StackCost> StackCost { get; set; } = new();
     /// <summary>Charges at your level when the game data doesn't say (a trait adds them: Life Surge 2 at 88). Simulator only; in game the game knows.</summary>
     public int Charges { get; set; }
     /// <summary>Number of hits at the tooltip's potency (Dream Within a Dream: 3).</summary>
@@ -241,6 +261,12 @@ public sealed class ActionDef
         previous != null && ComboFrom != null && (comboFroms ??= ComboFrom.Split('|', StringSplitOptions.TrimEntries)).Contains(previous);
 }
 
+public sealed class StackCost
+{
+    public string Status { get; set; } = "";
+    public int Stacks { get; set; } = 1;
+}
+
 public sealed class MpCostWith
 {
     public string Status { get; set; } = "";
@@ -279,6 +305,8 @@ public sealed class DotDef
 public sealed class Condition
 {
     public string? Status { get; set; }
+    /// <summary>With Status: at least this many stacks (Reaper: 5 Soul stacks = 50 Soul).</summary>
+    public int? MinStacks { get; set; }
     public int? Gauge { get; set; }
     public Condition? Not { get; set; }
 }

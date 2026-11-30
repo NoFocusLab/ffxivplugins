@@ -104,6 +104,21 @@ public static class Planner
             var root = new Node { Sim = start, NextIsGcd = forGcd };
             if (!forGcd) root.WeavesLeft = Math.Max(0, WeavesBetween(Math.Max(0, start.LockUntil), start.GcdReadyAt) - set.ReservedWeaves);
             if (!forGcd && root.WeavesLeft == 0) { decision.Label = Skip; return decision; }
+            // A proc that the next weaponskill throws away (Gunbreaker's Continuations) is free damage
+            // in this weave window: take it. The look-ahead sometimes "skipped" it because its other
+            // branches happened to explore better follow-ups (found by the simulator: Hypervelocity
+            // lost after half the Burst Strikes).
+            if (!forGcd)
+                foreach (var a in job.Actions)
+                {
+                    if (a.IsGcd || a.Potency <= 0 || !Usable(start, a, job, set)) continue;
+                    if (!a.Def.Requires.Any(r => r.Status != null && r.Not == null && job.Def.Statuses.TryGetValue(r.Status, out var rs) && rs.EndsOnGcd)) continue;
+                    decision.Label = a.Name;
+                    decision.Action = a;
+                    decision.Path = new() { a.Name };
+                    decision.Guard = "proc lost on the next GCD";
+                    return decision;
+                }
 
             horizonSec = HorizonSeconds > 0 ? HorizonSeconds : job.Def.HorizonSeconds;
             fillRate = FillRate > 0 ? FillRate : job.Def.PotencyPerSecond;
@@ -161,9 +176,20 @@ public static class Planner
         if (nodes.Count <= width) return nodes;
         var sorted = nodes.OrderByDescending(n => n.Score).ToList();
         var keep = sorted.Take(width).ToList();
-        // Keep every first move alive so it gets a score.
+        // Keep every first move alive so it gets a score (RootKeep of its best follow-ups; tried 2-8 in
+        // the simulator: no consistent gain across jobs, Ninja got worse, so 1 stays the default).
+        var perRoot = Math.Max(1, RootKeep);
         foreach (var grp in sorted.GroupBy(n => n.Root))
-            if (!keep.Any(k => k.Root == grp.Key)) keep.Add(grp.First());
+        {
+            var have = keep.Count(k => k.Root == grp.Key);
+            foreach (var n in grp)
+            {
+                if (have >= perRoot) break;
+                if (keep.Contains(n)) continue;
+                keep.Add(n);
+                have++;
+            }
+        }
         return keep;
     }
 
@@ -404,6 +430,9 @@ public static class Planner
             s.Statuses.TryGetValue(gr.Status, out var have) && have.Until > s.T && have.Stacks + gr.Stacks > sd.MaxStacks);
         return over && job.Actions.Any(x => x != a && x.IsGcd && x.Def.Follows(s.Combo) && Usable(s, x, job, set));
     }
+
+    /// <summary>Follow-ups kept per first move when the beam is pruned (see Prune). Simulator knob: SIM_ROOTKEEP.</summary>
+    public static int RootKeep = 1;
 
     /// <summary>Experiment switch (simulator only): score plans on damage dealt and nothing else.</summary>
     public static bool PureDamage;

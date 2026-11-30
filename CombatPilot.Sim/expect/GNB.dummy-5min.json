@@ -1,0 +1,76 @@
+{
+ "job": "GNB",
+ "_source": "EchoSim on Jay's gear (2.50 s, 25,232 DPS incl. auto-attacks ~34 potency/s and a potion). Simulator at 10 min: 302.1 potency/s vs EchoSim ~337.7 total / ~303.7 without auto-attacks [Estimate].",
+ "seconds": 300,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "No Mercy": [
+   0.8,
+   1.25
+  ],
+  "Bloodfest": [
+   0.8,
+   1.25
+  ],
+  "Double Down": [
+   0.8,
+   1.25
+  ],
+  "Sonic Break": [
+   0.8,
+   1.25
+  ],
+  "Reign of Beasts": [
+   0.8,
+   1.25
+  ],
+  "Noble Blood": [
+   0.8,
+   1.25
+  ],
+  "Lion Heart": [
+   0.6,
+   1.25
+  ],
+  "Gnashing Fang": [
+   1.8,
+   2.3
+  ],
+  "Wicked Talon": [
+   1.8,
+   2.3
+  ],
+  "Eye Gouge": [
+   1.8,
+   2.3
+  ],
+  "Blasting Zone": [
+   1.8,
+   2.2
+  ],
+  "Bow Shock": [
+   0.8,
+   1.25
+  ],
+  "Hypervelocity": [
+   1.4,
+   2.4
+  ]
+ },
+ "neverTwiceInARow": [
+  "Brutal Shell",
+  "Solid Barrel"
+ ],
+ "windows": [
+  {
+   "after": "No Mercy",
+   "seconds": 20,
+   "contains": {
+    "Double Down": 1,
+    "Sonic Break": 1
+   }
+  }
+ ]
+}

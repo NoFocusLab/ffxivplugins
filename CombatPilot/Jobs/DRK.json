@@ -1,0 +1,375 @@
+{
+ "job": "DRK",
+ "classJobs": [
+  "DRK"
+ ],
+ "patch": "7.55",
+ "source": "Game tooltips (Action/ActionTransient, xivapi datamining Nov 2026) for potencies; casts, recasts and groups from the Action sheet; RSR's DRK_Reborn for which buttons and statuses (Scarlet Delirium chain on Bloodspiller's button, Salt and Darkness needs the Salted Earth status, Disesteem needs Scorn, Darkside on the gauge); opener from EchoSim on Jay's gear (24,437 DPS at 2.50 s).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Unleash/Stalwart Soul/Quietus/Impalement/Flood/Abyssal Drain yet). [Assumption] MP: Syphon Strike combo, Carve and Spit and Blood Weapon 600 each, the Delirium chain 200 each. [Assumption] Living Shadow's simulacrum: four 420 hits plus its Shadowbringer 570 and Disesteem 620 (2,870), counted when summoned, x0.91 because it doesn't get Darkside.",
+ "potencyPerSecond": 230,
+ "strictCombos": true,
+ "mainStat": "Strength",
+ "mpValue": 0.08,
+ "gauge": {
+  "name": "Blood",
+  "max": 100,
+  "valuePerUnit": 10
+ },
+ "statuses": {
+  "Darkside": {
+   "damageMult": 1.1,
+   "maintained": true
+  },
+  "Delirium": {
+   "maxStacks": 3,
+   "terminalValue": 250
+  },
+  "Blood Weapon": {
+   "maxStacks": 3,
+   "extraGauge": 10,
+   "extraMp": 600
+  },
+  "Comeuppance Ready": {
+   "terminalValue": 700
+  },
+  "Torcleaver Ready": {
+   "terminalValue": 800
+  },
+  "Scorn": {
+   "terminalValue": 950
+  },
+  "Salted Earth": {}
+ },
+ "actions": [
+  {
+   "name": "Hard Slash",
+   "potency": 300
+  },
+  {
+   "name": "Syphon Strike",
+   "potency": 240,
+   "comboFrom": "Hard Slash",
+   "comboPotency": 380,
+   "grants": [
+    {
+     "mp": 600,
+     "comboOnly": true
+    }
+   ]
+  },
+  {
+   "name": "Souleater",
+   "potency": 260,
+   "comboFrom": "Syphon Strike",
+   "comboPotency": 480,
+   "grants": [
+    {
+     "gauge": 20,
+     "comboOnly": true,
+     "minLevel": 62
+    }
+   ]
+  },
+  {
+   "name": "Unmend",
+   "potency": 150,
+   "ranged": true,
+   "keepsCombo": true
+  },
+  {
+   "name": "Bloodspiller",
+   "potency": 600,
+   "keepsCombo": true,
+   "gaugeCost": 50,
+   "requires": [
+    {
+     "not": {
+      "status": "Delirium"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Scarlet Delirium",
+   "press": "Bloodspiller",
+   "potency": 620,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Delirium"
+    },
+    {
+     "not": {
+      "status": "Comeuppance Ready"
+     }
+    },
+    {
+     "not": {
+      "status": "Torcleaver Ready"
+     }
+    }
+   ],
+   "consumesStack": [
+    "Delirium"
+   ],
+   "grants": [
+    {
+     "mp": 200
+    },
+    {
+     "status": "Comeuppance Ready",
+     "duration": 15
+    }
+   ]
+  },
+  {
+   "name": "Comeuppance",
+   "press": "Bloodspiller",
+   "shownAs": "Comeuppance Ready",
+   "potency": 720,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Comeuppance Ready"
+    }
+   ],
+   "consumes": [
+    "Comeuppance Ready"
+   ],
+   "consumesStack": [
+    "Delirium"
+   ],
+   "grants": [
+    {
+     "mp": 200
+    },
+    {
+     "status": "Torcleaver Ready",
+     "duration": 15
+    }
+   ]
+  },
+  {
+   "name": "Torcleaver",
+   "press": "Bloodspiller",
+   "shownAs": "Torcleaver Ready",
+   "potency": 820,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Torcleaver Ready"
+    }
+   ],
+   "consumes": [
+    "Torcleaver Ready"
+   ],
+   "consumesStack": [
+    "Delirium"
+   ],
+   "grants": [
+    {
+     "mp": 200
+    }
+   ]
+  },
+  {
+   "name": "Disesteem",
+   "potency": 1000,
+   "keepsCombo": true,
+   "rangedOk": true,
+   "requires": [
+    {
+     "status": "Scorn"
+    }
+   ],
+   "consumes": [
+    "Scorn"
+   ]
+  },
+  {
+   "name": "Edge of Darkness",
+   "upgradedTo": "Edge of Shadow",
+   "potency": 300,
+   "grants": [
+    {
+     "status": "Darkside",
+     "duration": 30,
+     "extend": true,
+     "max": 60
+    }
+   ]
+  },
+  {
+   "name": "Edge of Shadow",
+   "potency": 460,
+   "grants": [
+    {
+     "status": "Darkside",
+     "duration": 30,
+     "extend": true,
+     "max": 60
+    }
+   ]
+  },
+  {
+   "name": "Blood Weapon",
+   "upgradedTo": "Delirium",
+   "grants": [
+    {
+     "status": "Blood Weapon",
+     "stacks": 3,
+     "duration": 15
+    }
+   ]
+  },
+  {
+   "name": "Delirium",
+   "grants": [
+    {
+     "status": "Blood Weapon",
+     "stacks": 3,
+     "duration": 15
+    },
+    {
+     "status": "Delirium",
+     "stacks": 3,
+     "duration": 15,
+     "minLevel": 96
+    }
+   ]
+  },
+  {
+   "name": "Living Shadow",
+   "potency": 2870,
+   "petMult": 0.91,
+   "grants": [
+    {
+     "status": "Scorn",
+     "duration": 30,
+     "minLevel": 100
+    }
+   ]
+  },
+  {
+   "name": "Salted Earth",
+   "dot": {
+    "status": "Salted Earth",
+    "potency": 50,
+    "duration": 15
+   }
+  },
+  {
+   "name": "Salt and Darkness",
+   "potency": 500,
+   "requires": [
+    {
+     "status": "Salted Earth"
+    }
+   ]
+  },
+  {
+   "name": "Carve and Spit",
+   "potency": 540,
+   "grants": [
+    {
+     "mp": 600
+    }
+   ]
+  },
+  {
+   "name": "Shadowbringer",
+   "potency": 600,
+   "rangedOk": true,
+   "charges": 2,
+   "requires": [
+    {
+     "status": "Darkside"
+    }
+   ]
+  },
+  {
+   "name": "Shadowstride",
+   "charges": 2,
+   "rangedOk": true,
+   "movesToTarget": true
+  }
+ ],
+ "travel": {
+  "action": "Shadowstride",
+  "keep": 1
+ },
+ "burst": [
+  "Delirium",
+  "Living Shadow"
+ ],
+ "bar": [
+  "Delirium",
+  "Living Shadow",
+  "Shadowbringer",
+  "Carve and Spit",
+  "Salted Earth",
+  "Shadowstride",
+  "Unmend"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 1.0,
+   "minLevel": 100,
+   "source": "EchoSim on Jay's gear (7.55): Unmend pre-pull, Edge of Shadow on the pull, Living Shadow after the first GCD, Delirium after Souleater, then the Delirium chain with Edge of Shadow woven. After Bloodspiller the planner takes over.",
+   "steps": [
+    [
+     "Unmend",
+     "Edge of Shadow"
+    ],
+    [
+     "Hard Slash",
+     "Potion",
+     "Living Shadow"
+    ],
+    [
+     "Syphon Strike"
+    ],
+    [
+     "Souleater",
+     "Delirium"
+    ],
+    [
+     "Disesteem",
+     "Salted Earth",
+     "Edge of Shadow"
+    ],
+    [
+     "Scarlet Delirium",
+     "Shadowbringer",
+     "Edge of Shadow"
+    ],
+    [
+     "Comeuppance",
+     "Carve and Spit",
+     "Edge of Shadow"
+    ],
+    [
+     "Torcleaver",
+     "Shadowbringer"
+    ],
+    [
+     "Bloodspiller",
+     "Salt and Darkness"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Torcleaver",
+  "Comeuppance",
+  "Scarlet Delirium",
+  "Disesteem",
+  "Bloodspiller",
+  "Souleater",
+  "Syphon Strike",
+  "Hard Slash",
+  "Unmend"
+ ],
+ "levelNotes": "Level 100 single target only so far. Potencies are read from the tooltip when it parses; these are level 100 fallbacks. Edge of Shadow is kept off cooldown by MP, not a timer: mpValue keeps MP for Darkside upkeep and burst."
+}

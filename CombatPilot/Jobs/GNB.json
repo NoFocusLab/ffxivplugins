@@ -1,0 +1,455 @@
+{
+ "job": "GNB",
+ "classJobs": [
+  "GNB"
+ ],
+ "patch": "7.55",
+ "source": "Game tooltips (xivapi datamining Nov 2026) for potencies; recasts and groups from the Action sheet; RSR's GNB_Reborn for the buttons (Savage Claw/Wicked Talon on Gnashing Fang's button, Noble Blood/Lion Heart on Reign of Beasts', the Continuations on Continuation's); opener from EchoSim on Jay's gear (25,232 DPS at 2.50 s).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Demon Slice/Slaughter, Fated Circle/Brand yet). Ready to Rip/Tear/Gouge/Blast end on the next weaponskill (endsOnGcd), so their Continuation is woven right after.",
+ "potencyPerSecond": 240,
+ "strictCombos": true,
+ "mainStat": "Strength",
+ "gauge": {
+  "name": "Cartridges",
+  "max": 3,
+  "valuePerUnit": 180,
+  "maxWith": {
+   "status": "Bloodfest",
+   "max": 6
+  }
+ },
+ "statuses": {
+  "No Mercy": {
+   "damageMult": 1.2
+  },
+  "Ready to Break": {
+   "terminalValue": 500
+  },
+  "Ready to Reign": {
+   "terminalValue": 800
+  },
+  "Ready to Rip": {
+   "terminalValue": 200,
+   "endsOnGcd": true
+  },
+  "Ready to Tear": {
+   "terminalValue": 240,
+   "endsOnGcd": true
+  },
+  "Ready to Gouge": {
+   "terminalValue": 280,
+   "endsOnGcd": true
+  },
+  "Ready to Blast": {
+   "terminalValue": 160,
+   "endsOnGcd": true
+  },
+  "Savage Claw Next": {
+   "terminalValue": 450
+  },
+  "Wicked Talon Next": {
+   "terminalValue": 500
+  },
+  "Noble Blood Next": {
+   "terminalValue": 850
+  },
+  "Lion Heart Next": {
+   "terminalValue": 950
+  },
+  "Bloodfest": {}
+ },
+ "actions": [
+  {
+   "name": "Keen Edge",
+   "potency": 300
+  },
+  {
+   "name": "Brutal Shell",
+   "potency": 240,
+   "comboFrom": "Keen Edge",
+   "comboPotency": 380
+  },
+  {
+   "name": "Solid Barrel",
+   "potency": 240,
+   "comboFrom": "Brutal Shell",
+   "comboPotency": 460,
+   "grants": [
+    {
+     "gauge": 1,
+     "comboOnly": true
+    }
+   ]
+  },
+  {
+   "name": "Lightning Shot",
+   "potency": 150,
+   "ranged": true,
+   "keepsCombo": true
+  },
+  {
+   "name": "Burst Strike",
+   "potency": 420,
+   "keepsCombo": true,
+   "gaugeCost": 1,
+   "grants": [
+    {
+     "status": "Ready to Blast",
+     "duration": 10,
+     "minLevel": 86
+    }
+   ]
+  },
+  {
+   "name": "Hypervelocity",
+   "press": "Continuation",
+   "potency": 180,
+   "requires": [
+    {
+     "status": "Ready to Blast"
+    }
+   ],
+   "consumes": [
+    "Ready to Blast"
+   ]
+  },
+  {
+   "name": "Gnashing Fang",
+   "potency": 440,
+   "keepsCombo": true,
+   "gaugeCost": 1,
+   "requires": [
+    {
+     "not": {
+      "status": "Savage Claw Next"
+     }
+    },
+    {
+     "not": {
+      "status": "Wicked Talon Next"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Ready to Rip",
+     "duration": 10,
+     "minLevel": 70
+    },
+    {
+     "status": "Savage Claw Next",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Savage Claw",
+   "press": "Gnashing Fang",
+   "shownAs": "Savage Claw Next",
+   "potency": 500,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Savage Claw Next"
+    }
+   ],
+   "consumes": [
+    "Savage Claw Next"
+   ],
+   "grants": [
+    {
+     "status": "Ready to Tear",
+     "duration": 10,
+     "minLevel": 70
+    },
+    {
+     "status": "Wicked Talon Next",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Wicked Talon",
+   "press": "Gnashing Fang",
+   "shownAs": "Wicked Talon Next",
+   "potency": 560,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Wicked Talon Next"
+    }
+   ],
+   "consumes": [
+    "Wicked Talon Next"
+   ],
+   "grants": [
+    {
+     "status": "Ready to Gouge",
+     "duration": 10,
+     "minLevel": 70
+    }
+   ]
+  },
+  {
+   "name": "Jugular Rip",
+   "press": "Continuation",
+   "potency": 220,
+   "requires": [
+    {
+     "status": "Ready to Rip"
+    }
+   ],
+   "consumes": [
+    "Ready to Rip"
+   ]
+  },
+  {
+   "name": "Abdomen Tear",
+   "press": "Continuation",
+   "potency": 260,
+   "requires": [
+    {
+     "status": "Ready to Tear"
+    }
+   ],
+   "consumes": [
+    "Ready to Tear"
+   ]
+  },
+  {
+   "name": "Eye Gouge",
+   "press": "Continuation",
+   "potency": 300,
+   "requires": [
+    {
+     "status": "Ready to Gouge"
+    }
+   ],
+   "consumes": [
+    "Ready to Gouge"
+   ]
+  },
+  {
+   "name": "Double Down",
+   "potency": 1000,
+   "keepsCombo": true,
+   "gaugeCost": 2
+  },
+  {
+   "name": "Sonic Break",
+   "potency": 340,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Ready to Break"
+    }
+   ],
+   "consumes": [
+    "Ready to Break"
+   ],
+   "dot": {
+    "status": "Sonic Break",
+    "potency": 120,
+    "duration": 15
+   }
+  },
+  {
+   "name": "Reign of Beasts",
+   "potency": 800,
+   "keepsCombo": true,
+   "rangedOk": true,
+   "requires": [
+    {
+     "status": "Ready to Reign"
+    }
+   ],
+   "consumes": [
+    "Ready to Reign"
+   ],
+   "grants": [
+    {
+     "status": "Noble Blood Next",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Noble Blood",
+   "press": "Reign of Beasts",
+   "shownAs": "Noble Blood Next",
+   "potency": 900,
+   "keepsCombo": true,
+   "rangedOk": true,
+   "requires": [
+    {
+     "status": "Noble Blood Next"
+    }
+   ],
+   "consumes": [
+    "Noble Blood Next"
+   ],
+   "grants": [
+    {
+     "status": "Lion Heart Next",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Lion Heart",
+   "press": "Reign of Beasts",
+   "shownAs": "Lion Heart Next",
+   "potency": 1000,
+   "keepsCombo": true,
+   "rangedOk": true,
+   "requires": [
+    {
+     "status": "Lion Heart Next"
+    }
+   ],
+   "consumes": [
+    "Lion Heart Next"
+   ]
+  },
+  {
+   "name": "No Mercy",
+   "grants": [
+    {
+     "status": "No Mercy",
+     "duration": 20
+    },
+    {
+     "status": "Ready to Break",
+     "duration": 30,
+     "minLevel": 54
+    }
+   ]
+  },
+  {
+   "name": "Bloodfest",
+   "grants": [
+    {
+     "status": "Bloodfest",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    },
+    {
+     "status": "Ready to Reign",
+     "duration": 30,
+     "minLevel": 100
+    }
+   ]
+  },
+  {
+   "name": "Danger Zone",
+   "upgradedTo": "Blasting Zone",
+   "potency": 250
+  },
+  {
+   "name": "Blasting Zone",
+   "potency": 800
+  },
+  {
+   "name": "Bow Shock",
+   "potency": 150,
+   "aoe": "self",
+   "radius": 5,
+   "dot": {
+    "status": "Bow Shock",
+    "potency": 60,
+    "duration": 15
+   }
+  },
+  {
+   "name": "Trajectory",
+   "charges": 2,
+   "rangedOk": true,
+   "movesToTarget": true
+  }
+ ],
+ "travel": {
+  "action": "Trajectory",
+  "keep": 1
+ },
+ "burst": [
+  "No Mercy",
+  "Bloodfest"
+ ],
+ "bar": [
+  "No Mercy",
+  "Bloodfest",
+  "Blasting Zone",
+  "Bow Shock",
+  "Trajectory",
+  "Lightning Shot"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 0.7,
+   "minLevel": 100,
+   "source": "EchoSim on Jay's gear (7.55): Lightning Shot pre-pull, Bloodfest on the pull, No Mercy after Brutal Shell, Gnashing Fang, Double Down, Sonic Break, the rest of the Gnashing Fang combo, then the Reign of Beasts chain. After Lion Heart the planner takes over.",
+   "steps": [
+    [
+     "Lightning Shot",
+     "Bloodfest"
+    ],
+    [
+     "Keen Edge"
+    ],
+    [
+     "Brutal Shell",
+     "No Mercy",
+     "Potion"
+    ],
+    [
+     "Gnashing Fang",
+     "Jugular Rip",
+     "Bow Shock"
+    ],
+    [
+     "Double Down",
+     "Blasting Zone"
+    ],
+    [
+     "Sonic Break"
+    ],
+    [
+     "Savage Claw",
+     "Abdomen Tear"
+    ],
+    [
+     "Wicked Talon",
+     "Eye Gouge"
+    ],
+    [
+     "Reign of Beasts"
+    ],
+    [
+     "Noble Blood"
+    ],
+    [
+     "Lion Heart"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Lion Heart",
+  "Noble Blood",
+  "Reign of Beasts",
+  "Wicked Talon",
+  "Savage Claw",
+  "Double Down",
+  "Gnashing Fang",
+  "Sonic Break",
+  "Burst Strike",
+  "Solid Barrel",
+  "Brutal Shell",
+  "Keen Edge",
+  "Lightning Shot"
+ ],
+ "levelNotes": "Level 100 single target only so far. Bloodfest raises the cartridge cap to 6 for 30 s (gauge.maxWith). Continuations are pressed through Continuation's button."
+}

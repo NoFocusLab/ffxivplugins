@@ -1,0 +1,67 @@
+{
+ "job": "RPR",
+ "_source": "EchoSim on Jay's gear (2.47 s, 34,646 DPS incl. auto-attacks ~31 potency/s and a potion). Simulator at 10 min: 364.6 potency/s vs EchoSim ~406.3 total / ~375 without auto-attacks [Estimate]: about 3% short. Communio may be held inside Enshroud's 30 s for Arcane Circle, so its window is the full 30 s.",
+ "seconds": 300,
+ "gcdLength": 2.47,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Arcane Circle": [
+   0.4,
+   0.65
+  ],
+  "Plentiful Harvest": [
+   0.4,
+   0.65
+  ],
+  "Perfectio": [
+   0.4,
+   0.65
+  ],
+  "Gluttony": [
+   0.8,
+   1.25
+  ],
+  "Soul Slice": [
+   1.8,
+   2.4
+  ],
+  "Enshroud": [
+   1.1,
+   1.8
+  ],
+  "Communio": [
+   1.1,
+   1.8
+  ],
+  "Sacrificium": [
+   1.1,
+   1.8
+  ],
+  "Lemure's Slice": [
+   2.2,
+   3.6
+  ],
+  "Shadow of Death": [
+   1.6,
+   2.8
+  ]
+ },
+ "windows": [
+  {
+   "after": "Plentiful Harvest",
+   "seconds": 15,
+   "contains": {
+    "Enshroud": 1
+   }
+  },
+  {
+   "after": "Enshroud",
+   "seconds": 30,
+   "contains": {
+    "Communio": 1,
+    "Sacrificium": 1
+   }
+  }
+ ]
+}

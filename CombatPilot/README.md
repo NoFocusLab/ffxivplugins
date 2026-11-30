@@ -9,7 +9,7 @@ the new starting point.
 `/pilot pause | resume` (or the kill-switch key, Ctrl+Shift+End by default) stops and restarts it,
 `/pilot report` opens the reports.
 
-**Jobs:** Warrior, Dragoon, Paladin, Ninja, Summoner (7.55; Summoner level 100 single target for now). Dragoon notes: both combo branches, Draconian Fire into
+**Jobs:** Warrior, Dragoon, Paladin, Ninja, Summoner, Dark Knight, Gunbreaker, Reaper (7.55; Summoner, Dark Knight, Gunbreaker and Reaper level 100 single target for now). Dragoon notes: both combo branches, Draconian Fire into
 Raiden Thrust / Draconian Fury, Firstminds' Focus for Wyrmwind Thrust, Life Surge (a guaranteed crit
 on the next weaponskill, valued from your crit stats), Chaotic Spring's damage over time (refreshes
 are valued by the ticks they actually add), Life of the Dragon windows for Stardiver/Nastrond, and
@@ -270,6 +270,27 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   missing (setting "KeepPetOut", on by default): out of combat when you're free, in combat between
   GCDs while standing still and no demi is out. Casts are skipped when BossMod says you'll have to move
   before they finish. Simulator at your 2.34 s GCD: 286 potency/s over 10 min (EchoSim ~279 [Estimate]).
+
+- **Dark Knight, Gunbreaker, Reaper** (0.19.0, first versions; level 100, single target). Potencies
+  from the game's tooltips, checked hit by hit against EchoSim on your gear; buttons and statuses as
+  RSR presses/reads them. Openers from EchoSim.
+  - Dark Knight: Blood and MP (Edge of Shadow keeps Darkside up; Syphon Strike, Carve and Spit and
+    Blood Weapon give MP back), Delirium into Scarlet Delirium / Comeuppance / Torcleaver on
+    Bloodspiller's button, Living Shadow then Disesteem (Scorn), Salted Earth then Salt and Darkness.
+    Darkside is read from the gauge. [Assumption] Living Shadow's simulacrum: 2,870 potency in all,
+    counted when summoned. Simulator 291.5 potency/s at 2.50 s (EchoSim ~289.6 without auto-attacks [Estimate]).
+  - Gunbreaker: cartridges (6 under Bloodfest), No Mercy, Gnashing Fang combo and Reign of Beasts
+    combo on their buttons, Continuations through Continuation's button and always woven right
+    after (the next weaponskill ends them), Double Down, Sonic Break, Bow Shock, Blasting Zone.
+    Simulator 302.1 potency/s (EchoSim ~303.7 without auto-attacks [Estimate]).
+  - Reaper: Soul (kept as stacks of 10) and Shroud, Death's Design on the target, Soul Reaver and
+    Executioner into Gibbet/Gallows with their positionals, Enshroud (4 Reapings, Lemure's Slice,
+    Sacrificium, Communio, Perfectio), Arcane Circle into Plentiful Harvest and a free Enshroud.
+    The last Lemure Shroud is kept for Communio. Harpe and Harvest Moon only when nothing in melee
+    reaches. Simulator 364.6 potency/s at 2.47 s (EchoSim ~375 without auto-attacks [Estimate], ~3% short).
+- Planner (0.19.0): a proc the next weaponskill throws away is woven at once (Gunbreaker's
+  Continuations); new job-file fields: stack thresholds and stack costs, statuses that end on the
+  next GCD, a gauge cap raised by a buff, MP and gauge per weaponskill (Blood Weapon).
 
 ## Not done yet / unverified
 - Unverified in game: tooltip potency parsing, RSR's `/rotation off|auto` commands, the oGCD-use
