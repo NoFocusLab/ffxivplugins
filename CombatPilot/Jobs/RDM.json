@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Potencies from the game's tooltips, checked against EchoSim's per-hit damage on Jay's gear (106.7 damage per potency; Embolden and Manafication ~1.05 each); recasts and casts from the Action sheet; RSR's RDM rotation and the gauge (Black/White Mana, Mana Stacks); opener from EchoSim (30,858 DPS at 2.34 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Verthunder II/Veraero II, Impact, Moulinet yet). Mana is kept as stacks (0-100 each). Dualcast: a hard-cast spell makes the next one instant (Swiftcast and Acceleration don't grant it). Verfire/Verstone Ready 50% (100% with Acceleration), rolled by the simulator, expected worth in the look-ahead. [Assumption] Verflare/Verholy 650 and Scorch 750 (EchoSim), +11 mana and no proc; Manafication modelled as +50/+50 mana (its free enchanted combo), +5% for 15 s and Prefulgence Ready; Grand Impact (Acceleration) 600, +3/+3 mana. Black Mana spells wait while Black leads White by more than 24 (and the other way), so the enchanted combo stays usable. Swiftcast is only used by the opener (held for Verraise). The enchanted combo starts only with 50/50 mana and no Mana Stacks (so it always finishes).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Verthunder II/Veraero II, Impact, Moulinet yet). Mana is kept as stacks (0-100 each). Dualcast: a hard-cast spell makes the next one instant (Swiftcast and Acceleration don't grant it). Verfire/Verstone Ready 50% (100% with Acceleration), rolled by the simulator, expected worth in the look-ahead. [Assumption] Verflare/Verholy 650 and Scorch 750 (EchoSim), +11 mana and no proc; Manafication: Magicked Swordplay (the next enchanted combo costs no mana), +5% for 30 s [simplification: not per stack] and Prefulgence Ready; Grand Impact (Acceleration) 600, +3/+3 mana. Black Mana spells wait while Black leads White by more than 24 (and the other way), so the enchanted combo stays usable. Swiftcast is only used by the opener (held for Verraise). The enchanted combo starts only with 50/50 mana and no Mana Stacks (so it always finishes). Live fixes (0.22.5): Manafication gives no mana (it gives Magicked Swordplay); Verthunder III/Veraero III only instant (Dualcast, Acceleration, Swiftcast; the live planner hard-cast them for 4.8 s each) and not at 3 Mana Stacks (the button is Verflare then); Jolt III not while Grand Impact is ready (the button is Grand Impact then).",
  "potencyPerSecond": 290,
  "strictCombos": true,
  "mainStat": "Intelligence",
@@ -16,7 +16,8 @@
    "damageMult": 1.05
   },
   "Manafication": {
-   "damageMult": 1.05
+   "damageMult": 1.05,
+   "maxStacks": 6
   },
   "Dualcast": {
    "terminalValue": 150
@@ -56,6 +57,10 @@
   },
   "Grand Impact Ready": {
    "terminalValue": 300
+  },
+  "Magicked Swordplay": {
+   "maxStacks": 3,
+   "terminalValue": 250
   }
  },
  "actions": [
@@ -170,6 +175,13 @@
       "Acceleration"
      ]
     }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Grand Impact Ready"
+     }
+    }
    ]
   },
   {
@@ -225,6 +237,25 @@
      "status": "Black Mana",
      "stacksVs": "White Mana",
      "maxLead": 24
+    },
+    {
+     "any": [
+      {
+       "status": "Dualcast"
+      },
+      {
+       "status": "Acceleration"
+      },
+      {
+       "status": "Swiftcast"
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Mana Stack",
+      "minStacks": 3
+     }
     }
    ]
   },
@@ -281,6 +312,25 @@
      "status": "White Mana",
      "stacksVs": "Black Mana",
      "maxLead": 24
+    },
+    {
+     "any": [
+      {
+       "status": "Dualcast"
+      },
+      {
+       "status": "Acceleration"
+      },
+      {
+       "status": "Swiftcast"
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Mana Stack",
+      "minStacks": 3
+     }
     }
    ]
   },
@@ -407,12 +457,23 @@
    "potency": 340,
    "requires": [
     {
-     "status": "Black Mana",
-     "minStacks": 50
-    },
-    {
-     "status": "White Mana",
-     "minStacks": 50
+     "any": [
+      {
+       "status": "Magicked Swordplay"
+      },
+      {
+       "all": [
+        {
+         "status": "Black Mana",
+         "minStacks": 50
+        },
+        {
+         "status": "White Mana",
+         "minStacks": 50
+        }
+       ]
+      }
+     ]
     },
     {
      "not": {
@@ -437,7 +498,8 @@
      "duration": 999
     }
    ],
-   "gcdTime": 1.5
+   "gcdTime": 1.5,
+   "freeWith": "Magicked Swordplay"
   },
   {
    "name": "Enchanted Zwerchhau",
@@ -445,12 +507,23 @@
    "potency": 190,
    "requires": [
     {
-     "status": "Black Mana",
-     "minStacks": 15
-    },
-    {
-     "status": "White Mana",
-     "minStacks": 15
+     "any": [
+      {
+       "status": "Magicked Swordplay"
+      },
+      {
+       "all": [
+        {
+         "status": "Black Mana",
+         "minStacks": 15
+        },
+        {
+         "status": "White Mana",
+         "minStacks": 15
+        }
+       ]
+      }
+     ]
     }
    ],
    "stackCost": [
@@ -473,7 +546,8 @@
    "comboFrom": "Enchanted Riposte",
    "comboPotency": 380,
    "gcdTime": 1.5,
-   "requiresCombo": true
+   "requiresCombo": true,
+   "freeWith": "Magicked Swordplay"
   },
   {
    "name": "Enchanted Redoublement",
@@ -481,12 +555,23 @@
    "potency": 190,
    "requires": [
     {
-     "status": "Black Mana",
-     "minStacks": 15
-    },
-    {
-     "status": "White Mana",
-     "minStacks": 15
+     "any": [
+      {
+       "status": "Magicked Swordplay"
+      },
+      {
+       "all": [
+        {
+         "status": "Black Mana",
+         "minStacks": 15
+        },
+        {
+         "status": "White Mana",
+         "minStacks": 15
+        }
+       ]
+      }
+     ]
     }
    ],
    "stackCost": [
@@ -509,7 +594,8 @@
    "comboFrom": "Enchanted Zwerchhau",
    "comboPotency": 560,
    "gcdTime": 2.2,
-   "requiresCombo": true
+   "requiresCombo": true,
+   "freeWith": "Magicked Swordplay"
   },
   {
    "name": "Verflare",
@@ -599,18 +685,14 @@
    "name": "Manafication",
    "grants": [
     {
-     "status": "Black Mana",
-     "stacks": 50,
-     "duration": 999
-    },
-    {
-     "status": "White Mana",
-     "stacks": 50,
-     "duration": 999
+     "status": "Magicked Swordplay",
+     "stacks": 3,
+     "duration": 30
     },
     {
      "status": "Manafication",
-     "duration": 15
+     "stacks": 6,
+     "duration": 30
     },
     {
      "status": "Prefulgence Ready",

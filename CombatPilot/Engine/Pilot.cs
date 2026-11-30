@@ -133,6 +133,7 @@ public sealed unsafe class Pilot : IDisposable
             // Pictomancer stalled and paused, then Red Mage "wouldn't run").
             if (cj != jobId && jobId != 0 && Paused) SetPaused(false, "new job");
             SafeMode = false; stallSince = safeSince = null;
+            if (cj != jobId) Opener.Reset();
             jobId = cj;
             level = me.Level;
             var abbr = me.ClassJob.ValueNullable?.Abbreviation.ExtractText() ?? "";

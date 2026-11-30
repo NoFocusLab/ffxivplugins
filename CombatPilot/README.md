@@ -316,6 +316,16 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Fixes from Jay's Red Mage run and job switching (0.22.5).**
+  - Openers on countdown fired only on the first countdown after loading: the "already fired" flag was
+    only cleared while a countdown was up. Every later countdown (another job, a reset fight) did nothing
+    and showed the old job's opener status. Cleared when no countdown is running; a job change also
+    resets the opener.
+  - Red Mage: Manafication gives Magicked Swordplay (the next enchanted combo free), not mana; Verthunder
+    III/Veraero III only instant (the planner had hard-cast them, 4.8 s each, ~26 s lost in 20 min); not
+    at 3 Mana Stacks (the button is Verflare) and Jolt III not while Grand Impact is ready (the button is
+    Grand Impact). Simulator ~289 potency/s, level with EchoSim [Estimate].
+  - Job-file "freeWith" also waives stack costs.
 - **Fixes from Jay's second Pictomancer run (0.22.4).**
   - Pictomancer opener: Striking Muse in the countdown (2 s); after the in-combat motif only Starry Muse
     is woven (a 3 s motif leaves room for one). Hammer stacks valued lower so the planner spends them

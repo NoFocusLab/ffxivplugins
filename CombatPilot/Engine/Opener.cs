@@ -40,6 +40,9 @@ public sealed unsafe class OpenerRunner
     {
         var cd = Countdown();
         if (cd != null) { CancelHold = false; lastCountdown = cd.Value; return; }
+        // No countdown: the next one may fire the opener again. (CheckCountdown only runs while a countdown
+        // is up, so resetting there never happened: every countdown after the first was ignored.)
+        firedThisCountdown = false; prepullDone.Clear(); prepullTries.Clear();
         if (lastCountdown > 0.3f && !inCombat)
         {
             CancelHold = true;
@@ -108,6 +111,13 @@ public sealed unsafe class OpenerRunner
         slotSince = DateTime.UtcNow;
         Status = $"Opener \"{def.Name}\": step 1/{def.Steps.Count}";
         Plugin.Log.Debug($"[Pilot] opener {def.Name} started");
+    }
+
+    /// <summary>A new job: forget the old job's opener (its steps and status).</summary>
+    public void Reset()
+    {
+        Active = false; Def = null; Step = 0; Status = "";
+        firedThisCountdown = false; prepullDone.Clear(); prepullTries.Clear();
     }
 
     public void Stop(string why)

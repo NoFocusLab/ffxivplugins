@@ -165,7 +165,9 @@ public sealed class Sim
         if (d.UsesCharge is { } u && !u.FreeWith.Any(Has) && job.ByName.TryGetValue(u.Action, out var src) &&
             Cd.TryGetValue(src.CooldownGroup, out var sc) && sc.Charges <= 0) return false;
         if (d.GaugeCost > 0 && Gauge < d.GaugeCost && !(d.FreeWith != null && Has(d.FreeWith))) return false;
-        foreach (var cost in d.StackCost) if (StacksOf(cost.Status) < cost.Stacks) return false;
+        // FreeWith also waives stack costs (Red Mage's Magicked Swordplay: the enchanted combo costs no mana).
+        if (!(d.FreeWith != null && d.GaugeCost == 0 && Has(d.FreeWith)))
+            foreach (var cost in d.StackCost) if (StacksOf(cost.Status) < cost.Stacks) return false;
         return true;
     }
 
@@ -267,7 +269,8 @@ public sealed class Sim
         if (stackUsed != null && stackUsed != d.FreeWith) UseStack(stackUsed);
         if (boost is { Consume: true }) UseStack(boost.Status);
         foreach (var c in d.ConsumesStack) UseStack(c);
-        foreach (var cost in d.StackCost) for (var i = 0; i < cost.Stacks; i++) UseStack(cost.Status);
+        if (d.StackCost.Count > 0 && d.GaugeCost == 0 && d.FreeWith != null && Has(d.FreeWith)) UseStack(d.FreeWith);
+        else foreach (var cost in d.StackCost) for (var i = 0; i < cost.Stacks; i++) UseStack(cost.Status);
         // Shadows (Bunshin): an extra hit on each damaging weaponskill (not ninjutsu). Blood Weapon:
         // gauge and MP on each one.
         if (a.IsGcd && d.Sequence == null && potency > 0 && hits > 0)
