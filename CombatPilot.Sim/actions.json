@@ -4544,6 +4544,23 @@
     "comboFrom": 0,
     "affectsPosition": false
    },
+   "Vercure": {
+    "id": 7514,
+    "level": 54,
+    "cdGroup": 58,
+    "cdGroup2": 0,
+    "recast": 2.5,
+    "cast": 2.0,
+    "maxCharges": 0,
+    "range": 30,
+    "effectRange": 0,
+    "castType": 1,
+    "xAxis": 0,
+    "mpCost": 500,
+    "canTargetParty": true,
+    "comboFrom": 0,
+    "affectsPosition": false
+   },
    "Fleche": {
     "id": 7517,
     "level": 45,

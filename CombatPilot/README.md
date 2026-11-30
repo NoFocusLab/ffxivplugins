@@ -316,6 +316,15 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Fixes from Jay's second Pictomancer run (0.22.4).**
+  - Pictomancer opener: Striking Muse in the countdown (2 s); after the in-combat motif only Starry Muse
+    is woven (a 3 s motif leaves room for one). Hammer stacks valued lower so the planner spends them
+    before they run out. Downtime motifs are painted while moving out of combat (they're instant then).
+  - Red Mage opener: Vercure on yourself at -4 s for Dualcast, Veraero III instant on the pull.
+  - Openers hand over to the planner at once when a step can't go (its buff never came), instead of
+    waiting two GCDs.
+  - status.log (next to the fight logs): every change of what the pilot is doing, with job and mode, so a
+    fight that never started can be explained. A chat line on each job change says its mode.
 - **Fixes from Jay's Pictomancer / Monk notes (0.22.3).**
   - Downtime upkeep (job-file "downtime"): with no enemy to hit, in or out of combat, Monk builds
     chakra to 5 and Pictomancer paints any missing motif.

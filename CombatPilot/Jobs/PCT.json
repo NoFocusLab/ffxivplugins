@@ -34,13 +34,13 @@
   },
   "Hammer Time": {
    "maxStacks": 3,
-   "terminalValue": 500
+   "terminalValue": 250
   },
   "Hammer Brush Next": {
-   "terminalValue": 500
+   "terminalValue": 250
   },
   "Polishing Hammer Next": {
-   "terminalValue": 500
+   "terminalValue": 250
   },
   "Creature Canvas": {
    "terminalValue": 300
@@ -690,21 +690,24 @@
      "at": 12
     },
     {
+     "action": "Striking Muse",
+     "at": 2.0
+    },
+    {
      "action": "Living Muse",
      "at": 0.6
     }
    ],
-   "source": "EchoSim on Jay's gear (7.55; its hard-cast Rainbow Drip at -4.5 s left out): motifs painted during the countdown, Living Muse on the pull, Creature Motif (Striking Muse, Starry Muse), Hammer Stamp (Subtractive Palette), the subtractive combo, Comet in Black (Living Muse, Mog of the Ages), Star Prism, Hammer Brush, Polishing Hammer, Rainbow Drip. Then the planner.",
+   "source": "EchoSim on Jay's gear (7.55; its hard-cast Rainbow Drip at -4.5 s left out): motifs painted during the countdown, Living Muse on the pull, Creature Motif (Striking Muse, Starry Muse), Hammer Stamp (Subtractive Palette), the subtractive combo, Comet in Black (Living Muse, Mog of the Ages), Star Prism, Hammer Brush, Polishing Hammer, Rainbow Drip. Then the planner. Live fix (0.22.4): Striking Muse moved into the countdown (2 s) and only Starry Muse is woven after the in-combat motif; the 3 s motif left room for one weave, so Starry Muse slipped and the opener stalled.",
    "steps": [
     [
      "Creature Motif",
-     "Striking Muse",
      "Starry Muse"
     ],
     [
      "Hammer Stamp",
-     "Potion",
-     "Subtractive Palette"
+     "Subtractive Palette",
+     "Potion"
     ],
     [
      "Blizzard in Cyan"

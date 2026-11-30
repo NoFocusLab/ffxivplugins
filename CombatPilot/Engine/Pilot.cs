@@ -37,7 +37,34 @@ public sealed unsafe class Pilot : IDisposable
     public Decision? LastWeave { get; private set; }
     /// <summary>The game state of the last plan (for the Pilot tab's AoE line).</summary>
     public GameState? LastState { get; private set; }
-    public string Status { get; private set; } = "";
+    public string Status
+    {
+        get => status;
+        private set { status = value; StatusLog(value); }
+    }
+    private string status = "";
+    private string lastLoggedStatus = "";
+
+    /// <summary>
+    /// Every change of what the pilot is doing (numbers ignored), with job and mode, to status.log next
+    /// to the fight logs: why a fight didn't start when no fight log was written. Kept under 256 KB.
+    /// </summary>
+    private void StatusLog(string s)
+    {
+        var key = System.Text.RegularExpressions.Regex.Replace(s, @"[0-9.]+", "#");
+        var job = Job?.Def.Job ?? "-";
+        key = $"{job} {Mode} {(Paused ? "paused" : "")} {key}";
+        if (key == lastLoggedStatus) return;
+        lastLoggedStatus = key;
+        try
+        {
+            var path = System.IO.Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), "status.log");
+            var fi = new System.IO.FileInfo(path);
+            if (fi.Exists && fi.Length > 256 * 1024) System.IO.File.Move(path, path + ".old", true);
+            System.IO.File.AppendAllText(path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.f}\t{job}\t{Mode}{(Paused ? " (paused)" : "")}\t{s}\n");
+        }
+        catch { /* best effort */ }
+    }
     public bool SafeMode { get; private set; }
 
     private uint jobId;
@@ -45,6 +72,7 @@ public sealed unsafe class Pilot : IDisposable
     private DateTime nextPlan = DateTime.MinValue;
     private DateTime lastPress = DateTime.MinValue;
     private uint lastPressId;
+    private uint lastAnnouncedJob;
     private bool wasInFight;
     private bool killHeld;
 
@@ -110,6 +138,12 @@ public sealed unsafe class Pilot : IDisposable
             var abbr = me.ClassJob.ValueNullable?.Abbreviation.ExtractText() ?? "";
             var def = JobLibrary.For(abbr);
             Job = def == null ? null : new JobBinding(def, abbr, level);
+            if (Job != null && cj != lastAnnouncedJob)
+            {
+                lastAnnouncedJob = cj;
+                var m = config.ModeFor(Job.Def.Job);
+                Plugin.ChatGui.Print($"[Combat Pilot] {Job.Def.Job}: {m}{(m == PilotMode.Off ? " (set Listen or Live for this job in /pilot)" : "")}.");
+            }
             nextPotionCheck = DateTime.MinValue;
             var mode = Job == null ? PilotMode.Off : config.ModeFor(Job.Def.Job);
             if (mode == PilotMode.Live && config.UnloadRsr) rsr.KeepUnloaded();
@@ -357,12 +391,15 @@ public sealed unsafe class Pilot : IDisposable
                      ConditionFlag.Jumping })
             if (Plugin.Condition[f]) return false;
         var g = GameState.Read(Job);
-        if (g.PlayerMoving || g.AnimationLock > 0.05 || g.GcdRemaining > 0.05) return false;
+        if (g.AnimationLock > 0.05 || g.GcdRemaining > 0.05) return false;
         var sim = Sim.From(g);
+        var inCombat = Plugin.Condition[ConditionFlag.InCombat];
         foreach (var d in Job.Def.Downtime)
         {
             if (!Job.ByName.TryGetValue(d.Action, out var a)) continue;
             if (d.Requires.Any(c => !sim.Meets(c, Job)) || !sim.Allowed(a, Job)) continue;
+            // Out of combat Pictomancer's motifs are instant, so moving is fine; in combat they're casts.
+            if (g.PlayerMoving && inCombat && sim.CastFor(a) > 0) continue;
             lastDowntimePress = DateTime.UtcNow;
             if (!Press(a, g)) return false;
             Log.Note($"downtime: {d.Action}");

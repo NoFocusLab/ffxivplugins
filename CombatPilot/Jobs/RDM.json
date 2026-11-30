@@ -717,6 +717,23 @@
      "duration": 21
     }
    ]
+  },
+  {
+   "name": "Vercure",
+   "castTime": 2.0,
+   "mpCost": 500,
+   "planNever": true,
+   "grants": [
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ]
   }
  ],
  "travel": {
@@ -738,15 +755,12 @@
  "openers": [
   {
    "name": "Standard",
-   "prepull": 5.0,
+   "prepull": 0.3,
    "minLevel": 100,
-   "source": "EchoSim on Jay's gear (7.55): Veraero III hard-cast from -5 s, Verthunder III (Dualcast; Swiftcast), Verthunder III (Swiftcast; Fleche, Acceleration), Verthunder III (Acceleration; Embolden, Manafication), the enchanted combo with Contre Sixte, Engagement and Corps-a-corps, Verholy (Vice of Thorns), Scorch (Engagement), Resolution. Then the planner.",
+   "source": "Jay's opener (0.22.4): Vercure on yourself at -4 s for Dualcast, Veraero III instant on the pull (Swiftcast), Verthunder III (Swiftcast; Fleche, Acceleration), Verthunder III (Acceleration; Embolden, Manafication), the enchanted combo with Contre Sixte, Engagement and Corps-a-corps, Verholy (Vice of Thorns), Scorch (Engagement), Resolution (Prefulgence). One GCD sooner than EchoSim's hard-cast Veraero III from -5 s. Then the planner.",
    "steps": [
     [
-     "Veraero III"
-    ],
-    [
-     "Verthunder III",
+     "Veraero III",
      "Swiftcast",
      "Potion"
     ],
@@ -784,6 +798,12 @@
      "Resolution",
      "Prefulgence"
     ]
+   ],
+   "prepullPresses": [
+    {
+     "action": "Vercure",
+     "at": 4.0
+    }
    ]
   }
  ],

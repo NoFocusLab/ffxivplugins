@@ -128,7 +128,16 @@ public sealed unsafe class OpenerRunner
             while (Step < Def.Steps.Count && !job.ByName.ContainsKey(Def.Steps[Step][0])) Step++; // not at this level
             if (Step >= Def.Steps.Count) { Stop("done"); return null; }
             Status = $"Opener \"{Def.Name}\": step {Step + 1}/{Def.Steps.Count}";
-            if ((DateTime.UtcNow - slotSince).TotalSeconds > g.GcdLength * 2 + 0.5)
+            var stepAction = job.ByName[Def.Steps[Step][0]];
+            // A step the job file says can't go now (its buff never came) won't come right by waiting:
+            // hand over to the planner at once instead of after two GCDs (Pictomancer lost 7 s that way).
+            var age = (DateTime.UtcNow - slotSince).TotalSeconds;
+            if (age > 0.3 && g.GcdRemaining <= 0.05 && !Sim.From(g).Allowed(stepAction, job))
+            {
+                Stop($"off script ({Def.Steps[Step][0]} not possible now)");
+                return null;
+            }
+            if (age > g.GcdLength * 2 + 0.5)
             {
                 Stop($"off script (couldn't press {Def.Steps[Step][0]})");
                 return null;
