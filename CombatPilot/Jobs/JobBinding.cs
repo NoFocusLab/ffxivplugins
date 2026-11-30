@@ -28,7 +28,7 @@ public sealed class BoundAction
     /// 1.40, Ruby Rite 2.81, Slipstream 3.27).
     /// </summary>
     public double GcdTimeAt(double gcd) =>
-        Def.GcdTime > 0 ? Def.GcdTime : Recast > 0 && Math.Abs(Recast - 2.5) > 0.01 ? Recast * gcd / 2.5 : gcd;
+        Def.GcdTime > 0 ? Def.GcdTime : Def.GcdRecast > 0 ? Def.GcdRecast * gcd / 2.5 : Recast > 0 && Math.Abs(Recast - 2.5) > 0.01 ? Recast * gcd / 2.5 : gcd;
     public double ComboPotency { get; set; }
     /// <summary>"game" when read from the tooltip, "data" when from the job file.</summary>
     public string PotencySource { get; set; } = "data";

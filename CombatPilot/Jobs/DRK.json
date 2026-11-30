@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Game tooltips (Action/ActionTransient, xivapi datamining Nov 2026) for potencies; casts, recasts and groups from the Action sheet; RSR's DRK_Reborn for which buttons and statuses (Scarlet Delirium chain on Bloodspiller's button, Salt and Darkness needs the Salted Earth status, Disesteem needs Scorn, Darkside on the gauge); opener from EchoSim on Jay's gear (24,437 DPS at 2.50 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Unleash/Stalwart Soul/Quietus/Impalement/Flood/Abyssal Drain yet). [Assumption] MP: Syphon Strike combo, Carve and Spit and Blood Weapon 600 each, the Delirium chain 200 each. [Assumption] Living Shadow's simulacrum: four 420 hits plus its Shadowbringer 570 and Disesteem 620 (2,870), counted when summoned, x0.91 because it doesn't get Darkside.",
+ "dataPolicy": "Current patch only. Level 100 single target (no Unleash/Stalwart Soul/Quietus/Impalement/Flood/Abyssal Drain yet). [Assumption] MP: Syphon Strike combo, Carve and Spit and Blood Weapon 600 each, the Delirium chain 200 each. [Assumption] Living Shadow's simulacrum: four 420 hits plus its Shadowbringer 570 and Disesteem 620 (2,870), counted when summoned, x0.91 because it doesn't get Darkside. Live fix (0.22.1): Comeuppance/Torcleaver are lost on any other GCD, so the Delirium combo is never broken.",
  "potencyPerSecond": 230,
  "strictCombos": true,
  "mainStat": "Strength",
@@ -30,10 +30,12 @@
    "extraMp": 600
   },
   "Comeuppance Ready": {
-   "terminalValue": 700
+   "terminalValue": 700,
+   "endsOnGcd": true
   },
   "Torcleaver Ready": {
-   "terminalValue": 800
+   "terminalValue": 800,
+   "endsOnGcd": true
   },
   "Scorn": {
    "terminalValue": 950
@@ -131,6 +133,9 @@
    "requires": [
     {
      "status": "Comeuppance Ready"
+    },
+    {
+     "status": "Delirium"
     }
    ],
    "consumes": [
@@ -158,6 +163,9 @@
    "requires": [
     {
      "status": "Torcleaver Ready"
+    },
+    {
+     "status": "Delirium"
     }
    ],
    "consumes": [

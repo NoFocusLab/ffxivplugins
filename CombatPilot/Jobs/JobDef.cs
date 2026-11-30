@@ -238,6 +238,11 @@ public sealed class ActionDef
     public List<string>? Sequence { get; set; }
     /// <summary>GCD time this action takes, when fixed (mudras + ninjutsu: 0.5 each + 1.5). 0: your GCD.</summary>
     public double GcdTime { get; set; }
+    /// <summary>
+    /// Base GCD recast (at 2.5 s) for a GCD on charges whose own recast is its charge timer (Viper's
+    /// Vicewinder: 3.0 s, scaled by your GCD). 0: from the game data.
+    /// </summary>
+    public double GcdRecast { get; set; }
     /// <summary>Seconds after starting it before an oGCD can be woven (Raiton: after the two mudras and the lock).</summary>
     public double WeaveFrom { get; set; }
     /// <summary>Uses a charge of another action (ninjutsu: a mudra charge), unless one of FreeWith is up.</summary>

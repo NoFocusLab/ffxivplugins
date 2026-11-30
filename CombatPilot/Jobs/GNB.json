@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Game tooltips (xivapi datamining Nov 2026) for potencies; recasts and groups from the Action sheet; RSR's GNB_Reborn for the buttons (Savage Claw/Wicked Talon on Gnashing Fang's button, Noble Blood/Lion Heart on Reign of Beasts', the Continuations on Continuation's); opener from EchoSim on Jay's gear (25,232 DPS at 2.50 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Demon Slice/Slaughter, Fated Circle/Brand yet). Ready to Rip/Tear/Gouge/Blast end on the next weaponskill (endsOnGcd), so their Continuation is woven right after.",
+ "dataPolicy": "Current patch only. Level 100 single target (no Demon Slice/Slaughter, Fated Circle/Brand yet). Ready to Rip/Tear/Gouge/Blast end on the next weaponskill (endsOnGcd), so their Continuation is woven right after. Live fix (0.22.1): Noble Blood/Lion Heart are lost on any other GCD, so Reign of Beasts' combo is never broken.",
  "potencyPerSecond": 240,
  "strictCombos": true,
  "mainStat": "Strength",
@@ -51,10 +51,12 @@
    "terminalValue": 500
   },
   "Noble Blood Next": {
-   "terminalValue": 850
+   "terminalValue": 850,
+   "endsOnGcd": true
   },
   "Lion Heart Next": {
-   "terminalValue": 950
+   "terminalValue": 950,
+   "endsOnGcd": true
   },
   "Bloodfest": {}
  },

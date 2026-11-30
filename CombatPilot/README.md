@@ -316,6 +316,15 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Live fixes from batch 1 (0.22.1).**
+  - Dark Knight: Comeuppance and Torcleaver are lost on any other GCD (the planner had slipped a Syphon
+    Strike in and lost Torcleaver 6 times out of 11); they also need Delirium up.
+  - Gunbreaker: the same for Noble Blood and Lion Heart (8 of 10 Reign of Beasts chains were broken).
+  - Viper: the Generations go in order by Anguine Tribute and Ouroboros comes last (it had pressed
+    Ouroboros straight after Reawaken every time); the coils' combo breaks on any other GCD; Uncoiled
+    Twinfang before Twinblood; Vicewinder counted as a 3.0 s GCD (the report's 7 s of "lost" time was
+    really Vicewinder's longer recast).
+  - New job-file field "gcdRecast" for GCDs on charges with a longer recast.
 - **Black Mage, Red Mage, Pictomancer** (0.22.0, first versions; level 100, single target).
   - Black Mage: Astral Fire/Umbral Ice, Umbral Hearts, Polyglot and Paradox read from the gauge; Fire III
     in, Fire IV for Astral Soul, Flare Star at 6, Paradox, Despair; Blizzard III/IV in ice; High Thunder
