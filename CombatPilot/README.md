@@ -316,6 +316,11 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Live fixes from batch 2 (0.22.2).**
+  - Monk: the opo-opo actions only in Opo-opo form (or Perfect Balance / Formless Fist / no form). Live it
+    had pressed Dragon Kick 10.6 times a minute, often in Raptor or Coeurl form, skipping Demolish.
+  - Samurai: Hissatsu: Senei is a 60 s cooldown in game (the live log shows it every 60-65 s); the data
+    dump the simulator uses says 120 s, so the simulator now takes 60 (tools/sim LIVE_FIXES).
 - **Live fixes from batch 1 (0.22.1).**
   - Dark Knight: Comeuppance and Torcleaver are lost on any other GCD (the planner had slipped a Syphon
     Strike in and lost Torcleaver 6 times out of 11); they also need Delirium up.

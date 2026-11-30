@@ -6,6 +6,9 @@ Usage: python tools/sim/build_action_data.py <ffxiv-datamining checkout> [out=Co
 import csv, json, sys
 from pathlib import Path
 
+# Recasts seen in live logs that differ from the CSV dump (Jay's SAM log, 2026-11-30: Senei every 60-65 s).
+LIVE_FIXES = {"SAM": {"Hissatsu: Senei": {"recast": 60.0}}}
+
 ROOT = Path(__file__).resolve().parents[2]
 dm = Path(sys.argv[1]) / "csv" / "en"
 out = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "CombatPilot.Sim" / "actions.json"
@@ -47,6 +50,9 @@ for job_file in sorted((ROOT / "CombatPilot" / "Jobs").glob("*.json")):
             "affectsPosition": T(r["AffectsPosition"]),
         }
     for v in found.values(): v.pop("_player")
+    # Where the game behaves differently from this data dump, as seen in live logs.
+    for n, fix in LIVE_FIXES.get(job["job"], {}).items():
+        if n in found: found[n].update(fix)
     missing = sorted(names - set(found) - {"Potion"})
     out_data[job["job"]] = {"actions": found, "missing": missing}
     print(f"{job['job']}: {len(found)} actions" + (f"; not in game data: {missing}" if missing else ""))
