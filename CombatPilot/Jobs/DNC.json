@@ -1,0 +1,474 @@
+{
+ "job": "DNC",
+ "classJobs": [
+  "DNC"
+ ],
+ "patch": "7.55",
+ "source": "Potencies from the game's tooltips, checked against EchoSim's per-hit damage on Jay's gear (105.0 damage per potency; Standard Finish 1.05, Technical Finish 1.05, Devilment ~1.15); recasts from the Action sheet; RSR's DNC rotation and the game's dance gauge (next step) for the dances; opener from EchoSim (25,907 DPS at 2.50 s).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Windmill/Bladeshower/Rising Windmill/Bloodshower, Fan Dance II yet). Standard Step and Technical Step are planned as one GCD each (5.0 s / 7.0 s: the step, 2 or 4 dance steps, the finish) and pressed button by button, each dance step being the one the gauge asks for. Chance procs (Silken Symmetry/Flow 50%, Fourfold Feather 50%, Threefold Fan Dance 50%) are rolled by the simulator and valued at their expected worth by the look-ahead. [Estimate] Esprit +10 per weaponskill (Tillana +50); Devilment as +15% damage. No dance partner in the simulator (Closed Position is pressed live by the partner rules).",
+ "potencyPerSecond": 250,
+ "strictCombos": true,
+ "mainStat": "Dexterity",
+ "gauge": {
+  "name": "Esprit",
+  "max": 100,
+  "valuePerUnit": 6
+ },
+ "statuses": {
+  "Standard Finish": {
+   "damageMult": 1.05
+  },
+  "Technical Finish": {
+   "damageMult": 1.05
+  },
+  "Devilment": {
+   "damageMult": 1.15
+  },
+  "Silken Symmetry": {
+   "terminalValue": 80
+  },
+  "Silken Flow": {
+   "terminalValue": 120
+  },
+  "Flourishing Symmetry": {
+   "terminalValue": 80
+  },
+  "Flourishing Flow": {
+   "terminalValue": 120
+  },
+  "Fourfold Feather": {
+   "maxStacks": 4,
+   "terminalValue": 150
+  },
+  "Threefold Fan Dance": {
+   "terminalValue": 180
+  },
+  "Fourfold Fan Dance": {
+   "terminalValue": 400
+  },
+  "Finishing Move Ready": {
+   "terminalValue": 700
+  },
+  "Last Dance Ready": {
+   "terminalValue": 400
+  },
+  "Flourishing Finish": {
+   "terminalValue": 500
+  },
+  "Dance of the Dawn Ready": {
+   "terminalValue": 800
+  },
+  "Flourishing Starfall": {
+   "terminalValue": 800
+  }
+ },
+ "actions": [
+  {
+   "name": "Cascade",
+   "potency": 220,
+   "grants": [
+    {
+     "status": "Silken Symmetry",
+     "duration": 30,
+     "chance": 0.5
+    },
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Fountain",
+   "potency": 120,
+   "comboFrom": "Cascade",
+   "comboPotency": 280,
+   "grants": [
+    {
+     "status": "Silken Flow",
+     "duration": 30,
+     "chance": 0.5,
+     "comboOnly": true
+    },
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Reverse Cascade",
+   "potency": 280,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Silken Symmetry"
+      },
+      {
+       "status": "Flourishing Symmetry"
+      }
+     ]
+    }
+   ],
+   "consumes": [
+    "Silken Symmetry",
+    "Flourishing Symmetry"
+   ],
+   "grants": [
+    {
+     "status": "Fourfold Feather",
+     "stacks": 1,
+     "duration": 999,
+     "chance": 0.5
+    },
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Fountainfall",
+   "potency": 340,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Silken Flow"
+      },
+      {
+       "status": "Flourishing Flow"
+      }
+     ]
+    }
+   ],
+   "consumes": [
+    "Silken Flow",
+    "Flourishing Flow"
+   ],
+   "grants": [
+    {
+     "status": "Fourfold Feather",
+     "stacks": 1,
+     "duration": 999,
+     "chance": 0.5
+    },
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Saber Dance",
+   "potency": 540,
+   "keepsCombo": true,
+   "gaugeCost": 50,
+   "requires": [
+    {
+     "not": {
+      "status": "Dance of the Dawn Ready"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Dance of the Dawn",
+   "press": "Saber Dance",
+   "potency": 1000,
+   "keepsCombo": true,
+   "gaugeCost": 50,
+   "requires": [
+    {
+     "status": "Dance of the Dawn Ready"
+    }
+   ],
+   "consumes": [
+    "Dance of the Dawn Ready"
+   ]
+  },
+  {
+   "name": "Standard Step",
+   "potency": 850,
+   "keepsCombo": true,
+   "sequence": [
+    "Standard Step",
+    "Dance Step",
+    "Dance Step",
+    "Standard Finish"
+   ],
+   "gcdTime": 5.0,
+   "weaveFrom": 3.5,
+   "requires": [
+    {
+     "not": {
+      "status": "Finishing Move Ready"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Standard Finish",
+     "duration": 60
+    },
+    {
+     "status": "Last Dance Ready",
+     "duration": 30,
+     "minLevel": 92
+    }
+   ]
+  },
+  {
+   "name": "Standard Finish",
+   "planNever": true
+  },
+  {
+   "name": "Technical Step",
+   "potency": 1300,
+   "keepsCombo": true,
+   "sequence": [
+    "Technical Step",
+    "Dance Step",
+    "Dance Step",
+    "Dance Step",
+    "Dance Step",
+    "Technical Finish"
+   ],
+   "gcdTime": 7.0,
+   "weaveFrom": 5.5,
+   "grants": [
+    {
+     "status": "Technical Finish",
+     "duration": 20
+    },
+    {
+     "status": "Flourishing Finish",
+     "duration": 30,
+     "minLevel": 82
+    },
+    {
+     "status": "Dance of the Dawn Ready",
+     "duration": 30,
+     "minLevel": 100
+    }
+   ]
+  },
+  {
+   "name": "Technical Finish",
+   "planNever": true
+  },
+  {
+   "name": "Tillana",
+   "press": "Technical Step",
+   "potency": 600,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Flourishing Finish"
+    }
+   ],
+   "consumes": [
+    "Flourishing Finish"
+   ],
+   "grants": [
+    {
+     "gauge": 50
+    }
+   ]
+  },
+  {
+   "name": "Finishing Move",
+   "press": "Standard Step",
+   "potency": 850,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Finishing Move Ready"
+    }
+   ],
+   "consumes": [
+    "Finishing Move Ready"
+   ],
+   "grants": [
+    {
+     "status": "Standard Finish",
+     "duration": 60
+    },
+    {
+     "status": "Last Dance Ready",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Last Dance",
+   "potency": 540,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Last Dance Ready"
+    }
+   ],
+   "consumes": [
+    "Last Dance Ready"
+   ]
+  },
+  {
+   "name": "Starfall Dance",
+   "potency": 600,
+   "critDh": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Flourishing Starfall"
+    }
+   ],
+   "consumes": [
+    "Flourishing Starfall"
+   ]
+  },
+  {
+   "name": "Fan Dance",
+   "potency": 180,
+   "requires": [
+    {
+     "status": "Fourfold Feather"
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Fourfold Feather",
+     "stacks": 1
+    }
+   ],
+   "grants": [
+    {
+     "status": "Threefold Fan Dance",
+     "duration": 30,
+     "chance": 0.5
+    }
+   ]
+  },
+  {
+   "name": "Fan Dance III",
+   "potency": 220,
+   "requires": [
+    {
+     "status": "Threefold Fan Dance"
+    }
+   ],
+   "consumes": [
+    "Threefold Fan Dance"
+   ]
+  },
+  {
+   "name": "Fan Dance IV",
+   "potency": 460,
+   "requires": [
+    {
+     "status": "Fourfold Fan Dance"
+    }
+   ],
+   "consumes": [
+    "Fourfold Fan Dance"
+   ]
+  },
+  {
+   "name": "Flourish",
+   "grants": [
+    {
+     "status": "Flourishing Symmetry",
+     "duration": 30
+    },
+    {
+     "status": "Flourishing Flow",
+     "duration": 30
+    },
+    {
+     "status": "Threefold Fan Dance",
+     "duration": 30
+    },
+    {
+     "status": "Fourfold Fan Dance",
+     "duration": 30,
+     "minLevel": 86
+    },
+    {
+     "status": "Finishing Move Ready",
+     "duration": 30,
+     "minLevel": 96
+    }
+   ]
+  },
+  {
+   "name": "Devilment",
+   "grants": [
+    {
+     "status": "Devilment",
+     "duration": 20
+    },
+    {
+     "status": "Flourishing Starfall",
+     "duration": 20,
+     "minLevel": 90
+    }
+   ]
+  }
+ ],
+ "burst": [
+  "Technical Step",
+  "Devilment",
+  "Flourish"
+ ],
+ "bar": [
+  "Technical Step",
+  "Standard Step",
+  "Devilment",
+  "Flourish"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 3.6,
+   "minLevel": 100,
+   "source": "EchoSim on Jay's gear (7.55; it dances Standard Step 15 s early): Standard Finish on the pull, Technical Step (Devilment, Flourish), Tillana (Fan Dance IV, III), Dance of the Dawn, Last Dance, Starfall Dance (Finishing Move waits for Standard Step's cooldown, which starts later here than in EchoSim's early dance). Then the planner.",
+   "steps": [
+    [
+     "Standard Step",
+     "Potion"
+    ],
+    [
+     "Technical Step",
+     "Devilment",
+     "Flourish"
+    ],
+    [
+     "Tillana",
+     "Fan Dance IV",
+     "Fan Dance III"
+    ],
+    [
+     "Dance of the Dawn"
+    ],
+    [
+     "Last Dance"
+    ],
+    [
+     "Starfall Dance"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Dance of the Dawn",
+  "Tillana",
+  "Starfall Dance",
+  "Finishing Move",
+  "Last Dance",
+  "Saber Dance",
+  "Fountainfall",
+  "Reverse Cascade",
+  "Fountain",
+  "Cascade"
+ ],
+ "levelNotes": "Level 100 single target only so far. Dance steps are pressed as the gauge asks for them."
+}

@@ -9,7 +9,7 @@ the new starting point.
 `/pilot pause | resume` (or the kill-switch key, Ctrl+Shift+End by default) stops and restarts it,
 `/pilot report` opens the reports.
 
-**Jobs:** Warrior, Dragoon, Paladin, Ninja, Summoner, Dark Knight, Gunbreaker, Reaper, Monk, Samurai, Viper (7.55; the jobs added since Summoner are level 100 single target for now). Dragoon notes: both combo branches, Draconian Fire into
+**Jobs:** Warrior, Dragoon, Paladin, Ninja, Summoner, Dark Knight, Gunbreaker, Reaper, Monk, Samurai, Viper, Bard, Machinist, Dancer (7.55; the jobs added since Summoner are level 100 single target for now). Dragoon notes: both combo branches, Draconian Fire into
 Raiden Thrust / Draconian Fury, Firstminds' Focus for Wyrmwind Thrust, Life Surge (a guaranteed crit
 on the next weaponskill, valued from your crit stats), Chaotic Spring's damage over time (refreshes
 are valued by the ticks they actually add), Life of the Dragon windows for Stardiver/Nastrond, and
@@ -304,6 +304,22 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
     four Generations and Legacies and Ouroboros. Simulator ~383 real potency/s at 2.07 s (EchoSim ~397
     without auto-attacks [Estimate], ~3% short).
   - Fuka and Swiftscaled are speed buffs; the planner values them as +13%/+15% damage so it keeps them up.
+- **Bard, Machinist, Dancer** (0.21.0, first versions; level 100, single target).
+  - Bard: songs (read from the gauge; a new one only when the current has 3 s or less left), Pitch
+    Perfect at 3 Repertoire, Hawk's Eye procs, both bites and Iron Jaws, Raging Strikes, Battle Voice,
+    Radiant Finale into Radiant Encore, Barrage into Resonant Arrow, Apex/Blast Arrow, Heartbreak Shot,
+    Empyreal Arrow, Sidewinder. ~4% short of EchoSim without auto-attacks [Estimate].
+  - Machinist: Heat and Battery (stacks of 10), Reassemble on the tools, Hypercharge into five Blazing
+    Shots (nothing else while Overheated), Double Check/Checkmate, Wildfire, Barrel Stabilizer into Full
+    Metal Field, Chain Saw into Excavator, Automaton Queen ([Estimate] 315 per 10 Battery). Reassemble at
+    -1.5 s in the countdown. About level with EchoSim without auto-attacks [Estimate].
+  - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
+    Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
+    Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- Planner (0.21.0): chance procs (the simulator rolls them with a fixed seed; the look-ahead counts their
+  expected worth), several damage-over-time effects per action (Iron Jaws), potency per stack used
+  (Automaton Queen), several recasts shortened by one action, effects that pay on every weaponskill
+  without using a stack, and the "Dance Step" sequence button.
 - Planner (0.20.0): job-file conditions "any"/"all", "maxLeft" (a status about to run out), guaranteed
   crits per action, "comboWith" (Meikyo Shisui), and pre-pull presses during the countdown.
 - Planner (0.19.0): a proc the next weaponskill throws away is woven at once (Gunbreaker's

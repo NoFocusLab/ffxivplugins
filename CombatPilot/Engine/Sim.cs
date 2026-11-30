@@ -43,6 +43,8 @@ public sealed class Sim
     public double LastCast;
     /// <summary>Your GCD / 2.5: cast times shrink with spell speed like the GCD (Ruin III 1.5 -> 1.40 at 2.34).</summary>
     public double SpeedScale = 1;
+    /// <summary>Rolls chance grants (the simulator's world). Null in the look-ahead: expected values instead.</summary>
+    public Random? Rng;
 
     /// <summary>The job's status table (for MP-over-time); set once by the planner.</summary>
     public Dictionary<string, StatusDef>? statusDefs;
@@ -236,11 +238,18 @@ public sealed class Sim
             dmg = total * DamageMult(job) * (critDh ? critDhFactor : crit ? critFactor : 1);
         }
         // Damage over time: the ticks it adds (a refresh loses the ticks the old one had left).
-        if (d.Dot is { } dot && (!dot.ComboOnly || combo) && !down && hits > 0)
+        foreach (var dot in d.Dot != null ? d.Dots.Prepend(d.Dot) : d.Dots)
         {
+            if ((dot.ComboOnly && !combo) || down || hits <= 0) continue;
             var had = Statuses.TryGetValue(dot.Status, out var old) && old.Until > T ? old.Until - T : 0;
             dmg += dot.Potency * Math.Max(0, dot.Duration - had) / 3 * DamageMult(job);
             Statuses[dot.Status] = (T + dot.Duration, 1);
+        }
+        // Potency per stack used up (Automaton Queen: Battery).
+        if (d.PotencyPerStack is { } pps && StacksOf(pps.Status) > 0)
+        {
+            if (!down && hits > 0) dmg += pps.Potency * StacksOf(pps.Status) * a.Def.PetMult * DamageMult(job);
+            Statuses.Remove(pps.Status);
         }
         // Earlier damage is worth slightly more: without this, sequences that do the same things in a
         // different order tie, and procs drift to the end of their window (seen in testing: Primal
@@ -271,7 +280,7 @@ public sealed class Sim
                 }
                 Gauge = Math.Min(GaugeMax(job), Gauge + sd.ExtraGauge);
                 if (sd.ExtraMp > 0) Mp = Math.Min(MaxMp, Mp + sd.ExtraMp);
-                UseStack(name);
+                if (sd.ExtraUsesStack) UseStack(name);
             }
         // A charge of another action (a mudra), unless something makes it free (Kassatsu).
         if (d.UsesCharge is { } use && !freeCharge && job.ByName.TryGetValue(use.Action, out var chargeOf) &&
@@ -290,10 +299,22 @@ public sealed class Sim
         foreach (var g in d.Grants)
         {
             if (g.ComboOnly && !combo) continue;
+            if (g.Chance > 0 && g.Chance < 1 && (g.IfStatus == null || upAtStart.Contains(g.IfStatus)) && g.MinLevel <= job.Level)
+            {
+                if (Rng != null) { if (Rng.NextDouble() >= g.Chance) continue; }
+                else
+                {
+                    // Look-ahead: the proc's expected worth, not the proc.
+                    var worth = g.Gauge * (job.Def.Gauge?.ValuePerUnit ?? 0);
+                    if (g.Status != null && job.Def.Statuses.TryGetValue(g.Status, out var csd)) worth += csd.TerminalValue * Math.Max(1, g.Stacks);
+                    Damage += g.Chance * worth;
+                    continue;
+                }
+            }
             if (g.IfStatus != null && !upAtStart.Contains(g.IfStatus)) continue;
             if (g.MinLevel > job.Level) continue;
             if (g.Gauge != 0) Gauge = Math.Min(Math.Max(GaugeMax(job), Gauge), Gauge + g.Gauge);
-            if (g.Mp != 0) Mp = Math.Min(MaxMp, Mp + g.Mp);
+            if (g.Mp != 0) Mp = Math.Clamp(Mp + g.Mp, 0, MaxMp);
             if (g.Status != null) Grant(g, job);
         }
         if (d.Extends is { } e && Has(e.Status))
@@ -301,8 +322,9 @@ public sealed class Sim
             var cur = Statuses[e.Status];
             Statuses[e.Status] = (Math.Min(T + e.Max, cur.Until + e.Seconds), cur.Stacks);
         }
-        if (d.ReducesRecast is { } r && r.MinLevel <= job.Level && job.ByName.TryGetValue(r.Action, out var other) && Cd.TryGetValue(other.CooldownGroup, out var oc))
+        foreach (var r in d.ReducesRecast != null ? d.ReducesRecastMore.Prepend(d.ReducesRecast) : d.ReducesRecastMore)
         {
+            if (r.MinLevel > job.Level || !job.ByName.TryGetValue(r.Action, out var other) || !Cd.TryGetValue(other.CooldownGroup, out var oc)) continue;
             var left = r.Seconds;
             while (left > 0 && oc.Charges < oc.MaxCharges)
             {

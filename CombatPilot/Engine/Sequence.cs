@@ -63,12 +63,19 @@ public sealed unsafe class SequenceRunner
         var now = DateTime.UtcNow;
         if ((now - started).TotalSeconds > 6) { Abort("timed out"); return false; }
         if (index >= steps.Count) { action = null; return false; }
-        if (!job.ByName.TryGetValue(steps[index], out var step)) { Abort($"no action {steps[index]} at this level"); return false; }
         if ((now - lastPress).TotalSeconds < 0.3) return true;
 
         var am = ActionManager.Instance();
         if (am == null) return true;
-        var id = am->GetAdjustedActionId(step.PressId);
+        uint id;
+        if (steps[index] == JobBinding.DanceStep)
+        {
+            // Dancer: the step the dance asks for next (the gauge names it).
+            id = job.NextDanceStep();
+            if (id == 0) return true;
+        }
+        else if (!job.ByName.TryGetValue(steps[index], out var step)) { Abort($"no action {steps[index]} at this level"); return false; }
+        else id = am->GetAdjustedActionId(step.PressId);
         // Buttons that hit something (a ninjutsu, Ten Chi Jin's steps) go on your target; mudras on you.
         var row = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>().GetRowOrDefault(id);
         var target = row?.CanTargetHostile == true && g.HasTarget ? g.TargetId : 0xE000_0000UL;

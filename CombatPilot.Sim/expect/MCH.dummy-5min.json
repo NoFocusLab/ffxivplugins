@@ -1,0 +1,71 @@
+{
+ "job": "MCH",
+ "_source": "EchoSim on Jay's gear (2.50 s, 32,840 DPS incl. auto-attacks ~30 potency/s and a potion). Simulator at 10 min: ~300 potency/s vs EchoSim ~283 without auto-attacks [Estimate]; Automaton Queen's 315 per 10 Battery is an [Estimate] (it may read a little high).",
+ "seconds": 300,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Wildfire": [
+   0.4,
+   0.65
+  ],
+  "Barrel Stabilizer": [
+   0.4,
+   0.65
+  ],
+  "Full Metal Field": [
+   0.4,
+   0.65
+  ],
+  "Hypercharge": [
+   1.4,
+   2.4
+  ],
+  "Blazing Shot": [
+   6.0,
+   10.0
+  ],
+  "Drill": [
+   2.6,
+   3.2
+  ],
+  "Air Anchor": [
+   1.3,
+   1.7
+  ],
+  "Chain Saw": [
+   0.8,
+   1.25
+  ],
+  "Excavator": [
+   0.8,
+   1.25
+  ],
+  "Automaton Queen": [
+   1.0,
+   2.4
+  ],
+  "Double Check": [
+   5.0,
+   7.5
+  ],
+  "Checkmate": [
+   5.0,
+   7.5
+  ]
+ },
+ "neverTwiceInARow": [
+  "Heated Slug Shot",
+  "Heated Clean Shot"
+ ],
+ "windows": [
+  {
+   "after": "Hypercharge",
+   "seconds": 9,
+   "contains": {
+    "Blazing Shot": 5
+   }
+  }
+ ]
+}

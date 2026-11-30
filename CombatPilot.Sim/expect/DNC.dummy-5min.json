@@ -1,0 +1,67 @@
+{
+ "job": "DNC",
+ "_source": "EchoSim on Jay's gear (2.50 s, 25,907 DPS incl. auto-attacks ~28 potency/s and a potion). Simulator at 10 min: ~208 potency/s vs EchoSim ~219 without auto-attacks [Estimate], about 5% short (no dance partner here; Esprit per weaponskill is an [Estimate]). Chance procs rolled with a fixed seed.",
+ "seconds": 300,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Technical Step": [
+   0.4,
+   0.65
+  ],
+  "Devilment": [
+   0.4,
+   0.65
+  ],
+  "Tillana": [
+   0.4,
+   0.65
+  ],
+  "Dance of the Dawn": [
+   0.4,
+   0.65
+  ],
+  "Starfall Dance": [
+   0.4,
+   0.65
+  ],
+  "Standard Step": [
+   0.8,
+   1.25
+  ],
+  "Finishing Move": [
+   0.8,
+   1.25
+  ],
+  "Flourish": [
+   0.8,
+   1.25
+  ],
+  "Fan Dance IV": [
+   0.8,
+   1.25
+  ],
+  "Last Dance": [
+   1.6,
+   2.4
+  ],
+  "Saber Dance": [
+   1.6,
+   3.6
+  ]
+ },
+ "neverTwiceInARow": [
+  "Fountain"
+ ],
+ "windows": [
+  {
+   "after": "Technical Step",
+   "seconds": 22,
+   "contains": {
+    "Tillana": 1,
+    "Dance of the Dawn": 1
+   }
+  }
+ ]
+}

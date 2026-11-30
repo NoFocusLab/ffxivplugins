@@ -1,0 +1,804 @@
+{
+ "job": "BRD",
+ "classJobs": [
+  "BRD",
+  "ARC"
+ ],
+ "patch": "7.55",
+ "source": "Potencies from the game's tooltips, checked against EchoSim's per-hit damage on Jay's gear (105.0 damage per potency; Raging Strikes 1.15, Radiant Finale, Battle Voice); recasts from the Action sheet; RSR's BRD rotation for the gauge reads (song, timer, Repertoire, Coda, Soul Voice); opener from EchoSim (25,103 DPS at 2.50 s).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Ladonsbite/Shadowbite/Rain of Death yet). Chance procs are rolled by the simulator and valued at their expected worth by the look-ahead: Hawk's Eye 35%, and per GCD during a song [Estimate] 67% for a Repertoire tick (80% every 3 s). [Estimate] Battle Voice as +5% damage; Radiant Finale as 6% (three Coda; 2% in the opener); Radiant Encore 900 (between 700 and 1,100); Apex Arrow spent at 80 Soul Voice for 560. Barrage triples the next Refulgent Arrow (840; EchoSim). [Estimate] Mage's Ballad's extra Heartbreak Shots are valued as +60 potency per weaponskill while it plays, Army's Paeon's speed as +12.",
+ "potencyPerSecond": 240,
+ "mainStat": "Dexterity",
+ "gauge": {
+  "name": "Soul Voice",
+  "max": 100,
+  "valuePerUnit": 5
+ },
+ "statuses": {
+  "Raging Strikes": {
+   "damageMult": 1.15
+  },
+  "Battle Voice": {
+   "damageMult": 1.05
+  },
+  "Radiant Finale": {
+   "damageMult": 1.06
+  },
+  "Hawk's Eye": {
+   "terminalValue": 60
+  },
+  "Barrage": {
+   "terminalValue": 500
+  },
+  "Resonant Arrow Ready": {
+   "terminalValue": 500
+  },
+  "Radiant Encore Ready": {
+   "terminalValue": 700
+  },
+  "Blast Arrow Ready": {
+   "terminalValue": 500
+  },
+  "Repertoire": {
+   "maxStacks": 3,
+   "terminalValue": 100
+  },
+  "Coda": {
+   "maxStacks": 3,
+   "terminalValue": 150
+  },
+  "the Wanderer's Minuet": {},
+  "Mage's Ballad": {
+   "extraPerWeaponskill": 60,
+   "extraUsesStack": false
+  },
+  "Army's Paeon": {
+   "extraPerWeaponskill": 12,
+   "extraUsesStack": false
+  },
+  "Caustic Bite": {},
+  "Stormbite": {}
+ },
+ "actions": [
+  {
+   "name": "Heavy Shot",
+   "upgradedTo": "Burst Shot",
+   "potency": 160,
+   "grants": [
+    {
+     "status": "Hawk's Eye",
+     "duration": 30,
+     "chance": 0.2
+    },
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Burst Shot",
+   "potency": 220,
+   "grants": [
+    {
+     "status": "Hawk's Eye",
+     "duration": 30,
+     "chance": 0.35
+    },
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Straight Shot",
+   "upgradedTo": "Refulgent Arrow",
+   "potency": 200,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Hawk's Eye"
+      },
+      {
+       "status": "Barrage"
+      }
+     ]
+    }
+   ],
+   "consumes": [
+    "Hawk's Eye"
+   ],
+   "grants": [
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Refulgent Arrow",
+   "potency": 280,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Hawk's Eye"
+      },
+      {
+       "status": "Barrage"
+      }
+     ]
+    }
+   ],
+   "consumes": [
+    "Hawk's Eye"
+   ],
+   "boosts": [
+    {
+     "status": "Barrage",
+     "potency": 840
+    }
+   ],
+   "grants": [
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Caustic Bite",
+   "potency": 150,
+   "dot": {
+    "status": "Caustic Bite",
+    "potency": 20,
+    "duration": 45
+   },
+   "grants": [
+    {
+     "status": "Hawk's Eye",
+     "duration": 30,
+     "chance": 0.35
+    },
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Stormbite",
+   "potency": 100,
+   "dot": {
+    "status": "Stormbite",
+    "potency": 25,
+    "duration": 45
+   },
+   "grants": [
+    {
+     "status": "Hawk's Eye",
+     "duration": 30,
+     "chance": 0.35
+    },
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Iron Jaws",
+   "potency": 100,
+   "requires": [
+    {
+     "status": "Caustic Bite"
+    },
+    {
+     "status": "Stormbite"
+    }
+   ],
+   "dots": [
+    {
+     "status": "Caustic Bite",
+     "potency": 20,
+     "duration": 45
+    },
+    {
+     "status": "Stormbite",
+     "potency": 25,
+     "duration": 45
+    }
+   ],
+   "grants": [
+    {
+     "status": "Hawk's Eye",
+     "duration": 30,
+     "chance": 0.35
+    },
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Apex Arrow",
+   "potency": 560,
+   "gaugeCost": 80,
+   "requires": [
+    {
+     "gauge": 80
+    }
+   ],
+   "grants": [
+    {
+     "status": "Blast Arrow Ready",
+     "duration": 10,
+     "minLevel": 86
+    },
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Blast Arrow",
+   "press": "Apex Arrow",
+   "potency": 700,
+   "requires": [
+    {
+     "status": "Blast Arrow Ready"
+    }
+   ],
+   "consumes": [
+    "Blast Arrow Ready"
+   ],
+   "grants": [
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Resonant Arrow",
+   "potency": 640,
+   "requires": [
+    {
+     "status": "Resonant Arrow Ready"
+    }
+   ],
+   "consumes": [
+    "Resonant Arrow Ready"
+   ],
+   "grants": [
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Radiant Encore",
+   "potency": 900,
+   "requires": [
+    {
+     "status": "Radiant Encore Ready"
+    }
+   ],
+   "consumes": [
+    "Radiant Encore Ready"
+   ],
+   "grants": [
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Raging Strikes",
+   "grants": [
+    {
+     "status": "Raging Strikes",
+     "duration": 20
+    }
+   ]
+  },
+  {
+   "name": "Battle Voice",
+   "grants": [
+    {
+     "status": "Battle Voice",
+     "duration": 20
+    }
+   ]
+  },
+  {
+   "name": "Radiant Finale",
+   "requires": [
+    {
+     "status": "Coda"
+    }
+   ],
+   "consumes": [
+    "Coda"
+   ],
+   "grants": [
+    {
+     "status": "Radiant Finale",
+     "duration": 20
+    },
+    {
+     "status": "Radiant Encore Ready",
+     "duration": 30,
+     "minLevel": 100
+    }
+   ]
+  },
+  {
+   "name": "Barrage",
+   "grants": [
+    {
+     "status": "Barrage",
+     "duration": 10
+    },
+    {
+     "status": "Resonant Arrow Ready",
+     "duration": 30,
+     "minLevel": 96
+    }
+   ]
+  },
+  {
+   "name": "the Wanderer's Minuet",
+   "consumes": [
+    "the Wanderer's Minuet",
+    "Mage's Ballad",
+    "Army's Paeon"
+   ],
+   "grants": [
+    {
+     "status": "the Wanderer's Minuet",
+     "duration": 45
+    },
+    {
+     "status": "Coda",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 90
+    }
+   ],
+   "requires": [
+    {
+     "status": "the Wanderer's Minuet",
+     "maxLeft": 3
+    },
+    {
+     "status": "Mage's Ballad",
+     "maxLeft": 3
+    },
+    {
+     "status": "Army's Paeon",
+     "maxLeft": 3
+    }
+   ]
+  },
+  {
+   "name": "Mage's Ballad",
+   "consumes": [
+    "the Wanderer's Minuet",
+    "Mage's Ballad",
+    "Army's Paeon"
+   ],
+   "grants": [
+    {
+     "status": "Mage's Ballad",
+     "duration": 45
+    },
+    {
+     "status": "Coda",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 90
+    }
+   ],
+   "requires": [
+    {
+     "status": "the Wanderer's Minuet",
+     "maxLeft": 3
+    },
+    {
+     "status": "Mage's Ballad",
+     "maxLeft": 3
+    },
+    {
+     "status": "Army's Paeon",
+     "maxLeft": 3
+    }
+   ]
+  },
+  {
+   "name": "Army's Paeon",
+   "consumes": [
+    "the Wanderer's Minuet",
+    "Mage's Ballad",
+    "Army's Paeon"
+   ],
+   "grants": [
+    {
+     "status": "Army's Paeon",
+     "duration": 45
+    },
+    {
+     "status": "Coda",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 90
+    }
+   ],
+   "requires": [
+    {
+     "status": "the Wanderer's Minuet",
+     "maxLeft": 3
+    },
+    {
+     "status": "Mage's Ballad",
+     "maxLeft": 3
+    },
+    {
+     "status": "Army's Paeon",
+     "maxLeft": 3
+    }
+   ]
+  },
+  {
+   "name": "Pitch Perfect",
+   "potency": 360,
+   "requires": [
+    {
+     "status": "the Wanderer's Minuet"
+    },
+    {
+     "status": "Repertoire",
+     "minStacks": 3
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Repertoire",
+     "stacks": 3
+    }
+   ]
+  },
+  {
+   "name": "Empyreal Arrow",
+   "potency": 260,
+   "grants": [
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet"
+    }
+   ]
+  },
+  {
+   "name": "Sidewinder",
+   "potency": 400
+  },
+  {
+   "name": "Bloodletter",
+   "upgradedTo": "Heartbreak Shot",
+   "potency": 130
+  },
+  {
+   "name": "Heartbreak Shot",
+   "potency": 180,
+   "charges": 3
+  }
+ ],
+ "burst": [
+  "Raging Strikes",
+  "Battle Voice",
+  "Radiant Finale",
+  "Barrage"
+ ],
+ "bar": [
+  "Raging Strikes",
+  "Battle Voice",
+  "Radiant Finale",
+  "Barrage",
+  "the Wanderer's Minuet",
+  "Mage's Ballad",
+  "Army's Paeon"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 0.6,
+   "minLevel": 100,
+   "source": "EchoSim on Jay's gear (7.55): Stormbite on the pull (EchoSim fires Heartbreak Shot first), the Wanderer's Minuet, Caustic Bite, Battle Voice, Radiant Finale and Raging Strikes after the first Burst Shot, Barrage and Sidewinder, Refulgent Arrow, Empyreal Arrow, Radiant Encore, Resonant Arrow. Pitch Perfect is left to the planner (it depends on Repertoire procs).",
+   "steps": [
+    [
+     "Stormbite",
+     "Heartbreak Shot",
+     "the Wanderer's Minuet"
+    ],
+    [
+     "Caustic Bite",
+     "Potion",
+     "Battle Voice"
+    ],
+    [
+     "Burst Shot",
+     "Radiant Finale",
+     "Raging Strikes"
+    ],
+    [
+     "Burst Shot",
+     "Barrage",
+     "Sidewinder"
+    ],
+    [
+     "Refulgent Arrow",
+     "Empyreal Arrow",
+     "Heartbreak Shot"
+    ],
+    [
+     "Radiant Encore",
+     "Heartbreak Shot"
+    ],
+    [
+     "Resonant Arrow",
+     "Heartbreak Shot"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Blast Arrow",
+  "Radiant Encore",
+  "Resonant Arrow",
+  "Refulgent Arrow",
+  "Apex Arrow",
+  "Stormbite",
+  "Caustic Bite",
+  "Burst Shot"
+ ],
+ "levelNotes": "Level 100 single target only so far. Songs are read from the gauge. Bloodletter is Heartbreak Shot at 92+. A song only starts when no song is playing or the current one has 3 s or less left."
+}

@@ -137,6 +137,11 @@ public sealed class StatusDef
     public double ExtraPerWeaponskill { get; set; }
     /// <summary>Gauge each of those extra hits gives (Dark Knight's Blood Weapon: 10 Blood per weaponskill).</summary>
     public int ExtraGauge { get; set; }
+    /// <summary>
+    /// The extra hit uses a stack (Bunshin, Blood Weapon). False: a lasting effect that pays on every
+    /// weaponskill while up ([Estimate] Bard's Mage's Ballad: the Heartbreak Shots its Repertoire frees).
+    /// </summary>
+    public bool ExtraUsesStack { get; set; } = true;
     /// <summary>MP each of those weaponskills restores (Blood Weapon: 600).</summary>
     public int ExtraMp { get; set; }
     /// <summary>
@@ -174,6 +179,13 @@ public sealed class ActionDef
     public bool RequiresCombo { get; set; }
     /// <summary>Damage over time put on the target (snapshots your buffs when applied).</summary>
     public DotDef? Dot { get; set; }
+    /// <summary>More damage over time it applies or refreshes (Bard's Iron Jaws: both bites).</summary>
+    public List<DotDef> Dots { get; set; } = new();
+    /// <summary>
+    /// Uses up every stack of a status and adds this much potency per stack (Machinist's Automaton
+    /// Queen: Battery, kept as stacks of 10).
+    /// </summary>
+    public PotencyPerStack? PotencyPerStack { get; set; }
     /// <summary>Guaranteed critical direct hit.</summary>
     public bool CritDh { get; set; }
     /// <summary>Guaranteed critical hit (not direct hit): Samurai's Iaijutsu and Ogi Namikiri.</summary>
@@ -217,6 +229,8 @@ public sealed class ActionDef
     public string? Moves { get; set; }
     public double MoveDistance { get; set; }
     public Reduce? ReducesRecast { get; set; }
+    /// <summary>More recasts it shortens (Machinist's Blazing Shot: Double Check and Checkmate).</summary>
+    public List<Reduce> ReducesRecastMore { get; set; } = new();
     /// <summary>
     /// Pressed as a series of buttons (Ninja: "Ten", "Chi", "Ninjutsu"). Planned as one GCD of GcdTime
     /// seconds; the Pilot presses the steps in order (each step: a job-file action name).
@@ -279,6 +293,12 @@ public sealed class ActionDef
     /// <summary>True if this action continues a combo after <paramref name="previous"/>.</summary>
     public bool Follows(string? previous) =>
         previous != null && ComboFrom != null && (comboFroms ??= ComboFrom.Split('|', StringSplitOptions.TrimEntries)).Contains(previous);
+}
+
+public sealed class PotencyPerStack
+{
+    public string Status { get; set; } = "";
+    public double Potency { get; set; }
 }
 
 public sealed class StackCost
@@ -357,6 +377,11 @@ public sealed class Grant
     public string? IfStatus { get; set; }
     /// <summary>Only from this level (the trait that adds it).</summary>
     public int MinLevel { get; set; }
+    /// <summary>
+    /// Chance it happens (0 or 1 = always): Bard's Hawk's Eye 35%, Dancer's procs 50%. The simulator rolls
+    /// for it; the look-ahead counts the expected value instead (chance x the status's or gauge's worth).
+    /// </summary>
+    public double Chance { get; set; }
 }
 
 public sealed class Extend

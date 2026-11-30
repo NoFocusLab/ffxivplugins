@@ -81,6 +81,8 @@ public sealed class FightSim
             MpRegenPerTick = job.Def.MpRegenPerTick,
             Mp = 10000,
             SpeedScale = gcd / 2.5,
+            // Fixed seed: chance procs (Hawk's Eye, Silken Symmetry) roll the same every run, so checks are repeatable.
+            Rng = new Random(Environment.GetEnvironmentVariable("SIM_SEED") is { } seed ? int.Parse(seed) : 7),
         };
         var data = Data.Actions(job.Def.Job);
         foreach (var a in job.Actions)

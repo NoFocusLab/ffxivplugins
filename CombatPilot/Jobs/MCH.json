@@ -1,0 +1,460 @@
+{
+ "job": "MCH",
+ "classJobs": [
+  "MCH"
+ ],
+ "patch": "7.55",
+ "source": "Potencies from the game's tooltips and EchoSim's per-hit damage on Jay's gear (105.0 damage per potency; Reassemble and Full Metal Field critical direct hits x1.74); recasts from the Action sheet; RSR's MCH rotation for the gauges (Heat, Battery, Overheated); opener from EchoSim (32,840 DPS at 2.50 s).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Spread Shot/Scattergun, Bioblaster, Auto Crossbow yet). The planned gauge is Heat; Battery is kept as stacks of 10. [Estimate] Automaton Queen: 315 potency per 10 Battery (about 3,150 at 100), counted when deployed. Wildfire: 240 per weaponskill in its 10 s (up to 6). Drill 660 and Blazing Shot 260 per EchoSim. Overheated: 5 Blazing Shots, 1.5 s each.",
+ "potencyPerSecond": 300,
+ "strictCombos": true,
+ "mainStat": "Dexterity",
+ "gauge": {
+  "name": "Heat",
+  "max": 100,
+  "valuePerUnit": 4
+ },
+ "statuses": {
+  "Reassemble": {
+   "critDhFor": [
+    "Drill",
+    "Air Anchor",
+    "Chain Saw",
+    "Excavator",
+    "Heated Clean Shot"
+   ],
+   "terminalValue": 350
+  },
+  "Hypercharged": {
+   "terminalValue": 900
+  },
+  "Full Metal Machinist": {
+   "terminalValue": 1000
+  },
+  "Excavator Ready": {
+   "terminalValue": 600
+  },
+  "Overheated": {
+   "maxStacks": 5,
+   "terminalValue": 150
+  },
+  "Wildfire": {
+   "maxStacks": 6,
+   "extraPerWeaponskill": 240
+  },
+  "Battery": {
+   "maxStacks": 10,
+   "terminalValue": 200
+  },
+  "Queen Active": {}
+ },
+ "actions": [
+  {
+   "name": "Split Shot",
+   "upgradedTo": "Heated Split Shot",
+   "potency": 140,
+   "grants": [
+    {
+     "gauge": 5
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Heated Split Shot",
+   "potency": 220,
+   "grants": [
+    {
+     "gauge": 5
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Heated Slug Shot",
+   "potency": 140,
+   "comboFrom": "Heated Split Shot|Split Shot",
+   "comboPotency": 320,
+   "grants": [
+    {
+     "gauge": 5,
+     "comboOnly": true
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Heated Clean Shot",
+   "potency": 160,
+   "comboFrom": "Heated Slug Shot",
+   "comboPotency": 420,
+   "grants": [
+    {
+     "gauge": 5,
+     "comboOnly": true
+    },
+    {
+     "status": "Battery",
+     "stacks": 1,
+     "duration": 999,
+     "comboOnly": true
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Hot Shot",
+   "upgradedTo": "Air Anchor",
+   "potency": 240,
+   "keepsCombo": true,
+   "grants": [
+    {
+     "status": "Battery",
+     "stacks": 2,
+     "duration": 999
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Air Anchor",
+   "potency": 660,
+   "keepsCombo": true,
+   "grants": [
+    {
+     "status": "Battery",
+     "stacks": 2,
+     "duration": 999
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Drill",
+   "potency": 660,
+   "keepsCombo": true,
+   "charges": 2,
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Chain Saw",
+   "potency": 660,
+   "keepsCombo": true,
+   "grants": [
+    {
+     "status": "Battery",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "Excavator Ready",
+     "duration": 30,
+     "minLevel": 96
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Excavator",
+   "press": "Chain Saw",
+   "potency": 660,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Excavator Ready"
+    },
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ],
+   "consumes": [
+    "Excavator Ready"
+   ],
+   "grants": [
+    {
+     "status": "Battery",
+     "stacks": 2,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Full Metal Field",
+   "potency": 900,
+   "critDh": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Full Metal Machinist"
+    },
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ],
+   "consumes": [
+    "Full Metal Machinist"
+   ]
+  },
+  {
+   "name": "Blazing Shot",
+   "potency": 260,
+   "gcdTime": 1.5,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Overheated"
+    }
+   ],
+   "consumesStack": [
+    "Overheated"
+   ],
+   "reducesRecast": {
+    "action": "Double Check",
+    "seconds": 15
+   },
+   "reducesRecastMore": [
+    {
+     "action": "Checkmate",
+     "seconds": 15
+    }
+   ]
+  },
+  {
+   "name": "Hypercharge",
+   "gaugeCost": 50,
+   "freeWith": "Hypercharged",
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Overheated",
+     "stacks": 5,
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Barrel Stabilizer",
+   "grants": [
+    {
+     "status": "Hypercharged",
+     "duration": 30
+    },
+    {
+     "status": "Full Metal Machinist",
+     "duration": 30,
+     "minLevel": 100
+    }
+   ]
+  },
+  {
+   "name": "Reassemble",
+   "charges": 2,
+   "requires": [
+    {
+     "not": {
+      "status": "Reassemble"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Reassemble",
+     "duration": 5
+    }
+   ]
+  },
+  {
+   "name": "Wildfire",
+   "grants": [
+    {
+     "status": "Wildfire",
+     "stacks": 6,
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Automaton Queen",
+   "requires": [
+    {
+     "status": "Battery",
+     "minStacks": 5
+    },
+    {
+     "not": {
+      "status": "Queen Active"
+     }
+    }
+   ],
+   "potencyPerStack": {
+    "status": "Battery",
+    "potency": 315
+   },
+   "grants": [
+    {
+     "status": "Queen Active",
+     "duration": 12
+    }
+   ]
+  },
+  {
+   "name": "Gauss Round",
+   "upgradedTo": "Double Check",
+   "potency": 130
+  },
+  {
+   "name": "Ricochet",
+   "upgradedTo": "Checkmate",
+   "potency": 130
+  },
+  {
+   "name": "Double Check",
+   "potency": 180
+  },
+  {
+   "name": "Checkmate",
+   "potency": 180
+  }
+ ],
+ "burst": [
+  "Wildfire",
+  "Barrel Stabilizer",
+  "Automaton Queen"
+ ],
+ "bar": [
+  "Wildfire",
+  "Barrel Stabilizer",
+  "Hypercharge",
+  "Automaton Queen",
+  "Reassemble"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 0.3,
+   "minLevel": 100,
+   "prepullPresses": [
+    {
+     "action": "Reassemble",
+     "at": 1.5
+    }
+   ],
+   "source": "EchoSim on Jay's gear (7.55): Reassemble at -1.5 s, Air Anchor on the pull, Drill (Barrel Stabilizer), Chain Saw, Excavator (Automaton Queen, Wildfire), Full Metal Field, Hypercharge into five Blazing Shots with Double Check / Checkmate woven. Then the planner.",
+   "steps": [
+    [
+     "Air Anchor",
+     "Potion",
+     "Double Check"
+    ],
+    [
+     "Drill",
+     "Barrel Stabilizer",
+     "Checkmate"
+    ],
+    [
+     "Chain Saw",
+     "Double Check"
+    ],
+    [
+     "Excavator",
+     "Automaton Queen",
+     "Wildfire"
+    ],
+    [
+     "Full Metal Field",
+     "Hypercharge"
+    ],
+    [
+     "Blazing Shot",
+     "Checkmate"
+    ],
+    [
+     "Blazing Shot",
+     "Double Check"
+    ],
+    [
+     "Blazing Shot",
+     "Checkmate"
+    ],
+    [
+     "Blazing Shot",
+     "Double Check"
+    ],
+    [
+     "Blazing Shot",
+     "Checkmate"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Full Metal Field",
+  "Blazing Shot",
+  "Excavator",
+  "Chain Saw",
+  "Air Anchor",
+  "Drill",
+  "Heated Clean Shot",
+  "Heated Slug Shot",
+  "Heated Split Shot"
+ ],
+ "levelNotes": "Level 100 single target only so far. Battery is read from the gauge as stacks of 10; Overheated from the gauge timer. While Overheated only Blazing Shot is planned (five in a row, as every guide does)."
+}

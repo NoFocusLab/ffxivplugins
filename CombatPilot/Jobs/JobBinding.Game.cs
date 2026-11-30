@@ -187,6 +187,20 @@ public sealed partial class JobBinding
         ByName[PotionName] = bound;
     }
 
+    /// <summary>Sequence step meaning "the dance step the gauge asks for" (Dancer's Standard/Technical Step).</summary>
+    public const string DanceStep = "Dance Step";
+
+    /// <summary>The action id of Dancer's next dance step, 0 when not dancing or all steps are done.</summary>
+    public uint NextDanceStep()
+    {
+        try
+        {
+            var g = Plugin.JobGauges.Get<DNCGauge>();
+            return g.IsDancing ? g.NextStep : 0;
+        }
+        catch (Exception) { return 0; }
+    }
+
     /// <summary>The job's gauge value now (one small reader per job: gauges are job-specific).</summary>
     public int ReadGauge()
     {
@@ -206,6 +220,9 @@ public sealed partial class JobBinding
                 "MNK" => Plugin.JobGauges.Get<MNKGauge>().Chakra * 10,
                 "SAM" => Plugin.JobGauges.Get<SAMGauge>().Kenki,
                 "VPR" => Plugin.JobGauges.Get<VPRGauge>().SerpentOffering,
+                "BRD" => Plugin.JobGauges.Get<BRDGauge>().SoulVoice,
+                "MCH" => Plugin.JobGauges.Get<MCHGauge>().Heat,
+                "DNC" => Plugin.JobGauges.Get<DNCGauge>().Esprit,
                 _ => 0,
             };
         }
@@ -242,9 +259,10 @@ public sealed partial class JobBinding
             else if (Def.Job == "MNK")
             {
                 var g = Plugin.JobGauges.Get<MNKGauge>();
-                var opo = g.BeastChakra.Count(b => b == BeastChakra.OpoOpo);
-                var raptor = g.BeastChakra.Count(b => b == BeastChakra.Raptor);
-                var coeurl = g.BeastChakra.Count(b => b == BeastChakra.Coeurl);
+                var beast = new[] { g.BeastChakra1, g.BeastChakra2, g.BeastChakra3 };
+                var opo = beast.Count(b => b == BeastChakra.OpoOpo);
+                var raptor = beast.Count(b => b == BeastChakra.Raptor);
+                var coeurl = beast.Count(b => b == BeastChakra.Coeurl);
                 if (opo > 0) statuses["Opo Chakra"] = (999, opo);
                 if (raptor > 0) statuses["Raptor Chakra"] = (999, raptor);
                 if (coeurl > 0) statuses["Coeurl Chakra"] = (999, coeurl);
@@ -273,6 +291,32 @@ public sealed partial class JobBinding
                 var dread = (int)g.DreadCombo;
                 if (dread is 1 or 3) statuses["Hunter's Coil Ready"] = (30, 1);
                 if (dread is 1 or 2) statuses["Swiftskin's Coil Ready"] = (30, 1);
+            }
+            else if (Def.Job == "BRD")
+            {
+                // Songs live on the gauge; Repertoire and Coda too.
+                var g = Plugin.JobGauges.Get<BRDGauge>();
+                var left = g.SongTimer / 1000.0;
+                // By name: the enum's member names differ between Dalamud versions.
+                var sn = g.Song.ToString();
+                var song = sn.Contains("Wanderer") ? "the Wanderer's Minuet" : sn.Contains("Mage") ? "Mage's Ballad" : sn.Contains("Army") ? "Army's Paeon" : null;
+                if (song != null && left > 0) statuses[song] = (left, 1);
+                if (g.Repertoire > 0) statuses["Repertoire"] = (999, g.Repertoire);
+                var coda = g.Coda.Count(c => c.ToString() != "None");
+                if (coda > 0) statuses["Coda"] = (999, coda);
+            }
+            else if (Def.Job == "MCH")
+            {
+                var g = Plugin.JobGauges.Get<MCHGauge>();
+                if (g.Battery >= 10) statuses["Battery"] = (999, g.Battery / 10);
+                // [Assumption] Overheated lasts 10 s for 5 Blazing Shots: stacks left ~ one per 2 s.
+                if (g.IsRobotActive) statuses["Queen Active"] = (Math.Max(1, g.SummonTimeRemaining / 1000.0), 1);
+                if (g.IsOverheated) statuses["Overheated"] = (Math.Max(1, g.OverheatTimeRemaining / 1000.0), Math.Clamp(g.OverheatTimeRemaining / 2000 + 1, 1, 5));
+            }
+            else if (Def.Job == "DNC")
+            {
+                var g = Plugin.JobGauges.Get<DNCGauge>();
+                if (g.Feathers > 0) statuses["Fourfold Feather"] = (999, g.Feathers);
             }
             else if (Def.Job == "RPR")
             {

@@ -1,0 +1,71 @@
+{
+ "job": "BRD",
+ "_source": "EchoSim on Jay's gear (2.50 s, 25,103 DPS incl. auto-attacks ~28 potency/s and a potion). Simulator at 10 min: 202.5 potency/s (with [Estimate] values for Mage's Ballad and Army's Paeon) vs EchoSim ~211 without auto-attacks [Estimate], about 4% short. Chance procs rolled with a fixed seed.",
+ "seconds": 300,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Raging Strikes": [
+   0.4,
+   0.65
+  ],
+  "Battle Voice": [
+   0.4,
+   0.65
+  ],
+  "Radiant Finale": [
+   0.4,
+   0.7
+  ],
+  "Radiant Encore": [
+   0.4,
+   0.7
+  ],
+  "Barrage": [
+   0.4,
+   0.65
+  ],
+  "Resonant Arrow": [
+   0.4,
+   0.65
+  ],
+  "Sidewinder": [
+   0.8,
+   1.25
+  ],
+  "Empyreal Arrow": [
+   3.2,
+   4.2
+  ],
+  "the Wanderer's Minuet": [
+   0.4,
+   0.65
+  ],
+  "Mage's Ballad": [
+   0.3,
+   0.65
+  ],
+  "Army's Paeon": [
+   0.3,
+   0.65
+  ],
+  "Iron Jaws": [
+   1.0,
+   2.2
+  ],
+  "Heartbreak Shot": [
+   3.4,
+   4.4
+  ]
+ },
+ "windows": [
+  {
+   "after": "Raging Strikes",
+   "seconds": 20,
+   "contains": {
+    "Radiant Encore": 1
+   }
+  }
+ ]
+}
