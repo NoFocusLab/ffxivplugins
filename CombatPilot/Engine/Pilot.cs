@@ -215,6 +215,7 @@ public sealed unsafe class Pilot : IDisposable
         }
         // (Moving during mudras and Ten Chi Jin is fine: since patch 7.1 movement doesn't cancel Ten Chi Jin.)
         Mover.Update(me, Job, LastState, movePlan, rules, danger, Mode == PilotMode.Live && !Paused && config.AutoMove);
+        moverStatus = Mover.Status;
 
         var am = ActionManager.Instance();
         if (am == null || me.IsCasting) return;
@@ -824,6 +825,9 @@ public sealed unsafe class Pilot : IDisposable
     }
 
     /// <summary>Compact view of the state a decision was made from (the log's note column).</summary>
+    /// <summary>Auto-move's status as of the last tick, for the fight log (Snapshot is static).</summary>
+    private static string moverStatus = "";
+
     private static string Snapshot(GameState g, JobBinding job)
     {
         var parts = new List<string>
@@ -848,6 +852,9 @@ public sealed unsafe class Pilot : IDisposable
             var reach = job.Actions.Where(a => a.IsAoe && a.IsGcd && g.HitTtks.TryGetValue(a.Id, out var h) && h.Length > 0)
                 .Select(a => (a.Name, N: g.HitTtks[a.Id].Length)).OrderByDescending(x => x.N).FirstOrDefault();
             parts.Add(reach.Name == null ? "AoE reach 0" : $"AoE reach {reach.N} ({reach.Name})");
+            // Who's moving you (0.27.3): Combat Pilot's auto-move status, so its moves can be told apart
+            // from AutoDuty's/BossMod's when reviewing a dungeon run.
+            if (moverStatus.Length > 0) parts.Add($"auto-move: {moverStatus}");
         }
         if (g.DangerIn != null || g.CastLeeway != null)
             parts.Add($"BossMod: next AoE {(g.DangerIn is { } di ? di.ToString("0.0") + "s" : "none")}, here {(g.SafeHere == true ? "safe" : g.SafeHere == false ? $"unsafe (run ~{g.RunFor:0.0}s)" : "?")}" +

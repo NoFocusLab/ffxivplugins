@@ -18,11 +18,14 @@ internal static class ExcludedRun
     private const int NpcPartyMember = 9;
     private static DateTime nextCheck = DateTime.MinValue;
     private static string? last;
+    /// <summary>Another player was in the party at some point this duty: leaving at the end isn't "solo"
+    /// (0.4.10: the party disbanding after the last boss tagged a full Mistwake run solo).</summary>
+    private static bool hadParty;
 
     /// <summary>"trust", "solo", "unsynced", or null for a normal run. Checked at most once a second.</summary>
     public static string? Reason()
     {
-        if (!Plugin.Condition[ConditionFlag.BoundByDuty]) return last = null;
+        if (!Plugin.Condition[ConditionFlag.BoundByDuty]) { hadParty = false; return last = null; }
         var now = DateTime.UtcNow;
         if (now < nextCheck) return last;
         nextCheck = now.AddSeconds(1);
@@ -33,7 +36,8 @@ internal static class ExcludedRun
     {
         foreach (var o in Plugin.ObjectTable)
             if (o is IBattleNpc n && (int)n.BattleNpcKind == NpcPartyMember) return "trust";
-        if (Plugin.PartyList.Length <= 1) return "solo";
+        if (Plugin.PartyList.Length > 1) hadParty = true;
+        else if (!hadParty) return "solo";
         var me = Plugin.ObjectTable.LocalPlayer;
         var sync = Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(Plugin.ClientState.TerritoryType)
             ?.ContentFinderCondition.ValueNullable?.ClassJobLevelSync ?? 0;
