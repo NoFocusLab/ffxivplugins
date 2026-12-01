@@ -27,6 +27,8 @@ public sealed class ConfigWindow : Window
         if (ImGui.Checkbox("Record", ref enabled)) { c.Enabled = enabled; changed = true; if (!enabled) r.Close("turned off"); }
         var outside = c.RecordOutsideDuties;
         if (ImGui.Checkbox("Also record outside duties (open world, FATEs, hunts)", ref outside)) { c.RecordOutsideDuties = outside; changed = true; }
+        var exam = c.ExamineParty;
+        if (ImGui.Checkbox("Examine party members once per duty (gear, materia, stats; out of combat)", ref exam)) { c.ExamineParty = exam; changed = true; }
         var chat = c.ChatNotices;
         if (ImGui.Checkbox("Chat line when a recording starts/ends", ref chat)) { c.ChatNotices = chat; changed = true; }
         var snap = c.SnapshotSeconds;

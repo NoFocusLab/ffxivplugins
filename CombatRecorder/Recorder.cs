@@ -42,6 +42,11 @@ namespace CombatRecorder;
 ///         of you ("n5","n8","n10") and within 5 y of your target ("t5") for AoE checks
 ///   tick  a DoT or HoT tick: on whom, status, amount, source (when the game names it)
 ///   party party make-up changed (someone joined/left): slot, job, level
+///   gear  another player's gear and materia (examined once per duty, out of combat) and their stats
+///         worked out from it [Estimate]: slot, job, level, clan, food, stats, items
+///   statcheck  your own stats worked out the same way vs your character sheet (diff = sheet - calc)
+///   driver what's playing your character: cp (Combat Pilot Live), rsr (RotationSolver on),
+///         autoduty (loaded), or manual; written at file start and when it changes
 ///   tgt   your target changed;   combat  in/out of combat;   death  someone died
 ///   mark  /crec mark note        end   file closed
 ///   excluded  why=trust|solo|unsynced: not valid dungeon data. The file name gets "_<why>" and the tools skip
@@ -71,6 +76,9 @@ public sealed unsafe class Recorder : IDisposable
     private readonly Dictionary<uint, uint> casting = new();                     // who -> action being cast
     private readonly HashSet<uint> dead = new();
     private string lastParty = "";
+    private string lastDriver = "";
+    private DateTime nextDriverCheck = DateTime.MinValue;
+    private readonly Examiner examiner = new();
     private const int NpcPartyMember = 9; // BattleNpcSubKind.NpcPartyMember (Trust / Duty Support)
 
     /// <summary>One effect of a resolved action: caster, action, target, type (3 damage, 4 heal...), amount, crit, direct hit, lands on the caster.</summary>
@@ -143,6 +151,8 @@ public sealed unsafe class Recorder : IDisposable
                   $"\"sync\":{duty?.ClassJobLevelSync ?? 0}," +
                   $"\"job\":{Q(job)},\"lvl\":{me.Level},\"stats\":{MyStats()},\"party\":{lastParty}," +
                   $"\"local\":{Q(DateTime.Now.ToString("s"))},\"recorder\":{Q(typeof(Recorder).Assembly.GetName().Version?.ToString())}");
+            try { if (Examiner.SelfCheck(me) is { } sc) Write(sc); } catch (Exception ex) { Plugin.Log.Warning(ex, "Stat self-check failed"); }
+            lastDriver = "";
             if (config.ChatNotices) Plugin.ChatGui.Print($"[CombatRecorder] Recording {zone}.");
         }
         catch (Exception ex)
@@ -210,9 +220,19 @@ public sealed unsafe class Recorder : IDisposable
             var me = Plugin.ObjectTable.LocalPlayer;
             if (me == null) return;
 
+            examiner.Enabled = config.ExamineParty;
+            examiner.Tick();
+
             var combat = Plugin.Condition[ConditionFlag.InCombat];
             if (combat) EnsureOpen();
             if (writer == null) return;
+
+            while (examiner.Pending.TryDequeue(out var g))
+            {
+                var slot = SlotOf(g.EntityId);
+                Write($"\"e\":\"gear\",\"who\":{Q(slot.Length > 0 ? slot : Who(g.EntityId))},{g.R.Json}");
+            }
+            if (now0() >= nextDriverCheck) { nextDriverCheck = now0().AddSeconds(1); CheckDriver(); }
 
             if (combat != inCombat)
             {
@@ -390,6 +410,27 @@ public sealed unsafe class Recorder : IDisposable
             Write($"\"e\":\"tick\",\"k\":\"{(dot ? "dot" : "hot")}\",\"to\":{Q(Who(targetId))},\"st\":{status},\"v\":{amount},\"src\":{Q(src)}{hp}");
         }
         catch (Exception ex) { Plugin.Log.Debug(ex, "Recorder: tick"); }
+    }
+
+    private static DateTime now0() => DateTime.UtcNow;
+
+    private void CheckDriver()
+    {
+        var d = Driver();
+        if (d == lastDriver) return;
+        lastDriver = d;
+        Write($"\"e\":\"driver\",\"is\":{Q(d)}");
+    }
+
+    /// <summary>"cp", "rsr", "cp+rsr", "autoduty+rsr", ... or "manual".</summary>
+    private static string Driver()
+    {
+        var parts = new List<string>();
+        try { if (Plugin.PluginInterface.GetIpcSubscriber<bool>("CombatPilot.Live").InvokeFunc()) parts.Add("cp"); } catch (Exception) { }
+        try { if (Plugin.PluginInterface.GetIpcSubscriber<bool>("RotationSolverReborn.AutorotationActive").InvokeFunc()) parts.Add("rsr"); } catch (Exception) { }
+        if (Plugin.PluginInterface.InstalledPlugins.Any(p => p.IsLoaded && p.InternalName.Equals("AutoDuty", StringComparison.OrdinalIgnoreCase)))
+            parts.Add("autoduty");
+        return parts.Count == 0 ? "manual" : string.Join("+", parts);
     }
 
     private void CheckParty()

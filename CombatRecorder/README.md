@@ -23,6 +23,12 @@ One file per duty (and per zone visit in the open world if enabled), in
 - **HP just before each hit or heal** on you and your party, so overhealing can be worked out.
 - **Your stats** at the start of each file (main stats and substats, as the character sheet shows them).
   Other players' stats can't be read, but everything they do is recorded.
+- **Party members' gear** (examined automatically once per duty, out of combat; the Examine window may flash
+  open for a moment): items, HQ, materia, and their stats worked out from it (base + clan + gear + materia +
+  food) [Estimate]. Your own stats are worked out the same way and checked against your character sheet
+  ("statcheck"), so a wrong formula shows up. Turn it off in `/crec` settings.
+- **Who's playing you**: Combat Pilot, RotationSolver, AutoDuty or manual, at the start and whenever it changes,
+  so reviews only judge what Combat Pilot did.
 - **Party changes** (someone joins or leaves) and Trust / Duty Support NPCs, recorded as party ("n…"), not enemies.
 - Target changes, combat start/end, deaths, and your **marks**.
 - Names and cooldown data for each action/status the first time it appears, so files can be

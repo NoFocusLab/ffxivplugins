@@ -13,6 +13,9 @@ public class Configuration : IPluginConfiguration
     /// <summary>Record fights outside duties too (open world, FATEs, hunts).</summary>
     public bool RecordOutsideDuties { get; set; } = false;
 
+    /// <summary>In duties, examine each other player once (out of combat) to log their gear, materia and stats.</summary>
+    public bool ExamineParty { get; set; } = true;
+
     /// <summary>Snapshot interval for HP/MP/positions, seconds.</summary>
     public float SnapshotSeconds { get; set; } = 0.5f;
 
