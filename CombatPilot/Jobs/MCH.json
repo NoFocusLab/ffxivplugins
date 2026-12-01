@@ -101,7 +101,7 @@
    "upgradedTo": "Scattergun"
   },
   {
-   "name": "Scattergun",
+   "name": "Scattergun", "aoeOf": "Heated Split Shot|Heated Slug Shot|Heated Clean Shot",
    "potency": 130,
    "grants": [
     {
@@ -263,7 +263,7 @@
    ]
   },
   {
-   "name": "Bioblaster",
+   "name": "Bioblaster", "aoeOf": "Drill",
    "potency": 50,
    "keepsCombo": true,
    "charges": 2,
@@ -401,7 +401,7 @@
    ]
   },
   {
-   "name": "Auto Crossbow", "potencyAt": {"94": 180},
+   "name": "Auto Crossbow", "aoeOf": "Blazing Shot", "potencyAt": {"94": 180},
   
    "potency": 180,
    "gcdTime": 1.5,

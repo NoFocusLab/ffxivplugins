@@ -271,6 +271,12 @@ public static class Planner
                     guardNote = $"held {a.Name}: hits 1 (target ttk {(g.TargetTtk >= 999 ? "none" : g.TargetTtk.ToString("0.0"))}s)";
                     continue;
                 }
+                if (nearNow && a.Def.AoeOf != null && Hits(a, g, set, at0.T) <= 1 &&
+                    a.Def.AoeOf.Split('|').Any(n => job.ByName.TryGetValue(n, out var x) && x != a && Usable(at0, x, job, set) && Reaches(x, g, set)))
+                {
+                    excluded?.Add($"{a.Name}: 1 target ({a.Def.AoeOf} instead)");
+                    continue;
+                }
                 if (a.Def.CastOnlyAtRange && at0.CastFor(a) > 0 &&
                     (!nearNow || job.Actions.Any(x => x.IsGcd && !x.Def.Ranged && !x.Def.RangedOk && Reaches(x, g, set)))) continue;
                 var c = at0.Clone();

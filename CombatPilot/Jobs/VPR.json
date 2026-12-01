@@ -428,7 +428,7 @@
    ]
   },
   {
-   "name": "Steel Maw",
+   "name": "Steel Maw", "aoeOf": "Steel Fangs",
    "potency": 120,
    "requires": [
     {
@@ -451,7 +451,7 @@
    ]
   },
   {
-   "name": "Reaving Maw",
+   "name": "Reaving Maw", "aoeOf": "Reaving Fangs",
    "potency": 120,
    "requires": [
     {
@@ -474,7 +474,7 @@
    ]
   },
   {
-   "name": "Hunter's Bite",
+   "name": "Hunter's Bite", "aoeOf": "Hunter's Sting",
    "press": "Steel Maw",
    "comboFrom": "Steel Maw|Reaving Maw",
    "requiresCombo": true,
@@ -496,7 +496,7 @@
    ]
   },
   {
-   "name": "Swiftskin's Bite",
+   "name": "Swiftskin's Bite", "aoeOf": "Swiftskin's Sting",
    "press": "Reaving Maw",
    "comboFrom": "Steel Maw|Reaving Maw",
    "requiresCombo": true,
@@ -518,7 +518,7 @@
    ]
   },
   {
-   "name": "Jagged Maw",
+   "name": "Jagged Maw", "aoeOf": "Flanksting Strike|Flanksbane Fang|Hindsting Strike|Hindsbane Fang",
    "press": "Steel Maw",
    "comboFrom": "Hunter's Bite|Swiftskin's Bite",
    "requiresCombo": true,
@@ -560,7 +560,7 @@
    ]
   },
   {
-   "name": "Bloodied Maw",
+   "name": "Bloodied Maw", "aoeOf": "Flanksting Strike|Flanksbane Fang|Hindsting Strike|Hindsbane Fang",
    "press": "Reaving Maw",
    "comboFrom": "Hunter's Bite|Swiftskin's Bite",
    "requiresCombo": true,
@@ -771,7 +771,7 @@
    ]
   },
   {
-   "name": "Vicepit",
+   "name": "Vicepit", "aoeOf": "Vicewinder",
    "potency": 250,
    "keepsCombo": true,
    "charges": 2,
@@ -820,7 +820,7 @@
    "gcdRecast": 3.0
   },
   {
-   "name": "Hunter's Den",
+   "name": "Hunter's Den", "aoeOf": "Hunter's Coil",
    "potency": 300,
    "keepsCombo": true,
    "requires": [
@@ -864,7 +864,7 @@
    ]
   },
   {
-   "name": "Swiftskin's Den",
+   "name": "Swiftskin's Den", "aoeOf": "Swiftskin's Coil",
    "potency": 300,
    "keepsCombo": true,
    "requires": [

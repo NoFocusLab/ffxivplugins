@@ -45,7 +45,7 @@
   },
   "Lemure Shroud": {
    "maxStacks": 5,
-   "terminalValue": 550
+   "terminalValue": 300
   },
   "Void Shroud": {
    "maxStacks": 5,
@@ -223,7 +223,7 @@
    ]
   },
   {
-   "name": "Soul Scythe",
+   "name": "Soul Scythe", "aoeOf": "Soul Slice",
    "potency": 180,
    "charges": 2,
    "keepsCombo": true,
@@ -551,7 +551,7 @@
    ]
   },
   {
-   "name": "Guillotine",
+   "name": "Guillotine", "aoeOf": "Gibbet|Gallows",
    "potency": 200,
    "keepsCombo": true,
    "requires": [
@@ -570,7 +570,7 @@
    ]
   },
   {
-   "name": "Executioner's Guillotine",
+   "name": "Executioner's Guillotine", "aoeOf": "Executioner's Gibbet|Executioner's Gallows",
    "press": "Guillotine",
    "potency": 260,
    "keepsCombo": true,
@@ -709,7 +709,7 @@
    ]
   },
   {
-   "name": "Grim Reaping",
+   "name": "Grim Reaping", "aoeOf": "Void Reaping|Cross Reaping",
    "press": "Guillotine",
    "potency": 220,
    "gcdTime": 1.5,

@@ -363,7 +363,7 @@
    "upgradedTo": "Shadowbite"
   },
   {
-   "name": "Shadowbite",
+   "name": "Shadowbite", "aoeOf": "Refulgent Arrow",
    "potency": 200,
    "requires": [
     {

@@ -161,7 +161,7 @@
    "upgradedTo": "Holy III"
   },
   {
-   "name": "Holy III",
+   "name": "Holy III", "aoeOf": "Glare III",
    "potency": 150,
    "castTime": 1.5,
    "mpCost": 400,

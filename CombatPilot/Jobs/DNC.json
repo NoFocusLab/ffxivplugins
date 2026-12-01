@@ -190,7 +190,7 @@
    ]
   },
   {
-   "name": "Rising Windmill",
+   "name": "Rising Windmill", "aoeOf": "Reverse Cascade",
    "potency": 160,
    "keepsCombo": true,
    "requires": [
@@ -222,7 +222,7 @@
    ]
   },
   {
-   "name": "Bloodshower",
+   "name": "Bloodshower", "aoeOf": "Fountainfall",
    "potency": 200,
    "keepsCombo": true,
    "requires": [

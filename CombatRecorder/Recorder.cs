@@ -292,9 +292,13 @@ public sealed unsafe class Recorder : IDisposable
 
     private static IEnumerable<IBattleNpc> Enemies(IBattleChara me)
     {
+        // Your own target always counts when it's an enemy-type NPC (BattleNpcKind 5): striking dummies
+        // carry neither the hostile nor the in-combat flag, so every dummy run logged 0 enemies (0.4.9).
+        var mine = me.TargetObjectId;
         foreach (var o in Plugin.ObjectTable)
-            if (o is IBattleNpc n && (n.StatusFlags & StatusFlags.Hostile) != 0 && (n.StatusFlags & StatusFlags.InCombat) != 0 &&
-                Vector3.Distance(n.Position, me.Position) < 50)
+            if (o is IBattleNpc n && Vector3.Distance(n.Position, me.Position) < 50 && n.CurrentHp > 0 &&
+                (((n.StatusFlags & StatusFlags.Hostile) != 0 && (n.StatusFlags & StatusFlags.InCombat) != 0) ||
+                 (n.GameObjectId == mine && (byte)n.BattleNpcKind == 5)))
                 yield return n;
     }
 

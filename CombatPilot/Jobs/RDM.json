@@ -185,7 +185,10 @@
    ]
   },
   {
-   "name": "Verthunder", "potencyAt": {"62": 360},
+   "name": "Verthunder",
+   "potencyAt": {
+    "62": 360
+   },
    "potency": 360,
    "castTime": 5.0,
    "ranged": true,
@@ -262,7 +265,10 @@
    "mpCost": 300
   },
   {
-   "name": "Verthunder III", "potencyAt": {"94": 440},
+   "name": "Verthunder III",
+   "potencyAt": {
+    "94": 440
+   },
    "potency": 440,
    "castTime": 5.0,
    "ranged": true,
@@ -337,7 +343,10 @@
    ]
   },
   {
-   "name": "Veraero", "potencyAt": {"62": 360},
+   "name": "Veraero",
+   "potencyAt": {
+    "62": 360
+   },
    "potency": 360,
    "castTime": 5.0,
    "ranged": true,
@@ -414,7 +423,10 @@
    "mpCost": 300
   },
   {
-   "name": "Veraero III", "potencyAt": {"94": 440},
+   "name": "Veraero III",
+   "potencyAt": {
+    "94": 440
+   },
    "potency": 440,
    "castTime": 5.0,
    "ranged": true,
@@ -489,7 +501,11 @@
    ]
   },
   {
-   "name": "Verfire", "potencyAt": {"84": 340, "94": 380},
+   "name": "Verfire",
+   "potencyAt": {
+    "84": 340,
+    "94": 380
+   },
    "potency": 380,
    "castTime": 2.0,
    "ranged": true,
@@ -534,7 +550,12 @@
    ]
   },
   {
-   "name": "Verstone", "potencyAt": {"62": 300, "84": 340, "94": 380},
+   "name": "Verstone",
+   "potencyAt": {
+    "62": 300,
+    "84": 340,
+    "94": 380
+   },
    "potency": 380,
    "castTime": 2.0,
    "ranged": true,
@@ -579,7 +600,10 @@
    ]
   },
   {
-   "name": "Verthunder II", "potencyAt": {"84": 140},
+   "name": "Verthunder II", "aoeOf": "Jolt III",
+   "potencyAt": {
+    "84": 140
+   },
    "potency": 140,
    "castTime": 2.0,
    "ranged": true,
@@ -618,7 +642,11 @@
    ]
   },
   {
-   "name": "Veraero II", "potencyAt": {"74": 120, "84": 140},
+   "name": "Veraero II", "aoeOf": "Jolt III",
+   "potencyAt": {
+    "74": 120,
+    "84": 140
+   },
    "potency": 140,
    "castTime": 2.0,
    "ranged": true,
@@ -723,7 +751,10 @@
    "mpCost": 400
   },
   {
-   "name": "Impact", "potencyAt": {"84": 210},
+   "name": "Impact", "aoeOf": "Verthunder III|Veraero III",
+   "potencyAt": {
+    "84": 210
+   },
    "potency": 210,
    "castTime": 5.0,
    "ranged": true,
@@ -814,7 +845,11 @@
    ]
   },
   {
-   "name": "Enchanted Riposte", "potencyAt": {"84": 280, "94": 340},
+   "name": "Enchanted Riposte",
+   "potencyAt": {
+    "84": 280,
+    "94": 340
+   },
    "press": "Riposte",
    "potency": 340,
    "requires": [
@@ -839,7 +874,8 @@
     },
     {
      "not": {
-      "status": "Mana Stack"
+      "status": "Mana Stack",
+      "minStacks": 3
      }
     }
    ],
@@ -865,7 +901,11 @@
    "freeWith": "Magicked Swordplay"
   },
   {
-   "name": "Enchanted Zwerchhau", "potencyAt": {"84": 150, "94": 190},
+   "name": "Enchanted Zwerchhau",
+   "potencyAt": {
+    "84": 150,
+    "94": 190
+   },
    "press": "Zwerchhau",
    "potency": 190,
    "requires": [
@@ -914,7 +954,11 @@
    "freeWith": "Magicked Swordplay"
   },
   {
-   "name": "Enchanted Redoublement", "potencyAt": {"84": 130, "94": 190},
+   "name": "Enchanted Redoublement",
+   "potencyAt": {
+    "84": 130,
+    "94": 190
+   },
    "press": "Redoublement",
    "potency": 190,
    "requires": [
@@ -963,7 +1007,7 @@
    "freeWith": "Magicked Swordplay"
   },
   {
-   "name": "Enchanted Moulinet",
+   "name": "Enchanted Moulinet", "aoeOf": "Enchanted Riposte",
    "potency": 130,
    "gcdTime": 1.5,
    "freeWith": "Magicked Swordplay",
@@ -989,7 +1033,8 @@
     },
     {
      "not": {
-      "status": "Mana Stack"
+      "status": "Mana Stack",
+      "minStacks": 3
      }
     }
    ],
@@ -1112,7 +1157,10 @@
    "requiresCombo": true
   },
   {
-   "name": "Verflare", "potencyAt": {"94": 650},
+   "name": "Verflare",
+   "potencyAt": {
+    "94": 650
+   },
    "press": "Verthunder III",
    "potency": 650,
    "ranged": true,
@@ -1134,7 +1182,10 @@
    ]
   },
   {
-   "name": "Verholy", "potencyAt": {"94": 650},
+   "name": "Verholy",
+   "potencyAt": {
+    "94": 650
+   },
    "press": "Veraero III",
    "potency": 650,
    "ranged": true,
@@ -1156,7 +1207,10 @@
    ]
   },
   {
-   "name": "Scorch", "potencyAt": {"94": 750},
+   "name": "Scorch",
+   "potencyAt": {
+    "94": 750
+   },
    "potency": 750,
    "ranged": true,
    "comboFrom": "Verflare|Verholy",
@@ -1176,7 +1230,10 @@
    ]
   },
   {
-   "name": "Resolution", "potencyAt": {"94": 850},
+   "name": "Resolution",
+   "potencyAt": {
+    "94": 850
+   },
    "potency": 850,
    "ranged": true,
    "comboFrom": "Scorch",
@@ -1254,15 +1311,24 @@
    ]
   },
   {
-   "name": "Fleche", "potencyAt": {"94": 480},
+   "name": "Fleche",
+   "potencyAt": {
+    "94": 480
+   },
    "potency": 480
   },
   {
-   "name": "Contre Sixte", "potencyAt": {"94": 420},
+   "name": "Contre Sixte",
+   "potencyAt": {
+    "94": 420
+   },
    "potency": 420
   },
   {
-   "name": "Engagement", "potencyAt": {"72": 180},
+   "name": "Engagement",
+   "potencyAt": {
+    "72": 180
+   },
    "potency": 180,
    "charges": 2
   },
@@ -1418,6 +1484,6 @@
   "Veraero III",
   "Jolt III"
  ],
- "levelNotes": "Level 100 single target only so far. Mana and Mana Stacks are read from the gauge; Verflare/Verholy are pressed on Verthunder III/Veraero III.",
+ "levelNotes": "Level 100 single target only so far. Mana and Mana Stacks are read from the gauge; Verflare/Verholy are pressed on Verthunder III/Veraero III. 0.27.1: an enchanted combo can start with 1-2 Mana Stacks (only 3 blocks it, for Verflare/Verholy); before, a single-target Moulinet left 2 stacks and locked out every melee combo.",
  "horizonSeconds": 25
 }

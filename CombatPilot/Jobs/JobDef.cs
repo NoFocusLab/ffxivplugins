@@ -202,6 +202,12 @@ public sealed class ActionDef
     public List<string> PressAlso { get; set; } = new();
     /// <summary>A trait replaces this action with another at a higher level (Berserk -> Inner Release).</summary>
     public string? UpgradedTo { get; set; }
+    /// <summary>
+    /// The area version of these single-target GCDs ("|" between alternatives: Guillotine -> "Gibbet|Gallows").
+    /// On one target it's never planned while one of them is usable and in reach (live 0.26: Guillotine,
+    /// Soul Scythe, Dyskrasia II, Scattergun, High Thunder II and Moulinet all went out on a single dummy).
+    /// </summary>
+    public string? AoeOf { get; set; }
     public double Potency { get; set; }
     /// <summary>
     /// Potency from a trait's level up, below level 100 ("84": 200 = Melee Mastery at 84). From the

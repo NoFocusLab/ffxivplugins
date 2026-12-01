@@ -190,7 +190,7 @@
       }
     },
     {
-      "name": "Decimate",
+      "name": "Decimate", "aoeOf": "Fell Cleave",
       "potency": 180,
       "aoe": "self",
       "radius": 5,
@@ -242,7 +242,7 @@
       }
     },
     {
-      "name": "Chaotic Cyclone",
+      "name": "Chaotic Cyclone", "aoeOf": "Inner Chaos",
       "press": "Decimate",
       "potency": 200,
       "critDh": true,

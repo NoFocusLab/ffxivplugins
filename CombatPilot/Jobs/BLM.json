@@ -491,7 +491,7 @@
    "mpCost": 800
   },
   {
-   "name": "High Blizzard II",
+   "name": "High Blizzard II", "aoeOf": "Blizzard III",
    "potency": 100,
    "castTime": 3.0,
    "ranged": true,
@@ -539,7 +539,7 @@
    ]
   },
   {
-   "name": "Freeze",
+   "name": "Freeze", "aoeOf": "Blizzard IV",
    "potency": 120,
    "castTime": 2.0,
    "ranged": true,
@@ -626,7 +626,7 @@
    "mpCost": 1500
   },
   {
-   "name": "High Fire II",
+   "name": "High Fire II", "aoeOf": "Fire III",
    "potency": 180,
    "castTime": 3.0,
    "ranged": true,
@@ -675,7 +675,7 @@
    "keepPotency": true
   },
   {
-   "name": "Flare",
+   "name": "Flare", "aoeOf": "Fire IV",
    "potency": 430,
    "castTime": 2.0,
    "ranged": true,
@@ -831,7 +831,7 @@
    "upgradedTo": "High Thunder II"
   },
   {
-   "name": "High Thunder II",
+   "name": "High Thunder II", "aoeOf": "High Thunder",
    "potency": 100,
    "ranged": true,
    "requires": [

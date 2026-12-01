@@ -160,7 +160,7 @@
    ]
   },
   {
-   "name": "Hakke Mujinsatsu",
+   "name": "Hakke Mujinsatsu", "aoeOf": "Gust Slash|Aeolian Edge|Armor Crush",
    "potency": 100,
    "comboFrom": "Death Blossom",
    "comboPotency": 120,
@@ -474,7 +474,7 @@
    ]
   },
   {
-   "name": "Goka Mekkyaku",
+   "name": "Goka Mekkyaku", "aoeOf": "Hyosho Ranryu",
    "potency": 850,
    "ranged": true,
    "keepsCombo": true,

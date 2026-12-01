@@ -51,7 +51,7 @@
       ]
     },
     {
-      "name": "Holy Circle", "mpCost": 1000, "potency": 100, "castTime": 1.5, "castOnlyAtRange": true, "keepsCombo": true, "aoe": "self", "radius": 5,
+      "name": "Holy Circle", "aoeOf": "Holy Spirit", "mpCost": 1000, "potency": 100, "castTime": 1.5, "castOnlyAtRange": true, "keepsCombo": true, "aoe": "self", "radius": 5,
       "boosts": [
         { "status": "Divine Might", "potency": 250 },
         { "status": "Requiescat", "potency": 350 }

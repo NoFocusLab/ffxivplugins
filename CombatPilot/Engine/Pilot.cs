@@ -844,6 +844,10 @@ public sealed unsafe class Pilot : IDisposable
             var ring = System.Numerics.Vector2.Distance(new(me.Position.X, me.Position.Z), new(tg.Position.X, tg.Position.Z)) - tg.HitboxRadius - me.HitboxRadius;
             parts.Add($"facing {Facing.OffBy(me, tg):0}° off; {(g.PlayerMoving ? "moving" : "still")}; {ring:0.0} y from ring");
             if (g.Enemies.Count > 1) parts.Add($"{g.Enemies.Count} enemies near");
+            // AoE reach per decision (0.27.1: one-target AoE presses weren't diagnosable from the log).
+            var reach = job.Actions.Where(a => a.IsAoe && a.IsGcd && g.HitTtks.TryGetValue(a.Id, out var h) && h.Length > 0)
+                .Select(a => (a.Name, N: g.HitTtks[a.Id].Length)).OrderByDescending(x => x.N).FirstOrDefault();
+            parts.Add(reach.Name == null ? "AoE reach 0" : $"AoE reach {reach.N} ({reach.Name})");
         }
         if (g.DangerIn != null || g.CastLeeway != null)
             parts.Add($"BossMod: next AoE {(g.DangerIn is { } di ? di.ToString("0.0") + "s" : "none")}, here {(g.SafeHere == true ? "safe" : g.SafeHere == false ? $"unsafe (run ~{g.RunFor:0.0}s)" : "?")}" +

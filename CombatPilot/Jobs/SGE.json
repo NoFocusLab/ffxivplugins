@@ -109,7 +109,7 @@
    "upgradedTo": "Dyskrasia II"
   },
   {
-   "name": "Dyskrasia II",
+   "name": "Dyskrasia II", "aoeOf": "Dosis III",
    "potency": 170,
    "mpCost": 400,
    "requires": [

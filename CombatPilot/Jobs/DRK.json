@@ -100,7 +100,7 @@
    ]
   },
   {
-   "name": "Quietus", "potencyAt": {"94": 240},
+   "name": "Quietus", "aoeOf": "Bloodspiller", "potencyAt": {"94": 240},
    "potency": 240,
    "keepsCombo": true,
    "gaugeCost": 50,
@@ -113,7 +113,7 @@
    ]
   },
   {
-   "name": "Impalement",
+   "name": "Impalement", "aoeOf": "Scarlet Delirium|Comeuppance|Torcleaver",
    "press": "Quietus",
    "potency": 300,
    "keepsCombo": true,

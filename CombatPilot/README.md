@@ -316,6 +316,20 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Dummy-run fixes (0.27.1)**, from Jay's Dec 1 runs (RPR, BLM, DNC, MCH, SGE on 0.26.0):
+  - **No AoE on one target when its single-target version is ready.** Job files name it (`aoeOf`:
+    Guillotine -> Gibbet/Gallows, Dyskrasia II -> Dosis III, Scattergun -> the Heated combo, High Thunder II ->
+    High Thunder, Moulinet -> Riposte, ~60 pairs across all jobs). Live, every one of those AoE presses hit
+    only the dummy. The fight log now records "AoE reach N (action)" on every decision.
+  - **Reaper: Shadow of Death 7 a minute live** (GCD 2.35 s; the checks ran at 2.47 and missed it). Lemure Shroud's
+    end-of-plan value was 550, almost a full Void Reaping, so plans that spent the Enshroud looked worse than
+    stalling. Now 300 (gain over a filler, per the job checklist). Simulator at 2.35: 341 -> 389 potency/s;
+    level 84: 224 -> 259.
+  - **Red Mage at 2.47 s:** a one-target Moulinet left 2 Mana Stacks, which blocked every later melee combo
+    (Riposte required no stacks). Now only 3 stacks block it, as in game. 246 -> 281 potency/s at 2.47.
+  - **Pictomancer:** Rainbow Bright's end value 800 -> 500, so Rainbow Drip lands inside Starry Muse.
+  - Every job checked at GCDs 2.30-2.50: damage now rises as the GCD gets faster for all 21.
+  - Combat Recorder 0.4.9: your target counts as an enemy (dummies logged 0 enemies).
 - **Level sync, part 2 (0.27.0).**
   - **Potencies at your level from the trait table.** The public game data only has level-100 tooltips, but
     every trait that raises a potency says so ("Melee Mastery II, 94: Heavy Swing to 240"). Job files now

@@ -90,7 +90,7 @@
     },
     { "name": "Doom Spike", "potency": 110, "aoe": "line" },
     {
-      "name": "Draconian Fury", "press": "Doom Spike",
+      "name": "Draconian Fury", "aoeOf": "Raiden Thrust", "press": "Doom Spike",
       "potency": 130, "aoe": "line",
       "requires": [ { "status": "Draconian Fire" } ],
       "consumes": [ "Draconian Fire" ],
