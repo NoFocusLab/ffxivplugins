@@ -6,7 +6,7 @@
  ],
  "patch": "7.55",
  "source": "Potencies from the game's tooltips, checked against EchoSim's per-hit damage on Jay's gear (105.0 damage per potency; Raging Strikes 1.15, Radiant Finale, Battle Voice); recasts from the Action sheet; RSR's BRD rotation for the gauge reads (song, timer, Repertoire, Coda, Soul Voice); opener from EchoSim (25,103 DPS at 2.50 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Ladonsbite/Shadowbite/Rain of Death yet). Chance procs are rolled by the simulator and valued at their expected worth by the look-ahead: Hawk's Eye 35%, and per GCD during a song [Estimate] 67% for a Repertoire tick (80% every 3 s). [Estimate] Battle Voice as +5% damage; Radiant Finale as 6% (three Coda; 2% in the opener); Radiant Encore 900 (between 700 and 1,100); Apex Arrow spent at 80 Soul Voice for 560. Barrage triples the next Refulgent Arrow (840; EchoSim). [Estimate] Mage's Ballad's extra Heartbreak Shots are valued as +60 potency per weaponskill while it plays, Army's Paeon's speed as +12. Live fix (0.24.0): the Wanderer's Minuet may cut Army's Paeon short (the 120 s cycle); before, every song ran to its last 3 s and the cycle drifted to ~130 s.",
+ "dataPolicy": "Current patch only. Level 100 single target (no Ladonsbite/Shadowbite/Rain of Death yet). Chance procs are rolled by the simulator and valued at their expected worth by the look-ahead: Hawk's Eye 35%, and per GCD during a song [Estimate] 67% for a Repertoire tick (80% every 3 s). [Estimate] Battle Voice as +5% damage; Radiant Finale as 6% (three Coda; 2% in the opener); Radiant Encore 900 (between 700 and 1,100); Apex Arrow spent at 80 Soul Voice for 560. Barrage triples the next Refulgent Arrow (840; EchoSim). [Estimate] Mage's Ballad's extra Heartbreak Shots are valued as +60 potency per weaponskill while it plays, Army's Paeon's speed as +12. Live fix (0.24.0): the Wanderer's Minuet may cut Army's Paeon short (the 120 s cycle); before, every song ran to its last 3 s and the cycle drifted to ~130 s. AoE (0.25.2): Ladonsbite (Hawk's Eye 35%) into Shadowbite, Rain of Death (shares Heartbreak Shot's charges).",
  "potencyPerSecond": 240,
  "mainStat": "Dexterity",
  "gauge": {
@@ -202,6 +202,94 @@
     {
      "status": "Barrage",
      "potency": 840
+    }
+   ],
+   "grants": [
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Ladonsbite",
+   "potency": 140,
+   "grants": [
+    {
+     "status": "Hawk's Eye",
+     "duration": 30,
+     "chance": 0.35
+    },
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Shadowbite",
+   "potency": 200,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Hawk's Eye"
+      },
+      {
+       "status": "Barrage"
+      }
+     ]
+    }
+   ],
+   "consumes": [
+    "Hawk's Eye"
+   ],
+   "boosts": [
+    {
+     "status": "Barrage",
+     "potency": 300
     }
    ],
    "grants": [
@@ -740,6 +828,11 @@
   {
    "name": "Heartbreak Shot",
    "potency": 180,
+   "charges": 3
+  },
+  {
+   "name": "Rain of Death",
+   "potency": 100,
    "charges": 3
   }
  ],

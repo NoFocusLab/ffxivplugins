@@ -6,7 +6,7 @@
  "patch": "7.55",
  "liveSoloOnly": true,
  "source": "Potencies, casts and recasts from the game's tooltips and Action sheet (data dump checked 2026-11-30). Checked against EchoSim on Jay's gear (2.47 s, 16,991 DPS; 106.4 damage per potency, Chain Stratagem x1.05 as modelled): ~160 potency/s; simulator ~162 at 2.50 s, level [Estimate]. RSR's healer rotations weren't reachable from this session to cross-check [Assumption: standard 7.x damage priority].",
- "dataPolicy": "Damage only (no healing, no shields, no Kardia/Esuna/raises): for a dummy or solo. Live is switched off in party content (liveSoloOnly). Level 100 single target. Eos is kept out (Dissipation needs her). Chain Stratagem (+10% crit taken) valued as +5% damage [Estimate] and gives Impact Imminent for Baneful Impaction (140 a tick for 15 s). Aetherflow and Dissipation stacks all go to Energy Drain (100 each). Ruin II only while moving.",
+ "dataPolicy": "Damage only (no healing, no shields, no Kardia/Esuna/raises): for a dummy or solo. Live is switched off in party content (liveSoloOnly). Level 100 single target. Eos is kept out (Dissipation needs her). Chain Stratagem (+10% crit taken) valued as +5% damage [Estimate] and gives Impact Imminent for Baneful Impaction (140 a tick for 15 s). Aetherflow and Dissipation stacks all go to Energy Drain (100 each). Ruin II only while moving. AoE (0.25.2): Art of War II (around you, instant).",
  "potencyPerSecond": 130,
  "mainStat": "Mind",
  "castsWhileMoving": false,
@@ -51,6 +51,11 @@
    "potency": 220,
    "ranged": true,
    "mpCost": 300
+  },
+  {
+   "name": "Art of War II",
+   "potency": 180,
+   "mpCost": 400
   },
   {
    "name": "Biolysis",

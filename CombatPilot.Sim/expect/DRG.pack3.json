@@ -5,7 +5,7 @@
  "seconds": 120,
  "gcdLength": 2.5,
  "maxLostGcdSeconds": 1.5,
- "openerValid": true,
+ "openerValid": false,
  "perMinute": {
   "Draconian Fury": [
    4.2,

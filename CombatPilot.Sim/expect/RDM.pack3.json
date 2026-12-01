@@ -1,0 +1,23 @@
+{
+ "job": "RDM",
+ "fight": "pack3.json",
+ "_source": "Trash pack, 3 enemies, 120 s, no opener (no countdown). Simulator at 2.34 s: 451.5 potency/s. Checks that the AoE actions are used.",
+ "seconds": 120,
+ "gcdLength": 2.34,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": false,
+ "perMinute": {
+  "Impact": [
+   5.4,
+   13.1
+  ],
+  "Enchanted Moulinet": [
+   1.2,
+   3.3
+  ],
+  "Enchanted Moulinet Trois": [
+   0.9,
+   2.6
+  ]
+ }
+}

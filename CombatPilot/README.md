@@ -327,6 +327,12 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
     Nightmare Scythe, Whorl of Death, Soul Scythe, Grim Swathe, Guillotine, Grim Reaping, Lemure's Scythe),
     Viper (the Maw combo, Last Lash, Vicepit into the Dens and Threshes); Dragoon and Ninja already had theirs.
   - The simulator now reads the "N% less for all remaining enemies" fall-off from tooltips, as the plugin does.
+  - Ranged, casters and healers (0.25.2): Bard (Ladonsbite, Shadowbite, Rain of Death), Machinist
+    (Scattergun, Auto Crossbow, Bioblaster), Dancer (Windmill / Bladeshower, Rising Windmill, Bloodshower,
+    Fan Dance II), Black Mage (High Blizzard II, Freeze, High Fire II, Flare into Flare Star, Foul, High
+    Thunder II), Red Mage (Verthunder II / Veraero II, Impact, the Enchanted Moulinet combo), Pictomancer
+    (the II colour spells), Summoner (Tri-disaster and the demi Flares, Precious Brilliance, Energy Siphon,
+    Painflare), White Mage (Holy III), Scholar (Art of War II), Astrologian (Gravity II), Sage (Dyskrasia II).
 - **Fixes from Jay's first run of every job (0.24.0).**
   - Gauge timers (job-file status "every"): Black Mage's Polyglot (30 s), White Mage's lilies and Sage's
     Addersgall (20 s) come from the gauge's own timer, live and in the simulator. Black Mage had been

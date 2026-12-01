@@ -6,7 +6,7 @@
  "patch": "7.55",
  "liveSoloOnly": true,
  "source": "Potencies, casts and recasts from the game's tooltips and Action sheet (data dump checked 2026-11-30). Checked against EchoSim on Jay's gear (2.47 s, 15,032 DPS; 106.4 damage per potency, Divination x1.06): ~141 potency/s; simulator ~138 at 2.50 s, ~2.5% short (EchoSim also uses Earthly Star, 310 a minute, and Lightspeed; it plays no card on itself solo) [Estimate]. RSR's healer rotations weren't reachable from this session to cross-check [Assumption: standard 7.x damage priority].",
- "dataPolicy": "Damage only (no healing, no shields, no Kardia/Esuna/raises): for a dummy or solo. Live is switched off in party content (liveSoloOnly). Level 100 single target. Draws alternate Astral/Umbral (55 s). Play I goes on yourself: the Balance or the Spear, +3% for 15 s (a ranged job's share; melee and tanks get 6%); Astral Draw's Minor Arcana is Lord of Crowns (400). Umbral Draw's Lady of Crowns and Play II/III are healing/defensive and left alone. Divination +6% for 20 s and Oracle (860). Earthly Star and Lightspeed left out (Earthly Star needs a place on the ground) [simplification].",
+ "dataPolicy": "Damage only (no healing, no shields, no Kardia/Esuna/raises): for a dummy or solo. Live is switched off in party content (liveSoloOnly). Level 100 single target. Draws alternate Astral/Umbral (55 s). Play I goes on yourself: the Balance or the Spear, +3% for 15 s (a ranged job's share; melee and tanks get 6%); Astral Draw's Minor Arcana is Lord of Crowns (400). Umbral Draw's Lady of Crowns and Play II/III are healing/defensive and left alone. Divination +6% for 20 s and Oracle (860). Earthly Star and Lightspeed left out (Earthly Star needs a place on the ground) [simplification]. AoE (0.25.2): Gravity II (on the target).",
  "potencyPerSecond": 120,
  "mainStat": "Mind",
  "castsWhileMoving": false,
@@ -54,6 +54,19 @@
     {
      "status": "Swiftcast",
      "potency": 270
+    }
+   ]
+  },
+  {
+   "name": "Gravity II",
+   "potency": 140,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 140
     }
    ]
   },

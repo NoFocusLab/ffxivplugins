@@ -1,0 +1,23 @@
+{
+ "job": "PCT",
+ "fight": "pack3.json",
+ "_source": "Trash pack, 3 enemies, 120 s, no opener (no countdown). Simulator at 2.34 s: 373.8 potency/s. Checks that the AoE actions are used.",
+ "seconds": 120,
+ "gcdLength": 2.34,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": false,
+ "perMinute": {
+  "Fire II in Red": [
+   1.2,
+   3.3
+  ],
+  "Water II in Blue": [
+   0.9,
+   2.6
+  ],
+  "Stone II in Yellow": [
+   0.6,
+   1.9
+  ]
+ }
+}

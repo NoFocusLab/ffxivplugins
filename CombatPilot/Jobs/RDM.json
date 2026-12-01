@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Potencies from the game's tooltips, checked against EchoSim's per-hit damage on Jay's gear (106.7 damage per potency; Embolden and Manafication ~1.05 each); recasts and casts from the Action sheet; RSR's RDM rotation and the gauge (Black/White Mana, Mana Stacks); opener from EchoSim (30,858 DPS at 2.34 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Verthunder II/Veraero II, Impact, Moulinet yet). Mana is kept as stacks (0-100 each). Dualcast: a hard-cast spell makes the next one instant (Swiftcast and Acceleration don't grant it). Verfire/Verstone Ready 50% (100% with Acceleration), rolled by the simulator, expected worth in the look-ahead. [Assumption] Verflare/Verholy 650 and Scorch 750 (EchoSim), +11 mana and no proc; Manafication: Magicked Swordplay (the next enchanted combo costs no mana), +5% for 30 s [simplification: not per stack] and Prefulgence Ready; Grand Impact (Acceleration) 600, +3/+3 mana. Black Mana spells wait while Black leads White by more than 24 (and the other way), so the enchanted combo stays usable. Swiftcast is only used by the opener (held for Verraise). The enchanted combo starts only with 50/50 mana and no Mana Stacks (so it always finishes). Live fixes (0.22.5): Manafication gives no mana (it gives Magicked Swordplay); Verthunder III/Veraero III only instant (Dualcast, Acceleration, Swiftcast; the live planner hard-cast them for 4.8 s each) and not at 3 Mana Stacks (the button is Verflare then); Jolt III not while Grand Impact is ready (the button is Grand Impact then).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Verthunder II/Veraero II, Impact, Moulinet yet). Mana is kept as stacks (0-100 each). Dualcast: a hard-cast spell makes the next one instant (Swiftcast and Acceleration don't grant it). Verfire/Verstone Ready 50% (100% with Acceleration), rolled by the simulator, expected worth in the look-ahead. [Assumption] Verflare/Verholy 650 and Scorch 750 (EchoSim), +11 mana and no proc; Manafication: Magicked Swordplay (the next enchanted combo costs no mana), +5% for 30 s [simplification: not per stack] and Prefulgence Ready; Grand Impact (Acceleration) 600, +3/+3 mana. Black Mana spells wait while Black leads White by more than 24 (and the other way), so the enchanted combo stays usable. Swiftcast is only used by the opener (held for Verraise). The enchanted combo starts only with 50/50 mana and no Mana Stacks (so it always finishes). Live fixes (0.22.5): Manafication gives no mana (it gives Magicked Swordplay); Verthunder III/Veraero III only instant (Dualcast, Acceleration, Swiftcast; the live planner hard-cast them for 4.8 s each) and not at 3 Mana Stacks (the button is Verflare then); Jolt III not while Grand Impact is ready (the button is Grand Impact then). AoE (0.25.2): Verthunder II / Veraero II (+7 mana), Impact (instant only, 260 with Acceleration), the Enchanted Moulinet combo (cone) into Verflare / Verholy.",
  "potencyPerSecond": 290,
  "strictCombos": true,
  "mainStat": "Intelligence",
@@ -425,6 +425,148 @@
    ]
   },
   {
+   "name": "Verthunder II",
+   "potency": 140,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 140
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 140
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 7,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "requires": [
+    {
+     "status": "Black Mana",
+     "stacksVs": "White Mana",
+     "maxLead": 24
+    }
+   ]
+  },
+  {
+   "name": "Veraero II",
+   "potency": 140,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 140
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 140
+    }
+   ],
+   "grants": [
+    {
+     "status": "White Mana",
+     "stacks": 7,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "requires": [
+    {
+     "status": "White Mana",
+     "stacksVs": "Black Mana",
+     "maxLead": 24
+    }
+   ]
+  },
+  {
+   "name": "Impact",
+   "potency": 210,
+   "castTime": 5.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 210
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 210
+    },
+    {
+     "status": "Acceleration",
+     "potency": 260
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Dualcast"
+      },
+      {
+       "status": "Acceleration"
+      },
+      {
+       "status": "Swiftcast"
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Grand Impact Ready"
+     }
+    }
+   ],
+   "consumes": [
+    "Acceleration"
+   ]
+  },
+  {
    "name": "Grand Impact",
    "press": "Jolt III",
    "shownAs": "Grand Impact Ready",
@@ -596,6 +738,152 @@
    "gcdTime": 2.2,
    "requiresCombo": true,
    "freeWith": "Magicked Swordplay"
+  },
+  {
+   "name": "Enchanted Moulinet",
+   "potency": 130,
+   "gcdTime": 1.5,
+   "freeWith": "Magicked Swordplay",
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Magicked Swordplay"
+      },
+      {
+       "all": [
+        {
+         "status": "Black Mana",
+         "minStacks": 50
+        },
+        {
+         "status": "White Mana",
+         "minStacks": 50
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Mana Stack"
+     }
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Black Mana",
+     "stacks": 20
+    },
+    {
+     "status": "White Mana",
+     "stacks": 20
+    }
+   ],
+   "grants": [
+    {
+     "status": "Mana Stack",
+     "stacks": 1,
+     "duration": 999
+    }
+   ],
+   "press": "Moulinet"
+  },
+  {
+   "name": "Enchanted Moulinet Deux",
+   "potency": 140,
+   "gcdTime": 1.5,
+   "freeWith": "Magicked Swordplay",
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Magicked Swordplay"
+      },
+      {
+       "all": [
+        {
+         "status": "Black Mana",
+         "minStacks": 15
+        },
+        {
+         "status": "White Mana",
+         "minStacks": 15
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Black Mana",
+     "stacks": 15
+    },
+    {
+     "status": "White Mana",
+     "stacks": 15
+    }
+   ],
+   "grants": [
+    {
+     "status": "Mana Stack",
+     "stacks": 1,
+     "duration": 999
+    }
+   ],
+   "press": "Moulinet",
+   "comboFrom": "Enchanted Moulinet",
+   "comboPotency": 140,
+   "requiresCombo": true
+  },
+  {
+   "name": "Enchanted Moulinet Trois",
+   "potency": 150,
+   "gcdTime": 1.5,
+   "freeWith": "Magicked Swordplay",
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Magicked Swordplay"
+      },
+      {
+       "all": [
+        {
+         "status": "Black Mana",
+         "minStacks": 15
+        },
+        {
+         "status": "White Mana",
+         "minStacks": 15
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Black Mana",
+     "stacks": 15
+    },
+    {
+     "status": "White Mana",
+     "stacks": 15
+    }
+   ],
+   "grants": [
+    {
+     "status": "Mana Stack",
+     "stacks": 1,
+     "duration": 999
+    }
+   ],
+   "press": "Moulinet",
+   "comboFrom": "Enchanted Moulinet Deux",
+   "comboPotency": 150,
+   "requiresCombo": true
   },
   {
    "name": "Verflare",

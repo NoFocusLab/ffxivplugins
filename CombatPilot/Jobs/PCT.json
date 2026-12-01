@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Potencies from the game's tooltips, checked against EchoSim's per-hit damage on Jay's gear (106.7 damage per potency; Starry Muse 1.05; the hammers' critical direct hits); casts and recasts from the Action sheet; RSR's PCT rotation and the gauge (palette, paint, canvases, portraits); opener from EchoSim (31,120 DPS at 2.34 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Fire II in Red etc., Holy in White as filler only, no Tempera/Smudge). Motifs are 4 s GCDs (3 s cast); painted before the pull in the countdown. [Simplification] The creature muses are planned as 800 each and every second one gives a portrait (Mog of the Ages / Retribution of the Madeen planned as 1,050 on average); Hyperphantasia/Inspiration (faster casts in Starry Muse) aren't modelled; Rainbow Drip only with Rainbow Bright (instant) and EchoSim's hard-cast pre-pull Rainbow Drip is left out. Live fixes (0.22.3): Comet in Black is pressed by its own id (pressing it through Holy in White sent Rainbow Drip out instead, twice, and stalled the pilot); motifs are painted whenever there's nothing to hit.",
+ "dataPolicy": "Current patch only. Level 100 single target (no Fire II in Red etc., Holy in White as filler only, no Tempera/Smudge). Motifs are 4 s GCDs (3 s cast); painted before the pull in the countdown. [Simplification] The creature muses are planned as 800 each and every second one gives a portrait (Mog of the Ages / Retribution of the Madeen planned as 1,050 on average); Hyperphantasia/Inspiration (faster casts in Starry Muse) aren't modelled; Rainbow Drip only with Rainbow Bright (instant) and EchoSim's hard-cast pre-pull Rainbow Drip is left out. Live fixes (0.22.3): Comet in Black is pressed by its own id (pressing it through Holy in White sent Rainbow Drip out instead, twice, and stalled the pilot); motifs are painted whenever there's nothing to hit. AoE (0.25.2): Fire II / Aero II / Water II in colour and Blizzard II / Stone II / Thunder II in the subtractive colours (same Aetherhues steps as the single-target ones).",
  "potencyPerSecond": 290,
  "mainStat": "Intelligence",
  "castsWhileMoving": false,
@@ -268,6 +268,212 @@
     {
      "status": "Swiftcast",
      "potency": 940
+    }
+   ],
+   "grants": [
+    {
+     "status": "White Paint",
+     "stacks": 1,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Fire II in Red",
+   "potency": 180,
+   "castTime": 1.5,
+   "ranged": true,
+   "requires": [
+    {
+     "not": {
+      "status": "Subtractive Palette"
+     }
+    },
+    {
+     "not": {
+      "status": "Aetherhues"
+     }
+    },
+    {
+     "not": {
+      "status": "Aetherhues II"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 180
+    }
+   ],
+   "grants": [
+    {
+     "status": "Aetherhues",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Aero II in Green",
+   "press": "Fire II in Red",
+   "potency": 200,
+   "castTime": 1.5,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Aetherhues"
+    },
+    {
+     "not": {
+      "status": "Subtractive Palette"
+     }
+    }
+   ],
+   "consumes": [
+    "Aetherhues"
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 200
+    }
+   ],
+   "grants": [
+    {
+     "status": "Aetherhues II",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Water II in Blue",
+   "press": "Fire II in Red",
+   "potency": 220,
+   "castTime": 1.5,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Aetherhues II"
+    },
+    {
+     "not": {
+      "status": "Subtractive Palette"
+     }
+    }
+   ],
+   "consumes": [
+    "Aetherhues II"
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 220
+    }
+   ],
+   "grants": [
+    {
+     "gauge": 25
+    },
+    {
+     "status": "White Paint",
+     "stacks": 1,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Blizzard II in Cyan",
+   "potency": 360,
+   "castTime": 2.3,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Subtractive Palette"
+    },
+    {
+     "not": {
+      "status": "Aetherhues"
+     }
+    },
+    {
+     "not": {
+      "status": "Aetherhues II"
+     }
+    }
+   ],
+   "consumesStack": [
+    "Subtractive Palette"
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 360
+    }
+   ],
+   "grants": [
+    {
+     "status": "Aetherhues",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Stone II in Yellow",
+   "press": "Blizzard II in Cyan",
+   "potency": 380,
+   "castTime": 2.3,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Subtractive Palette"
+    },
+    {
+     "status": "Aetherhues"
+    }
+   ],
+   "consumes": [
+    "Aetherhues"
+   ],
+   "consumesStack": [
+    "Subtractive Palette"
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 380
+    }
+   ],
+   "grants": [
+    {
+     "status": "Aetherhues II",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Thunder II in Magenta",
+   "press": "Blizzard II in Cyan",
+   "potency": 400,
+   "castTime": 2.3,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Subtractive Palette"
+    },
+    {
+     "status": "Aetherhues II"
+    }
+   ],
+   "consumes": [
+    "Aetherhues II"
+   ],
+   "consumesStack": [
+    "Subtractive Palette"
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 400
     }
    ],
    "grants": [

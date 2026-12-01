@@ -7,7 +7,7 @@
  "patch": "7.55",
  "liveSoloOnly": true,
  "source": "Potencies, casts and recasts from the game's tooltips and Action sheet (data dump checked 2026-11-30). Checked against EchoSim on Jay's gear (2.47 s, 19,714 DPS; 106.4 damage per potency, checked on Glare III/IV, Dia, Assize and Afflatus Misery): ~185 potency/s; simulator ~186 at 2.50 s, level [Estimate]. RSR's healer rotations weren't reachable from this session to cross-check [Assumption: standard 7.x damage priority].",
- "dataPolicy": "Damage only (no healing, no shields, no Kardia/Esuna/raises): for a dummy or solo. Live is switched off in party content (liveSoloOnly). Level 100 single target. Lilies: one per 20 s in combat (read from the gauge live; the gauge's 20 s timer). Afflatus Solace on yourself spends a lily for the Blood Lily (3 make Afflatus Misery 1,400): about damage-neutral against Glare III, so the planner chooses. Presence of Mind is speed (+20%); valued as +18% damage [Estimate] so it's used on cooldown, and gives 3 Sacred Sight for Glare IV.",
+ "dataPolicy": "Damage only (no healing, no shields, no Kardia/Esuna/raises): for a dummy or solo. Live is switched off in party content (liveSoloOnly). Level 100 single target. Lilies: one per 20 s in combat (read from the gauge live; the gauge's 20 s timer). Afflatus Solace on yourself spends a lily for the Blood Lily (3 make Afflatus Misery 1,400): about damage-neutral against Glare III, so the planner chooses. Presence of Mind is speed (+20%); valued as +18% damage [Estimate] so it's used on cooldown, and gives 3 Sacred Sight for Glare IV. AoE (0.25.2): Holy III (around you).",
  "potencyPerSecond": 140,
  "mainStat": "Mind",
  "castsWhileMoving": false,
@@ -69,6 +69,18 @@
     "Sacred Sight"
    ],
    "grants": []
+  },
+  {
+   "name": "Holy III",
+   "potency": 150,
+   "castTime": 1.5,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 150
+    }
+   ]
   },
   {
    "name": "Dia",

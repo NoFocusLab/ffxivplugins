@@ -1,0 +1,23 @@
+{
+ "job": "BRD",
+ "fight": "pack3.json",
+ "_source": "Trash pack, 3 enemies, 120 s, no opener (no countdown). Simulator at 2.48 s: 352.3 potency/s. Checks that the AoE actions are used.",
+ "seconds": 120,
+ "gcdLength": 2.48,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": false,
+ "perMinute": {
+  "Ladonsbite": [
+   8.4,
+   20.1
+  ],
+  "Shadowbite": [
+   3.3,
+   8.2
+  ],
+  "Rain of Death": [
+   3.0,
+   7.5
+  ]
+ }
+}

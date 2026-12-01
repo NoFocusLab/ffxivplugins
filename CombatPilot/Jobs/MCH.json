@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Potencies from the game's tooltips and EchoSim's per-hit damage on Jay's gear (105.0 damage per potency; Reassemble and Full Metal Field critical direct hits x1.74); recasts from the Action sheet; RSR's MCH rotation for the gauges (Heat, Battery, Overheated); opener from EchoSim (32,840 DPS at 2.50 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Spread Shot/Scattergun, Bioblaster, Auto Crossbow yet). The planned gauge is Heat; Battery is kept as stacks of 10. [Estimate] Automaton Queen: 315 potency per 10 Battery (about 3,150 at 100), counted when deployed. Wildfire: 240 per weaponskill in its 10 s (up to 6). Drill 660 and Blazing Shot 260 per EchoSim. Overheated: 5 Blazing Shots, 1.5 s each.",
+ "dataPolicy": "Current patch only. Level 100 single target (no Spread Shot/Scattergun, Bioblaster, Auto Crossbow yet). The planned gauge is Heat; Battery is kept as stacks of 10. [Estimate] Automaton Queen: 315 potency per 10 Battery (about 3,150 at 100), counted when deployed. Wildfire: 240 per weaponskill in its 10 s (up to 6). Drill 660 and Blazing Shot 260 per EchoSim. Overheated: 5 Blazing Shots, 1.5 s each. AoE (0.25.2): Scattergun (+10 Heat), Auto Crossbow while Overheated, Bioblaster (shares Drill's charges).",
  "potencyPerSecond": 300,
  "strictCombos": true,
  "mainStat": "Dexterity",
@@ -72,6 +72,22 @@
    "grants": [
     {
      "gauge": 5
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Scattergun",
+   "potency": 130,
+   "grants": [
+    {
+     "gauge": 10
     }
    ],
    "requires": [
@@ -179,6 +195,24 @@
    ]
   },
   {
+   "name": "Bioblaster",
+   "potency": 50,
+   "keepsCombo": true,
+   "charges": 2,
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ],
+   "dot": {
+    "status": "Bioblaster",
+    "potency": 50,
+    "duration": 15
+   }
+  },
+  {
    "name": "Chain Saw",
    "potency": 660,
    "keepsCombo": true,
@@ -250,6 +284,30 @@
   {
    "name": "Blazing Shot",
    "potency": 260,
+   "gcdTime": 1.5,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Overheated"
+    }
+   ],
+   "consumesStack": [
+    "Overheated"
+   ],
+   "reducesRecast": {
+    "action": "Double Check",
+    "seconds": 15
+   },
+   "reducesRecastMore": [
+    {
+     "action": "Checkmate",
+     "seconds": 15
+    }
+   ]
+  },
+  {
+   "name": "Auto Crossbow",
+   "potency": 180,
    "gcdTime": 1.5,
    "keepsCombo": true,
    "requires": [

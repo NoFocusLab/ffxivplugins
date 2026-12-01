@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Potencies from the game's tooltips, checked against EchoSim's per-hit damage on Jay's gear (105.0 damage per potency; Standard Finish 1.05, Technical Finish 1.05, Devilment ~1.15); recasts from the Action sheet; RSR's DNC rotation and the game's dance gauge (next step) for the dances; opener from EchoSim (25,907 DPS at 2.50 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Windmill/Bladeshower/Rising Windmill/Bloodshower, Fan Dance II yet). Standard Step and Technical Step are planned as one GCD each (5.0 s / 7.0 s: the step, 2 or 4 dance steps, the finish) and pressed button by button, each dance step being the one the gauge asks for. Chance procs (Silken Symmetry/Flow 50%, Fourfold Feather 50%, Threefold Fan Dance 50%) are rolled by the simulator and valued at their expected worth by the look-ahead. [Estimate] Esprit +10 per weaponskill (Tillana +50); Devilment as +15% damage. No dance partner in the simulator (Closed Position is pressed live by the partner rules).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Windmill/Bladeshower/Rising Windmill/Bloodshower, Fan Dance II yet). Standard Step and Technical Step are planned as one GCD each (5.0 s / 7.0 s: the step, 2 or 4 dance steps, the finish) and pressed button by button, each dance step being the one the gauge asks for. Chance procs (Silken Symmetry/Flow 50%, Fourfold Feather 50%, Threefold Fan Dance 50%) are rolled by the simulator and valued at their expected worth by the look-ahead. [Estimate] Esprit +10 per weaponskill (Tillana +50); Devilment as +15% damage. No dance partner in the simulator (Closed Position is pressed live by the partner rules). AoE (0.25.2): Windmill / Bladeshower, Rising Windmill and Bloodshower on the procs, Fan Dance II.",
  "potencyPerSecond": 250,
  "strictCombos": true,
  "mainStat": "Dexterity",
@@ -129,6 +129,101 @@
   {
    "name": "Fountainfall",
    "potency": 340,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Silken Flow"
+      },
+      {
+       "status": "Flourishing Flow"
+      }
+     ]
+    }
+   ],
+   "consumes": [
+    "Silken Flow",
+    "Flourishing Flow"
+   ],
+   "grants": [
+    {
+     "status": "Fourfold Feather",
+     "stacks": 1,
+     "duration": 999,
+     "chance": 0.5
+    },
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Windmill",
+   "potency": 120,
+   "grants": [
+    {
+     "status": "Silken Symmetry",
+     "duration": 30,
+     "chance": 0.5
+    },
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Bladeshower",
+   "potency": 100,
+   "comboFrom": "Windmill",
+   "comboPotency": 160,
+   "grants": [
+    {
+     "status": "Silken Flow",
+     "duration": 30,
+     "chance": 0.5,
+     "comboOnly": true
+    },
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Rising Windmill",
+   "potency": 160,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Silken Symmetry"
+      },
+      {
+       "status": "Flourishing Symmetry"
+      }
+     ]
+    }
+   ],
+   "consumes": [
+    "Silken Symmetry",
+    "Flourishing Symmetry"
+   ],
+   "grants": [
+    {
+     "status": "Fourfold Feather",
+     "stacks": 1,
+     "duration": 999,
+     "chance": 0.5
+    },
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Bloodshower",
+   "potency": 200,
    "keepsCombo": true,
    "requires": [
     {
@@ -329,6 +424,28 @@
   {
    "name": "Fan Dance",
    "potency": 180,
+   "requires": [
+    {
+     "status": "Fourfold Feather"
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Fourfold Feather",
+     "stacks": 1
+    }
+   ],
+   "grants": [
+    {
+     "status": "Threefold Fan Dance",
+     "duration": 30,
+     "chance": 0.5
+    }
+   ]
+  },
+  {
+   "name": "Fan Dance II",
+   "potency": 100,
    "requires": [
     {
      "status": "Fourfold Feather"

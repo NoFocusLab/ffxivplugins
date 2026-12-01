@@ -5,7 +5,7 @@
  "seconds": 120,
  "gcdLength": 2.5,
  "maxLostGcdSeconds": 1.5,
- "openerValid": true,
+ "openerValid": false,
  "perMinute": {
   "Demon Slice": [
    3.6,
