@@ -60,11 +60,19 @@
   },
   "actions": [
     {
-      "name": "Heavy Swing", "potencyAt": {"84": 200, "94": 240},
+      "name": "Heavy Swing",
+      "potencyAt": {
+        "84": 200,
+        "94": 240
+      },
       "potency": 240
     },
     {
-      "name": "Maim", "potencyAt": {"84": 150, "94": 190},
+      "name": "Maim",
+      "potencyAt": {
+        "84": 150,
+        "94": 190
+      },
       "potency": 190,
       "comboFrom": "Heavy Swing",
       "comboPotency": 340,
@@ -77,7 +85,11 @@
       ]
     },
     {
-      "name": "Storm's Path", "potencyAt": {"84": 160, "94": 220},
+      "name": "Storm's Path",
+      "potencyAt": {
+        "84": 160,
+        "94": 220
+      },
       "potency": 220,
       "comboFrom": "Maim",
       "comboPotency": 500,
@@ -90,7 +102,11 @@
       ]
     },
     {
-      "name": "Storm's Eye", "potencyAt": {"84": 160, "94": 220},
+      "name": "Storm's Eye",
+      "potencyAt": {
+        "84": 160,
+        "94": 220
+      },
       "potency": 220,
       "comboFrom": "Maim",
       "comboPotency": 500,
@@ -161,7 +177,10 @@
       "freeWith": "Inner Release"
     },
     {
-      "name": "Fell Cleave", "potencyAt": {"94": 580},
+      "name": "Fell Cleave",
+      "potencyAt": {
+        "94": 580
+      },
       "potency": 580,
       "keepsCombo": true,
       "gaugeCost": 50,
@@ -190,7 +209,8 @@
       }
     },
     {
-      "name": "Decimate", "aoeOf": "Fell Cleave",
+      "name": "Decimate",
+      "aoeOf": "Fell Cleave",
       "potency": 180,
       "aoe": "self",
       "radius": 5,
@@ -242,7 +262,8 @@
       }
     },
     {
-      "name": "Chaotic Cyclone", "aoeOf": "Inner Chaos",
+      "name": "Chaotic Cyclone",
+      "aoeOf": "Inner Chaos",
       "press": "Decimate",
       "potency": 200,
       "critDh": true,
@@ -388,7 +409,10 @@
       ]
     },
     {
-      "name": "Upheaval", "potencyAt": {"94": 420},
+      "name": "Upheaval",
+      "potencyAt": {
+        "94": 420
+      },
       "potency": 420
     },
     {
@@ -398,10 +422,39 @@
       "radius": 5
     },
     {
-      "name": "Onslaught", "charges": 3,
+      "name": "Onslaught",
+      "charges": 3,
       "potency": 150,
       "rangedOk": true,
       "movesToTarget": true
+    },
+    {
+      "name": "Rampart",
+      "planNever": true
+    },
+    {
+      "name": "Low Blow",
+      "planNever": true
+    },
+    {
+      "name": "Provoke",
+      "planNever": true
+    },
+    {
+      "name": "Interject",
+      "planNever": true
+    },
+    {
+      "name": "Reprisal",
+      "planNever": true
+    },
+    {
+      "name": "Arm's Length",
+      "planNever": true
+    },
+    {
+      "name": "Shirk",
+      "planNever": true
     }
   ],
   "travel": {

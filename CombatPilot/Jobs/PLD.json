@@ -145,7 +145,14 @@
       "name": "Circle of Scorn", "potency": 140, "aoe": "self", "radius": 5,
       "dot": { "status": "Circle of Scorn", "potency": 30, "duration": 15 }
     },
-    { "name": "Intervene", "potency": 150, "rangedOk": true, "movesToTarget": true }
+    { "name": "Intervene", "potency": 150, "rangedOk": true, "movesToTarget": true },
+    {"name": "Rampart", "planNever": true},
+    {"name": "Low Blow", "planNever": true},
+    {"name": "Provoke", "planNever": true},
+    {"name": "Interject", "planNever": true},
+    {"name": "Reprisal", "planNever": true},
+    {"name": "Arm's Length", "planNever": true},
+    {"name": "Shirk", "planNever": true}
   ],
   "travel": { "action": "Intervene", "keep": 1 },
   "burst": ["Fight or Flight", "Requiescat", "Imperator"],

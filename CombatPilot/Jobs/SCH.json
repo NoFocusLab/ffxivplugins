@@ -92,7 +92,10 @@
    "upgradedTo": "Broil IV"
   },
   {
-   "name": "Broil IV", "potencyAt": {"94": 320},
+   "name": "Broil IV",
+   "potencyAt": {
+    "94": 320
+   },
    "potency": 320,
    "castTime": 1.5,
    "ranged": true,
@@ -105,14 +108,23 @@
    ]
   },
   {
-   "name": "Ruin II", "potencyAt": {"54": 160, "64": 180, "72": 200, "82": 220},
+   "name": "Ruin II",
+   "potencyAt": {
+    "54": 160,
+    "64": 180,
+    "72": 200,
+    "82": 220
+   },
    "potency": 220,
    "ranged": true,
    "mpCost": 300,
    "lastResort": true
   },
   {
-   "name": "Art of War", "potencyAt": {"54": 165},
+   "name": "Art of War",
+   "potencyAt": {
+    "54": 165
+   },
    "potency": 165,
    "mpCost": 400,
    "upgradedTo": "Art of War II"
@@ -157,7 +169,10 @@
    "upgradedTo": "Biolysis"
   },
   {
-   "name": "Biolysis", "dotPotencyAt": {"94": 85},
+   "name": "Biolysis",
+   "dotPotencyAt": {
+    "94": 85
+   },
    "ranged": true,
    "mpCost": 300,
    "requires": [
@@ -276,6 +291,22 @@
   {
    "name": "Summon Eos",
    "castTime": 1.5,
+   "planNever": true
+  },
+  {
+   "name": "Repose",
+   "planNever": true
+  },
+  {
+   "name": "Esuna",
+   "planNever": true
+  },
+  {
+   "name": "Surecast",
+   "planNever": true
+  },
+  {
+   "name": "Rescue",
    "planNever": true
   }
  ],

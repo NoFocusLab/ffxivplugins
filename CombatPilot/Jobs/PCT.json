@@ -73,7 +73,13 @@
  },
  "actions": [
   {
-   "name": "Fire in Red", "potencyAt": {"54": 310, "74": 380, "84": 420, "94": 490},
+   "name": "Fire in Red",
+   "potencyAt": {
+    "54": 310,
+    "74": 380,
+    "84": 420,
+    "94": 490
+   },
    "potency": 490,
    "castTime": 1.5,
    "ranged": true,
@@ -108,7 +114,13 @@
    ]
   },
   {
-   "name": "Aero in Green", "potencyAt": {"54": 350, "74": 420, "84": 460, "94": 530},
+   "name": "Aero in Green",
+   "potencyAt": {
+    "54": 350,
+    "74": 420,
+    "84": 460,
+    "94": 530
+   },
    "press": "Fire in Red",
    "potency": 530,
    "castTime": 1.5,
@@ -140,7 +152,13 @@
    ]
   },
   {
-   "name": "Water in Blue", "potencyAt": {"54": 390, "74": 460, "84": 500, "94": 570},
+   "name": "Water in Blue",
+   "potencyAt": {
+    "54": 390,
+    "74": 460,
+    "84": 500,
+    "94": 570
+   },
    "press": "Fire in Red",
    "potency": 570,
    "castTime": 1.5,
@@ -176,7 +194,12 @@
    ]
   },
   {
-   "name": "Blizzard in Cyan", "potencyAt": {"74": 680, "84": 750, "94": 860},
+   "name": "Blizzard in Cyan",
+   "potencyAt": {
+    "74": 680,
+    "84": 750,
+    "94": 860
+   },
    "potency": 860,
    "castTime": 2.3,
    "ranged": true,
@@ -212,7 +235,12 @@
    ]
   },
   {
-   "name": "Stone in Yellow", "potencyAt": {"74": 720, "84": 790, "94": 900},
+   "name": "Stone in Yellow",
+   "potencyAt": {
+    "74": 720,
+    "84": 790,
+    "94": 900
+   },
    "press": "Blizzard in Cyan",
    "potency": 900,
    "castTime": 2.3,
@@ -245,7 +273,12 @@
    ]
   },
   {
-   "name": "Thunder in Magenta", "potencyAt": {"74": 760, "84": 830, "94": 940},
+   "name": "Thunder in Magenta",
+   "potencyAt": {
+    "74": 760,
+    "84": 830,
+    "94": 940
+   },
    "press": "Blizzard in Cyan",
    "potency": 940,
    "castTime": 2.3,
@@ -279,7 +312,12 @@
    ]
   },
   {
-   "name": "Fire II in Red", "aoeOf": "Fire in Red", "potencyAt": {"74": 150, "94": 180},
+   "name": "Fire II in Red",
+   "aoeOf": "Fire in Red",
+   "potencyAt": {
+    "74": 150,
+    "94": 180
+   },
    "potency": 180,
    "castTime": 1.5,
    "ranged": true,
@@ -314,7 +352,12 @@
    ]
   },
   {
-   "name": "Aero II in Green", "aoeOf": "Aero in Green", "potencyAt": {"74": 170, "94": 200},
+   "name": "Aero II in Green",
+   "aoeOf": "Aero in Green",
+   "potencyAt": {
+    "74": 170,
+    "94": 200
+   },
    "press": "Fire II in Red",
    "potency": 200,
    "castTime": 1.5,
@@ -346,7 +389,12 @@
    ]
   },
   {
-   "name": "Water II in Blue", "aoeOf": "Water in Blue", "potencyAt": {"74": 190, "94": 220},
+   "name": "Water II in Blue",
+   "aoeOf": "Water in Blue",
+   "potencyAt": {
+    "74": 190,
+    "94": 220
+   },
    "press": "Fire II in Red",
    "potency": 220,
    "castTime": 1.5,
@@ -382,7 +430,12 @@
    ]
   },
   {
-   "name": "Blizzard II in Cyan", "aoeOf": "Blizzard in Cyan", "potencyAt": {"74": 330, "94": 360},
+   "name": "Blizzard II in Cyan",
+   "aoeOf": "Blizzard in Cyan",
+   "potencyAt": {
+    "74": 330,
+    "94": 360
+   },
    "potency": 360,
    "castTime": 2.3,
    "ranged": true,
@@ -418,7 +471,12 @@
    ]
   },
   {
-   "name": "Stone II in Yellow", "aoeOf": "Stone in Yellow", "potencyAt": {"74": 350, "94": 380},
+   "name": "Stone II in Yellow",
+   "aoeOf": "Stone in Yellow",
+   "potencyAt": {
+    "74": 350,
+    "94": 380
+   },
    "press": "Blizzard II in Cyan",
    "potency": 380,
    "castTime": 2.3,
@@ -451,7 +509,12 @@
    ]
   },
   {
-   "name": "Thunder II in Magenta", "aoeOf": "Thunder in Magenta", "potencyAt": {"74": 370, "94": 400},
+   "name": "Thunder II in Magenta",
+   "aoeOf": "Thunder in Magenta",
+   "potencyAt": {
+    "74": 370,
+    "94": 400
+   },
    "press": "Blizzard II in Cyan",
    "potency": 400,
    "castTime": 2.3,
@@ -485,7 +548,11 @@
    ]
   },
   {
-   "name": "Holy in White", "potencyAt": {"84": 500, "94": 570},
+   "name": "Holy in White",
+   "potencyAt": {
+    "84": 500,
+    "94": 570
+   },
    "potency": 520,
    "ranged": true,
    "keepsCombo": true,
@@ -507,7 +574,10 @@
    ]
   },
   {
-   "name": "Comet in Black", "potencyAt": {"94": 940},
+   "name": "Comet in Black",
+   "potencyAt": {
+    "94": 940
+   },
    "potency": 940,
    "ranged": true,
    "requires": [
@@ -599,7 +669,11 @@
    ]
   },
   {
-   "name": "Mog of the Ages", "potencyAt": {"54": 800, "84": 1000},
+   "name": "Mog of the Ages",
+   "potencyAt": {
+    "54": 800,
+    "84": 1000
+   },
    "potency": 1050,
    "ranged": true,
    "requires": [
@@ -665,7 +739,13 @@
    ]
   },
   {
-   "name": "Hammer Stamp", "potencyAt": {"54": 420, "74": 500, "84": 540, "94": 560},
+   "name": "Hammer Stamp",
+   "potencyAt": {
+    "54": 420,
+    "74": 500,
+    "84": 540,
+    "94": 560
+   },
    "potency": 560,
    "critDh": true,
    "ranged": true,
@@ -697,7 +777,10 @@
    ]
   },
   {
-   "name": "Hammer Brush", "potencyAt": {"94": 580},
+   "name": "Hammer Brush",
+   "potencyAt": {
+    "94": 580
+   },
    "press": "Hammer Stamp",
    "shownAs": "Hammer Brush Next",
    "potency": 580,
@@ -726,7 +809,10 @@
    ]
   },
   {
-   "name": "Polishing Hammer", "potencyAt": {"94": 600},
+   "name": "Polishing Hammer",
+   "potencyAt": {
+    "94": 600
+   },
    "press": "Hammer Stamp",
    "shownAs": "Polishing Hammer Next",
    "potency": 600,
@@ -863,6 +949,18 @@
      "duration": 21
     }
    ]
+  },
+  {
+   "name": "Addle",
+   "planNever": true
+  },
+  {
+   "name": "Sleep",
+   "planNever": true
+  },
+  {
+   "name": "Surecast",
+   "planNever": true
   }
  ],
  "burst": [

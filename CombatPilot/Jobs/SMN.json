@@ -157,8 +157,11 @@
    "mpCost": 300
   },
   {
-   "name": "Ruin III", "potencyAt": {"84": 310, "94": 400},
-  
+   "name": "Ruin III",
+   "potencyAt": {
+    "84": 310,
+    "94": 400
+   },
    "potency": 400,
    "castTime": 1.5,
    "ranged": true,
@@ -184,8 +187,10 @@
    ]
   },
   {
-   "name": "Ruin IV", "potencyAt": {"94": 520},
-  
+   "name": "Ruin IV",
+   "potencyAt": {
+    "94": 520
+   },
    "potency": 520,
    "ranged": true,
    "falloff": 0.6,
@@ -210,8 +215,10 @@
    ]
   },
   {
-   "name": "Astral Impulse", "potencyAt": {"94": 500},
-  
+   "name": "Astral Impulse",
+   "potencyAt": {
+    "94": 500
+   },
    "press": "Ruin III",
    "potency": 500,
    "ranged": true,
@@ -229,8 +236,10 @@
    ]
   },
   {
-   "name": "Fountain of Fire", "potencyAt": {"94": 580},
-  
+   "name": "Fountain of Fire",
+   "potencyAt": {
+    "94": 580
+   },
    "press": "Ruin III",
    "potency": 580,
    "ranged": true,
@@ -269,7 +278,8 @@
    "mpCost": 300
   },
   {
-   "name": "Tri-disaster", "aoeOf": "Ruin III",
+   "name": "Tri-disaster",
+   "aoeOf": "Ruin III",
    "potency": 120,
    "castTime": 1.5,
    "ranged": true,
@@ -289,7 +299,8 @@
    ]
   },
   {
-   "name": "Umbral Flare", "aoeOf": "Umbral Impulse",
+   "name": "Umbral Flare",
+   "aoeOf": "Umbral Impulse",
    "press": "Tri-disaster",
    "potency": 300,
    "ranged": true,
@@ -300,7 +311,8 @@
    ]
   },
   {
-   "name": "Astral Flare", "aoeOf": "Astral Impulse",
+   "name": "Astral Flare",
+   "aoeOf": "Astral Impulse",
    "press": "Tri-disaster",
    "potency": 180,
    "ranged": true,
@@ -318,7 +330,8 @@
    ]
   },
   {
-   "name": "Brand of Purgatory", "aoeOf": "Fountain of Fire",
+   "name": "Brand of Purgatory",
+   "aoeOf": "Fountain of Fire",
    "press": "Tri-disaster",
    "potency": 240,
    "ranged": true,
@@ -761,8 +774,11 @@
    "upgradedTo": "Topaz Rite"
   },
   {
-   "name": "Topaz Rite", "potencyAt": {"84": 330, "94": 340},
-  
+   "name": "Topaz Rite",
+   "potencyAt": {
+    "84": 330,
+    "94": 340
+   },
    "press": "Gemshine",
    "potency": 340,
    "ranged": true,
@@ -782,8 +798,10 @@
    ]
   },
   {
-   "name": "Mountain Buster", "potencyAt": {"94": 160},
-  
+   "name": "Mountain Buster",
+   "potencyAt": {
+    "94": 160
+   },
    "press": "Astral Flow",
    "potency": 160,
    "ranged": true,
@@ -935,8 +953,11 @@
    "upgradedTo": "Ruby Rite"
   },
   {
-   "name": "Ruby Rite", "potencyAt": {"84": 510, "94": 620},
-  
+   "name": "Ruby Rite",
+   "potencyAt": {
+    "84": 510,
+    "94": 620
+   },
    "press": "Gemshine",
    "potency": 620,
    "castTime": 2.8,
@@ -957,8 +978,10 @@
    ]
   },
   {
-   "name": "Crimson Cyclone", "potencyAt": {"94": 560},
-  
+   "name": "Crimson Cyclone",
+   "potencyAt": {
+    "94": 560
+   },
    "press": "Astral Flow",
    "potency": 560,
    "movesToTarget": true,
@@ -979,8 +1002,10 @@
    ]
   },
   {
-   "name": "Crimson Strike", "potencyAt": {"94": 560},
-  
+   "name": "Crimson Strike",
+   "potencyAt": {
+    "94": 560
+   },
    "press": "Astral Flow",
    "potency": 560,
    "requires": [
@@ -1112,8 +1137,11 @@
    "upgradedTo": "Emerald Rite"
   },
   {
-   "name": "Emerald Rite", "potencyAt": {"84": 230, "94": 280},
-  
+   "name": "Emerald Rite",
+   "potencyAt": {
+    "84": 230,
+    "94": 280
+   },
    "press": "Gemshine",
    "potency": 280,
    "ranged": true,
@@ -1127,7 +1155,8 @@
    ]
   },
   {
-   "name": "Topaz Catastrophe", "aoeOf": "Topaz Rite",
+   "name": "Topaz Catastrophe",
+   "aoeOf": "Topaz Rite",
    "press": "Precious Brilliance",
    "potency": 140,
    "ranged": true,
@@ -1147,7 +1176,8 @@
    ]
   },
   {
-   "name": "Ruby Catastrophe", "aoeOf": "Ruby Rite",
+   "name": "Ruby Catastrophe",
+   "aoeOf": "Ruby Rite",
    "press": "Precious Brilliance",
    "potency": 210,
    "castTime": 2.8,
@@ -1168,7 +1198,8 @@
    ]
   },
   {
-   "name": "Emerald Catastrophe", "aoeOf": "Emerald Rite",
+   "name": "Emerald Catastrophe",
+   "aoeOf": "Emerald Rite",
    "press": "Precious Brilliance",
    "potency": 100,
    "ranged": true,
@@ -1182,8 +1213,10 @@
    ]
   },
   {
-   "name": "Slipstream", "potencyAt": {"94": 520},
-  
+   "name": "Slipstream",
+   "potencyAt": {
+    "94": 520
+   },
    "press": "Astral Flow",
    "potency": 520,
    "castTime": 3.0,
@@ -1308,6 +1341,18 @@
   {
    "name": "Summon Carbuncle",
    "castTime": 1.5,
+   "planNever": true
+  },
+  {
+   "name": "Addle",
+   "planNever": true
+  },
+  {
+   "name": "Sleep",
+   "planNever": true
+  },
+  {
+   "name": "Surecast",
    "planNever": true
   }
  ],

@@ -13,7 +13,10 @@
  "mpValue": 0.04,
  "mpRegenPerTick": 0,
  "horizonSeconds": 30,
- "horizonSecondsAt": {"1": 42, "80": 0},
+ "horizonSecondsAt": {
+  "1": 42,
+  "80": 0
+ },
  "gauge": {
   "name": "Astral Soul",
   "max": 6,
@@ -63,7 +66,10 @@
   "Thunder III": {},
   "Thunder": {},
   "Thunder IV": {},
-  "Thunder II": {}
+  "Thunder II": {},
+  "Lucid Dreaming": {
+   "mpPerTick": 550
+  }
  },
  "actions": [
   {
@@ -491,7 +497,8 @@
    "mpCost": 800
   },
   {
-   "name": "High Blizzard II", "aoeOf": "Blizzard III",
+   "name": "High Blizzard II",
+   "aoeOf": "Blizzard III",
    "potency": 100,
    "castTime": 3.0,
    "ranged": true,
@@ -539,7 +546,8 @@
    ]
   },
   {
-   "name": "Freeze", "aoeOf": "Blizzard IV",
+   "name": "Freeze",
+   "aoeOf": "Blizzard IV",
    "potency": 120,
    "castTime": 2.0,
    "ranged": true,
@@ -566,7 +574,8 @@
    ],
    "grants": [
     {
-     "status": "Umbral Hearts", "minLevel": 58,
+     "status": "Umbral Hearts",
+     "minLevel": 58,
      "stacks": 3,
      "duration": 999
     },
@@ -626,7 +635,8 @@
    "mpCost": 1500
   },
   {
-   "name": "High Fire II", "aoeOf": "Fire III",
+   "name": "High Fire II",
+   "aoeOf": "Fire III",
    "potency": 180,
    "castTime": 3.0,
    "ranged": true,
@@ -675,7 +685,8 @@
    "keepPotency": true
   },
   {
-   "name": "Flare", "aoeOf": "Fire IV",
+   "name": "Flare",
+   "aoeOf": "Fire IV",
    "potency": 430,
    "castTime": 2.0,
    "ranged": true,
@@ -831,7 +842,8 @@
    "upgradedTo": "High Thunder II"
   },
   {
-   "name": "High Thunder II", "aoeOf": "High Thunder",
+   "name": "High Thunder II",
+   "aoeOf": "High Thunder",
    "potency": 100,
    "ranged": true,
    "requires": [
@@ -990,6 +1002,28 @@
      "minLevel": 92
     }
    ]
+  },
+  {
+   "name": "Addle",
+   "planNever": true
+  },
+  {
+   "name": "Sleep",
+   "planNever": true
+  },
+  {
+   "name": "Lucid Dreaming",
+   "planNever": true,
+   "grants": [
+    {
+     "status": "Lucid Dreaming",
+     "duration": 21
+    }
+   ]
+  },
+  {
+   "name": "Surecast",
+   "planNever": true
   }
  ],
  "burst": [

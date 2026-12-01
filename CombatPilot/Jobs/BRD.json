@@ -100,8 +100,10 @@
    ]
   },
   {
-   "name": "Burst Shot", "potencyAt": {"94": 220},
-  
+   "name": "Burst Shot",
+   "potencyAt": {
+    "94": 220
+   },
    "potency": 220,
    "grants": [
     {
@@ -184,8 +186,10 @@
    ]
   },
   {
-   "name": "Refulgent Arrow", "potencyAt": {"94": 280},
-  
+   "name": "Refulgent Arrow",
+   "potencyAt": {
+    "94": 280
+   },
    "potency": 280,
    "requires": [
     {
@@ -363,7 +367,8 @@
    "upgradedTo": "Shadowbite"
   },
   {
-   "name": "Shadowbite", "aoeOf": "Refulgent Arrow",
+   "name": "Shadowbite",
+   "aoeOf": "Refulgent Arrow",
    "potency": 200,
    "requires": [
     {
@@ -998,8 +1003,10 @@
    ]
   },
   {
-   "name": "Empyreal Arrow", "potencyAt": {"94": 260},
-  
+   "name": "Empyreal Arrow",
+   "potencyAt": {
+    "94": 260
+   },
    "potency": 260,
    "grants": [
     {
@@ -1011,8 +1018,10 @@
    ]
   },
   {
-   "name": "Sidewinder", "potencyAt": {"94": 400},
-  
+   "name": "Sidewinder",
+   "potencyAt": {
+    "94": 400
+   },
    "potency": 400
   },
   {
@@ -1029,6 +1038,30 @@
    "name": "Rain of Death",
    "potency": 100,
    "charges": 3
+  },
+  {
+   "name": "Leg Graze",
+   "planNever": true
+  },
+  {
+   "name": "Second Wind",
+   "planNever": true
+  },
+  {
+   "name": "Foot Graze",
+   "planNever": true
+  },
+  {
+   "name": "Peloton",
+   "planNever": true
+  },
+  {
+   "name": "Head Graze",
+   "planNever": true
+  },
+  {
+   "name": "Arm's Length",
+   "planNever": true
   }
  ],
  "burst": [

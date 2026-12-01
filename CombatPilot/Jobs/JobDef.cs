@@ -490,3 +490,29 @@ public sealed class Reduce
     public double Seconds { get; set; }
     public int MinLevel { get; set; }
 }
+
+/// <summary>
+/// Every role action each job has in game (7.x). Every job file must list all of its role's actions
+/// (the simulator's check fails otherwise): rotation ones as usual (True North, Lucid Dreaming,
+/// Swiftcast), the rest as planNever, so the engine knows them when you, Mit Planner or Cooldown Grid
+/// press them. Added after Monk, Reaper and Viper shipped without True North (Dec 2026).
+/// </summary>
+public static class RoleActions
+{
+    private static readonly string[] Tank = { "Rampart", "Low Blow", "Provoke", "Interject", "Reprisal", "Arm's Length", "Shirk" };
+    private static readonly string[] Melee = { "Second Wind", "Leg Sweep", "Bloodbath", "Feint", "Arm's Length", "True North" };
+    private static readonly string[] Ranged = { "Leg Graze", "Second Wind", "Foot Graze", "Peloton", "Head Graze", "Arm's Length" };
+    private static readonly string[] Caster = { "Addle", "Sleep", "Lucid Dreaming", "Swiftcast", "Surecast" };
+    private static readonly string[] Healer = { "Repose", "Esuna", "Lucid Dreaming", "Swiftcast", "Surecast", "Rescue" };
+
+    public static string[] For(string job) => job switch
+    {
+        "PLD" or "WAR" or "DRK" or "GNB" => Tank,
+        "MNK" or "DRG" or "NIN" or "SAM" or "RPR" or "VPR" => Melee,
+        "BRD" or "MCH" or "DNC" => Ranged,
+        "BLM" or "SMN" or "RDM" or "PCT" => Caster,
+        "WHM" or "SCH" or "AST" or "SGE" => Healer,
+        _ => System.Array.Empty<string>(),
+    };
+}
+

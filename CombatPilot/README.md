@@ -316,6 +316,10 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Role actions in every job (0.28.1).** Every job file now lists all of its role's actions (tank, melee,
+  physical ranged, caster, healer). True North, Lucid Dreaming and Swiftcast work as before; the rest are
+  known but never planned (Mit Planner, Cooldown Grid or you press them). Black Mage was missing Lucid Dreaming;
+  Monk, Reaper and Viper True North (0.28.0). The simulator check now fails any job file missing one.
 - **Dungeons (0.28.0)**, from Jay's first Mistwake run (Viper, AutoDuty, WAR/DNC/SCH party):
   - **Positionals with AutoDuty:** BossMod's AI (AutoDuty's movement) takes its positional from RSR, which is
     unloaded while Live, so it parked you anywhere: 20 of 43 boss positionals missed, never True North.

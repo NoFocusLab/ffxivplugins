@@ -61,7 +61,11 @@
  },
  "actions": [
   {
-   "name": "Spinning Edge", "potencyAt": {"84": 220, "94": 300},
+   "name": "Spinning Edge",
+   "potencyAt": {
+    "84": 220,
+    "94": 300
+   },
    "potency": 300,
    "consumes": [
     "Raiju Ready"
@@ -73,7 +77,12 @@
    ]
   },
   {
-   "name": "Gust Slash", "potencyAt": {"74": 120, "84": 160, "94": 240},
+   "name": "Gust Slash",
+   "potencyAt": {
+    "74": 120,
+    "84": 160,
+    "94": 240
+   },
    "potency": 240,
    "comboFrom": "Spinning Edge",
    "comboPotency": 400,
@@ -88,7 +97,11 @@
    ]
   },
   {
-   "name": "Aeolian Edge", "potencyAt": {"74": 140, "94": 220},
+   "name": "Aeolian Edge",
+   "potencyAt": {
+    "74": 140,
+    "94": 220
+   },
    "potency": 220,
    "comboFrom": "Gust Slash",
    "comboPotency": 400,
@@ -112,7 +125,11 @@
    ]
   },
   {
-   "name": "Armor Crush", "potencyAt": {"74": 140, "94": 240},
+   "name": "Armor Crush",
+   "potencyAt": {
+    "74": 140,
+    "94": 240
+   },
    "potency": 240,
    "comboFrom": "Gust Slash",
    "comboPotency": 440,
@@ -135,7 +152,10 @@
    ]
   },
   {
-   "name": "Throwing Dagger", "potencyAt": {"84": 200},
+   "name": "Throwing Dagger",
+   "potencyAt": {
+    "84": 200
+   },
    "potency": 200,
    "ranged": true,
    "keepsCombo": true,
@@ -160,7 +180,8 @@
    ]
   },
   {
-   "name": "Hakke Mujinsatsu", "aoeOf": "Gust Slash|Aeolian Edge|Armor Crush",
+   "name": "Hakke Mujinsatsu",
+   "aoeOf": "Gust Slash|Aeolian Edge|Armor Crush",
    "potency": 100,
    "comboFrom": "Death Blossom",
    "comboPotency": 120,
@@ -207,7 +228,10 @@
    ]
   },
   {
-   "name": "Fleeting Raiju", "potencyAt": {"94": 700},
+   "name": "Fleeting Raiju",
+   "potencyAt": {
+    "94": 700
+   },
    "potency": 700,
    "keepsCombo": true,
    "requires": [
@@ -225,7 +249,10 @@
    ]
   },
   {
-   "name": "Forked Raiju", "potencyAt": {"94": 700},
+   "name": "Forked Raiju",
+   "potencyAt": {
+    "94": 700
+   },
    "potency": 700,
    "keepsCombo": true,
    "rangedOk": true,
@@ -261,7 +288,10 @@
    "planNever": true
   },
   {
-   "name": "Fuma Shuriken", "potencyAt": {"94": 500},
+   "name": "Fuma Shuriken",
+   "potencyAt": {
+    "94": 500
+   },
    "potency": 500,
    "ranged": true,
    "keepsCombo": true,
@@ -285,7 +315,10 @@
    ]
   },
   {
-   "name": "Raiton", "potencyAt": {"94": 740},
+   "name": "Raiton",
+   "potencyAt": {
+    "94": 740
+   },
    "potency": 740,
    "ranged": true,
    "keepsCombo": true,
@@ -349,7 +382,10 @@
    ]
   },
   {
-   "name": "Suiton", "potencyAt": {"94": 580},
+   "name": "Suiton",
+   "potencyAt": {
+    "94": 580
+   },
    "potency": 580,
    "ranged": true,
    "keepsCombo": true,
@@ -474,7 +510,8 @@
    ]
   },
   {
-   "name": "Goka Mekkyaku", "aoeOf": "Hyosho Ranryu",
+   "name": "Goka Mekkyaku",
+   "aoeOf": "Hyosho Ranryu",
    "potency": 850,
    "ranged": true,
    "keepsCombo": true,
@@ -663,7 +700,10 @@
    ]
   },
   {
-   "name": "Bhavacakra", "potencyAt": {"94": 400},
+   "name": "Bhavacakra",
+   "potencyAt": {
+    "94": 400
+   },
    "potency": 400,
    "gaugeCost": 50,
    "boosts": [
@@ -748,6 +788,26 @@
      "duration": 10
     }
    ]
+  },
+  {
+   "name": "Second Wind",
+   "planNever": true
+  },
+  {
+   "name": "Leg Sweep",
+   "planNever": true
+  },
+  {
+   "name": "Bloodbath",
+   "planNever": true
+  },
+  {
+   "name": "Feint",
+   "planNever": true
+  },
+  {
+   "name": "Arm's Length",
+   "planNever": true
   }
  ],
  "burst": [

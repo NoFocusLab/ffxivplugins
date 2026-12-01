@@ -175,7 +175,12 @@
       "name": "True North", "costIfCanMove": 150,
       "requires": [ { "not": { "status": "True North" } } ],
       "grants": [ { "status": "True North", "duration": 10 } ]
-    }
+    },
+    {"name": "Second Wind", "planNever": true},
+    {"name": "Leg Sweep", "planNever": true},
+    {"name": "Bloodbath", "planNever": true},
+    {"name": "Feint", "planNever": true},
+    {"name": "Arm's Length", "planNever": true}
   ],
   "travel": { "action": "Winged Glide", "keep": 1 },
   "burst": ["Lance Charge", "Battle Litany", "Geirskogul", "Dragonfire Dive"],

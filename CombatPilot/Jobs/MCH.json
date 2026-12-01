@@ -67,8 +67,11 @@
    ]
   },
   {
-   "name": "Heated Split Shot", "potencyAt": {"84": 200, "94": 220},
-  
+   "name": "Heated Split Shot",
+   "potencyAt": {
+    "84": 200,
+    "94": 220
+   },
    "potency": 220,
    "grants": [
     {
@@ -101,7 +104,8 @@
    "upgradedTo": "Scattergun"
   },
   {
-   "name": "Scattergun", "aoeOf": "Heated Split Shot|Heated Slug Shot|Heated Clean Shot",
+   "name": "Scattergun",
+   "aoeOf": "Heated Split Shot|Heated Slug Shot|Heated Clean Shot",
    "potency": 130,
    "grants": [
     {
@@ -137,8 +141,11 @@
    "upgradedTo": "Heated Slug Shot"
   },
   {
-   "name": "Heated Slug Shot", "potencyAt": {"84": 120, "94": 140},
-  
+   "name": "Heated Slug Shot",
+   "potencyAt": {
+    "84": 120,
+    "94": 140
+   },
    "potency": 140,
    "comboFrom": "Heated Split Shot|Split Shot",
    "comboPotency": 320,
@@ -183,8 +190,11 @@
    "upgradedTo": "Heated Clean Shot"
   },
   {
-   "name": "Heated Clean Shot", "potencyAt": {"84": 120, "94": 160},
-  
+   "name": "Heated Clean Shot",
+   "potencyAt": {
+    "84": 120,
+    "94": 160
+   },
    "potency": 160,
    "comboFrom": "Heated Slug Shot|Slug Shot",
    "comboPotency": 420,
@@ -229,8 +239,10 @@
    ]
   },
   {
-   "name": "Air Anchor", "potencyAt": {"94": 660},
-  
+   "name": "Air Anchor",
+   "potencyAt": {
+    "94": 660
+   },
    "potency": 660,
    "keepsCombo": true,
    "grants": [
@@ -249,8 +261,10 @@
    ]
   },
   {
-   "name": "Drill", "potencyAt": {"94": 660},
-  
+   "name": "Drill",
+   "potencyAt": {
+    "94": 660
+   },
    "potency": 660,
    "keepsCombo": true,
    "charges": 2,
@@ -263,7 +277,8 @@
    ]
   },
   {
-   "name": "Bioblaster", "aoeOf": "Drill",
+   "name": "Bioblaster",
+   "aoeOf": "Drill",
    "potency": 50,
    "keepsCombo": true,
    "charges": 2,
@@ -281,8 +296,10 @@
    }
   },
   {
-   "name": "Chain Saw", "potencyAt": {"94": 660},
-  
+   "name": "Chain Saw",
+   "potencyAt": {
+    "94": 660
+   },
    "potency": 660,
    "keepsCombo": true,
    "grants": [
@@ -376,8 +393,10 @@
    "upgradedTo": "Blazing Shot"
   },
   {
-   "name": "Blazing Shot", "potencyAt": {"94": 240},
-  
+   "name": "Blazing Shot",
+   "potencyAt": {
+    "94": 240
+   },
    "potency": 260,
    "gcdTime": 1.5,
    "keepsCombo": true,
@@ -401,8 +420,11 @@
    ]
   },
   {
-   "name": "Auto Crossbow", "aoeOf": "Blazing Shot", "potencyAt": {"94": 180},
-  
+   "name": "Auto Crossbow",
+   "aoeOf": "Blazing Shot",
+   "potencyAt": {
+    "94": 180
+   },
    "potency": 180,
    "gcdTime": 1.5,
    "keepsCombo": true,
@@ -551,6 +573,30 @@
   {
    "name": "Checkmate",
    "potency": 180
+  },
+  {
+   "name": "Leg Graze",
+   "planNever": true
+  },
+  {
+   "name": "Second Wind",
+   "planNever": true
+  },
+  {
+   "name": "Foot Graze",
+   "planNever": true
+  },
+  {
+   "name": "Peloton",
+   "planNever": true
+  },
+  {
+   "name": "Head Graze",
+   "planNever": true
+  },
+  {
+   "name": "Arm's Length",
+   "planNever": true
   }
  ],
  "burst": [

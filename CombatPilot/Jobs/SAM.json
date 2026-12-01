@@ -71,7 +71,10 @@
  },
  "actions": [
   {
-   "name": "Hakaze", "potencyAt": {"66": 200},
+   "name": "Hakaze",
+   "potencyAt": {
+    "66": 200
+   },
    "upgradedTo": "Gyofu",
    "potency": 200,
    "grants": [
@@ -90,7 +93,11 @@
    ]
   },
   {
-   "name": "Jinpu", "potencyAt": {"66": 120, "94": 140},
+   "name": "Jinpu",
+   "potencyAt": {
+    "66": 120,
+    "94": 140
+   },
    "potency": 140,
    "comboFrom": "Gyofu|Hakaze",
    "comboPotency": 300,
@@ -107,7 +114,11 @@
    ]
   },
   {
-   "name": "Shifu", "potencyAt": {"66": 120, "94": 140},
+   "name": "Shifu",
+   "potencyAt": {
+    "66": 120,
+    "94": 140
+   },
    "potency": 140,
    "comboFrom": "Gyofu|Hakaze",
    "comboPotency": 300,
@@ -124,7 +135,11 @@
    ]
   },
   {
-   "name": "Yukikaze", "potencyAt": {"84": 110, "94": 160},
+   "name": "Yukikaze",
+   "potencyAt": {
+    "84": 110,
+    "94": 160
+   },
    "potency": 160,
    "comboFrom": "Gyofu|Hakaze",
    "comboPotency": 340,
@@ -142,7 +157,11 @@
    ]
   },
   {
-   "name": "Gekko", "potencyAt": {"84": 110, "94": 160},
+   "name": "Gekko",
+   "potencyAt": {
+    "84": 110,
+    "94": 160
+   },
    "potency": 160,
    "comboFrom": "Jinpu",
    "comboPotency": 370,
@@ -167,7 +186,11 @@
    ]
   },
   {
-   "name": "Kasha", "potencyAt": {"84": 110, "94": 160},
+   "name": "Kasha",
+   "potencyAt": {
+    "84": 110,
+    "94": 160
+   },
    "potency": 160,
    "comboFrom": "Shifu",
    "comboPotency": 370,
@@ -269,7 +292,10 @@
    ]
   },
   {
-   "name": "Higanbana", "dotPotencyAt": {"94": 50},
+   "name": "Higanbana",
+   "dotPotencyAt": {
+    "94": 50
+   },
    "press": "Iaijutsu",
    "potency": 200,
    "castTime": 1.8,
@@ -355,7 +381,10 @@
    ]
   },
   {
-   "name": "Midare Setsugekka", "potencyAt": {"94": 680},
+   "name": "Midare Setsugekka",
+   "potencyAt": {
+    "94": 680
+   },
    "press": "Iaijutsu",
    "potency": 640,
    "crit": true,
@@ -436,7 +465,10 @@
    ]
   },
   {
-   "name": "Kaeshi: Setsugekka", "potencyAt": {"94": 680},
+   "name": "Kaeshi: Setsugekka",
+   "potencyAt": {
+    "94": 680
+   },
    "press": "Tsubame-gaeshi",
    "shownAs": "Kaeshi Setsugekka Next",
    "potency": 640,
@@ -655,7 +687,10 @@
    ]
   },
   {
-   "name": "Ogi Namikiri", "potencyAt": {"94": 1000},
+   "name": "Ogi Namikiri",
+   "potencyAt": {
+    "94": 1000
+   },
    "potency": 1000,
    "crit": true,
    "castTime": 1.8,
@@ -681,7 +716,10 @@
    ]
   },
   {
-   "name": "Kaeshi: Namikiri", "potencyAt": {"94": 1000},
+   "name": "Kaeshi: Namikiri",
+   "potencyAt": {
+    "94": 1000
+   },
    "press": "Ogi Namikiri",
    "shownAs": "Kaeshi Namikiri Next",
    "potency": 1000,
@@ -771,7 +809,10 @@
    ]
   },
   {
-   "name": "Shoha", "potencyAt": {"94": 640},
+   "name": "Shoha",
+   "potencyAt": {
+    "94": 640
+   },
    "potency": 640,
    "requires": [
     {
@@ -804,6 +845,26 @@
     }
    ],
    "costIfCanMove": 150
+  },
+  {
+   "name": "Second Wind",
+   "planNever": true
+  },
+  {
+   "name": "Leg Sweep",
+   "planNever": true
+  },
+  {
+   "name": "Bloodbath",
+   "planNever": true
+  },
+  {
+   "name": "Feint",
+   "planNever": true
+  },
+  {
+   "name": "Arm's Length",
+   "planNever": true
   }
  ],
  "travel": {

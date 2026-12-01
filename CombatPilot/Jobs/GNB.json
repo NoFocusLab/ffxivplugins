@@ -65,17 +65,29 @@
  },
  "actions": [
   {
-   "name": "Keen Edge", "potencyAt": {"84": 200, "94": 300},
+   "name": "Keen Edge",
+   "potencyAt": {
+    "84": 200,
+    "94": 300
+   },
    "potency": 300
   },
   {
-   "name": "Brutal Shell", "potencyAt": {"84": 160, "94": 240},
+   "name": "Brutal Shell",
+   "potencyAt": {
+    "84": 160,
+    "94": 240
+   },
    "potency": 240,
    "comboFrom": "Keen Edge",
    "comboPotency": 380
   },
   {
-   "name": "Solid Barrel", "potencyAt": {"84": 140, "94": 240},
+   "name": "Solid Barrel",
+   "potencyAt": {
+    "84": 140,
+    "94": 240
+   },
    "potency": 240,
    "comboFrom": "Brutal Shell",
    "comboPotency": 460,
@@ -135,7 +147,10 @@
    ]
   },
   {
-   "name": "Burst Strike", "potencyAt": {"94": 420},
+   "name": "Burst Strike",
+   "potencyAt": {
+    "94": 420
+   },
    "potency": 420,
    "keepsCombo": true,
    "gaugeCost": 1,
@@ -148,7 +163,10 @@
    ]
   },
   {
-   "name": "Hypervelocity", "potencyAt": {"94": 180},
+   "name": "Hypervelocity",
+   "potencyAt": {
+    "94": 180
+   },
    "press": "Continuation",
    "potency": 180,
    "requires": [
@@ -161,7 +179,10 @@
    ]
   },
   {
-   "name": "Gnashing Fang", "potencyAt": {"94": 440},
+   "name": "Gnashing Fang",
+   "potencyAt": {
+    "94": 440
+   },
    "potency": 440,
    "keepsCombo": true,
    "gaugeCost": 1,
@@ -190,7 +211,10 @@
    ]
   },
   {
-   "name": "Savage Claw", "potencyAt": {"94": 500},
+   "name": "Savage Claw",
+   "potencyAt": {
+    "94": 500
+   },
    "press": "Gnashing Fang",
    "shownAs": "Savage Claw Next",
    "potency": 500,
@@ -216,7 +240,10 @@
    ]
   },
   {
-   "name": "Wicked Talon", "potencyAt": {"94": 560},
+   "name": "Wicked Talon",
+   "potencyAt": {
+    "94": 560
+   },
    "press": "Gnashing Fang",
    "shownAs": "Wicked Talon Next",
    "potency": 560,
@@ -238,7 +265,10 @@
    ]
   },
   {
-   "name": "Jugular Rip", "potencyAt": {"94": 220},
+   "name": "Jugular Rip",
+   "potencyAt": {
+    "94": 220
+   },
    "press": "Continuation",
    "potency": 220,
    "requires": [
@@ -251,7 +281,10 @@
    ]
   },
   {
-   "name": "Abdomen Tear", "potencyAt": {"94": 260},
+   "name": "Abdomen Tear",
+   "potencyAt": {
+    "94": 260
+   },
    "press": "Continuation",
    "potency": 260,
    "requires": [
@@ -264,7 +297,10 @@
    ]
   },
   {
-   "name": "Eye Gouge", "potencyAt": {"94": 300},
+   "name": "Eye Gouge",
+   "potencyAt": {
+    "94": 300
+   },
    "press": "Continuation",
    "potency": 300,
    "requires": [
@@ -399,7 +435,10 @@
    "potency": 250
   },
   {
-   "name": "Blasting Zone", "potencyAt": {"94": 800},
+   "name": "Blasting Zone",
+   "potencyAt": {
+    "94": 800
+   },
    "potency": 800
   },
   {
@@ -418,6 +457,34 @@
    "charges": 2,
    "rangedOk": true,
    "movesToTarget": true
+  },
+  {
+   "name": "Rampart",
+   "planNever": true
+  },
+  {
+   "name": "Low Blow",
+   "planNever": true
+  },
+  {
+   "name": "Provoke",
+   "planNever": true
+  },
+  {
+   "name": "Interject",
+   "planNever": true
+  },
+  {
+   "name": "Reprisal",
+   "planNever": true
+  },
+  {
+   "name": "Arm's Length",
+   "planNever": true
+  },
+  {
+   "name": "Shirk",
+   "planNever": true
   }
  ],
  "travel": {

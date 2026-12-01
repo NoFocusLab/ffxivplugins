@@ -120,7 +120,10 @@
    "upgradedTo": "Glare III"
   },
   {
-   "name": "Glare III", "potencyAt": {"94": 350},
+   "name": "Glare III",
+   "potencyAt": {
+    "94": 350
+   },
    "potency": 350,
    "castTime": 1.5,
    "ranged": true,
@@ -161,7 +164,8 @@
    "upgradedTo": "Holy III"
   },
   {
-   "name": "Holy III", "aoeOf": "Glare III",
+   "name": "Holy III",
+   "aoeOf": "Glare III",
    "potency": 150,
    "castTime": 1.5,
    "mpCost": 400,
@@ -209,7 +213,10 @@
    "upgradedTo": "Dia"
   },
   {
-   "name": "Dia", "dotPotencyAt": {"94": 85},
+   "name": "Dia",
+   "dotPotencyAt": {
+    "94": 85
+   },
    "potency": 85,
    "ranged": true,
    "mpCost": 400,
@@ -254,7 +261,10 @@
    ]
   },
   {
-   "name": "Afflatus Misery", "potencyAt": {"94": 1400},
+   "name": "Afflatus Misery",
+   "potencyAt": {
+    "94": 1400
+   },
    "potency": 1400,
    "ranged": true,
    "requires": [
@@ -304,6 +314,22 @@
      "duration": 21
     }
    ]
+  },
+  {
+   "name": "Repose",
+   "planNever": true
+  },
+  {
+   "name": "Esuna",
+   "planNever": true
+  },
+  {
+   "name": "Surecast",
+   "planNever": true
+  },
+  {
+   "name": "Rescue",
+   "planNever": true
   }
  ],
  "burst": [

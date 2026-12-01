@@ -600,7 +600,8 @@
    ]
   },
   {
-   "name": "Verthunder II", "aoeOf": "Jolt III",
+   "name": "Verthunder II",
+   "aoeOf": "Jolt III",
    "potencyAt": {
     "84": 140
    },
@@ -642,7 +643,8 @@
    ]
   },
   {
-   "name": "Veraero II", "aoeOf": "Jolt III",
+   "name": "Veraero II",
+   "aoeOf": "Jolt III",
    "potencyAt": {
     "74": 120,
     "84": 140
@@ -751,7 +753,8 @@
    "mpCost": 400
   },
   {
-   "name": "Impact", "aoeOf": "Verthunder III|Veraero III",
+   "name": "Impact",
+   "aoeOf": "Verthunder III|Veraero III",
    "potencyAt": {
     "84": 210
    },
@@ -1007,7 +1010,8 @@
    "freeWith": "Magicked Swordplay"
   },
   {
-   "name": "Enchanted Moulinet", "aoeOf": "Enchanted Riposte",
+   "name": "Enchanted Moulinet",
+   "aoeOf": "Enchanted Riposte",
    "potency": 130,
    "gcdTime": 1.5,
    "freeWith": "Magicked Swordplay",
@@ -1396,6 +1400,18 @@
      ]
     }
    ]
+  },
+  {
+   "name": "Addle",
+   "planNever": true
+  },
+  {
+   "name": "Sleep",
+   "planNever": true
+  },
+  {
+   "name": "Surecast",
+   "planNever": true
   }
  ],
  "travel": {

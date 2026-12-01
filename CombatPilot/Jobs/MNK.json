@@ -1326,6 +1326,26 @@
      "duration": 10
     }
    ]
+  },
+  {
+   "name": "Second Wind",
+   "planNever": true
+  },
+  {
+   "name": "Leg Sweep",
+   "planNever": true
+  },
+  {
+   "name": "Bloodbath",
+   "planNever": true
+  },
+  {
+   "name": "Feint",
+   "planNever": true
+  },
+  {
+   "name": "Arm's Length",
+   "planNever": true
   }
  ],
  "travel": {

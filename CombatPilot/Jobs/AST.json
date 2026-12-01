@@ -103,7 +103,10 @@
    "upgradedTo": "Fall Malefic"
   },
   {
-   "name": "Fall Malefic", "potencyAt": {"94": 270},
+   "name": "Fall Malefic",
+   "potencyAt": {
+    "94": 270
+   },
    "potency": 270,
    "castTime": 1.5,
    "ranged": true,
@@ -130,7 +133,11 @@
    "upgradedTo": "Gravity II"
   },
   {
-   "name": "Gravity II", "aoeOf": "Fall Malefic", "potencyAt": {"94": 140},
+   "name": "Gravity II",
+   "aoeOf": "Fall Malefic",
+   "potencyAt": {
+    "94": 140
+   },
    "potency": 140,
    "castTime": 1.5,
    "ranged": true,
@@ -177,7 +184,10 @@
    "upgradedTo": "Combust III"
   },
   {
-   "name": "Combust III", "dotPotencyAt": {"94": 70},
+   "name": "Combust III",
+   "dotPotencyAt": {
+    "94": 70
+   },
    "ranged": true,
    "mpCost": 400,
    "requires": [
@@ -338,6 +348,22 @@
      "duration": 21
     }
    ]
+  },
+  {
+   "name": "Repose",
+   "planNever": true
+  },
+  {
+   "name": "Esuna",
+   "planNever": true
+  },
+  {
+   "name": "Surecast",
+   "planNever": true
+  },
+  {
+   "name": "Rescue",
+   "planNever": true
   }
  ],
  "burst": [

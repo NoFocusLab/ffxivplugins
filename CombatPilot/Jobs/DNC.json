@@ -64,7 +64,10 @@
  },
  "actions": [
   {
-   "name": "Cascade", "potencyAt": {"94": 220},
+   "name": "Cascade",
+   "potencyAt": {
+    "94": 220
+   },
    "potency": 220,
    "grants": [
     {
@@ -78,7 +81,10 @@
    ]
   },
   {
-   "name": "Fountain", "potencyAt": {"94": 120},
+   "name": "Fountain",
+   "potencyAt": {
+    "94": 120
+   },
    "potency": 120,
    "comboFrom": "Cascade",
    "comboPotency": 280,
@@ -95,7 +101,10 @@
    ]
   },
   {
-   "name": "Reverse Cascade", "potencyAt": {"94": 280},
+   "name": "Reverse Cascade",
+   "potencyAt": {
+    "94": 280
+   },
    "potency": 280,
    "keepsCombo": true,
    "requires": [
@@ -127,7 +136,10 @@
    ]
   },
   {
-   "name": "Fountainfall", "potencyAt": {"94": 340},
+   "name": "Fountainfall",
+   "potencyAt": {
+    "94": 340
+   },
    "potency": 340,
    "keepsCombo": true,
    "requires": [
@@ -190,7 +202,8 @@
    ]
   },
   {
-   "name": "Rising Windmill", "aoeOf": "Reverse Cascade",
+   "name": "Rising Windmill",
+   "aoeOf": "Reverse Cascade",
    "potency": 160,
    "keepsCombo": true,
    "requires": [
@@ -222,7 +235,8 @@
    ]
   },
   {
-   "name": "Bloodshower", "aoeOf": "Fountainfall",
+   "name": "Bloodshower",
+   "aoeOf": "Fountainfall",
    "potency": 200,
    "keepsCombo": true,
    "requires": [
@@ -254,7 +268,10 @@
    ]
   },
   {
-   "name": "Saber Dance", "potencyAt": {"94": 540},
+   "name": "Saber Dance",
+   "potencyAt": {
+    "94": 540
+   },
    "potency": 540,
    "keepsCombo": true,
    "gaugeCost": 50,
@@ -422,7 +439,10 @@
    ]
   },
   {
-   "name": "Fan Dance", "potencyAt": {"94": 180},
+   "name": "Fan Dance",
+   "potencyAt": {
+    "94": 180
+   },
    "potency": 180,
    "requires": [
     {
@@ -466,7 +486,10 @@
    ]
   },
   {
-   "name": "Fan Dance III", "potencyAt": {"94": 220},
+   "name": "Fan Dance III",
+   "potencyAt": {
+    "94": 220
+   },
    "potency": 220,
    "requires": [
     {
@@ -478,7 +501,10 @@
    ]
   },
   {
-   "name": "Fan Dance IV", "potencyAt": {"94": 460},
+   "name": "Fan Dance IV",
+   "potencyAt": {
+    "94": 460
+   },
    "potency": 460,
    "requires": [
     {
@@ -529,6 +555,30 @@
      "minLevel": 90
     }
    ]
+  },
+  {
+   "name": "Leg Graze",
+   "planNever": true
+  },
+  {
+   "name": "Second Wind",
+   "planNever": true
+  },
+  {
+   "name": "Foot Graze",
+   "planNever": true
+  },
+  {
+   "name": "Peloton",
+   "planNever": true
+  },
+  {
+   "name": "Head Graze",
+   "planNever": true
+  },
+  {
+   "name": "Arm's Length",
+   "planNever": true
   }
  ],
  "burst": [

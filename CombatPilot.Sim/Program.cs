@@ -78,6 +78,17 @@ public static class Program
     {
         var dir = Path.Combine(Data.Root(), "CombatPilot.Sim", "expect");
         var failures = 0;
+        // Every job file lists all of its role's actions (Monk, Reaper and Viper shipped without True North).
+        foreach (var jf in Directory.GetFiles(Path.Combine(Data.Root(), "CombatPilot", "Jobs"), "*.json").OrderBy(f => f))
+        {
+            var jd = JsonConvert.DeserializeObject<CombatPilot.Jobs.JobDef>(File.ReadAllText(jf))!;
+            var have = jd.Actions.Select(a => a.Name).ToHashSet();
+            var missing = CombatPilot.Jobs.RoleActions.For(jd.Job).Where(n => !have.Contains(n)).ToList();
+            if (missing.Count == 0) continue;
+            failures++;
+            Console.WriteLine($"  FAIL {Path.GetFileName(jf)}: role actions missing: {string.Join(", ", missing)}");
+            Console.WriteLine($"::error title=Role actions {jd.Job}::missing {string.Join(", ", missing)}");
+        }
         foreach (var file in Directory.GetFiles(dir, "*.json").OrderBy(f => f))
         {
             if (Environment.GetEnvironmentVariable("SIM_ONLY") is { } only && !Path.GetFileName(file).StartsWith(only)) continue;

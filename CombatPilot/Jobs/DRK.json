@@ -44,11 +44,19 @@
  },
  "actions": [
   {
-   "name": "Hard Slash", "potencyAt": {"84": 180, "94": 300},
+   "name": "Hard Slash",
+   "potencyAt": {
+    "84": 180,
+    "94": 300
+   },
    "potency": 300
   },
   {
-   "name": "Syphon Strike", "potencyAt": {"84": 120, "94": 240},
+   "name": "Syphon Strike",
+   "potencyAt": {
+    "84": 120,
+    "94": 240
+   },
    "potency": 240,
    "comboFrom": "Hard Slash",
    "comboPotency": 380,
@@ -60,7 +68,11 @@
    ]
   },
   {
-   "name": "Souleater", "potencyAt": {"84": 140, "94": 260},
+   "name": "Souleater",
+   "potencyAt": {
+    "84": 140,
+    "94": 260
+   },
    "potency": 260,
    "comboFrom": "Syphon Strike",
    "comboPotency": 480,
@@ -83,7 +95,10 @@
    "potency": 120
   },
   {
-   "name": "Stalwart Soul", "potencyAt": {"94": 120},
+   "name": "Stalwart Soul",
+   "potencyAt": {
+    "94": 120
+   },
    "potency": 120,
    "comboFrom": "Unleash",
    "comboPotency": 160,
@@ -100,7 +115,11 @@
    ]
   },
   {
-   "name": "Quietus", "aoeOf": "Bloodspiller", "potencyAt": {"94": 240},
+   "name": "Quietus",
+   "aoeOf": "Bloodspiller",
+   "potencyAt": {
+    "94": 240
+   },
    "potency": 240,
    "keepsCombo": true,
    "gaugeCost": 50,
@@ -113,7 +132,8 @@
    ]
   },
   {
-   "name": "Impalement", "aoeOf": "Scarlet Delirium|Comeuppance|Torcleaver",
+   "name": "Impalement",
+   "aoeOf": "Scarlet Delirium|Comeuppance|Torcleaver",
    "press": "Quietus",
    "potency": 300,
    "keepsCombo": true,
@@ -142,7 +162,10 @@
    ]
   },
   {
-   "name": "Bloodspiller", "potencyAt": {"94": 600},
+   "name": "Bloodspiller",
+   "potencyAt": {
+    "94": 600
+   },
    "potency": 600,
    "keepsCombo": true,
    "gaugeCost": 50,
@@ -399,6 +422,34 @@
    "charges": 2,
    "rangedOk": true,
    "movesToTarget": true
+  },
+  {
+   "name": "Rampart",
+   "planNever": true
+  },
+  {
+   "name": "Low Blow",
+   "planNever": true
+  },
+  {
+   "name": "Provoke",
+   "planNever": true
+  },
+  {
+   "name": "Interject",
+   "planNever": true
+  },
+  {
+   "name": "Reprisal",
+   "planNever": true
+  },
+  {
+   "name": "Arm's Length",
+   "planNever": true
+  },
+  {
+   "name": "Shirk",
+   "planNever": true
   }
  ],
  "travel": {
