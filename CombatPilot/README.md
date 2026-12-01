@@ -140,9 +140,9 @@ Both combos give the same gauge per GCD (10), and Mythril Tempest keeps Surging 
 Everything follows the level you're at (level sync included): actions you don't have yet aren't
 considered, trait upgrades swap in (Berserk -> Inner Release), effects a trait adds only count from
 that level (job file `minLevel`: e.g. Primal Rend Ready from 90, Burgeoning Fury from 96, Nascent
-Chaos from 72), potencies come from the tooltip as the game shows it at your level
-([Assumption] Dalamud's string evaluator resolves the tooltips' level checks; the Job data tab marks
-any action still on the job file's level-100 number), crit/direct-hit math uses your level's
+Chaos from 72), potencies come from the tooltip as the game shows it at your level, or from the trait table in the
+job file when the tooltip comes back at its level-100 number (the Job data tab shows "trait"; any
+action still on the job file's level-100 number is marked), crit/direct-hit math uses your level's
 constants, and openers written for level 100 aren't used below it (the planner opens instead).
 
 ## Dashes, jumps and danger
@@ -316,6 +316,23 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Level sync, part 2 (0.27.0).**
+  - **Potencies at your level from the trait table.** The public game data only has level-100 tooltips, but
+    every trait that raises a potency says so ("Melee Mastery II, 94: Heavy Swing to 240"). Job files now
+    carry `potencyAt` / `dotPotencyAt` tables (`tools/sim/add_trait_potencies.py`, 179 actions across 19
+    jobs). Live: if Dalamud's evaluator already returned the tooltip at your level, the game's number wins;
+    if it came back at the level-100 value, the table is used (Job data tab: source "trait"; disagreements
+    go to the log). Below a trait's first level the base isn't in the data, so the first trait value is used
+    [Estimate: an upper bound]. Combo potencies move by the same amount [Estimate].
+  - **Missing low-level actions:** Black Mage Fire and Blizzard (below 60/58) and Fire II / Blizzard II (below
+    82); Bard Venomous Bite / Windbite (Iron Jaws refreshes those below 64), Quick Nock, Wide Volley; Machinist
+    Rook Autoturret (below 80, [Estimate] 74 potency per 10 Battery); Summoner Aethercharge (below 58) and
+    Dreadwyrm Trance (58-69, no pet hits), both pressed on Aethercharge's button like RSR.
+  - **Black Mage 60-79 stuck in Umbral Ice** (pre-existing): at a 2.5 s GCD (normal when synced) the Fire
+    phase without Despair/Xenoglossy is longer than the 30 s look-ahead, so it spammed Blizzard IV (~20 a
+    minute). Look-ahead is now 42 s below 80 (job file `horizonSecondsAt`; level 80+ unchanged). Simulator
+    at 60: 134 -> 169 potency/s. Freeze only grants Umbral Hearts from 58.
+  - Simulator at level 100 unchanged (all 105 expectations identical). Per-level table in the project doc.
 - **Level sync (0.26.0).** Older versions of actions for synced content, from the game data (tooltip
   potencies at the level they're used): healers' fillers and DoTs (Stone→Glare III, Aero→Dia, Ruin→Broil IV,
   Bio→Biolysis, Malefic→Fall Malefic, Combust→Combust III, Dosis/Eukrasian Dosis/Phlegma I-II...), Thunder

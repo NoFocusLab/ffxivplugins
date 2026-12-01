@@ -185,7 +185,7 @@
    ]
   },
   {
-   "name": "Verthunder",
+   "name": "Verthunder", "potencyAt": {"62": 360},
    "potency": 360,
    "castTime": 5.0,
    "ranged": true,
@@ -262,7 +262,7 @@
    "mpCost": 300
   },
   {
-   "name": "Verthunder III",
+   "name": "Verthunder III", "potencyAt": {"94": 440},
    "potency": 440,
    "castTime": 5.0,
    "ranged": true,
@@ -337,7 +337,7 @@
    ]
   },
   {
-   "name": "Veraero",
+   "name": "Veraero", "potencyAt": {"62": 360},
    "potency": 360,
    "castTime": 5.0,
    "ranged": true,
@@ -414,7 +414,7 @@
    "mpCost": 300
   },
   {
-   "name": "Veraero III",
+   "name": "Veraero III", "potencyAt": {"94": 440},
    "potency": 440,
    "castTime": 5.0,
    "ranged": true,
@@ -489,7 +489,7 @@
    ]
   },
   {
-   "name": "Verfire",
+   "name": "Verfire", "potencyAt": {"84": 340, "94": 380},
    "potency": 380,
    "castTime": 2.0,
    "ranged": true,
@@ -534,7 +534,7 @@
    ]
   },
   {
-   "name": "Verstone",
+   "name": "Verstone", "potencyAt": {"62": 300, "84": 340, "94": 380},
    "potency": 380,
    "castTime": 2.0,
    "ranged": true,
@@ -579,7 +579,7 @@
    ]
   },
   {
-   "name": "Verthunder II",
+   "name": "Verthunder II", "potencyAt": {"84": 140},
    "potency": 140,
    "castTime": 2.0,
    "ranged": true,
@@ -618,7 +618,7 @@
    ]
   },
   {
-   "name": "Veraero II",
+   "name": "Veraero II", "potencyAt": {"74": 120, "84": 140},
    "potency": 140,
    "castTime": 2.0,
    "ranged": true,
@@ -723,7 +723,7 @@
    "mpCost": 400
   },
   {
-   "name": "Impact",
+   "name": "Impact", "potencyAt": {"84": 210},
    "potency": 210,
    "castTime": 5.0,
    "ranged": true,
@@ -814,7 +814,7 @@
    ]
   },
   {
-   "name": "Enchanted Riposte",
+   "name": "Enchanted Riposte", "potencyAt": {"84": 280, "94": 340},
    "press": "Riposte",
    "potency": 340,
    "requires": [
@@ -865,7 +865,7 @@
    "freeWith": "Magicked Swordplay"
   },
   {
-   "name": "Enchanted Zwerchhau",
+   "name": "Enchanted Zwerchhau", "potencyAt": {"84": 150, "94": 190},
    "press": "Zwerchhau",
    "potency": 190,
    "requires": [
@@ -914,7 +914,7 @@
    "freeWith": "Magicked Swordplay"
   },
   {
-   "name": "Enchanted Redoublement",
+   "name": "Enchanted Redoublement", "potencyAt": {"84": 130, "94": 190},
    "press": "Redoublement",
    "potency": 190,
    "requires": [
@@ -1112,7 +1112,7 @@
    "requiresCombo": true
   },
   {
-   "name": "Verflare",
+   "name": "Verflare", "potencyAt": {"94": 650},
    "press": "Verthunder III",
    "potency": 650,
    "ranged": true,
@@ -1134,7 +1134,7 @@
    ]
   },
   {
-   "name": "Verholy",
+   "name": "Verholy", "potencyAt": {"94": 650},
    "press": "Veraero III",
    "potency": 650,
    "ranged": true,
@@ -1156,7 +1156,7 @@
    ]
   },
   {
-   "name": "Scorch",
+   "name": "Scorch", "potencyAt": {"94": 750},
    "potency": 750,
    "ranged": true,
    "comboFrom": "Verflare|Verholy",
@@ -1176,7 +1176,7 @@
    ]
   },
   {
-   "name": "Resolution",
+   "name": "Resolution", "potencyAt": {"94": 850},
    "potency": 850,
    "ranged": true,
    "comboFrom": "Scorch",
@@ -1254,15 +1254,15 @@
    ]
   },
   {
-   "name": "Fleche",
+   "name": "Fleche", "potencyAt": {"94": 480},
    "potency": 480
   },
   {
-   "name": "Contre Sixte",
+   "name": "Contre Sixte", "potencyAt": {"94": 420},
    "potency": 420
   },
   {
-   "name": "Engagement",
+   "name": "Engagement", "potencyAt": {"72": 180},
    "potency": 180,
    "charges": 2
   },

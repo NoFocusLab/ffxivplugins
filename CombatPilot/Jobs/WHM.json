@@ -120,7 +120,7 @@
    "upgradedTo": "Glare III"
   },
   {
-   "name": "Glare III",
+   "name": "Glare III", "potencyAt": {"94": 350},
    "potency": 350,
    "castTime": 1.5,
    "ranged": true,
@@ -209,7 +209,7 @@
    "upgradedTo": "Dia"
   },
   {
-   "name": "Dia",
+   "name": "Dia", "dotPotencyAt": {"94": 85},
    "potency": 85,
    "ranged": true,
    "mpCost": 400,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Afflatus Misery",
+   "name": "Afflatus Misery", "potencyAt": {"94": 1400},
    "potency": 1400,
    "ranged": true,
    "requires": [

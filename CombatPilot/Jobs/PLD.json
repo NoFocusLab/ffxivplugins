@@ -21,14 +21,14 @@
     "Blade of Honor Ready": { "terminalValue": 1000 }
   },
   "actions": [
-    { "name": "Fast Blade", "potency": 220 },
-    { "name": "Riot Blade", "potency": 170, "comboFrom": "Fast Blade", "comboPotency": 330, "grants": [ { "mp": 1000, "comboOnly": true, "minLevel": 58 } ] },
+    { "name": "Fast Blade", "potencyAt": {"84": 200, "94": 220}, "potency": 220 },
+    { "name": "Riot Blade", "potencyAt": {"84": 140, "94": 170}, "potency": 170, "comboFrom": "Fast Blade", "comboPotency": 330, "grants": [ { "mp": 1000, "comboOnly": true, "minLevel": 58 } ] },
     {
       "name": "Rage of Halone", "upgradedTo": "Royal Authority",
       "potency": 100, "comboFrom": "Riot Blade", "comboPotency": 330
     },
     {
-      "name": "Royal Authority",
+      "name": "Royal Authority", "potencyAt": {"84": 140, "94": 200},
       "potency": 200, "comboFrom": "Riot Blade", "comboPotency": 460,
       "consumes": [ "Supplication Ready", "Sepulchre Ready" ],
       "grants": [
@@ -44,7 +44,7 @@
     },
     { "name": "Shield Lob", "potency": 100, "ranged": true, "keepsCombo": true },
     {
-      "name": "Holy Spirit", "mpCost": 1000, "potency": 400, "castTime": 1.5, "castOnlyAtRange": true, "ranged": true, "keepsCombo": true,
+      "name": "Holy Spirit", "potencyAt": {"84": 350, "94": 400}, "mpCost": 1000, "potency": 400, "castTime": 1.5, "castOnlyAtRange": true, "ranged": true, "keepsCombo": true,
       "boosts": [
         { "status": "Divine Might", "potency": 500 },
         { "status": "Requiescat", "potency": 700 }
@@ -58,19 +58,19 @@
       ]
     },
     {
-      "name": "Atonement", "potency": 460, "keepsCombo": true,
+      "name": "Atonement", "potencyAt": {"84": 400, "94": 460}, "potency": 460, "keepsCombo": true,
       "requires": [ { "status": "Atonement Ready" } ],
       "consumes": [ "Atonement Ready" ],
       "grants": [ { "status": "Supplication Ready", "duration": 30 }, { "mp": 400 } ]
     },
     {
-      "name": "Supplication", "press": "Atonement", "potency": 500, "keepsCombo": true,
+      "name": "Supplication", "potencyAt": {"84": 420, "94": 500}, "press": "Atonement", "potency": 500, "keepsCombo": true,
       "requires": [ { "status": "Supplication Ready" } ],
       "consumes": [ "Supplication Ready" ],
       "grants": [ { "status": "Sepulchre Ready", "duration": 30 }, { "mp": 400 } ]
     },
     {
-      "name": "Sepulchre", "press": "Atonement", "potency": 540, "keepsCombo": true,
+      "name": "Sepulchre", "potencyAt": {"84": 440, "94": 540}, "press": "Atonement", "potency": 540, "keepsCombo": true,
       "requires": [ { "status": "Sepulchre Ready" } ],
       "consumes": [ "Sepulchre Ready" ],
       "grants": [ { "mp": 400 } ]
@@ -81,7 +81,7 @@
       "consumes": [ "Goring Blade Ready" ]
     },
     {
-      "name": "Confiteor", "mpCost": 1000, "potency": 500, "keepsCombo": true, "ranged": true,
+      "name": "Confiteor", "potencyAt": {"94": 500}, "mpCost": 1000, "potency": 500, "keepsCombo": true, "ranged": true,
       "aoe": "target", "radius": 5, "falloff": 0.6,
       "requires": [ { "status": "Confiteor Ready" } ],
       "consumes": [ "Confiteor Ready" ],
@@ -89,7 +89,7 @@
       "grants": [ { "status": "Blade of Faith Next", "duration": 30, "minLevel": 90 } ]
     },
     {
-      "name": "Blade of Faith", "mpCost": 1000, "press": "Confiteor", "shownAs": "Blade of Faith Next",
+      "name": "Blade of Faith", "potencyAt": {"94": 260}, "mpCost": 1000, "press": "Confiteor", "shownAs": "Blade of Faith Next",
       "potency": 260, "keepsCombo": true, "ranged": true, "aoe": "target", "radius": 5, "falloff": 0.6,
       "requires": [ { "status": "Blade of Faith Next" } ],
       "consumes": [ "Blade of Faith Next" ],
@@ -97,7 +97,7 @@
       "grants": [ { "status": "Blade of Truth Next", "duration": 30 } ]
     },
     {
-      "name": "Blade of Truth", "mpCost": 1000, "press": "Confiteor", "shownAs": "Blade of Truth Next",
+      "name": "Blade of Truth", "potencyAt": {"94": 380}, "mpCost": 1000, "press": "Confiteor", "shownAs": "Blade of Truth Next",
       "potency": 380, "keepsCombo": true, "ranged": true, "aoe": "target", "radius": 5, "falloff": 0.6,
       "requires": [ { "status": "Blade of Truth Next" } ],
       "consumes": [ "Blade of Truth Next" ],
@@ -105,7 +105,7 @@
       "grants": [ { "status": "Blade of Valor Next", "duration": 30 } ]
     },
     {
-      "name": "Blade of Valor", "mpCost": 1000, "press": "Confiteor", "shownAs": "Blade of Valor Next",
+      "name": "Blade of Valor", "potencyAt": {"94": 500}, "mpCost": 1000, "press": "Confiteor", "shownAs": "Blade of Valor Next",
       "potency": 500, "keepsCombo": true, "ranged": true, "aoe": "target", "radius": 5, "falloff": 0.6,
       "requires": [ { "status": "Blade of Valor Next" } ],
       "consumes": [ "Blade of Valor Next" ],

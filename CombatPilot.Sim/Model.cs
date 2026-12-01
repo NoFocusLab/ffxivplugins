@@ -172,6 +172,7 @@ public static class Data
             if (a.Radius > 0) b.Radius = a.Radius;
             foreach (var also in a.PressAlso)
                 if (data.TryGetValue(also, out var ar)) b.PressAlsoIds.Add(ar.Id);
+            LevelPotency.Apply(b, level);
             bound.Add(b);
         }
         return new JobBinding(def, def.Job, level, bound);

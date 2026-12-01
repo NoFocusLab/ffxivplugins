@@ -60,11 +60,11 @@
   },
   "actions": [
     {
-      "name": "Heavy Swing",
+      "name": "Heavy Swing", "potencyAt": {"84": 200, "94": 240},
       "potency": 240
     },
     {
-      "name": "Maim",
+      "name": "Maim", "potencyAt": {"84": 150, "94": 190},
       "potency": 190,
       "comboFrom": "Heavy Swing",
       "comboPotency": 340,
@@ -77,7 +77,7 @@
       ]
     },
     {
-      "name": "Storm's Path",
+      "name": "Storm's Path", "potencyAt": {"84": 160, "94": 220},
       "potency": 220,
       "comboFrom": "Maim",
       "comboPotency": 500,
@@ -90,7 +90,7 @@
       ]
     },
     {
-      "name": "Storm's Eye",
+      "name": "Storm's Eye", "potencyAt": {"84": 160, "94": 220},
       "potency": 220,
       "comboFrom": "Maim",
       "comboPotency": 500,
@@ -161,7 +161,7 @@
       "freeWith": "Inner Release"
     },
     {
-      "name": "Fell Cleave",
+      "name": "Fell Cleave", "potencyAt": {"94": 580},
       "potency": 580,
       "keepsCombo": true,
       "gaugeCost": 50,
@@ -388,7 +388,7 @@
       ]
     },
     {
-      "name": "Upheaval",
+      "name": "Upheaval", "potencyAt": {"94": 420},
       "potency": 420
     },
     {

@@ -32,8 +32,6 @@ CHAINS = {
             ("Eukrasian Dosis", "Eukrasian Dosis II", {"press": "Dosis"}),
             ("Phlegma II", "Phlegma III", {}), ("Phlegma", "Phlegma II", {}),
             ("Dyskrasia", "Dyskrasia II", {})],
-    "BLM": [("Thunder III", "High Thunder", {}), ("Thunder", "Thunder III", {}),
-            ("Thunder IV", "High Thunder II", {}), ("Thunder II", "Thunder IV", {})],
     "SMN": [("Ruin II", "Ruin III", {}), ("Ruin", "Ruin II", {}), ("Fester", "Necrotize", {}), ("Outburst", "Tri-disaster", {}),
             ("Ruby Ruin III", "Ruby Rite", {}), ("Topaz Ruin III", "Topaz Rite", {}), ("Emerald Ruin III", "Emerald Rite", {}),
             ("Ruby Ruin II", "Ruby Ruin III", {}), ("Topaz Ruin II", "Topaz Ruin III", {}), ("Emerald Ruin II", "Emerald Ruin III", {}),
@@ -47,6 +45,13 @@ CHAINS = {
     "SAM": [("Fuga", "Fuko", {})],
     "DRK": [("Flood of Darkness", "Flood of Shadow", {})],
     "RDM": [("Verthunder", "Verthunder III", {}), ("Veraero", "Veraero III", {}), ("Scatter", "Impact", {})],
+    "BRD": [("Venomous Bite", "Caustic Bite", {}), ("Windbite", "Stormbite", {}), ("Quick Nock", "Ladonsbite", {}),
+            ("Wide Volley", "Shadowbite", {"boosts": [{"status": "Barrage", "potency": 220}]})],
+    "BLM": [("Thunder III", "High Thunder", {}), ("Thunder", "Thunder III", {}),
+            ("Thunder IV", "High Thunder II", {}), ("Thunder II", "Thunder IV", {}),
+            # Fire spell potencies in the job file include Astral Fire III (x1.8): Fire II 80 -> 144.
+            ("Fire II", "High Fire II", {"potency": 144, "boosts": [{"status": "Triplecast", "potency": 144}, {"status": "Swiftcast", "potency": 144}]}),
+            ("Blizzard II", "High Blizzard II", {"boosts": [{"status": "Triplecast", "potency": 80}, {"status": "Swiftcast", "potency": 80}]})],
 }
 # After adding, combos that follow an upgraded action must also accept the older one.
 COMBO_FIX = {"MCH": {"Heated Clean Shot": "Heated Slug Shot|Slug Shot"}}
@@ -136,6 +141,8 @@ def main():
                 if cast == 0: a.pop("castTime")
             if r["PrimaryCostType"] == "3":
                 a["mpCost"] = int(r["PrimaryCostValue"]) * 100
+            if a.get("keepPotency"):
+                a.pop("potency", None)  # set by the overrides (the tooltip lacks the job file's multipliers)
             apply_tooltip(a, tips.get(int(r["#"]), ""), lower, upper)
             a.update(over)
             # Insert just before the upgraded action, keeping the file's order readable.

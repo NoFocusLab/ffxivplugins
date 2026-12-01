@@ -44,11 +44,11 @@
  },
  "actions": [
   {
-   "name": "Hard Slash",
+   "name": "Hard Slash", "potencyAt": {"84": 180, "94": 300},
    "potency": 300
   },
   {
-   "name": "Syphon Strike",
+   "name": "Syphon Strike", "potencyAt": {"84": 120, "94": 240},
    "potency": 240,
    "comboFrom": "Hard Slash",
    "comboPotency": 380,
@@ -60,7 +60,7 @@
    ]
   },
   {
-   "name": "Souleater",
+   "name": "Souleater", "potencyAt": {"84": 140, "94": 260},
    "potency": 260,
    "comboFrom": "Syphon Strike",
    "comboPotency": 480,
@@ -83,7 +83,7 @@
    "potency": 120
   },
   {
-   "name": "Stalwart Soul",
+   "name": "Stalwart Soul", "potencyAt": {"94": 120},
    "potency": 120,
    "comboFrom": "Unleash",
    "comboPotency": 160,
@@ -100,7 +100,7 @@
    ]
   },
   {
-   "name": "Quietus",
+   "name": "Quietus", "potencyAt": {"94": 240},
    "potency": 240,
    "keepsCombo": true,
    "gaugeCost": 50,
@@ -142,7 +142,7 @@
    ]
   },
   {
-   "name": "Bloodspiller",
+   "name": "Bloodspiller", "potencyAt": {"94": 600},
    "potency": 600,
    "keepsCombo": true,
    "gaugeCost": 50,

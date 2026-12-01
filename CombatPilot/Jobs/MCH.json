@@ -67,7 +67,8 @@
    ]
   },
   {
-   "name": "Heated Split Shot",
+   "name": "Heated Split Shot", "potencyAt": {"84": 200, "94": 220},
+  
    "potency": 220,
    "grants": [
     {
@@ -136,7 +137,8 @@
    "upgradedTo": "Heated Slug Shot"
   },
   {
-   "name": "Heated Slug Shot",
+   "name": "Heated Slug Shot", "potencyAt": {"84": 120, "94": 140},
+  
    "potency": 140,
    "comboFrom": "Heated Split Shot|Split Shot",
    "comboPotency": 320,
@@ -181,7 +183,8 @@
    "upgradedTo": "Heated Clean Shot"
   },
   {
-   "name": "Heated Clean Shot",
+   "name": "Heated Clean Shot", "potencyAt": {"84": 120, "94": 160},
+  
    "potency": 160,
    "comboFrom": "Heated Slug Shot|Slug Shot",
    "comboPotency": 420,
@@ -226,7 +229,8 @@
    ]
   },
   {
-   "name": "Air Anchor",
+   "name": "Air Anchor", "potencyAt": {"94": 660},
+  
    "potency": 660,
    "keepsCombo": true,
    "grants": [
@@ -245,7 +249,8 @@
    ]
   },
   {
-   "name": "Drill",
+   "name": "Drill", "potencyAt": {"94": 660},
+  
    "potency": 660,
    "keepsCombo": true,
    "charges": 2,
@@ -276,7 +281,8 @@
    }
   },
   {
-   "name": "Chain Saw",
+   "name": "Chain Saw", "potencyAt": {"94": 660},
+  
    "potency": 660,
    "keepsCombo": true,
    "grants": [
@@ -370,7 +376,8 @@
    "upgradedTo": "Blazing Shot"
   },
   {
-   "name": "Blazing Shot",
+   "name": "Blazing Shot", "potencyAt": {"94": 240},
+  
    "potency": 260,
    "gcdTime": 1.5,
    "keepsCombo": true,
@@ -394,7 +401,8 @@
    ]
   },
   {
-   "name": "Auto Crossbow",
+   "name": "Auto Crossbow", "potencyAt": {"94": 180},
+  
    "potency": 180,
    "gcdTime": 1.5,
    "keepsCombo": true,
@@ -476,6 +484,31 @@
      "duration": 10
     }
    ]
+  },
+  {
+   "name": "Rook Autoturret",
+   "requires": [
+    {
+     "status": "Battery",
+     "minStacks": 5
+    },
+    {
+     "not": {
+      "status": "Queen Active"
+     }
+    }
+   ],
+   "potencyPerStack": {
+    "status": "Battery",
+    "potency": 74
+   },
+   "grants": [
+    {
+     "status": "Queen Active",
+     "duration": 9
+    }
+   ],
+   "upgradedTo": "Automaton Queen"
   },
   {
    "name": "Automaton Queen",
@@ -602,5 +635,5 @@
   "Heated Slug Shot",
   "Heated Split Shot"
  ],
- "levelNotes": "Level 100 single target only so far. Battery is read from the gauge as stacks of 10; Overheated from the gauge timer. While Overheated only Blazing Shot is planned (five in a row, as every guide does)."
+ "levelNotes": "Level 100 single target only so far. Battery is read from the gauge as stacks of 10; Overheated from the gauge timer. While Overheated only Blazing Shot is planned (five in a row, as every guide does). Below 80: Rook Autoturret [Estimate: 74 potency per 10 Battery: ~6 Volley Fires at 35-70 over 9 s plus Rook Overload 160-320, from the tooltip; the volley interval is a guess]."
 }

@@ -71,7 +71,7 @@
  },
  "actions": [
   {
-   "name": "Slice",
+   "name": "Slice", "potencyAt": {"60": 300, "84": 320, "94": 420},
    "potency": 420,
    "grants": [
     {
@@ -82,7 +82,7 @@
    ]
   },
   {
-   "name": "Waxing Slice",
+   "name": "Waxing Slice", "potencyAt": {"60": 140, "84": 160, "94": 260},
    "potency": 260,
    "comboFrom": "Slice",
    "comboPotency": 500,
@@ -96,7 +96,7 @@
    ]
   },
   {
-   "name": "Infernal Slice",
+   "name": "Infernal Slice", "potencyAt": {"60": 140, "84": 180, "94": 280},
    "potency": 280,
    "comboFrom": "Waxing Slice",
    "comboPotency": 600,
@@ -110,7 +110,7 @@
    ]
   },
   {
-   "name": "Spinning Scythe",
+   "name": "Spinning Scythe", "potencyAt": {"60": 140},
    "potency": 140,
    "grants": [
     {
@@ -121,7 +121,7 @@
    ]
   },
   {
-   "name": "Nightmare Scythe",
+   "name": "Nightmare Scythe", "potencyAt": {"60": 120},
    "potency": 120,
    "comboFrom": "Spinning Scythe",
    "comboPotency": 180,
@@ -135,7 +135,7 @@
    ]
   },
   {
-   "name": "Shadow of Death",
+   "name": "Shadow of Death", "potencyAt": {"60": 300},
    "potency": 300,
    "keepsCombo": true,
    "grants": [
@@ -148,7 +148,7 @@
    ]
   },
   {
-   "name": "Whorl of Death",
+   "name": "Whorl of Death", "potencyAt": {"60": 100},
    "potency": 100,
    "keepsCombo": true,
    "grants": [
@@ -161,7 +161,7 @@
    ]
   },
   {
-   "name": "Harpe",
+   "name": "Harpe", "potencyAt": {"60": 300},
    "potency": 300,
    "ranged": true,
    "castTime": 1.3,
@@ -176,7 +176,7 @@
    "lastResort": true
   },
   {
-   "name": "Harvest Moon",
+   "name": "Harvest Moon", "potencyAt": {"94": 800},
    "press": "Soulsow",
    "potency": 800,
    "ranged": true,
@@ -203,7 +203,7 @@
    "planNever": true
   },
   {
-   "name": "Soul Slice",
+   "name": "Soul Slice", "potencyAt": {"94": 520},
    "potency": 520,
    "charges": 2,
    "keepsCombo": true,
@@ -287,7 +287,7 @@
    ]
   },
   {
-   "name": "Unveiled Gibbet",
+   "name": "Unveiled Gibbet", "potencyAt": {"94": 440},
    "press": "Blood Stalk",
    "potency": 440,
    "requires": [
@@ -325,7 +325,7 @@
    ]
   },
   {
-   "name": "Unveiled Gallows",
+   "name": "Unveiled Gallows", "potencyAt": {"94": 440},
    "press": "Blood Stalk",
    "potency": 440,
    "requires": [
@@ -427,7 +427,7 @@
    ]
   },
   {
-   "name": "Gibbet",
+   "name": "Gibbet", "potencyAt": {"94": 500},
    "potency": 500,
    "keepsCombo": true,
    "positional": "flank",
@@ -458,7 +458,7 @@
    ]
   },
   {
-   "name": "Gallows",
+   "name": "Gallows", "potencyAt": {"94": 500},
    "potency": 500,
    "keepsCombo": true,
    "positional": "rear",
@@ -627,7 +627,7 @@
    ]
   },
   {
-   "name": "Void Reaping",
+   "name": "Void Reaping", "potencyAt": {"94": 580},
    "press": "Gibbet",
    "potency": 580,
    "gcdTime": 1.5,
@@ -668,7 +668,7 @@
    ]
   },
   {
-   "name": "Cross Reaping",
+   "name": "Cross Reaping", "potencyAt": {"94": 580},
    "press": "Gallows",
    "potency": 580,
    "gcdTime": 1.5,
@@ -740,7 +740,7 @@
    ]
   },
   {
-   "name": "Lemure's Slice",
+   "name": "Lemure's Slice", "potencyAt": {"94": 280},
    "press": "Blood Stalk",
    "potency": 280,
    "requires": [

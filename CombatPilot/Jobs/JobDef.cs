@@ -35,6 +35,19 @@ public sealed class JobDef
     /// Plans that end early are topped up at potencyPerSecond.
     /// </summary>
     public double HorizonSeconds { get; set; }
+    /// <summary>
+    /// Look-ahead by level band ("60": 42 = 42 s from level 60 until the next key; above the last key
+    /// HorizonSeconds). Black Mage 60-79: a Fire phase without Despair/Xenoglossy is longer than 30 s at a
+    /// 2.5 s GCD, and a shorter look-ahead never left Umbral Ice (Blizzard IV ~20 a minute).
+    /// </summary>
+    public Dictionary<int, double> HorizonSecondsAt { get; set; } = new();
+    public double HorizonFor(int level)
+    {
+        var keys = HorizonSecondsAt.Keys.Where(k => k <= level).ToList();
+        if (keys.Count == 0) return HorizonSeconds;
+        var k = keys.Max();
+        return HorizonSecondsAt[k] > 0 ? HorizonSecondsAt[k] : HorizonSeconds;
+    }
     /// <summary>Never break a running combo or press a step uncomboed (tested per job in the simulator at live settings).</summary>
     public bool StrictCombos { get; set; }
     /// <summary>
@@ -190,6 +203,13 @@ public sealed class ActionDef
     /// <summary>A trait replaces this action with another at a higher level (Berserk -> Inner Release).</summary>
     public string? UpgradedTo { get; set; }
     public double Potency { get; set; }
+    /// <summary>
+    /// Potency from a trait's level up, below level 100 ("84": 200 = Melee Mastery at 84). From the
+    /// game's trait text (tools/sim/add_trait_potencies.py). See LevelPotency.
+    /// </summary>
+    public Dictionary<int, double> PotencyAt { get; set; } = new();
+    /// <summary>The same for the damage over time (Dot) per tick.</summary>
+    public Dictionary<int, double> DotPotencyAt { get; set; } = new();
     /// <summary>
     /// Pet actions (Summoner's primals and demis, Ninja's Bunshin): pets hit for this share of the
     /// tooltip potency. Applied to the tooltip and the job file's number alike. EchoSim on Jay's gear:
@@ -377,6 +397,9 @@ public sealed class DotDef
     public double Duration { get; set; }
     /// <summary>Only when the action lands as a combo step.</summary>
     public bool ComboOnly { get; set; }
+    /// <summary>Only from / up to this level (0 = no limit): Iron Jaws refreshes Venomous Bite below 64, Caustic Bite from 64.</summary>
+    public int MinLevel { get; set; }
+    public int MaxLevel { get; set; }
 }
 
 public sealed class DowntimeUse

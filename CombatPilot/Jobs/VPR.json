@@ -154,7 +154,7 @@
  },
  "actions": [
   {
-   "name": "Steel Fangs",
+   "name": "Steel Fangs", "potencyAt": {"74": 200},
    "potency": 200,
    "requires": [
     {
@@ -177,7 +177,7 @@
    ]
   },
   {
-   "name": "Reaving Fangs",
+   "name": "Reaving Fangs", "potencyAt": {"74": 200},
    "potency": 200,
    "requires": [
     {
@@ -200,7 +200,7 @@
    ]
   },
   {
-   "name": "Hunter's Sting",
+   "name": "Hunter's Sting", "potencyAt": {"74": 300},
    "press": "Steel Fangs",
    "comboFrom": "Steel Fangs|Reaving Fangs",
    "requiresCombo": true,
@@ -222,7 +222,7 @@
    ]
   },
   {
-   "name": "Swiftskin's Sting",
+   "name": "Swiftskin's Sting", "potencyAt": {"74": 300},
    "press": "Reaving Fangs",
    "comboFrom": "Steel Fangs|Reaving Fangs",
    "requiresCombo": true,
@@ -244,7 +244,7 @@
    ]
   },
   {
-   "name": "Flanksting Strike",
+   "name": "Flanksting Strike", "potencyAt": {"84": 340},
    "press": "Steel Fangs",
    "comboFrom": "Hunter's Sting",
    "requiresCombo": true,
@@ -290,7 +290,7 @@
    ]
   },
   {
-   "name": "Flanksbane Fang",
+   "name": "Flanksbane Fang", "potencyAt": {"84": 340},
    "press": "Reaving Fangs",
    "comboFrom": "Hunter's Sting",
    "requiresCombo": true,
@@ -336,7 +336,7 @@
    ]
   },
   {
-   "name": "Hindsting Strike",
+   "name": "Hindsting Strike", "potencyAt": {"84": 340},
    "press": "Steel Fangs",
    "comboFrom": "Swiftskin's Sting",
    "requiresCombo": true,
@@ -382,7 +382,7 @@
    ]
   },
   {
-   "name": "Hindsbane Fang",
+   "name": "Hindsbane Fang", "potencyAt": {"84": 340},
    "press": "Reaving Fangs",
    "comboFrom": "Swiftskin's Sting",
    "requiresCombo": true,

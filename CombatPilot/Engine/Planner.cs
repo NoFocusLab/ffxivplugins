@@ -120,7 +120,7 @@ public static class Planner
                     return decision;
                 }
 
-            horizonSec = HorizonSeconds > 0 ? HorizonSeconds : job.Def.HorizonSeconds;
+            horizonSec = HorizonSeconds > 0 ? HorizonSeconds : job.Def.HorizonFor(job.Level);
             fillRate = FillRate > 0 ? FillRate : job.Def.PotencyPerSecond;
             horizonEnd = start.T + horizonSec;
             var frontier = new List<Node> { root };

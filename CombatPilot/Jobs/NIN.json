@@ -61,7 +61,7 @@
  },
  "actions": [
   {
-   "name": "Spinning Edge",
+   "name": "Spinning Edge", "potencyAt": {"84": 220, "94": 300},
    "potency": 300,
    "consumes": [
     "Raiju Ready"
@@ -73,7 +73,7 @@
    ]
   },
   {
-   "name": "Gust Slash",
+   "name": "Gust Slash", "potencyAt": {"74": 120, "84": 160, "94": 240},
    "potency": 240,
    "comboFrom": "Spinning Edge",
    "comboPotency": 400,
@@ -88,7 +88,7 @@
    ]
   },
   {
-   "name": "Aeolian Edge",
+   "name": "Aeolian Edge", "potencyAt": {"74": 140, "94": 220},
    "potency": 220,
    "comboFrom": "Gust Slash",
    "comboPotency": 400,
@@ -112,7 +112,7 @@
    ]
   },
   {
-   "name": "Armor Crush",
+   "name": "Armor Crush", "potencyAt": {"74": 140, "94": 240},
    "potency": 240,
    "comboFrom": "Gust Slash",
    "comboPotency": 440,
@@ -135,7 +135,7 @@
    ]
   },
   {
-   "name": "Throwing Dagger",
+   "name": "Throwing Dagger", "potencyAt": {"84": 200},
    "potency": 200,
    "ranged": true,
    "keepsCombo": true,
@@ -207,7 +207,7 @@
    ]
   },
   {
-   "name": "Fleeting Raiju",
+   "name": "Fleeting Raiju", "potencyAt": {"94": 700},
    "potency": 700,
    "keepsCombo": true,
    "requires": [
@@ -225,7 +225,7 @@
    ]
   },
   {
-   "name": "Forked Raiju",
+   "name": "Forked Raiju", "potencyAt": {"94": 700},
    "potency": 700,
    "keepsCombo": true,
    "rangedOk": true,
@@ -261,7 +261,7 @@
    "planNever": true
   },
   {
-   "name": "Fuma Shuriken",
+   "name": "Fuma Shuriken", "potencyAt": {"94": 500},
    "potency": 500,
    "ranged": true,
    "keepsCombo": true,
@@ -285,7 +285,7 @@
    ]
   },
   {
-   "name": "Raiton",
+   "name": "Raiton", "potencyAt": {"94": 740},
    "potency": 740,
    "ranged": true,
    "keepsCombo": true,
@@ -349,7 +349,7 @@
    ]
   },
   {
-   "name": "Suiton",
+   "name": "Suiton", "potencyAt": {"94": 580},
    "potency": 580,
    "ranged": true,
    "keepsCombo": true,
@@ -663,7 +663,7 @@
    ]
   },
   {
-   "name": "Bhavacakra",
+   "name": "Bhavacakra", "potencyAt": {"94": 400},
    "potency": 400,
    "gaugeCost": 50,
    "boosts": [

@@ -34,7 +34,7 @@
  },
  "actions": [
   {
-   "name": "Dosis",
+   "name": "Dosis", "potencyAt": {"54": 250, "64": 300},
    "potency": 300,
    "castTime": 1.5,
    "ranged": true,
@@ -76,7 +76,7 @@
    "upgradedTo": "Dosis III"
   },
   {
-   "name": "Dosis III",
+   "name": "Dosis III", "potencyAt": {"94": 380},
    "potency": 380,
    "castTime": 1.5,
    "ranged": true,
@@ -143,7 +143,7 @@
    "ranged": true
   },
   {
-   "name": "Eukrasian Dosis",
+   "name": "Eukrasian Dosis", "dotPotencyAt": {"54": 35, "64": 40},
    "press": "Dosis",
    "ranged": true,
    "requires": [
@@ -181,7 +181,7 @@
    "upgradedTo": "Eukrasian Dosis III"
   },
   {
-   "name": "Eukrasian Dosis III",
+   "name": "Eukrasian Dosis III", "dotPotencyAt": {"94": 90},
    "press": "Dosis III",
    "ranged": true,
    "requires": [
@@ -199,7 +199,7 @@
    }
   },
   {
-   "name": "Phlegma",
+   "name": "Phlegma", "potencyAt": {"54": 330, "64": 400},
    "potency": 400,
    "charges": 2,
    "ranged": true,
@@ -227,7 +227,7 @@
    "potency": 690
   },
   {
-   "name": "Pneuma",
+   "name": "Pneuma", "potencyAt": {"94": 380},
    "potency": 380,
    "castTime": 1.5,
    "ranged": true,

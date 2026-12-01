@@ -232,7 +232,9 @@ public sealed class Sim
         var freeCharge = d.UsesCharge != null && d.UsesCharge.FreeWith.Any(Has);
         var boost = BoostFor(a, combo);
         LastCast = CastFor(a);
-        if (boost != null) potency = boost.Potency;
+        // A boost at the action's own level-100 potency only changes the cast (Swiftcast, Firestarter):
+        // below 100 it keeps the potency at your level.
+        if (boost != null && !(a.LevelScaled && Math.Abs(boost.Potency - d.Potency) < 0.01)) potency = boost.Potency;
         // Positional: lands under True North, on a target without positionals, if you're already on
         // that side, or if auto-move can get you there before this GCD.
         if (d.Positional != null && d.PositionalBonus > 0 && potency > 0 &&
@@ -263,10 +265,11 @@ public sealed class Sim
         // Damage over time: the ticks it adds (a refresh loses the ticks the old one had left).
         foreach (var dot in d.Dot != null ? d.Dots.Prepend(d.Dot) : d.Dots)
         {
+            if (dot.MinLevel > job.Level || (dot.MaxLevel > 0 && job.Level > dot.MaxLevel)) continue;
             if ((dot.ComboOnly && !combo) || down || hits <= 0 || hits < d.MinHits) continue;
             var had = Statuses.TryGetValue(dot.Status, out var old) && old.Until > T ? old.Until - T : 0;
             // An AoE's damage over time ticks on everything it hit (Doton, Bow Shock, Bioblaster).
-            dmg += dot.Potency * Math.Max(0, dot.Duration - had) / 3 * DamageMult(job) * (a.IsAoe ? Math.Max(1, hits) : 1);
+            dmg += a.DotPotencyOf(dot) * Math.Max(0, dot.Duration - had) / 3 * DamageMult(job) * (a.IsAoe ? Math.Max(1, hits) : 1);
             Statuses[dot.Status] = (T + dot.Duration, 1);
         }
         // Potency per stack used up (Automaton Queen: Battery).

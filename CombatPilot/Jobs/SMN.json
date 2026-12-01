@@ -95,7 +95,9 @@
   "Swiftcast": {},
   "Lucid Dreaming": {
    "mpPerTick": 550
-  }
+  },
+  "Dreadwyrm Trance": {},
+  "Aethercharge": {}
  },
  "actions": [
   {
@@ -115,6 +117,12 @@
     {
      "status": "Swiftcast",
      "potency": 240
+    },
+    {
+     "status": "Aethercharge",
+     "potency": 290,
+     "consume": false,
+     "instant": false
     }
    ],
    "upgradedTo": "Ruin II",
@@ -137,13 +145,20 @@
     {
      "status": "Swiftcast",
      "potency": 270
+    },
+    {
+     "status": "Aethercharge",
+     "potency": 320,
+     "consume": false,
+     "instant": false
     }
    ],
    "upgradedTo": "Ruin III",
    "mpCost": 300
   },
   {
-   "name": "Ruin III",
+   "name": "Ruin III", "potencyAt": {"84": 310, "94": 400},
+  
    "potency": 400,
    "castTime": 1.5,
    "ranged": true,
@@ -159,11 +174,18 @@
     {
      "status": "Swiftcast",
      "potency": 400
+    },
+    {
+     "status": "Aethercharge",
+     "potency": 450,
+     "consume": false,
+     "instant": false
     }
    ]
   },
   {
-   "name": "Ruin IV",
+   "name": "Ruin IV", "potencyAt": {"94": 520},
+  
    "potency": 520,
    "ranged": true,
    "falloff": 0.6,
@@ -188,18 +210,27 @@
    ]
   },
   {
-   "name": "Astral Impulse",
+   "name": "Astral Impulse", "potencyAt": {"94": 500},
+  
    "press": "Ruin III",
    "potency": 500,
    "ranged": true,
    "requires": [
     {
-     "status": "Bahamut Summoned"
+     "any": [
+      {
+       "status": "Bahamut Summoned"
+      },
+      {
+       "status": "Dreadwyrm Trance"
+      }
+     ]
     }
    ]
   },
   {
-   "name": "Fountain of Fire",
+   "name": "Fountain of Fire", "potencyAt": {"94": 580},
+  
    "press": "Ruin III",
    "potency": 580,
    "ranged": true,
@@ -226,6 +257,12 @@
     {
      "status": "Swiftcast",
      "potency": 100
+    },
+    {
+     "status": "Aethercharge",
+     "potency": 120,
+     "consume": false,
+     "instant": false
     }
    ],
    "upgradedTo": "Tri-disaster",
@@ -269,7 +306,14 @@
    "ranged": true,
    "requires": [
     {
-     "status": "Bahamut Summoned"
+     "any": [
+      {
+       "status": "Bahamut Summoned"
+      },
+      {
+       "status": "Dreadwyrm Trance"
+      }
+     ]
     }
    ]
   },
@@ -321,6 +365,75 @@
     {
      "status": "Lesser Next",
      "duration": 999
+    },
+    {
+     "status": "Titan's Arcanum",
+     "duration": 60
+    },
+    {
+     "status": "Ifrit's Arcanum",
+     "duration": 60
+    },
+    {
+     "status": "Garuda's Arcanum",
+     "duration": 60
+    }
+   ]
+  },
+  {
+   "name": "Aethercharge",
+   "ranged": true,
+   "upgradedTo": "Dreadwyrm Trance",
+   "consumes": [
+    "Titan Attuned",
+    "Ifrit Attuned",
+    "Garuda Attuned",
+    "Titan's Favor",
+    "Ifrit's Favor",
+    "Crimson Strike Ready",
+    "Garuda's Favor"
+   ],
+   "grants": [
+    {
+     "status": "Aethercharge",
+     "duration": 15
+    },
+    {
+     "status": "Titan's Arcanum",
+     "duration": 60
+    },
+    {
+     "status": "Ifrit's Arcanum",
+     "duration": 60
+    },
+    {
+     "status": "Garuda's Arcanum",
+     "duration": 60
+    }
+   ]
+  },
+  {
+   "name": "Dreadwyrm Trance",
+   "press": "Aethercharge",
+   "ranged": true,
+   "upgradedTo": "Summon Bahamut",
+   "consumes": [
+    "Titan Attuned",
+    "Ifrit Attuned",
+    "Garuda Attuned",
+    "Titan's Favor",
+    "Ifrit's Favor",
+    "Crimson Strike Ready",
+    "Garuda's Favor"
+   ],
+   "grants": [
+    {
+     "status": "Dreadwyrm Trance",
+     "duration": 15
+    },
+    {
+     "status": "Demi Summoned",
+     "duration": 15
     },
     {
      "status": "Titan's Arcanum",
@@ -648,7 +761,8 @@
    "upgradedTo": "Topaz Rite"
   },
   {
-   "name": "Topaz Rite",
+   "name": "Topaz Rite", "potencyAt": {"84": 330, "94": 340},
+  
    "press": "Gemshine",
    "potency": 340,
    "ranged": true,
@@ -668,7 +782,8 @@
    ]
   },
   {
-   "name": "Mountain Buster",
+   "name": "Mountain Buster", "potencyAt": {"94": 160},
+  
    "press": "Astral Flow",
    "potency": 160,
    "ranged": true,
@@ -820,7 +935,8 @@
    "upgradedTo": "Ruby Rite"
   },
   {
-   "name": "Ruby Rite",
+   "name": "Ruby Rite", "potencyAt": {"84": 510, "94": 620},
+  
    "press": "Gemshine",
    "potency": 620,
    "castTime": 2.8,
@@ -841,7 +957,8 @@
    ]
   },
   {
-   "name": "Crimson Cyclone",
+   "name": "Crimson Cyclone", "potencyAt": {"94": 560},
+  
    "press": "Astral Flow",
    "potency": 560,
    "movesToTarget": true,
@@ -862,7 +979,8 @@
    ]
   },
   {
-   "name": "Crimson Strike",
+   "name": "Crimson Strike", "potencyAt": {"94": 560},
+  
    "press": "Astral Flow",
    "potency": 560,
    "requires": [
@@ -994,7 +1112,8 @@
    "upgradedTo": "Emerald Rite"
   },
   {
-   "name": "Emerald Rite",
+   "name": "Emerald Rite", "potencyAt": {"84": 230, "94": 280},
+  
    "press": "Gemshine",
    "potency": 280,
    "ranged": true,
@@ -1063,7 +1182,8 @@
    ]
   },
   {
-   "name": "Slipstream",
+   "name": "Slipstream", "potencyAt": {"94": 520},
+  
    "press": "Astral Flow",
    "potency": 520,
    "castTime": 3.0,
@@ -1249,5 +1369,5 @@
   "Ruin IV",
   "Ruin III"
  ],
- "levelNotes": "Level 100 single target only so far: no AoE set (Precious Brilliance, Tri-disaster, Painflare, Brand of Purgatory), no Rekindle/Lux Solaris (healing), no below-90 summons. Summoning a demi ends any primal attunement and favor (seen live 0.17.2: Ruby Rites and Crimson Strike left up were lost to the demi, 13 Ruby Rites in 10 min). [Assumption] Summoning a primal ends the previous primal's favors (Crimson Cyclone/Strike, Slipstream, Mountain Buster) as well as its attunement; without that the planner carried Crimson Cyclone into the next Searing Light and lost a phase. Slipstream's ground DoT (30 per tick, 15 s) is modeled as a DoT. Swiftcast is held for raises (planNever) until the raise-hold toggle exists; EchoSim never uses it either. [Assumption] Mountain Buster, Crimson Cyclone/Strike, Slipstream and the demis' Astral Flow come up on Astral Flow's button; the Rites on Gemshine's; Impulses on Ruin III's; all three demis on Aethercharge's (0.17.0 pressed Summon Bahamut's own id and the game refused Solar Bahamut: 'Not yet ready'), the primals on Summon Topaz/Ruby/Emerald's (as BossMod presses them); Enkindles on Enkindle Bahamut's. The fight report counted 0.17.2's demi summons under a blank name (11 mismatches): [Assumption] the game reports them under another id. Demi pet hits per GCD are 160/150 x 0.775."
+ "levelNotes": "Level 100 single target only so far: no AoE set (Precious Brilliance, Tri-disaster, Painflare, Brand of Purgatory), no Rekindle/Lux Solaris (healing), no below-90 summons. Summoning a demi ends any primal attunement and favor (seen live 0.17.2: Ruby Rites and Crimson Strike left up were lost to the demi, 13 Ruby Rites in 10 min). [Assumption] Summoning a primal ends the previous primal's favors (Crimson Cyclone/Strike, Slipstream, Mountain Buster) as well as its attunement; without that the planner carried Crimson Cyclone into the next Searing Light and lost a phase. Slipstream's ground DoT (30 per tick, 15 s) is modeled as a DoT. Swiftcast is held for raises (planNever) until the raise-hold toggle exists; EchoSim never uses it either. [Assumption] Mountain Buster, Crimson Cyclone/Strike, Slipstream and the demis' Astral Flow come up on Astral Flow's button; the Rites on Gemshine's; Impulses on Ruin III's; all three demis on Aethercharge's (0.17.0 pressed Summon Bahamut's own id and the game refused Solar Bahamut: 'Not yet ready'), the primals on Summon Topaz/Ruby/Emerald's (as BossMod presses them); Enkindles on Enkindle Bahamut's. The fight report counted 0.17.2's demi summons under a blank name (11 mismatches): [Assumption] the game reports them under another id. Demi pet hits per GCD are 160/150 x 0.775. Below 70: Dreadwyrm Trance (58-69: Astral Impulse/Astral Flare for 15 s, the three arcanums; no pet hits) and Aethercharge (below 58: Ruin +50 / Outburst +20 for 15 s, the arcanums), both on Aethercharge's button as RSR presses them. [Assumption] no primal summons during the trance, like a demi."
 }

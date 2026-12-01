@@ -64,7 +64,7 @@
  },
  "actions": [
   {
-   "name": "Cascade",
+   "name": "Cascade", "potencyAt": {"94": 220},
    "potency": 220,
    "grants": [
     {
@@ -78,7 +78,7 @@
    ]
   },
   {
-   "name": "Fountain",
+   "name": "Fountain", "potencyAt": {"94": 120},
    "potency": 120,
    "comboFrom": "Cascade",
    "comboPotency": 280,
@@ -95,7 +95,7 @@
    ]
   },
   {
-   "name": "Reverse Cascade",
+   "name": "Reverse Cascade", "potencyAt": {"94": 280},
    "potency": 280,
    "keepsCombo": true,
    "requires": [
@@ -127,7 +127,7 @@
    ]
   },
   {
-   "name": "Fountainfall",
+   "name": "Fountainfall", "potencyAt": {"94": 340},
    "potency": 340,
    "keepsCombo": true,
    "requires": [
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "Saber Dance",
+   "name": "Saber Dance", "potencyAt": {"94": 540},
    "potency": 540,
    "keepsCombo": true,
    "gaugeCost": 50,
@@ -422,7 +422,7 @@
    ]
   },
   {
-   "name": "Fan Dance",
+   "name": "Fan Dance", "potencyAt": {"94": 180},
    "potency": 180,
    "requires": [
     {
@@ -466,7 +466,7 @@
    ]
   },
   {
-   "name": "Fan Dance III",
+   "name": "Fan Dance III", "potencyAt": {"94": 220},
    "potency": 220,
    "requires": [
     {
@@ -478,7 +478,7 @@
    ]
   },
   {
-   "name": "Fan Dance IV",
+   "name": "Fan Dance IV", "potencyAt": {"94": 460},
    "potency": 460,
    "requires": [
     {

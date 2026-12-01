@@ -39,7 +39,7 @@ public static class Program
     {
         var job = Data.Bind(Data.Job(jobName), int.TryParse(Environment.GetEnvironmentVariable("SIM_LEVEL"), out var tl) ? tl : 100, out _);
         var e = JsonConvert.DeserializeObject<Expectations>(File.ReadAllText(Path.Combine(Data.Root(), "CombatPilot.Sim", "expect", $"{jobName}.dummy-5min.json")))!;
-        var sim = new FightSim(job, Fight(null, Math.Max(to + 1, 60)), e.GcdLength) { Trace = true };
+        var sim = new FightSim(job, Fight(null, Math.Max(to + 1, 60)), double.TryParse(Environment.GetEnvironmentVariable("SIM_GCD"), out var tg) ? tg : e.GcdLength) { Trace = true };
         var r = sim.Run();
         foreach (var u in r.Log.Where(u => u.At >= from && u.At <= to)) Console.WriteLine($"{u.At,7:0.00} {(u.Gcd ? "GCD " : "oGCD")} {u.Name}");
         Console.WriteLine("---- decisions");

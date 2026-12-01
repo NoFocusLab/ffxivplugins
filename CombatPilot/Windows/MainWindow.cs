@@ -196,7 +196,7 @@ public sealed class MainWindow : Window
             ImGui.TableNextColumn(); ImGui.TextUnformatted(a.IsGcd ? "GCD" : "oGCD");
             ImGui.TableNextColumn(); ImGui.TextUnformatted(a.Potency > 0 ? a.Potency.ToString("0") : "");
             ImGui.TableNextColumn(); ImGui.TextUnformatted(a.ComboPotency > 0 ? a.ComboPotency.ToString("0") : "");
-            ImGui.TableNextColumn(); ImGui.TextUnformatted(a.Def.Potency > 0 ? (a.PotencySource == "data" && job.Level < 100 ? "data (Lv100!)" : a.PotencySource) : "");
+            ImGui.TableNextColumn(); ImGui.TextUnformatted(a.Def.Potency > 0 ? (a.PotencySource == "data" && job.Level < 100 && a.Def.PotencyAt.Count == 0 ? "data (Lv100!)" : a.PotencySource) : "");
             ImGui.TableNextColumn(); ImGui.TextUnformatted(a.Shape switch
             {
                 Shape.CircleSelf => $"circle {a.Radius:0}y (you)",

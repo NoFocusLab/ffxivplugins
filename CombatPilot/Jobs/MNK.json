@@ -83,7 +83,7 @@
  },
  "actions": [
   {
-   "name": "Bootshine",
+   "name": "Bootshine", "potencyAt": {"84": 220},
    "upgradedTo": "Leaping Opo",
    "potency": 220,
    "consumes": [
@@ -149,7 +149,7 @@
    ]
   },
   {
-   "name": "Dragon Kick",
+   "name": "Dragon Kick", "potencyAt": {"84": 280, "94": 320},
    "potency": 320,
    "consumes": [
     "Opo-opo Form",
@@ -281,7 +281,7 @@
    ]
   },
   {
-   "name": "True Strike",
+   "name": "True Strike", "potencyAt": {"84": 300},
    "upgradedTo": "Rising Raptor",
    "potency": 300,
    "requires": [
@@ -333,7 +333,7 @@
    ]
   },
   {
-   "name": "Twin Snakes",
+   "name": "Twin Snakes", "potencyAt": {"84": 380, "94": 420},
    "potency": 420,
    "requires": [
     {
@@ -434,7 +434,7 @@
    ]
   },
   {
-   "name": "Snap Punch",
+   "name": "Snap Punch", "potencyAt": {"84": 270},
    "upgradedTo": "Pouncing Coeurl",
    "potency": 270,
    "positional": "flank",
@@ -488,7 +488,7 @@
    ]
   },
   {
-   "name": "Demolish",
+   "name": "Demolish", "potencyAt": {"84": 320, "94": 360},
    "potency": 360,
    "positional": "rear",
    "positionalBonus": 60,
@@ -1041,7 +1041,7 @@
    "falloff": 0.35
   },
   {
-   "name": "Phantom Rush",
+   "name": "Phantom Rush", "potencyAt": {"94": 1500},
    "press": "Masterful Blitz",
    "potency": 1500,
    "requires": [

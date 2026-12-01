@@ -23,15 +23,15 @@
     "Dragon's Flight": { "terminalValue": 550 }
   },
   "actions": [
-    { "name": "True Thrust", "potency": 230 },
+    { "name": "True Thrust", "potencyAt": {"76": 230}, "potency": 230 },
     {
-      "name": "Raiden Thrust", "press": "True Thrust", "potency": 320,
+      "name": "Raiden Thrust", "potencyAt": {"94": 320}, "press": "True Thrust", "potency": 320,
       "requires": [ { "status": "Draconian Fire" } ],
       "consumes": [ "Draconian Fire" ],
       "grants": [ { "gauge": 1, "minLevel": 90 } ]
     },
     {
-      "name": "Vorpal Thrust", "upgradedTo": "Lance Barrage",
+      "name": "Vorpal Thrust", "potencyAt": {"76": 130}, "upgradedTo": "Lance Barrage",
       "potency": 130, "comboFrom": "True Thrust|Raiden Thrust", "comboPotency": 280
     },
     {
@@ -43,11 +43,11 @@
       "potency": 100, "comboFrom": "Vorpal Thrust", "comboPotency": 380
     },
     {
-      "name": "Heavens' Thrust",
+      "name": "Heavens' Thrust", "potencyAt": {"94": 160},
       "potency": 160, "comboFrom": "Vorpal Thrust|Lance Barrage", "comboPotency": 460
     },
     {
-      "name": "Disembowel", "upgradedTo": "Spiral Blow",
+      "name": "Disembowel", "potencyAt": {"76": 140}, "upgradedTo": "Spiral Blow",
       "potency": 140, "comboFrom": "True Thrust|Raiden Thrust", "comboPotency": 250,
       "grants": [ { "status": "Power Surge", "duration": 30, "comboOnly": true } ]
     },
@@ -63,7 +63,7 @@
       "dot": { "status": "Chaos Thrust", "potency": 40, "duration": 24, "comboOnly": true }
     },
     {
-      "name": "Chaotic Spring",
+      "name": "Chaotic Spring", "potencyAt": {"94": 140},
       "potency": 140, "comboFrom": "Disembowel|Spiral Blow", "comboPotency": 300,
       "positional": "rear", "positionalBonus": 40,
       "dot": { "status": "Chaotic Spring", "potency": 45, "duration": 24, "comboOnly": true }
@@ -74,18 +74,18 @@
       "positional": "flank", "positionalBonus": 40
     },
     {
-      "name": "Wheeling Thrust",
+      "name": "Wheeling Thrust", "potencyAt": {"94": 140},
       "potency": 140, "comboFrom": "Chaos Thrust|Chaotic Spring", "comboPotency": 300,
       "positional": "rear", "positionalBonus": 40
     },
     {
-      "name": "Drakesbane", "press": "Fang and Claw", "pressAlso": ["Wheeling Thrust"],
+      "name": "Drakesbane", "potencyAt": {"86": 400, "94": 460}, "press": "Fang and Claw", "pressAlso": ["Wheeling Thrust"],
       "potency": 460, "comboFrom": "Fang and Claw|Wheeling Thrust", "comboPotency": 460,
       "requiresCombo": true,
       "grants": [ { "status": "Draconian Fire", "duration": 30, "minLevel": 76 } ]
     },
     {
-      "name": "Piercing Talon",
+      "name": "Piercing Talon", "potencyAt": {"76": 200},
       "potency": 200, "ranged": true, "keepsCombo": true
     },
     { "name": "Doom Spike", "potency": 110, "aoe": "line" },
@@ -120,7 +120,7 @@
       "grants": [ { "status": "Battle Litany", "duration": 20 } ]
     },
     {
-      "name": "Jump", "upgradedTo": "High Jump", "potency": 320,
+      "name": "Jump", "potencyAt": {"54": 320}, "upgradedTo": "High Jump", "potency": 320,
       "grants": [ { "status": "Dive Ready", "duration": 15, "minLevel": 68 } ]
     },
     {
@@ -133,19 +133,19 @@
       "consumes": [ "Dive Ready" ]
     },
     {
-      "name": "Geirskogul", "potency": 280,
+      "name": "Geirskogul", "potencyAt": {"90": 280}, "potency": 280,
       "grants": [
         { "status": "Life of the Dragon", "duration": 20, "minLevel": 70 },
         { "status": "Nastrond Ready", "duration": 20, "minLevel": 70 }
       ]
     },
     {
-      "name": "Nastrond", "press": "Geirskogul", "potency": 720,
+      "name": "Nastrond", "potencyAt": {"90": 720}, "press": "Geirskogul", "potency": 720,
       "requires": [ { "status": "Nastrond Ready" } ],
       "consumes": [ "Nastrond Ready" ]
     },
     {
-      "name": "Stardiver", "potency": 840,
+      "name": "Stardiver", "potencyAt": {"94": 840}, "potency": 840,
       "requires": [ { "status": "Life of the Dragon" } ],
       "grants": [ { "status": "Starcross Ready", "duration": 20, "minLevel": 100 } ],
       "animationLock": 1.8,
@@ -167,7 +167,7 @@
       "consumes": [ "Dragon's Flight" ]
     },
     {
-      "name": "Wyrmwind Thrust", "potency": 440, "gaugeCost": 2, "rangedOk": true
+      "name": "Wyrmwind Thrust", "potencyAt": {"94": 440}, "potency": 440, "gaugeCost": 2, "rangedOk": true
     },
     { "name": "Winged Glide", "rangedOk": true, "movesToTarget": true },
     { "name": "Elusive Jump", "moves": "back", "moveDistance": 15 },

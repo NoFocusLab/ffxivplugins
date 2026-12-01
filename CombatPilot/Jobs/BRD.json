@@ -57,7 +57,9 @@
    "extraUsesStack": false
   },
   "Caustic Bite": {},
-  "Stormbite": {}
+  "Stormbite": {},
+  "Venomous Bite": {},
+  "Windbite": {}
  },
  "actions": [
   {
@@ -98,7 +100,8 @@
    ]
   },
   {
-   "name": "Burst Shot",
+   "name": "Burst Shot", "potencyAt": {"94": 220},
+  
    "potency": 220,
    "grants": [
     {
@@ -181,7 +184,8 @@
    ]
   },
   {
-   "name": "Refulgent Arrow",
+   "name": "Refulgent Arrow", "potencyAt": {"94": 280},
+  
    "potency": 280,
    "requires": [
     {
@@ -233,6 +237,43 @@
    ]
   },
   {
+   "name": "Quick Nock",
+   "potency": 110,
+   "grants": [
+    {
+     "status": "Hawk's Eye",
+     "duration": 30,
+     "chance": 0.2
+    },
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ],
+   "upgradedTo": "Ladonsbite"
+  },
+  {
    "name": "Ladonsbite",
    "potency": 140,
    "grants": [
@@ -267,6 +308,59 @@
      "minLevel": 80
     }
    ]
+  },
+  {
+   "name": "Wide Volley",
+   "potency": 140,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Hawk's Eye"
+      },
+      {
+       "status": "Barrage"
+      }
+     ]
+    }
+   ],
+   "consumes": [
+    "Hawk's Eye"
+   ],
+   "boosts": [
+    {
+     "status": "Barrage",
+     "potency": 220
+    }
+   ],
+   "grants": [
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ],
+   "upgradedTo": "Shadowbite"
   },
   {
    "name": "Shadowbite",
@@ -321,6 +415,43 @@
    ]
   },
   {
+   "name": "Venomous Bite",
+   "potency": 100,
+   "dot": {
+    "status": "Venomous Bite",
+    "potency": 15,
+    "duration": 45
+   },
+   "grants": [
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ],
+   "upgradedTo": "Caustic Bite"
+  },
+  {
    "name": "Caustic Bite",
    "potency": 150,
    "dot": {
@@ -360,6 +491,43 @@
      "minLevel": 80
     }
    ]
+  },
+  {
+   "name": "Windbite",
+   "potency": 60,
+   "dot": {
+    "status": "Windbite",
+    "potency": 20,
+    "duration": 45
+   },
+   "grants": [
+    {
+     "status": "Repertoire",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "the Wanderer's Minuet",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Mage's Ballad",
+     "chance": 0.67,
+     "minLevel": 80
+    },
+    {
+     "gauge": 5,
+     "ifStatus": "Army's Paeon",
+     "chance": 0.67,
+     "minLevel": 80
+    }
+   ],
+   "upgradedTo": "Stormbite"
   },
   {
    "name": "Stormbite",
@@ -407,22 +575,46 @@
    "potency": 100,
    "requires": [
     {
-     "status": "Caustic Bite"
+     "status": "Caustic Bite",
+     "minLevel": 64
     },
     {
-     "status": "Stormbite"
+     "status": "Stormbite",
+     "minLevel": 64
+    },
+    {
+     "status": "Venomous Bite",
+     "maxLevel": 63
+    },
+    {
+     "status": "Windbite",
+     "maxLevel": 63
     }
    ],
    "dots": [
     {
      "status": "Caustic Bite",
      "potency": 20,
-     "duration": 45
+     "duration": 45,
+     "minLevel": 64
     },
     {
      "status": "Stormbite",
      "potency": 25,
-     "duration": 45
+     "duration": 45,
+     "minLevel": 64
+    },
+    {
+     "status": "Venomous Bite",
+     "potency": 15,
+     "duration": 45,
+     "maxLevel": 63
+    },
+    {
+     "status": "Windbite",
+     "potency": 20,
+     "duration": 45,
+     "maxLevel": 63
     }
    ],
    "grants": [
@@ -806,7 +998,8 @@
    ]
   },
   {
-   "name": "Empyreal Arrow",
+   "name": "Empyreal Arrow", "potencyAt": {"94": 260},
+  
    "potency": 260,
    "grants": [
     {
@@ -818,7 +1011,8 @@
    ]
   },
   {
-   "name": "Sidewinder",
+   "name": "Sidewinder", "potencyAt": {"94": 400},
+  
    "potency": 400
   },
   {
@@ -905,5 +1099,5 @@
   "Caustic Bite",
   "Burst Shot"
  ],
- "levelNotes": "Level 100 single target only so far. Songs are read from the gauge. Bloodletter is Heartbreak Shot at 92+. A song only starts when no song is playing or the current one has 3 s or less left."
+ "levelNotes": "Level 100 single target only so far. Songs are read from the gauge. Bloodletter is Heartbreak Shot at 92+. A song only starts when no song is playing or the current one has 3 s or less left. Below 64: Venomous Bite and Windbite (Iron Jaws refreshes those); below 82 Quick Nock (20% Hawk's Eye), below 72 Wide Volley (Barrage 220) [tooltips]."
 }

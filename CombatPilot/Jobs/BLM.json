@@ -13,6 +13,7 @@
  "mpValue": 0.04,
  "mpRegenPerTick": 0,
  "horizonSeconds": 30,
+ "horizonSecondsAt": {"1": 42, "80": 0},
  "gauge": {
   "name": "Astral Soul",
   "max": 6,
@@ -65,6 +66,63 @@
   "Thunder II": {}
  },
  "actions": [
+  {
+   "name": "Fire",
+   "potency": 324,
+   "castTime": 2.0,
+   "ranged": true,
+   "keepPotency": true,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 324
+    }
+   ],
+   "mpCostWith": [
+    {
+     "status": "Astral Fire",
+     "mult": 2
+    },
+    {
+     "status": "Umbral Hearts",
+     "mult": 0.5
+    }
+   ],
+   "consumesStack": [
+    "Umbral Hearts"
+   ],
+   "consumes": [
+    "Umbral Ice"
+   ],
+   "requires": [
+    {
+     "status": "Astral Fire",
+     "minLevel": 35
+    },
+    {
+     "not": {
+      "status": "Astral Fire"
+     },
+     "minLevel": 60
+    }
+   ],
+   "grants": [
+    {
+     "status": "Astral Fire",
+     "stacks": 1,
+     "duration": 999,
+     "unlessStatus": [
+      "Astral Fire",
+      "Umbral Ice"
+     ]
+    },
+    {
+     "status": "Firestarter",
+     "duration": 30,
+     "chance": 0.4
+    }
+   ]
+  },
   {
    "name": "Fire III",
    "potency": 290,
@@ -254,6 +312,56 @@
    "keepPotency": true
   },
   {
+   "name": "Blizzard",
+   "potency": 180,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 180
+    }
+   ],
+   "mpCostWith": [
+    {
+     "status": "Umbral Ice",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Astral Fire"
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Astral Fire"
+     },
+     "minLevel": 35
+    },
+    {
+     "not": {
+      "status": "Umbral Ice"
+     },
+     "minLevel": 58
+    }
+   ],
+   "grants": [
+    {
+     "status": "Umbral Ice",
+     "stacks": 1,
+     "duration": 999,
+     "unlessStatus": [
+      "Astral Fire",
+      "Umbral Ice"
+     ]
+    },
+    {
+     "mp": 10000,
+     "ifStatus": "Umbral Ice"
+    }
+   ]
+  },
+  {
    "name": "Blizzard III",
    "potency": 290,
    "castTime": 3.5,
@@ -333,6 +441,56 @@
    ]
   },
   {
+   "name": "Blizzard II",
+   "potency": 80,
+   "castTime": 3.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Triplecast",
+     "potency": 80
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 80
+    }
+   ],
+   "mpCostWith": [
+    {
+     "status": "Astral Fire",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Astral Fire",
+    "Umbral Ice"
+   ],
+   "grants": [
+    {
+     "status": "Umbral Ice",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "Thunderhead",
+     "duration": 30,
+     "unlessStatus": [
+      "Umbral Ice"
+     ],
+     "minLevel": 92
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Umbral Ice"
+     }
+    }
+   ],
+   "upgradedTo": "High Blizzard II",
+   "mpCost": 800
+  },
+  {
    "name": "High Blizzard II",
    "potency": 100,
    "castTime": 3.0,
@@ -408,7 +566,7 @@
    ],
    "grants": [
     {
-     "status": "Umbral Hearts",
+     "status": "Umbral Hearts", "minLevel": 58,
      "stacks": 3,
      "duration": 999
     },
@@ -416,6 +574,56 @@
      "mp": 10000
     }
    ]
+  },
+  {
+   "name": "Fire II",
+   "potency": 144,
+   "castTime": 3.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Triplecast",
+     "potency": 144
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 144
+    }
+   ],
+   "mpCostWith": [
+    {
+     "status": "Umbral Ice",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Umbral Ice",
+    "Astral Fire"
+   ],
+   "grants": [
+    {
+     "status": "Astral Fire",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "Thunderhead",
+     "duration": 30,
+     "unlessStatus": [
+      "Astral Fire"
+     ],
+     "minLevel": 92
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Astral Fire"
+     }
+    }
+   ],
+   "upgradedTo": "High Fire II",
+   "mpCost": 1500
   },
   {
    "name": "High Fire II",
@@ -852,7 +1060,7 @@
   "Blizzard III",
   "Fire III"
  ],
- "levelNotes": "Level 100 single target only so far. Phases, hearts, Polyglot and Paradox are read from the gauge; Astral Soul is the planned gauge.",
+ "levelNotes": "Level 100 single target only so far. Phases, hearts, Polyglot and Paradox are read from the gauge; Astral Soul is the planned gauge. Below 60 (no Fire IV): Fire in Astral Fire (324 with Astral Fire III [Estimate], 40% Firestarter, unused from 60 [Assumption: with no Astral Fire timer since 7.0 Fire IV replaces it]); Blizzard in Umbral Ice refills MP below 58 (no Blizzard IV) [Estimate: full bar, like Blizzard IV here]. Below 35 Fire/Blizzard switch the phases (one stack each). Fire II / Blizzard II below 82.",
  "combatStatuses": [
   {
    "status": "Polyglot Timer",

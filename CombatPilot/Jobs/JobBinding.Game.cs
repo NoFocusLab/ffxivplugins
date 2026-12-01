@@ -68,6 +68,7 @@ public sealed partial class JobBinding
             bound.MpCost = a.MpCost ?? (row.PrimaryCostType == 3 ? row.PrimaryCostValue * 100 : 0);
             ReadTooltip(bound, tip);
             if (a.Hits > 1) bound.Potency *= a.Hits; // Dream Within a Dream: three hits at the tooltip's potency
+            if (level < 100) ApplyLevel(bound, level);
             ReadShape(bound, row, a, tip);
             Actions.Add(bound);
             ByName[a.Name] = bound;
@@ -83,6 +84,26 @@ public sealed partial class JobBinding
                 RaiseMpCost = raise.PrimaryCostValue * 100;
                 break;
             }
+    }
+
+    /// <summary>
+    /// Below 100: the trait table's potency at your level (LevelPotency), unless the tooltip already
+    /// came back at your level (a number different from the job file's level-100 one means Dalamud's
+    /// evaluator resolved the tooltip's level checks, and the game's own number wins). Damage over
+    /// time always comes from the table (tooltips aren't read for it). Disagreements go to the log.
+    /// </summary>
+    private static void ApplyLevel(BoundAction b, int level)
+    {
+        // (Also not when it equals the table's top value: a job file a patch behind would look "resolved".)
+        var top = b.Def.PotencyAt.Count > 0 ? b.Def.PotencyAt[b.Def.PotencyAt.Keys.Max()] : b.Def.Potency;
+        var tooltipAtLevel = b.PotencySource == "game" && b.TooltipPotency is { } tp && Math.Abs(tp - b.Def.Potency) > 0.01 && Math.Abs(tp - top) > 0.01;
+        var (pot, combo, src) = (b.Potency, b.ComboPotency, b.PotencySource);
+        LevelPotency.Apply(b, level);
+        if (!tooltipAtLevel) return;
+        if (b.PotencySource == "trait" && Math.Abs(b.Potency - pot) > 0.01)
+            Plugin.Log.Debug($"[Pilot] level {level} {b.Name}: tooltip {pot}, trait table {b.Potency}: using the tooltip");
+        (b.Potency, b.ComboPotency, b.PotencySource) = (pot, combo, src);
+        b.LevelScaled = true;
     }
 
     private static readonly Regex PotencyRe = new(@"(?<!Cure )[Pp]otency of ([\d,]+)", RegexOptions.Compiled);
@@ -442,7 +463,8 @@ public sealed partial class JobBinding
         foreach (var (impulse, demi) in new[] { ("Umbral Impulse", "Solar Bahamut Summoned"), ("Astral Impulse", "Bahamut Summoned"), ("Fountain of Fire", "Phoenix Summoned") })
             if (summon > 0 && Shows("Ruin III", impulse))
             {
-                statuses[demi] = (summon, 20);
+                // Below 70 Astral Impulse is Dreadwyrm Trance's (its own status, read as usual): no Bahamut, no pet hits.
+                if (Level >= 70 || demi != "Bahamut Summoned") statuses[demi] = (summon, 20);
                 statuses["Demi Summoned"] = (summon, 1);
             }
         // Next demi from the gauge's flags (BossMod's reading): 8 = Solar Bahamut next, 4 = Phoenix next, neither = Bahamut.

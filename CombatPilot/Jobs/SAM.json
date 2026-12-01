@@ -71,7 +71,7 @@
  },
  "actions": [
   {
-   "name": "Hakaze",
+   "name": "Hakaze", "potencyAt": {"66": 200},
    "upgradedTo": "Gyofu",
    "potency": 200,
    "grants": [
@@ -90,7 +90,7 @@
    ]
   },
   {
-   "name": "Jinpu",
+   "name": "Jinpu", "potencyAt": {"66": 120, "94": 140},
    "potency": 140,
    "comboFrom": "Gyofu|Hakaze",
    "comboPotency": 300,
@@ -107,7 +107,7 @@
    ]
   },
   {
-   "name": "Shifu",
+   "name": "Shifu", "potencyAt": {"66": 120, "94": 140},
    "potency": 140,
    "comboFrom": "Gyofu|Hakaze",
    "comboPotency": 300,
@@ -124,7 +124,7 @@
    ]
   },
   {
-   "name": "Yukikaze",
+   "name": "Yukikaze", "potencyAt": {"84": 110, "94": 160},
    "potency": 160,
    "comboFrom": "Gyofu|Hakaze",
    "comboPotency": 340,
@@ -142,7 +142,7 @@
    ]
   },
   {
-   "name": "Gekko",
+   "name": "Gekko", "potencyAt": {"84": 110, "94": 160},
    "potency": 160,
    "comboFrom": "Jinpu",
    "comboPotency": 370,
@@ -167,7 +167,7 @@
    ]
   },
   {
-   "name": "Kasha",
+   "name": "Kasha", "potencyAt": {"84": 110, "94": 160},
    "potency": 160,
    "comboFrom": "Shifu",
    "comboPotency": 370,
@@ -269,7 +269,7 @@
    ]
   },
   {
-   "name": "Higanbana",
+   "name": "Higanbana", "dotPotencyAt": {"94": 50},
    "press": "Iaijutsu",
    "potency": 200,
    "castTime": 1.8,
@@ -355,7 +355,7 @@
    ]
   },
   {
-   "name": "Midare Setsugekka",
+   "name": "Midare Setsugekka", "potencyAt": {"94": 680},
    "press": "Iaijutsu",
    "potency": 640,
    "crit": true,
@@ -436,7 +436,7 @@
    ]
   },
   {
-   "name": "Kaeshi: Setsugekka",
+   "name": "Kaeshi: Setsugekka", "potencyAt": {"94": 680},
    "press": "Tsubame-gaeshi",
    "shownAs": "Kaeshi Setsugekka Next",
    "potency": 640,
@@ -655,7 +655,7 @@
    ]
   },
   {
-   "name": "Ogi Namikiri",
+   "name": "Ogi Namikiri", "potencyAt": {"94": 1000},
    "potency": 1000,
    "crit": true,
    "castTime": 1.8,
@@ -681,7 +681,7 @@
    ]
   },
   {
-   "name": "Kaeshi: Namikiri",
+   "name": "Kaeshi: Namikiri", "potencyAt": {"94": 1000},
    "press": "Ogi Namikiri",
    "shownAs": "Kaeshi Namikiri Next",
    "potency": 1000,
@@ -771,7 +771,7 @@
    ]
   },
   {
-   "name": "Shoha",
+   "name": "Shoha", "potencyAt": {"94": 640},
    "potency": 640,
    "requires": [
     {

@@ -31,7 +31,12 @@ public sealed class BoundAction
     public double GcdTimeAt(double gcd) =>
         Def.GcdTime > 0 ? Def.GcdTime : Def.GcdRecast > 0 ? Def.GcdRecast * gcd / 2.5 : Recast > 0 && Math.Abs(Recast - 2.5) > 0.01 ? Recast * gcd / 2.5 : gcd;
     public double ComboPotency { get; set; }
-    /// <summary>"game" when read from the tooltip, "data" when from the job file.</summary>
+    /// <summary>Damage over time per tick at your level, by status (default: the job file's).</summary>
+    public Dictionary<string, double> DotPotency { get; } = new();
+    public double DotPotencyOf(DotDef d) => DotPotency.TryGetValue(d.Status, out var v) ? v : d.Potency;
+    /// <summary>Potency was set below the job file's level-100 number (boosts that only change the cast keep it).</summary>
+    public bool LevelScaled { get; set; }
+    /// <summary>"game" when read from the tooltip, "data" when from the job file, "trait" from the trait table at your level.</summary>
     public string PotencySource { get; set; } = "data";
     public double? TooltipPotency { get; set; }
     // ---- area of effect (from game data: CastType, EffectRange, XAxisModifier; the job file can override)
@@ -99,5 +104,44 @@ public sealed partial class JobBinding
                 next = defs.TryGetValue(next, out var d) ? d.UpgradedTo : null;
             }
         }
+        // Damage over time applied by other actions (Iron Jaws refreshing both bites) ticks for the
+        // level potency of the action that owns it.
+        var owned = Actions.SelectMany(b => b.DotPotency).GroupBy(kv => kv.Key).ToDictionary(g => g.Key, g => g.First().Value);
+        foreach (var b in Actions)
+            foreach (var dot in b.Def.Dots)
+                if (owned.TryGetValue(dot.Status, out var v)) b.DotPotency[dot.Status] = v;
+    }
+}
+
+/// <summary>
+/// Potencies at your level from the job file's trait tables (PotencyAt / DotPotencyAt).
+/// At or above the last trait's level the job file's own number stands; below the first one the base
+/// potency isn't in the game data, so the first trait's value is used [Estimate: an upper bound].
+/// Combo potency moves with the potency (the same difference: traits raise both alike [Estimate]).
+/// </summary>
+public static class LevelPotency
+{
+    public static double? At(IReadOnlyDictionary<int, double> table, double level100, int level)
+    {
+        if (table.Count == 0 || level >= table.Keys.Max()) return null;
+        var below = table.Keys.Where(k => k <= level).ToList();
+        var v = below.Count > 0 ? table[below.Max()] : table[table.Keys.Min()];
+        return Math.Abs(v - level100) < 0.01 ? null : v;
+    }
+
+    /// <summary>Apply the tables to a bound action (potency already set from the job file or tooltip).</summary>
+    public static void Apply(BoundAction b, int level)
+    {
+        var d = b.Def;
+        if (At(d.PotencyAt, d.Potency, level) is { } p)
+        {
+            var mult = Math.Max(1, d.Hits) * d.PetMult;
+            if (d.ComboPotency > 0) b.ComboPotency = Math.Max(p, d.ComboPotency - (d.Potency - p));
+            b.Potency = p * mult;
+            b.PotencySource = "trait";
+            b.LevelScaled = true;
+        }
+        if (d.Dot != null && At(d.DotPotencyAt, d.Dot.Potency, level) is { } dp)
+            b.DotPotency[d.Dot.Status] = dp;
     }
 }

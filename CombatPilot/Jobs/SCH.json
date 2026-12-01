@@ -92,7 +92,7 @@
    "upgradedTo": "Broil IV"
   },
   {
-   "name": "Broil IV",
+   "name": "Broil IV", "potencyAt": {"94": 320},
    "potency": 320,
    "castTime": 1.5,
    "ranged": true,
@@ -105,14 +105,14 @@
    ]
   },
   {
-   "name": "Ruin II",
+   "name": "Ruin II", "potencyAt": {"54": 160, "64": 180, "72": 200, "82": 220},
    "potency": 220,
    "ranged": true,
    "mpCost": 300,
    "lastResort": true
   },
   {
-   "name": "Art of War",
+   "name": "Art of War", "potencyAt": {"54": 165},
    "potency": 165,
    "mpCost": 400,
    "upgradedTo": "Art of War II"
@@ -157,7 +157,7 @@
    "upgradedTo": "Biolysis"
   },
   {
-   "name": "Biolysis",
+   "name": "Biolysis", "dotPotencyAt": {"94": 85},
    "ranged": true,
    "mpCost": 300,
    "requires": [
