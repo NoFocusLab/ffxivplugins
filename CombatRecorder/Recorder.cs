@@ -52,6 +52,7 @@ namespace CombatRecorder;
 ///   excluded  why=trust|solo|unsynced: not valid dungeon data. The file name gets "_<why>" and the tools skip
 ///         it for trash/healing/route analysis. Trust boss fights still count for timelines; solo/unsynced don't.
 /// Who: "me", "p1".."p7" (party slot, never names), "n" + hex id (Trust / Duty Support NPCs),
+/// "<owner>.<hex id>" for pets/summons of you or a party member (e.g. "me.4001A2B3"),
 /// "e" + hex entity id (enemies), "o" + id (other).
 /// Files are plain .jsonl while writing (crash-safe) and gzipped when closed.
 /// </summary>
@@ -578,6 +579,14 @@ public sealed unsafe class Recorder : IDisposable
         if (slot.Length > 0) return slot;
         var o = Plugin.ObjectTable.SearchByEntityId(entityId);
         if (o is IBattleNpc bn && (int)bn.BattleNpcKind == NpcPartyMember) return $"n{entityId:X}";
+        // Pets, summons and ground-effect objects owned by you or a party member: "<owner>.<hex id>"
+        // (e.g. "me.4001A2B3", "p2.40019C01"), so their damage is credited to the owner and they're
+        // never mistaken for enemies.
+        if (o != null && o.OwnerId != 0 && o.OwnerId != 0xE0000000 && o.OwnerId != entityId)
+        {
+            var owner = SlotOf(o.OwnerId);
+            if (owner.Length > 0) return $"{owner}.{entityId:X}";
+        }
         if (o?.ObjectKind == ObjectKind.BattleNpc) return $"e{entityId:X}";
         return entityId == 0xE0000000 || entityId == 0 ? "" : $"o{entityId:X}"; // other players, pets, trusts
     }

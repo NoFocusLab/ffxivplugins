@@ -29,6 +29,8 @@ One file per duty (and per zone visit in the open world if enabled), in
   ("statcheck"), so a wrong formula shows up. Turn it off in `/crec` settings.
 - **Who's playing you**: Combat Pilot, RotationSolver, AutoDuty or manual, at the start and whenever it changes,
   so reviews only judge what Combat Pilot did.
+- **Pets and summons** (Automaton Queen, Living Shadow, Bunshin, demi-summons, Eos, ground effects) are
+  recorded as their owner's ("me.<id>", "p2.<id>"), not as enemies (0.4.8).
 - **Party changes** (someone joins or leaves) and Trust / Duty Support NPCs, recorded as party ("n…"), not enemies.
 - Target changes, combat start/end, deaths, and your **marks**.
 - Names and cooldown data for each action/status the first time it appears, so files can be
