@@ -316,6 +316,23 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Dungeons (0.28.0)**, from Jay's first Mistwake run (Viper, AutoDuty, WAR/DNC/SCH party):
+  - **Positionals with AutoDuty:** BossMod's AI (AutoDuty's movement) takes its positional from RSR, which is
+    unloaded while Live, so it parked you anywhere: 20 of 43 boss positionals missed, never True North.
+    Combat Pilot now sets the AI's positional for the next positional GCD within two (Any on packs) and a
+    0.5 y margin from danger zones, through BossMod's temporary settings (never saved; your own values come
+    back when Combat Pilot leaves Live). Monk, Reaper and Viper also get True North (it was missing).
+  - **Gathering hold:** the job's 2-minute burst list and potions wait while the pull is still being gathered:
+    the centre of the fighting enemies moved 1.5 y+ in the last second or one joined in it [Estimate], at most
+    10 s from the pull. Judged by the enemies, not by who moves (a fidgety tank doesn't hold it). One enemy never
+    holds. The log shows "held: pack gathering (...)".
+  - **Auto-move:** spots need BossMod-safe ground 0.5 y around them; standing in an AoE with nothing else moving
+    you, it steps out to the nearest such spot, and attacks no longer stop that walk. Pack mode: with 2+
+    enemies and an AoE around you next, it goes to the safe spot nearest the pack's centre that reaches the
+    most (instant jobs for any enemy more, casters when it beats the walk); positionals and target spacing
+    are ignored there. With BossMod's AI only following your target (AutoDuty), that no longer counts as a
+    mechanic: the pack walk is Combat Pilot's (BossMod's movement held for that walk only), positionals stay
+    BossMod's (fed as above).
 - **Dancer dances (0.27.2).** Live 0.26 (Dec 1): Technical Step went out but the press call said no, so
   the sequence waited on step 1 until its 4 s timeout and then took the dance over ("timed out at step 1/6",
   "took over a Technical Step under way"; 6.7 s idle before one Technical Step, the opener off script). The

@@ -23,6 +23,8 @@ public sealed unsafe class Pilot : IDisposable
     private readonly MitBridge mit = new();
     private readonly DangerBridge danger = new();
     public Mover Mover { get; } = new();
+    /// <summary>Is the pull still being gathered (2-minute burst and potions wait)?</summary>
+    public PullWatch Pull { get; } = new();
     private readonly RsrBridge rsr = new();
     public FightLog Log { get; }
     public DancePartner Partner { get; }
@@ -104,6 +106,7 @@ public sealed unsafe class Pilot : IDisposable
     {
         Plugin.Framework.Update -= OnUpdate;
         rsr.Reload(); // never leave RSR unloaded behind us (it comes back off)
+        Mover.Bmr.Restore(); // BossMod's own positional/margin settings back
         Mover.RestoreCamera();
         Log.End();
     }
@@ -127,7 +130,7 @@ public sealed unsafe class Pilot : IDisposable
         rsr.Tick();
         KillSwitch();
         var me = Plugin.ObjectTable.LocalPlayer;
-        if (me == null) { Job = null; return; }
+        if (me == null) { Job = null; Mover.Bmr.Restore(); return; }
 
         // Job / level changes: rebind, and turn RSR off or hand it back.
         var cj = me.ClassJob.RowId;
@@ -163,7 +166,7 @@ public sealed unsafe class Pilot : IDisposable
             if (!soloOnlyNoted) { soloOnlyNoted = true; Plugin.ChatGui.Print($"[Combat Pilot] {Job.Def.Job} is damage only: listening, not Live, while in a party."); }
         }
         else soloOnlyNoted = false;
-        if (Job == null || Mode == PilotMode.Off) { Status = Job == null ? "No job file for this job" : "Off"; EndFight(); return; }
+        if (Job == null || Mode == PilotMode.Off) { Status = Job == null ? "No job file for this job" : "Off"; EndFight(); Mover.Bmr.Restore(); return; }
         // Two pilots fight over the controls: while Live, RSR is unloaded (or kept off) even if its own
         // settings turn it on (start on countdown, auto-on). Paused counts as Live: you take over, not RSR.
         if (Mode == PilotMode.Live && config.UnloadRsr) rsr.KeepUnloaded();
@@ -214,8 +217,10 @@ public sealed unsafe class Pilot : IDisposable
             }
         }
         // (Moving during mudras and Ten Chi Jin is fine: since patch 7.1 movement doesn't cancel Ten Chi Jin.)
+        Pull.Update(Plugin.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat]);
         Mover.Update(me, Job, LastState, movePlan, rules, danger, Mode == PilotMode.Live && !Paused && config.AutoMove);
         moverStatus = Mover.Status;
+        FeedBossMod(movePlan);
 
         var am = ActionManager.Instance();
         if (am == null || me.IsCasting) return;
@@ -298,7 +303,7 @@ public sealed unsafe class Pilot : IDisposable
             CritDhFactor = config.CritDhFromStats && StatsNow()?.CritDhFactor is { } f ? f : config.CritDhFactor,
             CritFactor = config.CritDhFromStats && StatsNow()?.CritFactor is { } cf ? cf : 1.35,
             ReservedWeaves = !forGcd && mit.PressDueIn() <= g.GcdRemaining + 0.3f ? 1 : 0,
-            Held = t.HoldBurst ? Job.Def.Burst.ToHashSet() : new HashSet<string>(),
+            Held = t.HoldBurst || Pull.Gathering ? Job.Def.Burst.ToHashSet() : new HashSet<string>(),
             Aoe = t.Aoe,
             CommittedFinisher = forGcd ? committedFinisher : null,
             ReserveAction = t.KeepTravel ? Job.Def.Travel?.Action : null,
@@ -308,6 +313,8 @@ public sealed unsafe class Pilot : IDisposable
             MpFloor = t.KeepRaiseMp && Job.RaiseMpCost > 0 ? Job.RaiseMpCost : 0,
             HasPartner = Job.Actions.Any(a => a.Def.AllyTarget) && PartnerFor(Job.Actions.First(a => a.Def.AllyTarget)) != null,
         };
+        // While the pack is gathered the potion waits too (Jay: no 2-minute burst or potions while walking).
+        if (Pull.Gathering) { set.Held.Add(JobBinding.PotionName); pullNote = Pull.Why; } else pullNote = "";
         var job = Job;
         LastState = g;
         var started = DateTime.UtcNow;
@@ -569,6 +576,34 @@ public sealed unsafe class Pilot : IDisposable
     public SequenceRunner Sequence { get; } = new();
     private void StopWalking() => Mover.PauseForAction("a ninjutsu");
 
+    private DateTime nextFeed = DateTime.MinValue;
+
+    /// <summary>
+    /// BossMod's AI (AutoDuty's movement) gets the positional of the next positional GCD within two
+    /// GCDs ("Any" otherwise, and on packs: the pack's centre matters, not a side), and a 0.5 y margin
+    /// from danger zones (Jay). Only while Live; your own BossMod settings come back otherwise.
+    /// </summary>
+    private void FeedBossMod(Decision? plan)
+    {
+        if (Job == null || Mode != PilotMode.Live || Paused) { Mover.Bmr.Restore(); return; }
+        var now = DateTime.UtcNow;
+        if (now < nextFeed) return;
+        nextFeed = now.AddSeconds(0.2);
+        Mover.Bmr.FeedMargin(0.5f);
+        var want = "Any";
+        if (plan != null && LastState is { } g && g.Position is { Omni: false } && g.Enemies.Count < 2)
+        {
+            var gcds = 0;
+            foreach (var name in plan.Path)
+            {
+                if (!Job.ByName.TryGetValue(name, out var a) || !a.IsGcd) continue;
+                if (a.Def.Positional is { } p) { want = p == "rear" ? "Rear" : "Flank"; break; }
+                if (++gcds >= 2) break;
+            }
+        }
+        Mover.Bmr.FeedPositional(want);
+    }
+
     /// <summary>Last partner pick per action, for the bar tooltip and Pilot tab.</summary>
     public Dictionary<string, string> PartnerWhy { get; } = new();
 
@@ -827,6 +862,8 @@ public sealed unsafe class Pilot : IDisposable
     /// <summary>Compact view of the state a decision was made from (the log's note column).</summary>
     /// <summary>Auto-move's status as of the last tick, for the fight log (Snapshot is static).</summary>
     private static string moverStatus = "";
+    /// <summary>Why burst is held (gathering), for the fight log.</summary>
+    private static string pullNote = "";
 
     private static string Snapshot(GameState g, JobBinding job)
     {
@@ -855,6 +892,7 @@ public sealed unsafe class Pilot : IDisposable
             // Who's moving you (0.27.3): Combat Pilot's auto-move status, so its moves can be told apart
             // from AutoDuty's/BossMod's when reviewing a dungeon run.
             if (moverStatus.Length > 0) parts.Add($"auto-move: {moverStatus}");
+            if (pullNote.Length > 0) parts.Add($"held: {pullNote}");
         }
         if (g.DangerIn != null || g.CastLeeway != null)
             parts.Add($"BossMod: next AoE {(g.DangerIn is { } di ? di.ToString("0.0") + "s" : "none")}, here {(g.SafeHere == true ? "safe" : g.SafeHere == false ? $"unsafe (run ~{g.RunFor:0.0}s)" : "?")}" +

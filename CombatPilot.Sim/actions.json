@@ -4181,6 +4181,24 @@
     "affectsPosition": false,
     "falloff": 0
    },
+   "True North": {
+    "id": 7546,
+    "level": 50,
+    "cdGroup": 46,
+    "cdGroup2": 51,
+    "recast": 45.0,
+    "cast": 0.0,
+    "maxCharges": 2,
+    "range": 0,
+    "effectRange": 0,
+    "castType": 1,
+    "xAxis": 0,
+    "mpCost": 0,
+    "canTargetParty": false,
+    "comboFrom": 0,
+    "affectsPosition": false,
+    "falloff": 0
+   },
    "Four-point Fury": {
     "id": 16473,
     "level": 45,
@@ -6834,6 +6852,24 @@
  },
  "RPR": {
   "actions": {
+   "True North": {
+    "id": 7546,
+    "level": 50,
+    "cdGroup": 46,
+    "cdGroup2": 51,
+    "recast": 45.0,
+    "cast": 0.0,
+    "maxCharges": 2,
+    "range": 0,
+    "effectRange": 0,
+    "castType": 1,
+    "xAxis": 0,
+    "mpCost": 0,
+    "canTargetParty": false,
+    "comboFrom": 0,
+    "affectsPosition": false,
+    "falloff": 0
+   },
    "Slice": {
     "id": 24373,
     "level": 1,
@@ -9793,6 +9829,24 @@
  },
  "VPR": {
   "actions": {
+   "True North": {
+    "id": 7546,
+    "level": 50,
+    "cdGroup": 46,
+    "cdGroup2": 51,
+    "recast": 45.0,
+    "cast": 0.0,
+    "maxCharges": 2,
+    "range": 0,
+    "effectRange": 0,
+    "castType": 1,
+    "xAxis": 0,
+    "mpCost": 0,
+    "canTargetParty": false,
+    "comboFrom": 0,
+    "affectsPosition": false,
+    "falloff": 0
+   },
    "Steel Fangs": {
     "id": 34606,
     "level": 1,

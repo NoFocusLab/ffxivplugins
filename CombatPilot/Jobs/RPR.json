@@ -71,7 +71,12 @@
  },
  "actions": [
   {
-   "name": "Slice", "potencyAt": {"60": 300, "84": 320, "94": 420},
+   "name": "Slice",
+   "potencyAt": {
+    "60": 300,
+    "84": 320,
+    "94": 420
+   },
    "potency": 420,
    "grants": [
     {
@@ -82,7 +87,12 @@
    ]
   },
   {
-   "name": "Waxing Slice", "potencyAt": {"60": 140, "84": 160, "94": 260},
+   "name": "Waxing Slice",
+   "potencyAt": {
+    "60": 140,
+    "84": 160,
+    "94": 260
+   },
    "potency": 260,
    "comboFrom": "Slice",
    "comboPotency": 500,
@@ -96,7 +106,12 @@
    ]
   },
   {
-   "name": "Infernal Slice", "potencyAt": {"60": 140, "84": 180, "94": 280},
+   "name": "Infernal Slice",
+   "potencyAt": {
+    "60": 140,
+    "84": 180,
+    "94": 280
+   },
    "potency": 280,
    "comboFrom": "Waxing Slice",
    "comboPotency": 600,
@@ -110,7 +125,10 @@
    ]
   },
   {
-   "name": "Spinning Scythe", "potencyAt": {"60": 140},
+   "name": "Spinning Scythe",
+   "potencyAt": {
+    "60": 140
+   },
    "potency": 140,
    "grants": [
     {
@@ -121,7 +139,10 @@
    ]
   },
   {
-   "name": "Nightmare Scythe", "potencyAt": {"60": 120},
+   "name": "Nightmare Scythe",
+   "potencyAt": {
+    "60": 120
+   },
    "potency": 120,
    "comboFrom": "Spinning Scythe",
    "comboPotency": 180,
@@ -135,7 +156,10 @@
    ]
   },
   {
-   "name": "Shadow of Death", "potencyAt": {"60": 300},
+   "name": "Shadow of Death",
+   "potencyAt": {
+    "60": 300
+   },
    "potency": 300,
    "keepsCombo": true,
    "grants": [
@@ -148,7 +172,10 @@
    ]
   },
   {
-   "name": "Whorl of Death", "potencyAt": {"60": 100},
+   "name": "Whorl of Death",
+   "potencyAt": {
+    "60": 100
+   },
    "potency": 100,
    "keepsCombo": true,
    "grants": [
@@ -161,7 +188,10 @@
    ]
   },
   {
-   "name": "Harpe", "potencyAt": {"60": 300},
+   "name": "Harpe",
+   "potencyAt": {
+    "60": 300
+   },
    "potency": 300,
    "ranged": true,
    "castTime": 1.3,
@@ -176,7 +206,10 @@
    "lastResort": true
   },
   {
-   "name": "Harvest Moon", "potencyAt": {"94": 800},
+   "name": "Harvest Moon",
+   "potencyAt": {
+    "94": 800
+   },
    "press": "Soulsow",
    "potency": 800,
    "ranged": true,
@@ -203,7 +236,10 @@
    "planNever": true
   },
   {
-   "name": "Soul Slice", "potencyAt": {"94": 520},
+   "name": "Soul Slice",
+   "potencyAt": {
+    "94": 520
+   },
    "potency": 520,
    "charges": 2,
    "keepsCombo": true,
@@ -223,7 +259,8 @@
    ]
   },
   {
-   "name": "Soul Scythe", "aoeOf": "Soul Slice",
+   "name": "Soul Scythe",
+   "aoeOf": "Soul Slice",
    "potency": 180,
    "charges": 2,
    "keepsCombo": true,
@@ -287,7 +324,10 @@
    ]
   },
   {
-   "name": "Unveiled Gibbet", "potencyAt": {"94": 440},
+   "name": "Unveiled Gibbet",
+   "potencyAt": {
+    "94": 440
+   },
    "press": "Blood Stalk",
    "potency": 440,
    "requires": [
@@ -325,7 +365,10 @@
    ]
   },
   {
-   "name": "Unveiled Gallows", "potencyAt": {"94": 440},
+   "name": "Unveiled Gallows",
+   "potencyAt": {
+    "94": 440
+   },
    "press": "Blood Stalk",
    "potency": 440,
    "requires": [
@@ -427,7 +470,10 @@
    ]
   },
   {
-   "name": "Gibbet", "potencyAt": {"94": 500},
+   "name": "Gibbet",
+   "potencyAt": {
+    "94": 500
+   },
    "potency": 500,
    "keepsCombo": true,
    "positional": "flank",
@@ -458,7 +504,10 @@
    ]
   },
   {
-   "name": "Gallows", "potencyAt": {"94": 500},
+   "name": "Gallows",
+   "potencyAt": {
+    "94": 500
+   },
    "potency": 500,
    "keepsCombo": true,
    "positional": "rear",
@@ -551,7 +600,8 @@
    ]
   },
   {
-   "name": "Guillotine", "aoeOf": "Gibbet|Gallows",
+   "name": "Guillotine",
+   "aoeOf": "Gibbet|Gallows",
    "potency": 200,
    "keepsCombo": true,
    "requires": [
@@ -570,7 +620,8 @@
    ]
   },
   {
-   "name": "Executioner's Guillotine", "aoeOf": "Executioner's Gibbet|Executioner's Gallows",
+   "name": "Executioner's Guillotine",
+   "aoeOf": "Executioner's Gibbet|Executioner's Gallows",
    "press": "Guillotine",
    "potency": 260,
    "keepsCombo": true,
@@ -627,7 +678,10 @@
    ]
   },
   {
-   "name": "Void Reaping", "potencyAt": {"94": 580},
+   "name": "Void Reaping",
+   "potencyAt": {
+    "94": 580
+   },
    "press": "Gibbet",
    "potency": 580,
    "gcdTime": 1.5,
@@ -668,7 +722,10 @@
    ]
   },
   {
-   "name": "Cross Reaping", "potencyAt": {"94": 580},
+   "name": "Cross Reaping",
+   "potencyAt": {
+    "94": 580
+   },
    "press": "Gallows",
    "potency": 580,
    "gcdTime": 1.5,
@@ -709,7 +766,8 @@
    ]
   },
   {
-   "name": "Grim Reaping", "aoeOf": "Void Reaping|Cross Reaping",
+   "name": "Grim Reaping",
+   "aoeOf": "Void Reaping|Cross Reaping",
    "press": "Guillotine",
    "potency": 220,
    "gcdTime": 1.5,
@@ -740,7 +798,10 @@
    ]
   },
   {
-   "name": "Lemure's Slice", "potencyAt": {"94": 280},
+   "name": "Lemure's Slice",
+   "potencyAt": {
+    "94": 280
+   },
    "press": "Blood Stalk",
    "potency": 280,
    "requires": [
@@ -914,6 +975,23 @@
    "moves": "forward",
    "moveDistance": 15,
    "planNever": true
+  },
+  {
+   "name": "True North",
+   "costIfCanMove": 150,
+   "requires": [
+    {
+     "not": {
+      "status": "True North"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "True North",
+     "duration": 10
+    }
+   ]
   }
  ],
  "burst": [
@@ -927,7 +1005,8 @@
   "Enshroud",
   "Soul Slice",
   "Harpe",
-  "Harvest Moon"
+  "Harvest Moon",
+  "True North"
  ],
  "openers": [
   {
