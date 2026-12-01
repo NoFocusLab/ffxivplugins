@@ -85,7 +85,10 @@ function Start-XL([string[]] $extra) {
     if ($extra) { $all += $extra }
     Log ("Starting XIVLauncher {0}" -f ($all -join ' '))
     if ($Test) { Write-Host ("LAUNCH: {0}" -f ($all -join ' ')); return }
-    if ($all.Count -gt 0) { Start-Process -FilePath $exe -ArgumentList $all } else { Start-Process -FilePath $exe }
+    # Windows PowerShell joins -ArgumentList with spaces and doesn't quote: a path with a space in it
+    # (C:\Users\Jason Shipley\...) arrived as two arguments and XIVLauncher said "Runner did not exist".
+    $quoted = @($all | ForEach-Object { if ($_ -match '\s' -and $_ -notmatch '^".*"$') { '"' + $_ + '"' } else { $_ } })
+    if ($quoted.Count -gt 0) { Start-Process -FilePath $exe -ArgumentList $quoted } else { Start-Process -FilePath $exe }
 }
 
 try {
