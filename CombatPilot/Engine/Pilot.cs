@@ -96,6 +96,7 @@ public sealed unsafe class Pilot : IDisposable
         Log = new FightLog(config.KeepFights);
         Partner = new DancePartner(config);
         Sequence.onPress = StopWalking;
+        Sequence.note = s => Log.Note("sequence " + s);
         Plugin.Framework.Update += OnUpdate;
     }
 

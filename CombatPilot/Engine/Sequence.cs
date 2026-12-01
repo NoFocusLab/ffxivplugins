@@ -24,6 +24,8 @@ public sealed unsafe class SequenceRunner
     public bool Running => action != null;
     /// <summary>Called before a step that hits the target (the Pilot stops auto-move).</summary>
     public System.Action? onPress;
+    /// <summary>Notes for the fight log (timeouts, a dance already over).</summary>
+    public System.Action<string>? note;
     public string Status { get; private set; } = "";
 
     public void Start(BoundAction a)
@@ -75,7 +77,7 @@ public sealed unsafe class SequenceRunner
         if (action == null) return false;
         var now = DateTime.UtcNow;
         // No progress for 4 s: give up (a Technical Step takes ~7 s in all, so the clock restarts on each press).
-        if ((now - started).TotalSeconds > 4) { Abort("timed out"); return false; }
+        if ((now - started).TotalSeconds > 4) { note?.Invoke($"{action.Name}: timed out at step {index + 1}/{steps.Count}"); Abort("timed out"); return false; }
         if (index >= steps.Count) { action = null; return false; }
         if ((now - lastPress).TotalSeconds < 0.3) return true;
 
@@ -85,12 +87,17 @@ public sealed unsafe class SequenceRunner
         if (steps[index] == JobBinding.DanceStep)
         {
             // Dancer: the step the dance asks for next (the gauge names it).
+            var dancing = job.IsDancing();
+            // The dance is over (finished by hand, or it ran out): nothing left to press.
+            if (!dancing && index > 0) { note?.Invoke($"{action.Name}: dance already over at step {index + 1}"); action = null; return false; }
             id = job.NextDanceStep();
             if (id == 0)
             {
-                // All the steps are done (the dance needed fewer than listed, or some went out before we
-                // took over): straight to the finish.
-                if (job.IsDancing() && steps.Count > 0) { index = steps.Count - 1; return true; }
+                // All the steps are done (some went out before we took over): straight to the finish. Only
+                // when the gauge says so: right after a step the next one can read 0 for a moment, and
+                // finishing then cost Technical Finish two of its four steps (seen live, 0.24).
+                var needed = steps.Count(x => x == JobBinding.DanceStep);
+                if (dancing && job.DanceStepsDone() >= needed && steps.Count > 0) index = steps.Count - 1;
                 return true;
             }
         }

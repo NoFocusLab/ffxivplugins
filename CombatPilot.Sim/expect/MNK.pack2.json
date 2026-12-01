@@ -1,0 +1,15 @@
+{
+ "job": "MNK",
+ "fight": "pack2.json",
+ "_source": "Trash pack, 2 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 319.1 potency/s. Checks that the AoE actions are used.",
+ "seconds": 120,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": false,
+ "perMinute": {
+  "Leaping Opo": [
+   3.0,
+   7.5
+  ]
+ }
+}

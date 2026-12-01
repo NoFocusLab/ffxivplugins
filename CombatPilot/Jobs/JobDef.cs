@@ -262,6 +262,12 @@ public sealed class ActionDef
     /// Vicewinder: 3.0 s, scaled by your GCD). 0: from the game data.
     /// </summary>
     public double GcdRecast { get; set; }
+    /// <summary>
+    /// Keep the job file's potency instead of the tooltip's (Black Mage: the file's fire potencies include
+    /// Astral Fire III's x1.8; the tooltip's don't, and live the planner then preferred Fire III / Paradox
+    /// loops over Fire IV).
+    /// </summary>
+    public bool KeepPotency { get; set; }
     /// <summary>Seconds after starting it before an oGCD can be woven (Raiton: after the two mudras and the lock).</summary>
     public double WeaveFrom { get; set; }
     /// <summary>Uses a charge of another action (ninjutsu: a mudra charge), unless one of FreeWith is up.</summary>

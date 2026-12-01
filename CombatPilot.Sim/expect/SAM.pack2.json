@@ -1,0 +1,27 @@
+{
+ "job": "SAM",
+ "fight": "pack2.json",
+ "_source": "Trash pack, 2 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 382.8 potency/s. Checks that the AoE actions are used.",
+ "seconds": 120,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": false,
+ "perMinute": {
+  "Fuko": [
+   0.9,
+   2.6
+  ],
+  "Oka": [
+   0.6,
+   1.9
+  ],
+  "Hissatsu: Kyuten": [
+   0.3,
+   1.2
+  ],
+  "Gyofu": [
+   3.6,
+   8.9
+  ]
+ }
+}

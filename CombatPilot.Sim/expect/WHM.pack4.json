@@ -1,0 +1,15 @@
+{
+ "job": "WHM",
+ "fight": "pack4.json",
+ "_source": "Trash pack, 4 enemies, 120 s, no opener (no countdown). Simulator at 2.47 s: 339.6 potency/s. Checks that the AoE actions are used.",
+ "seconds": 120,
+ "gcdLength": 2.47,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": false,
+ "perMinute": {
+  "Holy III": [
+   12.6,
+   29.9
+  ]
+ }
+}

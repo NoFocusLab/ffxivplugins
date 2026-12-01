@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Potencies from the game's tooltips and EchoSim's per-hit damage on Jay's gear (85.0 damage per potency; Hunter's Instinct 1.10); recasts from the Action sheet (the coils' 3.0 s and Reawaken's 2.2 s / Generations' 2.0 s GCDs); RSR's VPR_Reborn/ViperRotation for the buttons; opener from EchoSim (36,898 DPS at 2.07 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Steel/Reaving Maw, Vicepit or Dens yet). [Estimate] Swiftscaled's 15% speed is valued as a 15% damage buff so it's kept up (the simulator runs at your Swiftscaled GCD, so its potency/s reads high). [Assumption] Steel Fangs and Reaving Fangs are 200 (300 with the Honed buff the other grants); Vicewinder 540 and grants a Rattling Coil; Uncoiled Fury 680 and Uncoiled Twinfang/Twinblood 120; Death Rattle 280; coils add 5 Serpent Offerings, the third combo hit 10. Live fixes (0.22.1): Vicewinder is a 3.0 s GCD; the coils' combo breaks on any other GCD; the Generations go in order by Anguine Tribute (Ouroboros last); Uncoiled Twinfang before Twinblood (Poised for Twinfang/Twinblood, 170 each). AoE (0.25.1): Steel / Reaving Maw (Honed), Hunter's / Swiftskin's Bite, Jagged / Bloodied Maw (Grim venoms, +10 offering) into Last Lash, Vicepit (shares Vicewinder's charges) into Hunter's / Swiftskin's Den and the Threshes.",
+ "dataPolicy": "Current patch only. Level 100 single target (no Steel/Reaving Maw, Vicepit or Dens yet). [Estimate] Swiftscaled's 15% speed is valued as a 15% damage buff so it's kept up (the simulator runs at your Swiftscaled GCD, so its potency/s reads high). [Assumption] Steel Fangs and Reaving Fangs are 200 (300 with the Honed buff the other grants); Vicewinder 540 and grants a Rattling Coil; Uncoiled Fury 680 and Uncoiled Twinfang/Twinblood 120; Death Rattle 280; coils add 5 Serpent Offerings, the third combo hit 10. Live fixes (0.22.1): Vicewinder is a 3.0 s GCD; the coils' combo breaks on any other GCD; the Generations go in order by Anguine Tribute (Ouroboros last); Uncoiled Twinfang before Twinblood (Poised for Twinfang/Twinblood, 170 each). AoE (0.25.1): Steel / Reaving Maw (Honed), Hunter's / Swiftskin's Bite, Jagged / Bloodied Maw (Grim venoms, +10 offering) into Last Lash, Vicepit (shares Vicewinder's charges) into Hunter's / Swiftskin's Den and the Threshes. Live fix (0.25.3): the Generations keep 680 (used in order); their tooltips say 480.",
  "potencyPerSecond": 360,
  "strictCombos": true,
  "keepProcs": true,
@@ -1196,7 +1196,8 @@
      "status": "Second Generation Next",
      "duration": 30
     }
-   ]
+   ],
+   "keepPotency": true
   },
   {
    "name": "First Legacy",
@@ -1249,7 +1250,8 @@
      "status": "Third Generation Next",
      "duration": 30
     }
-   ]
+   ],
+   "keepPotency": true
   },
   {
    "name": "Second Legacy",
@@ -1302,7 +1304,8 @@
      "status": "Fourth Generation Next",
      "duration": 30
     }
-   ]
+   ],
+   "keepPotency": true
   },
   {
    "name": "Third Legacy",
@@ -1355,7 +1358,8 @@
      "status": "Ouroboros Next",
      "duration": 30
     }
-   ]
+   ],
+   "keepPotency": true
   },
   {
    "name": "Fourth Legacy",

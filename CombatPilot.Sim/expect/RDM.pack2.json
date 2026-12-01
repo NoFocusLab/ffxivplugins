@@ -1,0 +1,19 @@
+{
+ "job": "RDM",
+ "fight": "pack2.json",
+ "_source": "Trash pack, 2 enemies, 120 s, no opener (no countdown). Simulator at 2.34 s: 353.0 potency/s. Checks that the AoE actions are used.",
+ "seconds": 120,
+ "gcdLength": 2.34,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": false,
+ "perMinute": {
+  "Impact": [
+   0.3,
+   1.2
+  ],
+  "Jolt III": [
+   2.7,
+   6.8
+  ]
+ }
+}

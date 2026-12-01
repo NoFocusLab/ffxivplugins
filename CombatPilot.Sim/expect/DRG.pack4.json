@@ -1,0 +1,23 @@
+{
+ "job": "DRG",
+ "fight": "pack4.json",
+ "_source": "Trash pack, 4 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 583.7 potency/s. Checks that the AoE actions are used.",
+ "seconds": 120,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": false,
+ "perMinute": {
+  "Draconian Fury": [
+   4.5,
+   11.0
+  ],
+  "Sonic Thrust": [
+   4.8,
+   11.7
+  ],
+  "Coerthan Torment": [
+   4.8,
+   11.7
+  ]
+ }
+}

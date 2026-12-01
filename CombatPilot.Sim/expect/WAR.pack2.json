@@ -1,0 +1,23 @@
+{
+ "job": "WAR",
+ "fight": "pack2.json",
+ "_source": "Trash pack, 2 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 325.3 potency/s. Checks that the AoE actions are used.",
+ "seconds": 120,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": false,
+ "perMinute": {
+  "Overpower": [
+   0.3,
+   1.2
+  ],
+  "Mythril Tempest": [
+   0.3,
+   1.2
+  ],
+  "Fell Cleave": [
+   3.3,
+   8.2
+  ]
+ }
+}

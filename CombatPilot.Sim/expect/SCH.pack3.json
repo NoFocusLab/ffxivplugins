@@ -1,7 +1,7 @@
 {
  "job": "SCH",
  "fight": "pack3.json",
- "_source": "Trash pack, 3 enemies, 120 s, no opener (no countdown). Simulator at 2.47 s: 246.5 potency/s. Checks that the AoE actions are used.",
+ "_source": "Trash pack, 3 enemies, 120 s, no opener (no countdown). Simulator at 2.47 s: 246.6 potency/s. Checks that the AoE actions are used.",
  "seconds": 120,
  "gcdLength": 2.47,
  "maxLostGcdSeconds": 1.5,

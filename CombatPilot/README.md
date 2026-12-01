@@ -316,6 +316,16 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Fixes from Jay's Black Mage and Dancer runs; AoE at 2-5 enemies (0.25.3).**
+  - The simulator checks every job alone and on packs of 2, 3, 4 and 5 enemies (fights/pack1-5.json).
+  - Black Mage: the fire spells keep the job file's potencies (Astral Fire III's x1.8 included); live the
+    tooltips' base numbers replaced them (Fire IV 300 instead of 540), so the planner looped Fire III /
+    Paradox (-17% live). Job-file field "keepPotency"; also used for Apex Arrow (its tooltip says 140, the
+    minimum) and Viper's Generations (480 in the tooltip, 680 in order).
+  - Dancer: a dance finishes only once the gauge counts all its steps (right after a step the next one can
+    read 0 for a moment, and Technical Finish went out after 2 of its 4 steps); a dance already over ends
+    the sequence; sequence timeouts are noted in the fight log.
+  - Scholar: Ruin II only while moving.
 - **AoE (0.25.x), role by role.** The planner already chooses single target or AoE by how many enemies
   each action hits; the job files now carry the AoE actions, and the simulator checks every job on a
   trash pack of 3 and of 5 enemies (fights/pack3.json, pack5.json; no opener, as there's no countdown).

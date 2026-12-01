@@ -1,0 +1,23 @@
+{
+ "job": "DNC",
+ "fight": "pack4.json",
+ "_source": "Trash pack, 4 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 441.8 potency/s. Checks that the AoE actions are used.",
+ "seconds": 120,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": false,
+ "perMinute": {
+  "Windmill": [
+   2.4,
+   6.1
+  ],
+  "Bladeshower": [
+   2.4,
+   6.1
+  ],
+  "Fan Dance II": [
+   2.4,
+   6.1
+  ]
+ }
+}

@@ -97,6 +97,7 @@ public sealed partial class JobBinding
         var values = PotencyRe.Matches(text).Select(m => Num(m.Groups[1].Value)).Distinct().ToList();
         if (values.Count != 1) return;
         a.TooltipPotency = values[0];
+        if (a.Def.KeepPotency) return;
         a.Potency = values[0] * a.Def.PetMult;
         a.PotencySource = "game";
         var combos = ComboRe.Matches(text).Select(m => Num(m.Groups[1].Value)).Distinct().ToList();
@@ -219,6 +220,13 @@ public sealed partial class JobBinding
             var g = Plugin.JobGauges.Get<DNCGauge>();
             return g.IsDancing ? g.NextStep : 0;
         }
+        catch (Exception) { return 0; }
+    }
+
+    /// <summary>Dancer: steps already danced in the current dance.</summary>
+    public int DanceStepsDone()
+    {
+        try { return Plugin.JobGauges.Get<DNCGauge>().CompletedSteps; }
         catch (Exception) { return 0; }
     }
 

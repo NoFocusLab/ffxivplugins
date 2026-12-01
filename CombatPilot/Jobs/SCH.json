@@ -50,7 +50,8 @@
    "name": "Ruin II",
    "potency": 220,
    "ranged": true,
-   "mpCost": 300
+   "mpCost": 300,
+   "lastResort": true
   },
   {
    "name": "Art of War II",
