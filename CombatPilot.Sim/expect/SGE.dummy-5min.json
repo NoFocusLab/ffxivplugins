@@ -1,6 +1,6 @@
 {
  "job": "SGE",
- "_source": "No EchoSim run for healers yet; ranges from the simulator at 2.50 s and each action's cooldown. ~190 potency/s.",
+ "_source": "EchoSim on Jay's gear (2.47 s, 19,828 DPS; 106.4 damage per potency): ~186 potency/s; simulator ~190 at 2.50 s, ~2% over (EchoSim opens with Eukrasia at -5 s and a Toxikon II it assumes Addersting for) [Estimate].",
  "seconds": 300,
  "gcdLength": 2.5,
  "maxLostGcdSeconds": 1.5,

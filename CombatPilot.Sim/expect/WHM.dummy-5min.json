@@ -1,6 +1,6 @@
 {
  "job": "WHM",
- "_source": "No EchoSim run for healers yet; ranges from the simulator at 2.50 s and each action's cooldown. ~186 potency/s.",
+ "_source": "EchoSim on Jay's gear (2.47 s, 19,714 DPS; 106.4 damage per potency, checked on Glare III/IV, Dia, Assize and Afflatus Misery): ~185 potency/s; simulator ~186 at 2.50 s, level [Estimate].",
  "seconds": 300,
  "gcdLength": 2.5,
  "maxLostGcdSeconds": 1.5,

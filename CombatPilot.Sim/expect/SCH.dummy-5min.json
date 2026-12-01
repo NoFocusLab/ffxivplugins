@@ -1,6 +1,6 @@
 {
  "job": "SCH",
- "_source": "No EchoSim run for healers yet; ranges from the simulator at 2.50 s and each action's cooldown. ~162 potency/s.",
+ "_source": "EchoSim on Jay's gear (2.47 s, 16,991 DPS; 106.4 damage per potency, Chain Stratagem x1.05 as modelled): ~160 potency/s; simulator ~162 at 2.50 s, level [Estimate].",
  "seconds": 300,
  "gcdLength": 2.5,
  "maxLostGcdSeconds": 1.5,

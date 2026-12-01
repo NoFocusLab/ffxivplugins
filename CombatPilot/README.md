@@ -324,7 +324,9 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
     Combust III, Astral/Umbral Draw with the Balance/the Spear on yourself and Lord of Crowns, Divination
     into Oracle (Earthly Star and Lightspeed left out). Sage: Dosis III, Eukrasia into Eukrasian Dosis III,
     Phlegma III, Psyche, Pneuma; Addersgall to Druochole on yourself for MP.
-  - No EchoSim calibration yet and RSR's healer rotations weren't reachable to cross-check [Assumption].
+  - Checked against Jay's EchoSim runs (106.4 damage per potency): White Mage and Scholar level, Astrologian
+    ~2.5% short (no Earthly Star), Sage ~2% over [Estimate]. RSR's healer rotations weren't reachable to
+    cross-check [Assumption].
 - **Fixes from Jay's Red Mage run and job switching (0.22.5).**
   - Openers on countdown fired only on the first countdown after loading: the "already fired" flag was
     only cleared while a countdown was up. Every later countdown (another job, a reset fight) did nothing

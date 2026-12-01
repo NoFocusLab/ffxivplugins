@@ -1,6 +1,6 @@
 {
  "job": "AST",
- "_source": "No EchoSim run for healers yet; ranges from the simulator at 2.50 s and each action's cooldown. ~138 potency/s.",
+ "_source": "EchoSim on Jay's gear (2.47 s, 15,032 DPS; 106.4 damage per potency, Divination x1.06): ~141 potency/s; simulator ~138 at 2.50 s, ~2.5% short (EchoSim also uses Earthly Star, 310 a minute, and Lightspeed; it plays no card on itself solo) [Estimate].",
  "seconds": 300,
  "gcdLength": 2.5,
  "maxLostGcdSeconds": 1.5,
