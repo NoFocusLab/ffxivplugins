@@ -1,27 +1,27 @@
 {
  "job": "GNB",
  "fight": "pack5.json",
- "_source": "Trash pack, 5 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 688.5 potency/s. Checks that the AoE actions are used.",
+ "_source": "Trash pack, 5 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 708.7 potency/s. Checks that the AoE actions are used.",
  "seconds": 120,
  "gcdLength": 2.5,
  "maxLostGcdSeconds": 1.5,
  "openerValid": false,
  "perMinute": {
   "Demon Slice": [
-   3.6,
+   3.0,
    8.9
   ],
   "Demon Slaughter": [
-   3.6,
+   3.0,
    8.9
   ],
   "Fated Circle": [
-   4.2,
+   3.5,
    10.3
   ],
   "Fated Brand": [
-   4.2,
-   10.3
+   3.2,
+   9.6
   ]
  }
 }

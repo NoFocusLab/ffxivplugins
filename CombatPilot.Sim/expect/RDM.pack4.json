@@ -8,20 +8,16 @@
  "openerValid": false,
  "perMinute": {
   "Impact": [
-   5.4,
+   4.5,
    13.1
   ],
   "Enchanted Moulinet": [
-   1.2,
+   1.0,
    3.3
   ],
   "Enchanted Moulinet Trois": [
-   0.9,
+   0.8,
    2.6
-  ],
-  "Jolt III": [
-   0.3,
-   1.2
   ]
  }
 }

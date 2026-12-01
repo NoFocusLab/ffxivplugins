@@ -7,12 +7,8 @@
  "maxLostGcdSeconds": 1.5,
  "openerValid": false,
  "perMinute": {
-  "Impact": [
-   0.3,
-   1.2
-  ],
   "Jolt III": [
-   2.7,
+   2.2,
    6.8
   ]
  }

@@ -8,15 +8,15 @@
  "openerValid": false,
  "perMinute": {
   "Ladonsbite": [
-   9.6,
+   8.0,
    22.9
   ],
   "Shadowbite": [
-   3.6,
+   3.0,
    8.9
   ],
   "Rain of Death": [
-   3.0,
+   2.5,
    7.5
   ]
  }

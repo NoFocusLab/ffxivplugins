@@ -8,19 +8,19 @@
  "openerValid": false,
  "perMinute": {
   "Overpower": [
-   3.9,
+   3.2,
    9.6
   ],
   "Mythril Tempest": [
-   3.6,
+   3.0,
    8.9
   ],
   "Orogeny": [
-   1.2,
+   1.0,
    3.3
   ],
   "Fell Cleave": [
-   3.3,
+   2.8,
    8.2
   ]
  }

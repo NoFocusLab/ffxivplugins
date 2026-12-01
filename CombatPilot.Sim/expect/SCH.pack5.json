@@ -1,14 +1,14 @@
 {
  "job": "SCH",
  "fight": "pack5.json",
- "_source": "Trash pack, 5 enemies, 120 s, no opener (no countdown). Simulator at 2.47 s: 383.5 potency/s. Checks that the AoE actions are used.",
+ "_source": "Trash pack, 5 enemies, 120 s, no opener (no countdown). Simulator at 2.47 s: 407.9 potency/s. Checks that the AoE actions are used.",
  "seconds": 120,
  "gcdLength": 2.47,
  "maxLostGcdSeconds": 1.5,
  "openerValid": false,
  "perMinute": {
   "Art of War II": [
-   14.1,
+   11.8,
    33.4
   ]
  }

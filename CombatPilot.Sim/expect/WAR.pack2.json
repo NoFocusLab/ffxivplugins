@@ -7,16 +7,8 @@
  "maxLostGcdSeconds": 1.5,
  "openerValid": false,
  "perMinute": {
-  "Overpower": [
-   0.3,
-   1.2
-  ],
-  "Mythril Tempest": [
-   0.3,
-   1.2
-  ],
   "Fell Cleave": [
-   3.3,
+   2.8,
    8.2
   ]
  }

@@ -4276,6 +4276,24 @@
     "affectsPosition": false,
     "falloff": 0
    },
+   "Doton": {
+    "id": 2270,
+    "level": 45,
+    "cdGroup": 58,
+    "cdGroup2": 0,
+    "recast": 1.5,
+    "cast": 0.0,
+    "maxCharges": 0,
+    "range": 0,
+    "effectRange": 5,
+    "castType": 7,
+    "xAxis": 0,
+    "mpCost": 0,
+    "canTargetParty": false,
+    "comboFrom": 0,
+    "affectsPosition": false,
+    "falloff": 0
+   },
    "Suiton": {
     "id": 2271,
     "level": 45,

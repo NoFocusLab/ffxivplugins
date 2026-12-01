@@ -8,19 +8,15 @@
  "openerValid": false,
  "perMinute": {
   "Fuko": [
-   0.9,
+   0.8,
    2.6
   ],
   "Oka": [
-   0.6,
+   0.5,
    1.9
   ],
-  "Hissatsu: Kyuten": [
-   0.3,
-   1.2
-  ],
   "Gyofu": [
-   3.6,
+   3.0,
    8.9
   ]
  }

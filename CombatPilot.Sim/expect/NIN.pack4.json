@@ -1,31 +1,31 @@
 {
  "job": "NIN",
  "fight": "pack4.json",
- "_source": "Trash pack, 4 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 539.2 potency/s. Checks that the AoE actions are used.",
+ "_source": "Trash pack, 4 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 580.8 potency/s. Checks that the AoE actions are used.",
  "seconds": 120,
  "gcdLength": 2.5,
  "maxLostGcdSeconds": 1.5,
  "openerValid": false,
  "perMinute": {
   "Death Blossom": [
-   1.2,
-   3.3
+   1.8,
+   5.4
   ],
   "Hakke Mujinsatsu": [
-   1.2,
-   3.3
-  ],
-  "Katon": [
-   1.5,
-   4.0
+   1.8,
+   5.4
   ],
   "Hellfrog Medium": [
+   1.0,
+   3.3
+  ],
+  "Doton": [
    1.5,
-   4.0
+   4.7
   ],
   "Spinning Edge": [
-   2.7,
-   6.8
+   1.5,
+   4.7
   ]
  }
 }

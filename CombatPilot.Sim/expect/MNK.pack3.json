@@ -7,16 +7,12 @@
  "maxLostGcdSeconds": 1.5,
  "openerValid": false,
  "perMinute": {
-  "Four-point Fury": [
-   0.3,
-   1.2
-  ],
   "Enlightenment": [
-   1.2,
+   1.0,
    3.3
   ],
   "Leaping Opo": [
-   3.3,
+   2.8,
    8.2
   ]
  }

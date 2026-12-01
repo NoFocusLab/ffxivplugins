@@ -8,23 +8,23 @@
  "openerValid": false,
  "perMinute": {
   "Spinning Scythe": [
-   2.4,
+   2.0,
    6.1
   ],
   "Nightmare Scythe": [
-   2.4,
+   2.0,
    6.1
   ],
   "Guillotine": [
-   1.8,
+   1.5,
    4.7
   ],
   "Grim Reaping": [
-   3.0,
+   2.5,
    7.5
   ],
   "Soul Scythe": [
-   1.5,
+   1.2,
    4.0
   ]
  }

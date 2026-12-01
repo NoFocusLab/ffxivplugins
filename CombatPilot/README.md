@@ -316,6 +316,11 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Ninja AoE, damage over time on packs (0.25.4).**
+  - Ninja: Doton and Hollow Nozuchi added (job-file "minHits": Doton is only worth it on 2+ enemies).
+    Icy Veins (7.55) puts the AoE weaponskills at 3 targets; with positionals hit, single target is still
+    close at 3 by potency, so the planner mixes them at 3 and goes AoE at 4+ [Estimate].
+  - The simulator counts an AoE's damage over time on every enemy it hit (Doton, Bow Shock, Bioblaster).
 - **Fixes from Jay's Black Mage and Dancer runs; AoE at 2-5 enemies (0.25.3).**
   - The simulator checks every job alone and on packs of 2, 3, 4 and 5 enemies (fights/pack1-5.json).
   - Black Mage: the fire spells keep the job file's potencies (Astral Fire III's x1.8 included); live the

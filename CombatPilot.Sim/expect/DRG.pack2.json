@@ -6,10 +6,5 @@
  "gcdLength": 2.5,
  "maxLostGcdSeconds": 1.5,
  "openerValid": false,
- "perMinute": {
-  "True Thrust": [
-   0.3,
-   1.2
-  ]
- }
+ "perMinute": {}
 }

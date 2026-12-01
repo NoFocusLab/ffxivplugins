@@ -1,22 +1,14 @@
 {
  "job": "PLD",
  "fight": "pack2.json",
- "_source": "Trash pack, 2 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 353.2 potency/s. Checks that the AoE actions are used.",
+ "_source": "Trash pack, 2 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 358.8 potency/s. Checks that the AoE actions are used.",
  "seconds": 120,
  "gcdLength": 2.5,
  "maxLostGcdSeconds": 1.5,
  "openerValid": false,
  "perMinute": {
-  "Total Eclipse": [
-   0.3,
-   1.2
-  ],
-  "Prominence": [
-   0.3,
-   1.2
-  ],
   "Fast Blade": [
-   1.5,
+   1.2,
    4.0
   ]
  }

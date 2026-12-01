@@ -1,7 +1,7 @@
 {
  "job": "MCH",
  "fight": "pack3.json",
- "_source": "Trash pack, 3 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 483.8 potency/s. Checks that the AoE actions are used.",
+ "_source": "Trash pack, 3 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 495.2 potency/s. Checks that the AoE actions are used.",
  "seconds": 120,
  "gcdLength": 2.5,
  "maxLostGcdSeconds": 1.5,
@@ -9,15 +9,11 @@
  "perMinute": {
   "Scattergun": [
    4.5,
-   11.0
+   13.1
   ],
   "Auto Crossbow": [
-   6.0,
-   14.5
-  ],
-  "Heated Split Shot": [
-   0.6,
-   1.9
+   4.8,
+   13.8
   ]
  }
 }

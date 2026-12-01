@@ -268,6 +268,8 @@ public sealed class ActionDef
     /// loops over Fire IV).
     /// </summary>
     public bool KeepPotency { get; set; }
+    /// <summary>Worth nothing below this many enemies hit (Ninja's Doton: only for packs).</summary>
+    public int MinHits { get; set; }
     /// <summary>Seconds after starting it before an oGCD can be woven (Raiton: after the two mudras and the lock).</summary>
     public double WeaveFrom { get; set; }
     /// <summary>Uses a charge of another action (ninjutsu: a mudra charge), unless one of FreeWith is up.</summary>

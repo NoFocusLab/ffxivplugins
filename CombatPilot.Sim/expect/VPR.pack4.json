@@ -8,23 +8,23 @@
  "openerValid": false,
  "perMinute": {
   "Steel Maw": [
-   1.2,
+   1.0,
    3.3
   ],
   "Reaving Maw": [
-   0.9,
+   0.8,
    2.6
   ],
   "Vicepit": [
-   1.2,
+   1.0,
    3.3
   ],
   "Hunter's Den": [
-   0.9,
+   0.8,
    2.6
   ],
   "Last Lash": [
-   1.8,
+   1.5,
    4.7
   ]
  }

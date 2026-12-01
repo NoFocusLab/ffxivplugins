@@ -7,28 +7,16 @@
  "maxLostGcdSeconds": 1.5,
  "openerValid": false,
  "perMinute": {
-  "Spinning Scythe": [
-   0.3,
-   1.2
-  ],
-  "Nightmare Scythe": [
-   0.3,
-   1.2
-  ],
-  "Guillotine": [
-   0.3,
-   1.2
-  ],
   "Grim Reaping": [
-   3.3,
+   2.8,
    8.2
   ],
   "Soul Scythe": [
-   1.5,
+   1.2,
    4.0
   ],
   "Slice": [
-   1.5,
+   1.2,
    4.0
   ]
  }

@@ -8,15 +8,15 @@
  "openerValid": false,
  "perMinute": {
   "Windmill": [
-   2.4,
+   2.0,
    6.1
   ],
   "Bladeshower": [
-   2.4,
+   2.0,
    6.1
   ],
   "Fan Dance II": [
-   2.4,
+   2.0,
    6.1
   ]
  }

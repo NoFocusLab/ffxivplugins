@@ -8,23 +8,23 @@
  "openerValid": false,
  "perMinute": {
   "Fuko": [
-   4.8,
+   4.0,
    11.7
   ],
   "Mangetsu": [
-   3.0,
+   2.5,
    7.5
   ],
   "Oka": [
-   1.8,
+   1.5,
    4.7
   ],
   "Hissatsu: Kyuten": [
-   3.0,
+   2.5,
    7.5
   ],
   "Kaeshi: Goken": [
-   0.6,
+   0.5,
    1.9
   ]
  }

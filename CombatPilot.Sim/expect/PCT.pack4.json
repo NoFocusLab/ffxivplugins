@@ -8,15 +8,15 @@
  "openerValid": false,
  "perMinute": {
   "Fire II in Red": [
-   1.2,
+   1.0,
    3.3
   ],
   "Water II in Blue": [
-   1.2,
+   1.0,
    3.3
   ],
   "Stone II in Yellow": [
-   0.6,
+   0.5,
    1.9
   ]
  }

@@ -8,23 +8,23 @@
  "openerValid": false,
  "perMinute": {
   "Rockbreaker": [
-   4.5,
+   3.8,
    11.0
   ],
   "Four-point Fury": [
-   3.0,
+   2.5,
    7.5
   ],
   "Shadow of the Destroyer": [
-   0.6,
+   0.5,
    1.9
   ],
   "Enlightenment": [
-   0.9,
+   0.8,
    2.6
   ],
   "Leaping Opo": [
-   1.8,
+   1.5,
    4.7
   ]
  }

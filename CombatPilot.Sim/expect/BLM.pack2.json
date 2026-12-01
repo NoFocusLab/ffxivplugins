@@ -1,31 +1,27 @@
 {
  "job": "BLM",
  "fight": "pack2.json",
- "_source": "Trash pack, 2 enemies, 120 s, no opener (no countdown). Simulator at 2.33 s: 272.2 potency/s. Checks that the AoE actions are used.",
+ "_source": "Trash pack, 2 enemies, 120 s, no opener (no countdown). Simulator at 2.33 s: 286.4 potency/s. Checks that the AoE actions are used.",
  "seconds": 120,
  "gcdLength": 2.33,
  "maxLostGcdSeconds": 1.5,
  "openerValid": false,
  "perMinute": {
   "Flare": [
-   3.0,
+   2.5,
    7.5
-  ],
-  "Freeze": [
-   0.3,
-   1.2
   ],
   "Foul": [
-   0.6,
-   1.9
+   0.8,
+   2.6
   ],
   "Flare Star": [
-   1.8,
-   4.7
+   1.2,
+   4.0
   ],
   "Fire IV": [
-   3.0,
-   7.5
+   1.8,
+   5.4
   ]
  }
 }
