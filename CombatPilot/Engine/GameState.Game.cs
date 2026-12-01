@@ -205,7 +205,7 @@ public sealed partial class GameState
         s.ComboRemaining = am->Combo.Timer;
         s.ComboRaw = s.ComboRemaining > 0 ? comboId : 0;
         if (comboId != 0 && s.ComboRemaining > 0)
-            s.Combo = job.Actions.FirstOrDefault(a => a.Id == comboId || a.PressId == comboId)?.Name;
+            s.Combo = job.Actions.FirstOrDefault(a => a.Id == comboId || a.PressId == comboId)?.Name ?? job.ComboAlias(comboId);
 
         foreach (var st in me.StatusList)
         {
@@ -303,6 +303,9 @@ public sealed partial class GameState
                 var rawRange = actions.GetRowOrDefault(a.Id) is { } row ? (int)row.Range : 0;
                 var range = rawRange > 0 ? rawRange : 3;
                 if (rc == 0 || (rc is 562 or 565 or 566 && reach <= range)) s.InRange.Add(a.Id);
+                // Used on yourself (Sage's Eukrasia): the target's distance doesn't matter. Seen live: Eukrasia
+                // judged as a 3 y melee action, so at 6.6 y Eukrasian Dosis never went out all fight.
+                else if (!a.IsAoe && actions.GetRowOrDefault(a.Id) is { } sr && !sr.CanTargetHostile && sr.Range == 0) s.InRange.Add(a.Id);
                 else if (!a.IsAoe && a.IsGcd && a.Def.Potency > 0 && s.RangeNote.Length == 0)
                     s.RangeNote = $"{a.Name} out: code {rc}, {reach:0.0} y from ring";
                 // Pressed on yourself but hits through later buttons (Ten Chi Jin: Fuma, Raiton, Suiton):

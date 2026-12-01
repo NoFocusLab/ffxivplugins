@@ -236,6 +236,7 @@ public sealed class FightSim
     /// </summary>
     private void Prepull(SimState w, OpenerDef op, SimResult r)
     {
+        foreach (var cs in job.Def.CombatStatuses) w.Statuses[cs.Status!] = (w.T + cs.Duration, Math.Max(1, cs.Stacks));
         if (op.StartGauge > 0) w.Gauge = op.StartGauge;
         foreach (var p in op.PrepullPresses)
         {

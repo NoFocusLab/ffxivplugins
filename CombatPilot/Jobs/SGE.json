@@ -6,7 +6,7 @@
  "patch": "7.55",
  "liveSoloOnly": true,
  "source": "Potencies, casts and recasts from the game's tooltips and Action sheet (data dump checked 2026-11-30). Checked against EchoSim on Jay's gear (2.47 s, 19,828 DPS; 106.4 damage per potency): ~186 potency/s; simulator ~190 at 2.50 s, ~2% over (EchoSim opens with Eukrasia at -5 s and a Toxikon II it assumes Addersting for) [Estimate]. RSR's healer rotations weren't reachable from this session to cross-check [Assumption: standard 7.x damage priority].",
- "dataPolicy": "Damage only (no healing, no shields, no Kardia/Esuna/raises): for a dummy or solo. Live is switched off in party content (liveSoloOnly). Level 100 single target. Eukrasia (a 1.0 s GCD) then Eukrasian Dosis III (90 a tick for 30 s), refreshed with 3 s or less left. Phlegma III (2 charges, 40 s), Psyche (60 s), Pneuma (120 s, a 1.5 s cast). Toxikon II needs Addersting (from shields breaking), so it's left out. MP: Addersgall (one per 20 s in combat, read from the gauge live; [Estimate] 12.5% of Dosis casts in the simulator) goes to Druochole on yourself for 7% MP; Rhizomata adds one.",
+ "dataPolicy": "Damage only (no healing, no shields, no Kardia/Esuna/raises): for a dummy or solo. Live is switched off in party content (liveSoloOnly). Level 100 single target. Eukrasia (a 1.0 s GCD) then Eukrasian Dosis III (90 a tick for 30 s), refreshed with 3 s or less left. Phlegma III (2 charges, 40 s), Psyche (60 s), Pneuma (120 s, a 1.5 s cast). Toxikon II needs Addersting (from shields breaking), so it's left out. MP: Addersgall (one per 20 s in combat, read from the gauge live; the gauge's 20 s timer) goes to Druochole on yourself for 7% MP; Rhizomata adds one. Live fix (0.24.0): Eukrasia is on yourself (it was treated as a 3 y melee action, so at 6.6 y it never went out: no Eukrasian Dosis all fight). Phlegma III reaches 6 y only: stand within 6 y of the boss's ring for it.",
  "potencyPerSecond": 150,
  "mainStat": "Mind",
  "castsWhileMoving": false,
@@ -24,6 +24,10 @@
   "Addersgall": {
    "maxStacks": 3,
    "terminalValue": 20
+  },
+  "Addersgall Timer": {
+   "every": 20,
+   "everyStatus": "Addersgall"
   }
  },
  "actions": [
@@ -44,14 +48,6 @@
     {
      "status": "Swiftcast",
      "potency": 380
-    }
-   ],
-   "grants": [
-    {
-     "status": "Addersgall",
-     "stacks": 1,
-     "duration": 999,
-     "chance": 0.125
     }
    ]
   },
@@ -74,7 +70,8 @@
      "status": "Eukrasia",
      "duration": 999
     }
-   ]
+   ],
+   "ranged": true
   },
   {
    "name": "Eukrasian Dosis III",
@@ -224,5 +221,11 @@
   "Phlegma III",
   "Dosis III"
  ],
- "levelNotes": "Level 100 only so far; damage only."
+ "levelNotes": "Level 100 only so far; damage only.",
+ "combatStatuses": [
+  {
+   "status": "Addersgall Timer",
+   "duration": 20
+  }
+ ]
 }

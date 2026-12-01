@@ -134,6 +134,23 @@ public sealed class Sim
             }
             Cd[key] = c;
         }
+        // Gauge timers: Polyglot, lilies, Addersgall.
+        if (statusDefs != null)
+            foreach (var (name, sd) in statusDefs)
+            {
+                if (sd.Every <= 0 || sd.EveryStatus == null || !Statuses.TryGetValue(name, out var tv) || tv.Until <= T) continue;
+                var until = tv.Until;
+                while (until <= t)
+                {
+                    statusDefs.TryGetValue(sd.EveryStatus, out var gd);
+                    Statuses.TryGetValue(sd.EveryStatus, out var cur);
+                    var have = cur.Until > until ? cur.Stacks : 0;
+                    var max = gd?.MaxStacks > 0 ? gd.MaxStacks : 99;
+                    Statuses[sd.EveryStatus] = (999999, Math.Min(max, have + sd.EveryStacks));
+                    until += sd.Every;
+                }
+                Statuses[name] = (until, 1);
+            }
         T = t;
         if (Combo != null && ComboUntil <= T) Combo = null;
     }
@@ -205,6 +222,7 @@ public sealed class Sim
         // found by the simulator: Primal Wrath never came up).
         var upAtStart = d.Grants.Where(gr => gr.IfStatus != null).Select(gr => gr.IfStatus!)
             .Concat(d.Grants.SelectMany(gr => gr.UnlessStatus)).Where(Has).ToHashSet();
+        var stacksAtStart = d.Grants.Where(gr => gr.IfStatus != null).Select(gr => gr.IfStatus!).Distinct().ToDictionary(n => n, StacksOf);
         var potency = combo && a.ComboPotency > 0 ? a.ComboPotency : a.Potency;
         Mp -= MpCostOf(a);
         // Walking could do this job (True North while auto-move can reach the rear or flank).
@@ -318,6 +336,7 @@ public sealed class Sim
                 }
             }
             if (g.IfStatus != null && !upAtStart.Contains(g.IfStatus)) continue;
+            if (g.IfStatus != null && g.IfStacks > 1 && stacksAtStart.GetValueOrDefault(g.IfStatus) < g.IfStacks) continue;
             if (g.MinLevel > job.Level) continue;
             if (g.Gauge != 0) Gauge = Math.Min(Math.Max(GaugeMax(job), Gauge), Gauge + g.Gauge);
             if (g.Mp != 0) Mp = Math.Clamp(Mp + g.Mp, 0, MaxMp);

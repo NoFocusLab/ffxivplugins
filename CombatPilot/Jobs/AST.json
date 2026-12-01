@@ -26,10 +26,10 @@
    "damageMult": 1.03
   },
   "The Balance Ready": {
-   "terminalValue": 150
+   "terminalValue": 10
   },
   "The Spear Ready": {
-   "terminalValue": 150
+   "terminalValue": 10
   },
   "Lord of Crowns Ready": {
    "terminalValue": 330

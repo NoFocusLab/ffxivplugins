@@ -74,6 +74,20 @@ public sealed unsafe class BarsWindow : Window
                 "On: with no enemy targeted, target the nearest enemy attacking you, your pet or your party, and fight it.\n" +
                 "Never starts a fight on its own. Off: only what you target."))
         { c.FightBack = !c.FightBack; changed = true; }
+        if (job.Def.Job == "DNC")
+        {
+            Sep();
+            if (Controls.Switch("partner", "Partner", c.DancePartnerAuto,
+                    "Dance partner (Closed Position): picked and kept automatically.\n" + p.Partner.Status))
+            { c.DancePartnerAuto = !c.DancePartnerAuto; changed = true; }
+            if (c.DancePartnerAuto)
+            {
+                Sep();
+                if (Controls.Switch("partnerdmg", "By damage", c.DancePartnerFollowDamage,
+                        $"On: partner whoever does {c.DancePartnerMargin:P0}+ more damage than every other party DPS over {c.DancePartnerWindow:0} s (Combat Recorder's meter).\nOff: job order only (Viper first)."))
+                { c.DancePartnerFollowDamage = !c.DancePartnerFollowDamage; changed = true; }
+            }
+        }
 
         // ---- row 2: rotation switches
         var first = true;

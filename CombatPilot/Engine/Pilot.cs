@@ -25,6 +25,7 @@ public sealed unsafe class Pilot : IDisposable
     public Mover Mover { get; } = new();
     private readonly RsrBridge rsr = new();
     public FightLog Log { get; }
+    public DancePartner Partner { get; }
     public PartyBuffTracker Party { get; } = new();
     public OpenerRunner Opener { get; } = new();
     public MitBridge Mit => mit;
@@ -93,6 +94,7 @@ public sealed unsafe class Pilot : IDisposable
     {
         this.config = config;
         Log = new FightLog(config.KeepFights);
+        Partner = new DancePartner(config);
         Sequence.onPress = StopWalking;
         Plugin.Framework.Update += OnUpdate;
     }
@@ -181,6 +183,8 @@ public sealed unsafe class Pilot : IDisposable
         if (Mode == PilotMode.Live && !Paused && config.KeepPetOut && !Opener.Active && PetUpkeep(me, inCombat)) return;
         if (Mode == PilotMode.Live && !Paused && config.FightBack && !Opener.Active) FightBack(me);
         if (Mode == PilotMode.Live && !Paused && !Opener.Active && DowntimeUpkeep(me)) return;
+        if (Mode == PilotMode.Live && !Paused && !Opener.Active && !Sequence.Running && Job.Def.Job == "DNC" &&
+            Partner.Update(me, inCombat, GameState.Read(Job).GcdRemaining, Log.Note)) return;
         if (!inCombat && !Opener.Active && !MayEngage()) { EndFight(); return; }
         if (!wasInFight)
         {
@@ -218,6 +222,16 @@ public sealed unsafe class Pilot : IDisposable
         if (Mode == PilotMode.Live && !Paused && inCombat && !Mover.Moving) Facing.Keep(Plugin.TargetManager.Target);
 
         // A multi-button action in progress (mudras): finish it before anything else.
+        if (!Sequence.Running && Mode == PilotMode.Live && !Paused && inCombat && Job.IsDancing())
+        {
+            var gs = GameState.Read(Job);
+            var dance = gs.Statuses.ContainsKey("Technical Step") ? "Technical Step" : "Standard Step";
+            if (Job.ByName.TryGetValue(dance, out var da) && da.Def.Sequence != null)
+            {
+                Sequence.Resume(da, 1);
+                Log.Note($"took over a {dance} under way");
+            }
+        }
         if (Sequence.Running)
         {
             if (Mode != PilotMode.Live || Paused) Sequence.Abort("paused");
@@ -376,11 +390,15 @@ public sealed unsafe class Pilot : IDisposable
         if (HasPet(me)) return false;
         var g = GameState.Read(Job);
         if (g.PlayerMoving || g.AnimationLock > 0.05) return false;
+        // Away on purpose: Scholar's Dissipation sends Eos off for 30 s and she comes back by herself (seen
+        // live: Summon Eos at every Dissipation, a GCD lost each time).
+        if (g.Statuses.ContainsKey("Dissipation")) return false;
         if (inCombat && (g.Statuses.ContainsKey("Demi Summoned") || g.GcdRemaining > config.QueueWindow)) return false;
         lastPetPress = DateTime.UtcNow;
         if (!Press(sc, g)) return false;
-        Log.Note(inCombat ? "pet missing in combat: resummoned Carbuncle" : "pet: summoned Carbuncle");
-        Plugin.Log.Debug("[Pilot] Summon Carbuncle");
+        var pet = sc.Name.Replace("Summon ", "");
+        Log.Note(inCombat ? $"pet missing in combat: resummoned {pet}" : $"pet: summoned {pet}");
+        Plugin.Log.Debug($"[Pilot] {sc.Name}");
         return true;
     }
 

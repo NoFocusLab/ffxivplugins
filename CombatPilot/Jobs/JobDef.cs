@@ -64,6 +64,8 @@ public sealed class JobDef
     /// Healers (damage only): Live runs only solo; with a party it listens instead, since nothing here heals.
     /// </summary>
     public bool LiveSoloOnly { get; set; }
+    /// <summary>Statuses the simulator starts the pull with (the gauge timers above).</summary>
+    public List<Grant> CombatStatuses { get; set; } = new();
     /// <summary>False for casters: walking costs casts, so moving is weighed more heavily.</summary>
     public bool CastsWhileMoving { get; set; } = true;
     /// <summary>Status that makes every positional land (role action True North).</summary>
@@ -158,6 +160,14 @@ public sealed class StatusDef
     /// Continuation has to be woven before the next GCD or it's lost).
     /// </summary>
     public bool EndsOnGcd { get; set; }
+    /// <summary>
+    /// A running timer: each time it runs out it gives EveryStacks of EveryStatus and starts again
+    /// (Black Mage's Polyglot every 30 s, White Mage's lilies and Sage's Addersgall every 20 s). Live, the
+    /// timer is read from the gauge; in the simulator it starts at the pull (job file "combatStatuses").
+    /// </summary>
+    public double Every { get; set; }
+    public string? EveryStatus { get; set; }
+    public int EveryStacks { get; set; } = 1;
     /// <summary>MP regained per 3 s tick while up (Lucid Dreaming 550).</summary>
     public int MpPerTick { get; set; }
     /// <summary>At MaxStacks, this status is replaced by AtMax (Burgeoning Fury -> Wrathful).</summary>
@@ -406,6 +416,8 @@ public sealed class Grant
     public int MinLevel { get; set; }
     /// <summary>Not when one of these is up as the action starts (Red Mage: only a hard cast grants Dualcast).</summary>
     public List<string> UnlessStatus { get; set; } = new();
+    /// <summary>With IfStatus: only with at least this many stacks of it (Paradox: three Umbral Hearts).</summary>
+    public int IfStacks { get; set; }
     /// <summary>
     /// Chance it happens (0 or 1 = always): Bard's Hawk's Eye 35%, Dancer's procs 50%. The simulator rolls
     /// for it; the look-ahead counts the expected value instead (chance x the status's or gauge's worth).

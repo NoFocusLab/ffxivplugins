@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CombatPilot.Jobs;
 using FFXIVClientStructs.FFXIV.Client.Game;
 
@@ -37,6 +38,18 @@ public sealed unsafe class SequenceRunner
         Plugin.Log.Debug($"[Pilot] sequence {Status}");
     }
 
+    /// <summary>
+    /// Take over a dance already under way (Dancer: started by the opener or by hand, or a sequence that
+    /// timed out): carry on from its steps. Seen live: the planner pressed Fountain mid-dance and the game
+    /// sent Entrechat, 8-10 s lost per dance.
+    /// </summary>
+    public void Resume(BoundAction a, int from)
+    {
+        Start(a);
+        index = Math.Min(from, steps.Count - 1);
+        Status = $"{a.Name} (taken over): {string.Join(" > ", steps.Skip(index))}";
+    }
+
     public void Abort(string why)
     {
         if (action == null) return;
@@ -61,7 +74,8 @@ public sealed unsafe class SequenceRunner
     {
         if (action == null) return false;
         var now = DateTime.UtcNow;
-        if ((now - started).TotalSeconds > 6) { Abort("timed out"); return false; }
+        // No progress for 4 s: give up (a Technical Step takes ~7 s in all, so the clock restarts on each press).
+        if ((now - started).TotalSeconds > 4) { Abort("timed out"); return false; }
         if (index >= steps.Count) { action = null; return false; }
         if ((now - lastPress).TotalSeconds < 0.3) return true;
 
@@ -72,7 +86,13 @@ public sealed unsafe class SequenceRunner
         {
             // Dancer: the step the dance asks for next (the gauge names it).
             id = job.NextDanceStep();
-            if (id == 0) return true;
+            if (id == 0)
+            {
+                // All the steps are done (the dance needed fewer than listed, or some went out before we
+                // took over): straight to the finish.
+                if (job.IsDancing() && steps.Count > 0) { index = steps.Count - 1; return true; }
+                return true;
+            }
         }
         else if (!job.ByName.TryGetValue(steps[index], out var step)) { Abort($"no action {steps[index]} at this level"); return false; }
         else id = am->GetAdjustedActionId(step.PressId);
@@ -83,6 +103,7 @@ public sealed unsafe class SequenceRunner
         if (am->GetActionStatus(ActionType.Action, id, target) != 0) return true; // not yet (GCD, lock)
         lastPress = now;
         if (!am->UseAction(ActionType.Action, id, target)) return true;
+        started = now;
         Plugin.Log.Debug($"[Pilot] sequence {action.Name}: step {index + 1}/{steps.Count} {steps[index]} (#{id})");
         index++;
         if (index >= steps.Count)

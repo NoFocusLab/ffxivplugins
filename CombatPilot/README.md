@@ -316,6 +316,22 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Fixes from Jay's first run of every job (0.24.0).**
+  - Gauge timers (job-file status "every"): Black Mage's Polyglot (30 s), White Mage's lilies and Sage's
+    Addersgall (20 s) come from the gauge's own timer, live and in the simulator. Black Mage had been
+    switching Fire III / Blizzard III back and forth for Polyglot and Paradox that never came (-22% live);
+    Paradox now needs 3 Umbral Hearts.
+  - Machinist (and any job whose combo the game reports by its base action, e.g. Split Shot for Heated
+    Split Shot): the combo is named by the job's own action, so Heated Slug/Clean Shot are used (live it
+    pressed Heated Split Shot 120 times, -15%).
+  - Dancer: a dance under way is always finished (taken over if needed; the step timeout restarts on each
+    press), and the dance partner is picked and kept: Viper first, then the job order; with "By damage"
+    on, whoever does 5%+ more than every other party DPS over 45 s (Combat Recorder's meter). Both
+    switches on the bar.
+  - Scholar: Eos isn't resummoned during Dissipation (she comes back by herself).
+  - Sage: Eukrasia counts as used on yourself (it never went out at 6.6 y: no Eukrasian Dosis all fight).
+  - Bard: the Wanderer's Minuet may cut Army's Paeon (the 120 s song cycle).
+  - Astrologian: the Balance / the Spear are played (they were held for their own value).
 - **White Mage, Scholar, Astrologian, Sage** (0.23.0, first versions; level 100, single target, damage only).
   - Live only solo: with a party they listen instead (job-file "liveSoloOnly"), since nothing here heals.
   - White Mage: Glare III, Dia, Presence of Mind into Glare IV, Assize, lilies (Afflatus Solace on

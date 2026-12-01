@@ -187,6 +187,27 @@ public sealed partial class JobBinding
         ByName[PotionName] = bound;
     }
 
+    private readonly Dictionary<uint, string?> comboAliases = new();
+
+    /// <summary>
+    /// The game sometimes reports the combo as the base action (Machinist: Split Shot, #2866, after Heated
+    /// Split Shot). Name it by the bound action whose combo step names that id in the game data.
+    /// </summary>
+    public string? ComboAlias(uint id)
+    {
+        if (comboAliases.TryGetValue(id, out var known)) return known;
+        string? name = null;
+        var sheet = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>();
+        foreach (var a in Actions)
+        {
+            if (a.Def.ComboFrom == null) continue;
+            var row = sheet.GetRowOrDefault(a.Id);
+            if (row?.ActionCombo.RowId == id) { name = a.Def.ComboFrom.Split('|')[0]; break; }
+        }
+        comboAliases[id] = name;
+        return name;
+    }
+
     /// <summary>Sequence step meaning "the dance step the gauge asks for" (Dancer's Standard/Technical Step).</summary>
     public const string DanceStep = "Dance Step";
 
@@ -199,6 +220,14 @@ public sealed partial class JobBinding
             return g.IsDancing ? g.NextStep : 0;
         }
         catch (Exception) { return 0; }
+    }
+
+    /// <summary>Dancer: a Standard or Technical Step under way (steps still to do or the finish).</summary>
+    public bool IsDancing()
+    {
+        if (Def.Job != "DNC") return false;
+        try { return Plugin.JobGauges.Get<DNCGauge>().IsDancing; }
+        catch (Exception) { return false; }
     }
 
     /// <summary>The job's gauge value now (one small reader per job: gauges are job-specific).</summary>
@@ -256,12 +285,16 @@ public sealed partial class JobBinding
             {
                 var g = Plugin.JobGauges.Get<WHMGauge>();
                 if (g.Lily > 0) statuses["Lily"] = (999, g.Lily);
+                // Next lily: the gauge counts up to 20 s (only in combat).
+                statuses["Lily Timer"] = (Math.Max(0.1, 20 - g.LilyTimer / 1000.0), 1);
                 if (g.BloodLily > 0) statuses["Blood Lily"] = (999, g.BloodLily);
             }
             else if (Def.Job == "SGE")
             {
-                var a = Plugin.JobGauges.Get<SGEGauge>().Addersgall;
+                var sg = Plugin.JobGauges.Get<SGEGauge>();
+                var a = sg.Addersgall;
                 if (a > 0) statuses["Addersgall"] = (999, a);
+                statuses["Addersgall Timer"] = (Math.Max(0.1, 20 - sg.AddersgallTimer / 1000.0), 1);
             }
             else if (Def.Job == "SCH")
             {
@@ -344,6 +377,8 @@ public sealed partial class JobBinding
                 if (g.UmbralHearts > 0) statuses["Umbral Hearts"] = (999, g.UmbralHearts);
                 if (g.PolyglotStacks > 0) statuses["Polyglot"] = (999, g.PolyglotStacks);
                 if (g.IsParadoxActive) statuses["Paradox Ready"] = (999, 1);
+                // Next Polyglot (Enochian): counts down from 30 s while in Astral Fire or Umbral Ice.
+                if ((g.InAstralFire || g.InUmbralIce) && g.EnochianTimer > 0) statuses["Polyglot Timer"] = (g.EnochianTimer / 1000.0, 1);
             }
             else if (Def.Job == "RDM")
             {

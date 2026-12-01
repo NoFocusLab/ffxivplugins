@@ -111,6 +111,26 @@ public class Configuration : IPluginConfiguration
     /// </summary>
     public bool FightBack { get; set; } = true;
 
+    // ---- Dancer: dance partner (Closed Position)
+    /// <summary>Pick and keep a dance partner: by the job order below, or by damage when someone clearly leads.</summary>
+    public bool DancePartnerAuto { get; set; } = true;
+    /// <summary>
+    /// Partner whoever is doing at least DancePartnerMargin more damage than every other party DPS over the
+    /// last DancePartnerWindow seconds (needs Combat Recorder's meter running).
+    /// </summary>
+    public bool DancePartnerFollowDamage { get; set; } = true;
+    public float DancePartnerWindow { get; set; } = 45f;
+    public float DancePartnerMargin { get; set; } = 0.05f;
+    /// <summary>
+    /// Job order for the partner, best first. [Assumption] Viper first (Jay), then the jobs FFLogs/tier
+    /// lists put highest for personal damage in 7.5; tanks and healers last. Edit in the config file.
+    /// </summary>
+    public List<string> DancePartnerPriority { get; set; } = new()
+    {
+        "VPR", "SAM", "PCT", "BLM", "NIN", "DRG", "MNK", "RPR", "SMN", "RDM", "MCH", "BRD", "DNC",
+        "DRK", "GNB", "WAR", "PLD", "SCH", "SGE", "WHM", "AST",
+    };
+
     // ---- planner
     public int HorizonGcds { get; set; } = 6;
     public int BeamWidth { get; set; } = 48;
