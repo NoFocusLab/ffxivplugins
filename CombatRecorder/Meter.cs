@@ -390,6 +390,7 @@ public sealed unsafe class Meter : IDisposable
         hook!.Original(entityId, category, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, targetId, isRecorded);
         try
         {
+            if (category is DoTCategory or HoTCategory) recorder.Tick(entityId, arg1, arg2, arg3, category == DoTCategory);
             if (!config.MeterEnabled) return;
             switch (category)
             {

@@ -26,19 +26,28 @@ namespace CombatRecorder;
 /// <summary>
 /// Writes a JSON-lines file per duty (or per open-world session). One JSON object per line,
 /// "e" = event type, "t" = seconds since the file started. Event types:
-///   head  zone, duty, level sync, your job/level, party jobs by slot, versions
+///   head  zone, duty, level sync, your job/level, your stats (main stats + substats, as the character
+///         sheet shows them), party jobs by slot, versions. Other players' stats can't be read; their
+///         actions, damage, heals, casts and statuses are all recorded like yours.
 ///   def   first time an action/status id is seen: name, cooldown group (58 = GCD), cast, recast
 ///   ent   first time an enemy is seen: id, name, max HP
 ///   act   an action resolved: who, action, targets with damage/heal amounts (crit/direct hit flags;
-///         "self": true = lands on the caster, e.g. Bloodwhetting heals riding on weaponskill hits)
+///         "self": true = lands on the caster, e.g. Bloodwhetting heals riding on weaponskill hits).
+///         For you/party/NPC-party targets also "hp"/"mhp" just before the effect applies, so overheal
+///         = max(0, heal - (mhp - hp)) [Assumption: HP updates arrive after the effect packet].
 ///   cast  someone started a cast: who, action, target, cast time
 ///   st    status gained (+) or lost (-) on you, your party, or enemies you're fighting
-///   snap  every 0.5 s in combat: your HP/MP/position/cast/target, party HP, target HP/distance
+///   snap  every 0.5 s in combat: your HP/MP/position/cast/target/shield; each party member's (and Trust NPC's)
+///         HP/MP/position/shield %/target; each enemy's HP/position/target/cast; enemies within 5 / 8 / 10 y
+///         of you ("n5","n8","n10") and within 5 y of your target ("t5") for AoE checks
+///   tick  a DoT or HoT tick: on whom, status, amount, source (when the game names it)
+///   party party make-up changed (someone joined/left): slot, job, level
 ///   tgt   your target changed;   combat  in/out of combat;   death  someone died
 ///   mark  /crec mark note        end   file closed
 ///   excluded  why=trust|solo|unsynced: not valid dungeon data. The file name gets "_<why>" and the tools skip
 ///         it for trash/healing/route analysis. Trust boss fights still count for timelines; solo/unsynced don't.
-/// Who: "me", "p1".."p7" (party slot, never names), "e" + hex entity id (enemies), "o" + id (other).
+/// Who: "me", "p1".."p7" (party slot, never names), "n" + hex id (Trust / Duty Support NPCs),
+/// "e" + hex entity id (enemies), "o" + id (other).
 /// Files are plain .jsonl while writing (crash-safe) and gzipped when closed.
 /// </summary>
 public sealed unsafe class Recorder : IDisposable
@@ -61,6 +70,8 @@ public sealed unsafe class Recorder : IDisposable
     private readonly Dictionary<uint, Dictionary<uint, int>> statuses = new();  // who -> status -> stacks
     private readonly Dictionary<uint, uint> casting = new();                     // who -> action being cast
     private readonly HashSet<uint> dead = new();
+    private string lastParty = "";
+    private const int NpcPartyMember = 9; // BattleNpcSubKind.NpcPartyMember (Trust / Duty Support)
 
     /// <summary>One effect of a resolved action: caster, action, target, type (3 damage, 4 heal...), amount, crit, direct hit, lands on the caster.</summary>
     public delegate void EffectHandler(uint caster, uint action, uint target, byte type, long value, bool crit, bool dh, bool onSource);
@@ -127,10 +138,10 @@ public sealed unsafe class Recorder : IDisposable
             actionDefs.Clear(); statusDefs.Clear(); entities.Clear(); statuses.Clear(); casting.Clear(); dead.Clear();
             EventsWritten = 0;
 
-            var party = Plugin.PartyList.Select((m, i) => $"{{\"slot\":\"{SlotOf(m.EntityId)}\",\"job\":{Q(Job(m.ClassJob.RowId))},\"lvl\":{m.Level}}}");
+            lastParty = PartyJson(me);
             Write($"\"e\":\"head\",\"zone\":{Q(zone)},\"territory\":{territory},\"cfc\":{duty?.RowId ?? 0}," +
                   $"\"sync\":{duty?.ClassJobLevelSync ?? 0}," +
-                  $"\"job\":{Q(job)},\"lvl\":{me.Level},\"party\":[{string.Join(",", party)}]," +
+                  $"\"job\":{Q(job)},\"lvl\":{me.Level},\"stats\":{MyStats()},\"party\":{lastParty}," +
                   $"\"local\":{Q(DateTime.Now.ToString("s"))},\"recorder\":{Q(typeof(Recorder).Assembly.GetName().Version?.ToString())}");
             if (config.ChatNotices) Plugin.ChatGui.Print($"[CombatRecorder] Recording {zone}.");
         }
@@ -230,7 +241,7 @@ public sealed unsafe class Recorder : IDisposable
             }
 
             PollCasts();
-            if (now >= nextStatusScan) { nextStatusScan = now.AddSeconds(0.25); ScanStatuses(); ScanDeaths(); }
+            if (now >= nextStatusScan) { nextStatusScan = now.AddSeconds(0.25); ScanStatuses(); ScanDeaths(); CheckParty(); }
             if (combat && now >= nextSnap) { nextSnap = now.AddSeconds(config.SnapshotSeconds); Snapshot(me); }
         }
         catch (Exception ex)
@@ -244,8 +255,22 @@ public sealed unsafe class Recorder : IDisposable
         var me = Plugin.ObjectTable.LocalPlayer;
         if (me == null) yield break;
         yield return me;
+        foreach (var c in Allies(me)) yield return c;
+        foreach (var n in Enemies(me)) yield return n;
+    }
+
+    /// <summary>Party members (players) and Trust / Duty Support NPCs, not you.</summary>
+    private static IEnumerable<IBattleChara> Allies(IBattleChara me)
+    {
         foreach (var m in Plugin.PartyList)
             if (m.EntityId != me.EntityId && Plugin.ObjectTable.SearchByEntityId(m.EntityId) is IBattleChara c) yield return c;
+        foreach (var o in Plugin.ObjectTable)
+            if (o is IBattleNpc n && (int)n.BattleNpcKind == NpcPartyMember && Vector3.Distance(n.Position, me.Position) < 60)
+                yield return n;
+    }
+
+    private static IEnumerable<IBattleNpc> Enemies(IBattleChara me)
+    {
         foreach (var o in Plugin.ObjectTable)
             if (o is IBattleNpc n && (n.StatusFlags & StatusFlags.Hostile) != 0 && (n.StatusFlags & StatusFlags.InCombat) != 0 &&
                 Vector3.Distance(n.Position, me.Position) < 50)
@@ -321,7 +346,7 @@ public sealed unsafe class Recorder : IDisposable
     private void Snapshot(IPlayerCharacter me)
     {
         var sb = new StringBuilder();
-        sb.Append($"\"e\":\"snap\",\"hp\":{me.CurrentHp},\"mhp\":{me.MaxHp},\"mp\":{me.CurrentMp},\"x\":{F(me.Position.X)},\"y\":{F(me.Position.Y)},\"z\":{F(me.Position.Z)},\"rot\":{F(me.Rotation)}");
+        sb.Append($"\"e\":\"snap\",\"hp\":{me.CurrentHp},\"mhp\":{me.MaxHp},\"mp\":{me.CurrentMp},\"sh\":{me.ShieldPercentage},\"x\":{F(me.Position.X)},\"y\":{F(me.Position.Y)},\"z\":{F(me.Position.Z)},\"rot\":{F(me.Rotation)}");
         if (me.IsCasting) sb.Append($",\"casting\":{me.CastActionId}");
         var tgt = Plugin.ObjectTable.SearchById(me.TargetObjectId) as IBattleChara;
         if (tgt != null)
@@ -329,12 +354,73 @@ public sealed unsafe class Recorder : IDisposable
             var dist = Vector3.Distance(me.Position, tgt.Position) - tgt.HitboxRadius - me.HitboxRadius;
             sb.Append($",\"tgt\":{Q(Who(tgt.EntityId))},\"thp\":{F(tgt.MaxHp > 0 ? 100f * tgt.CurrentHp / tgt.MaxHp : 0)},\"tdist\":{F(dist)},\"ttargetable\":{(tgt.IsTargetable ? "true" : "false")}");
         }
-        var party = Plugin.PartyList.Where(m => m.EntityId != me.EntityId)
-            .Select(m => $"{{\"who\":{Q(SlotOf(m.EntityId))},\"hp\":{m.CurrentHP},\"mhp\":{m.MaxHP},\"mp\":{m.CurrentMP}}}");
+        var party = Allies(me).Select(c =>
+            $"{{\"who\":{Q(Who(c.EntityId))},\"hp\":{c.CurrentHp},\"mhp\":{c.MaxHp},\"mp\":{c.CurrentMp},\"sh\":{c.ShieldPercentage}," +
+            $"\"x\":{F(c.Position.X)},\"z\":{F(c.Position.Z)},\"tgt\":{Q(TargetWho(c))}{(c.IsCasting ? $",\"casting\":{c.CastActionId}" : "")}}}");
         sb.Append($",\"party\":[{string.Join(",", party)}]");
-        var enemies = Watched().OfType<IBattleNpc>().ToList();
-        sb.Append($",\"enemies\":{enemies.Count},\"enemyHp\":[{string.Join(",", enemies.Select(n => $"{{\"who\":{Q(Who(n.EntityId))},\"hp\":{F(n.MaxHp > 0 ? 100f * n.CurrentHp / n.MaxHp : 0)}}}"))}]");
+        var enemies = Enemies(me).ToList();
+        // Edge-to-edge distance, the way the game measures AoE reach (radius + target hitbox).
+        int Near(Vector3 from, float r) => enemies.Count(n => Vector3.Distance(from, n.Position) - n.HitboxRadius <= r);
+        sb.Append($",\"enemies\":{enemies.Count},\"n5\":{Near(me.Position, 5)},\"n8\":{Near(me.Position, 8)},\"n10\":{Near(me.Position, 10)}");
+        if (tgt is IBattleNpc) sb.Append($",\"t5\":{Near(tgt.Position, 5)}");
+        sb.Append($",\"enemyHp\":[{string.Join(",", enemies.Select(n =>
+            $"{{\"who\":{Q(Who(n.EntityId))},\"hp\":{F(n.MaxHp > 0 ? 100f * n.CurrentHp / n.MaxHp : 0)},\"x\":{F(n.Position.X)},\"z\":{F(n.Position.Z)}," +
+            $"\"tgt\":{Q(TargetWho(n))}{(n.IsCasting ? $",\"casting\":{n.CastActionId}" : "")}}}"))}]");
         Write(sb.ToString());
+    }
+
+    private static string TargetWho(IGameObject c)
+    {
+        var t = c.TargetObjectId;
+        if (t == 0 || t == 0xE0000000) return "";
+        return Plugin.ObjectTable.SearchById(t) is { } o ? Who(o.EntityId) : "";
+    }
+
+    /// <summary>A DoT/HoT tick (from the meter's actor-control hook).</summary>
+    public void Tick(uint targetId, uint status, uint amount, uint source, bool dot)
+    {
+        if (writer == null || amount == 0) return;
+        try
+        {
+            if (status != 0) DefStatus(status);
+            var src = source != 0 && source != 0xE0000000 ? Who(source) : "";
+            var hp = "";
+            if (!dot && Plugin.ObjectTable.SearchByEntityId(targetId) is IBattleChara c)
+                hp = $",\"hp\":{c.CurrentHp},\"mhp\":{c.MaxHp}";
+            Write($"\"e\":\"tick\",\"k\":\"{(dot ? "dot" : "hot")}\",\"to\":{Q(Who(targetId))},\"st\":{status},\"v\":{amount},\"src\":{Q(src)}{hp}");
+        }
+        catch (Exception ex) { Plugin.Log.Debug(ex, "Recorder: tick"); }
+    }
+
+    private void CheckParty()
+    {
+        var me = Plugin.ObjectTable.LocalPlayer;
+        if (me == null) return;
+        var now = PartyJson(me);
+        if (now == lastParty) return;
+        lastParty = now;
+        Write($"\"e\":\"party\",\"party\":{now}");
+    }
+
+    private static string PartyJson(IBattleChara me)
+    {
+        var players = Plugin.PartyList.Select(m => $"{{\"slot\":\"{SlotOf(m.EntityId)}\",\"job\":{Q(Job(m.ClassJob.RowId))},\"lvl\":{m.Level}}}");
+        var npcs = Allies(me).OfType<IBattleNpc>()
+            .Select(n => $"{{\"slot\":{Q(Who(n.EntityId))},\"job\":{Q(Job(n.ClassJob.RowId))},\"lvl\":{n.Level},\"npc\":true}}");
+        return $"[{string.Join(",", players.Concat(npcs))}]";
+    }
+
+    /// <summary>Your stats by BaseParam id, as the character sheet shows them (level sync included).</summary>
+    private static unsafe string MyStats()
+    {
+        var ps = FFXIVClientStructs.FFXIV.Client.Game.UI.PlayerState.Instance();
+        if (ps == null) return "{}";
+        (string Name, int Id)[] ids =
+        {
+            ("str", 1), ("dex", 2), ("vit", 3), ("int", 4), ("mnd", 5), ("pie", 6), ("ten", 19), ("dh", 22),
+            ("crit", 27), ("det", 44), ("sks", 45), ("sps", 46),
+        };
+        return "{" + string.Join(",", ids.Select(i => $"\"{i.Name}\":{ps->Attributes[i.Id]}")) + "}";
     }
 
     // ================================================================ action effects
@@ -403,7 +489,11 @@ public sealed unsafe class Recorder : IDisposable
                 }
                 sb.Append(first ? "" : ",");
                 first = false;
-                sb.Append($"{{\"to\":{Q(Who(targetId))},\"fx\":[{string.Join(",", parts)}]}}");
+                var who = Who(targetId);
+                var hp = "";
+                if (!who.StartsWith('e') && Plugin.ObjectTable.SearchByEntityId(targetId) is IBattleChara hc)
+                    hp = $",\"hp\":{hc.CurrentHp},\"mhp\":{hc.MaxHp},\"sh\":{hc.ShieldPercentage}";
+                sb.Append($"{{\"to\":{Q(who)}{hp},\"fx\":[{string.Join(",", parts)}]}}");
             }
             sb.Append(']');
             Write(sb.ToString());
@@ -446,6 +536,7 @@ public sealed unsafe class Recorder : IDisposable
         var slot = SlotOf(entityId);
         if (slot.Length > 0) return slot;
         var o = Plugin.ObjectTable.SearchByEntityId(entityId);
+        if (o is IBattleNpc bn && (int)bn.BattleNpcKind == NpcPartyMember) return $"n{entityId:X}";
         if (o?.ObjectKind == ObjectKind.BattleNpc) return $"e{entityId:X}";
         return entityId == 0xE0000000 || entityId == 0 ? "" : $"o{entityId:X}"; // other players, pets, trusts
     }

@@ -52,6 +52,12 @@ trash mitigation, dungeon-route, healing and party analysis.
   - party HP curves vs incoming damage
   - overheal (heal amount vs missing HP)
   - time spent below thresholds, by healer job
+- **Party review** (`tools/party_review.py`, recorder 0.4.6+ for positions/overheal): per pull, length,
+  enemies, damage taken per second (tank vs others), healing, overheal and HoT share; per player
+  (you, party, Trust NPCs), damage, GCDs, most-used actions, AoE vs single target against the
+  breakpoint for the enemies actually in reach, and for healers each heal's target HP and overheal.
+  Every run, whatever job you play, feeds the healing model (incoming damage, time to kill) and the
+  AoE breakpoints (what other players pressed and how many enemies it hit).
 
 ## Outside baselines (see `references/SOURCES.md` in the log repo)
 - **The Balance:** rotation and opener baselines per job and patch.

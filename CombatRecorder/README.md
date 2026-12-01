@@ -15,8 +15,15 @@ One file per duty (and per zone visit in the open world if enabled), in
 - **Casts** (who, what, at whom, cast time).
 - **Buffs and debuffs** gained and lost on you, your party and enemies in the fight (stacks,
   duration, who applied it).
-- **Snapshots** every 0.5 s in combat: your HP/MP, position, facing, cast and target (target HP,
-  distance to its hitbox edge, targetable or not), party HP/MP, enemy HP.
+- **Snapshots** every 0.5 s in combat: your HP/MP/shield, position, facing, cast and target (target HP,
+  distance to its hitbox edge, targetable or not); each party member's and Trust NPC's HP/MP, shield %,
+  position, target and cast; each enemy's HP, position, target and cast; how many enemies are within
+  5 / 8 / 10 yalms of you and within 5 yalms of your target (for AoE checks).
+- **Heal-over-time and damage-over-time ticks** (on whom, which status, amount, source).
+- **HP just before each hit or heal** on you and your party, so overhealing can be worked out.
+- **Your stats** at the start of each file (main stats and substats, as the character sheet shows them).
+  Other players' stats can't be read, but everything they do is recorded.
+- **Party changes** (someone joins or leaves) and Trust / Duty Support NPCs, recorded as party ("n…"), not enemies.
 - Target changes, combat start/end, deaths, and your **marks**.
 - Names and cooldown data for each action/status the first time it appears, so files can be
   analysed without game data.
