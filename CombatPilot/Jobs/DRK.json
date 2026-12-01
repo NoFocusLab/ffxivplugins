@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Game tooltips (Action/ActionTransient, xivapi datamining Nov 2026) for potencies; casts, recasts and groups from the Action sheet; RSR's DRK_Reborn for which buttons and statuses (Scarlet Delirium chain on Bloodspiller's button, Salt and Darkness needs the Salted Earth status, Disesteem needs Scorn, Darkside on the gauge); opener from EchoSim on Jay's gear (24,437 DPS at 2.50 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Unleash/Stalwart Soul/Quietus/Impalement/Flood/Abyssal Drain yet). [Assumption] MP: Syphon Strike combo, Carve and Spit and Blood Weapon 600 each, the Delirium chain 200 each. [Assumption] Living Shadow's simulacrum: four 420 hits plus its Shadowbringer 570 and Disesteem 620 (2,870), counted when summoned, x0.91 because it doesn't get Darkside. Live fix (0.22.1): Comeuppance/Torcleaver are lost on any other GCD, so the Delirium combo is never broken.",
+ "dataPolicy": "Current patch only. Level 100 single target (no Unleash/Stalwart Soul/Quietus/Impalement/Flood/Abyssal Drain yet). [Assumption] MP: Syphon Strike combo, Carve and Spit and Blood Weapon 600 each, the Delirium chain 200 each. [Assumption] Living Shadow's simulacrum: four 420 hits plus its Shadowbringer 570 and Disesteem 620 (2,870), counted when summoned, x0.91 because it doesn't get Darkside. Live fix (0.22.1): Comeuppance/Torcleaver are lost on any other GCD, so the Delirium combo is never broken. AoE (0.25.0): Unleash / Stalwart Soul (+20 Blood), Quietus (50 Blood), Impalement under Delirium (300), Flood of Shadow (shares Edge of Shadow's recast), Abyssal Drain (shares Carve and Spit's); the planner picks single target or AoE by how many enemies each hits.",
  "potencyPerSecond": 230,
  "strictCombos": true,
  "mainStat": "Strength",
@@ -77,6 +77,69 @@
    "potency": 150,
    "ranged": true,
    "keepsCombo": true
+  },
+  {
+   "name": "Unleash",
+   "potency": 120
+  },
+  {
+   "name": "Stalwart Soul",
+   "potency": 120,
+   "comboFrom": "Unleash",
+   "comboPotency": 160,
+   "grants": [
+    {
+     "mp": 600,
+     "comboOnly": true
+    },
+    {
+     "gauge": 20,
+     "comboOnly": true,
+     "minLevel": 62
+    }
+   ]
+  },
+  {
+   "name": "Quietus",
+   "potency": 240,
+   "keepsCombo": true,
+   "gaugeCost": 50,
+   "requires": [
+    {
+     "not": {
+      "status": "Delirium"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Impalement",
+   "press": "Quietus",
+   "potency": 300,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Delirium"
+    },
+    {
+     "not": {
+      "status": "Comeuppance Ready"
+     }
+    },
+    {
+     "not": {
+      "status": "Torcleaver Ready"
+     }
+    }
+   ],
+   "consumesStack": [
+    "Delirium"
+   ],
+   "grants": [
+    {
+     "mp": 500
+    }
+   ]
   },
   {
    "name": "Bloodspiller",
@@ -220,6 +283,18 @@
    ]
   },
   {
+   "name": "Flood of Shadow",
+   "potency": 160,
+   "grants": [
+    {
+     "status": "Darkside",
+     "duration": 30,
+     "extend": true,
+     "max": 60
+    }
+   ]
+  },
+  {
    "name": "Blood Weapon",
    "upgradedTo": "Delirium",
    "grants": [
@@ -273,11 +348,21 @@
     {
      "status": "Salted Earth"
     }
-   ]
+   ],
+   "falloff": 0.25
   },
   {
    "name": "Carve and Spit",
    "potency": 540,
+   "grants": [
+    {
+     "mp": 600
+    }
+   ]
+  },
+  {
+   "name": "Abyssal Drain",
+   "potency": 240,
    "grants": [
     {
      "mp": 600

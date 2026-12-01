@@ -316,6 +316,12 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **AoE (0.25.x), role by role.** The planner already chooses single target or AoE by how many enemies
+  each action hits; the job files now carry the AoE actions, and the simulator checks every job on a
+  trash pack of 3 and of 5 enemies (fights/pack3.json, pack5.json; no opener, as there's no countdown).
+  - Tanks (0.25.0): Dark Knight (Unleash / Stalwart Soul, Quietus, Impalement in Delirium, Flood of
+    Shadow, Abyssal Drain), Gunbreaker (Demon Slice / Slaughter, Fated Circle into Fated Brand; Double Down
+    and the Reign combo fall off per extra enemy); Paladin and Warrior already had theirs.
 - **Fixes from Jay's first run of every job (0.24.0).**
   - Gauge timers (job-file status "every"): Black Mage's Polyglot (30 s), White Mage's lilies and Sage's
     Addersgall (20 s) come from the gauge's own timer, live and in the simulator. Black Mage had been

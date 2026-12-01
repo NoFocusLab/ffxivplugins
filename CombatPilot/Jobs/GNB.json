@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Game tooltips (xivapi datamining Nov 2026) for potencies; recasts and groups from the Action sheet; RSR's GNB_Reborn for the buttons (Savage Claw/Wicked Talon on Gnashing Fang's button, Noble Blood/Lion Heart on Reign of Beasts', the Continuations on Continuation's); opener from EchoSim on Jay's gear (25,232 DPS at 2.50 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Demon Slice/Slaughter, Fated Circle/Brand yet). Ready to Rip/Tear/Gouge/Blast end on the next weaponskill (endsOnGcd), so their Continuation is woven right after. Live fix (0.22.1): Noble Blood/Lion Heart are lost on any other GCD, so Reign of Beasts' combo is never broken.",
+ "dataPolicy": "Current patch only. Level 100 single target (no Demon Slice/Slaughter, Fated Circle/Brand yet). Ready to Rip/Tear/Gouge/Blast end on the next weaponskill (endsOnGcd), so their Continuation is woven right after. Live fix (0.22.1): Noble Blood/Lion Heart are lost on any other GCD, so Reign of Beasts' combo is never broken. AoE (0.25.0): Demon Slice / Demon Slaughter (+1 cartridge), Fated Circle (1 cartridge) into Fated Brand; Double Down 15% less and the Reign of Beasts combo 60% less per extra enemy.",
  "potencyPerSecond": 240,
  "strictCombos": true,
  "mainStat": "Strength",
@@ -58,7 +58,10 @@
    "terminalValue": 950,
    "endsOnGcd": true
   },
-  "Bloodfest": {}
+  "Bloodfest": {},
+  "Ready to Raze": {
+   "terminalValue": 100
+  }
  },
  "actions": [
   {
@@ -88,6 +91,48 @@
    "potency": 150,
    "ranged": true,
    "keepsCombo": true
+  },
+  {
+   "name": "Demon Slice",
+   "potency": 100
+  },
+  {
+   "name": "Demon Slaughter",
+   "potency": 100,
+   "comboFrom": "Demon Slice",
+   "comboPotency": 160,
+   "grants": [
+    {
+     "gauge": 1,
+     "comboOnly": true
+    }
+   ]
+  },
+  {
+   "name": "Fated Circle",
+   "potency": 300,
+   "keepsCombo": true,
+   "gaugeCost": 1,
+   "grants": [
+    {
+     "status": "Ready to Raze",
+     "duration": 10,
+     "minLevel": 96
+    }
+   ]
+  },
+  {
+   "name": "Fated Brand",
+   "press": "Continuation",
+   "potency": 120,
+   "requires": [
+    {
+     "status": "Ready to Raze"
+    }
+   ],
+   "consumes": [
+    "Ready to Raze"
+   ]
   },
   {
    "name": "Burst Strike",
@@ -235,7 +280,8 @@
    "name": "Double Down",
    "potency": 1000,
    "keepsCombo": true,
-   "gaugeCost": 2
+   "gaugeCost": 2,
+   "falloff": 0.15
   },
   {
    "name": "Sonic Break",
@@ -273,7 +319,8 @@
      "status": "Noble Blood Next",
      "duration": 30
     }
-   ]
+   ],
+   "falloff": 0.6
   },
   {
    "name": "Noble Blood",
@@ -295,7 +342,8 @@
      "status": "Lion Heart Next",
      "duration": 30
     }
-   ]
+   ],
+   "falloff": 0.6
   },
   {
    "name": "Lion Heart",
@@ -311,7 +359,8 @@
    ],
    "consumes": [
     "Lion Heart Next"
-   ]
+   ],
+   "falloff": 0.6
   },
   {
    "name": "No Mercy",
