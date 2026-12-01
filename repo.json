@@ -30,7 +30,7 @@
     "Author": "NoFocusLab",
     "Name": "Combat Recorder",
     "InternalName": "CombatRecorder",
-    "AssemblyVersion": "0.4.5.0",
+    "AssemblyVersion": "0.4.6.0",
     "Description": "Writes one compressed JSON-lines file per duty: every action you, your party and enemies use (with damage/heal numbers), buffs and debuffs gained and lost, HP/MP and positions twice a second, casts, deaths and target changes. Party members are recorded by job and slot, never by name. /crec mark <note> drops a marker you can point to later (\"downtime here\"). Nothing leaves your PC. Also a DPS meter in game: party DPS, rDPS and aDPS (raid buffs credited to whoever gave them), HPS, damage taken, crit and direct hit rates, deaths and per-skill breakdowns, counted the way ACT does (encounter DPS, DoTs and pets included), with the last 10 fights kept.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/NoFocusLab/ffxivplugins",
@@ -51,9 +51,9 @@
     "Punchline": "Records your fights (actions, damage, heals, buffs, HP, movement) to compact local files for review.",
     "AcceptsFeedback": true,
     "IconUrl": "https://raw.githubusercontent.com/NoFocusLab/ffxivplugins/main/CombatRecorder/images/icon.png",
-    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatRecorder-v0.4.5.0/CombatRecorder.zip",
-    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatRecorder-v0.4.5.0/CombatRecorder.zip",
-    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatRecorder-v0.4.5.0/CombatRecorder.zip"
+    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatRecorder-v0.4.6.0/CombatRecorder.zip",
+    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatRecorder-v0.4.6.0/CombatRecorder.zip",
+    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatRecorder-v0.4.6.0/CombatRecorder.zip"
   },
   {
     "Author": "NoFocusLab",
