@@ -67,6 +67,7 @@ public sealed partial class JobBinding
             // [Assumption] Action sheet: PrimaryCostType 3 = MP, value in hundreds.
             bound.MpCost = a.MpCost ?? (row.PrimaryCostType == 3 ? row.PrimaryCostValue * 100 : 0);
             ReadTooltip(bound, tip);
+            ReadPositional(bound, tip);
             if (a.Hits > 1) bound.Potency *= a.Hits; // Dream Within a Dream: three hits at the tooltip's potency
             if (level < 100) ApplyLevel(bound, level);
             ReadShape(bound, row, a, tip);
@@ -104,6 +105,26 @@ public sealed partial class JobBinding
             Plugin.Log.Debug($"[Pilot] level {level} {b.Name}: tooltip {pot}, trait table {b.Potency}: using the tooltip");
         (b.Potency, b.ComboPotency, b.PotencySource) = (pot, combo, src);
         b.LevelScaled = true;
+    }
+
+    private static readonly Regex PosSideRe = new(@"from a target's (rear|flank)|\b(Rear|Flank) (?:Combo |Enhanced )*Potency", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private static readonly Regex PosPlainRe = new(@"potency of ([\d,]+)\.?\s*([\d,]+) when executed from a target's (?:rear|flank)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    /// <summary>
+    /// The positional as the game's tooltip gives it ("400 when executed from a target's flank"): the
+    /// game is the authority (Jay, Dec 2026), not RSR and not the job file. A job file that disagrees
+    /// (a patch moved it) is corrected for this session and the difference logged; the simulator's
+    /// check holds the job files to the same data offline.
+    /// </summary>
+    private static void ReadPositional(BoundAction b, string? tip)
+    {
+        if (string.IsNullOrEmpty(tip) || PosSideRe.Match(tip) is not { Success: true } m) return;
+        var side = (m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value).ToLowerInvariant();
+        var bonus = PosPlainRe.Match(tip) is { Success: true } p ? Num(p.Groups[2].Value) - Num(p.Groups[1].Value) : b.Def.PositionalBonus;
+        if (b.Def.Positional == side && (bonus <= 0 || Math.Abs(bonus - b.Def.PositionalBonus) < 0.01)) return;
+        Plugin.Log.Warning($"[Pilot] {b.Name}: tooltip says {side} +{bonus}, job file {b.Def.Positional ?? "none"} +{b.Def.PositionalBonus}: using the tooltip");
+        b.Def.Positional = side;
+        if (bonus > 0) b.Def.PositionalBonus = bonus;
     }
 
     private static readonly Regex PotencyRe = new(@"(?<!Cure )[Pp]otency of ([\d,]+)", RegexOptions.Compiled);

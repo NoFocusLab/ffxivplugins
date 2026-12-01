@@ -17,7 +17,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Malefic II": {
     "id": 3598,
@@ -35,7 +37,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Combust": {
     "id": 3599,
@@ -53,7 +57,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Combust II": {
     "id": 3608,
@@ -71,7 +77,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Gravity": {
     "id": 3615,
@@ -89,7 +97,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Malefic III": {
     "id": 7442,
@@ -107,7 +117,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lord of Crowns": {
     "id": 7444,
@@ -125,7 +137,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Surecast": {
     "id": 7559,
@@ -143,7 +157,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Swiftcast": {
     "id": 7561,
@@ -161,7 +177,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lucid Dreaming": {
     "id": 7562,
@@ -179,7 +197,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Esuna": {
     "id": 7568,
@@ -197,7 +217,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rescue": {
     "id": 7571,
@@ -215,7 +237,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Divination": {
     "id": 16552,
@@ -233,7 +257,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Combust III": {
     "id": 16554,
@@ -251,7 +277,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Malefic IV": {
     "id": 16555,
@@ -269,7 +297,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Repose": {
     "id": 16560,
@@ -287,7 +317,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fall Malefic": {
     "id": 25871,
@@ -305,7 +337,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Gravity II": {
     "id": 25872,
@@ -323,7 +357,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Astral Draw": {
     "id": 37017,
@@ -341,7 +377,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Umbral Draw": {
     "id": 37018,
@@ -359,7 +397,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "the Balance": {
     "id": 37023,
@@ -377,7 +417,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "the Spear": {
     "id": 37026,
@@ -395,7 +437,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Oracle": {
     "id": 37029,
@@ -413,7 +457,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -436,7 +482,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blizzard": {
     "id": 142,
@@ -454,7 +502,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Thunder": {
     "id": 144,
@@ -472,7 +522,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fire II": {
     "id": 147,
@@ -490,7 +542,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fire III": {
     "id": 152,
@@ -508,7 +562,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Thunder III": {
     "id": 153,
@@ -526,7 +582,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blizzard III": {
     "id": 154,
@@ -544,7 +602,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Manafont": {
     "id": 158,
@@ -562,7 +622,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Freeze": {
     "id": 159,
@@ -580,7 +642,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Flare": {
     "id": 162,
@@ -598,7 +662,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.3
+    "falloff": 0.3,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ley Lines": {
     "id": 3573,
@@ -616,7 +682,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blizzard IV": {
     "id": 3576,
@@ -634,7 +702,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fire IV": {
     "id": 3577,
@@ -652,7 +722,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Thunder IV": {
     "id": 7420,
@@ -670,7 +742,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Triplecast": {
     "id": 7421,
@@ -688,7 +762,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Foul": {
     "id": 7422,
@@ -706,7 +782,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.25
+    "falloff": 0.25,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Thunder II": {
     "id": 7447,
@@ -724,7 +802,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Surecast": {
     "id": 7559,
@@ -742,7 +822,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Addle": {
     "id": 7560,
@@ -760,7 +842,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Swiftcast": {
     "id": 7561,
@@ -778,7 +862,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lucid Dreaming": {
     "id": 7562,
@@ -796,7 +882,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Despair": {
     "id": 16505,
@@ -814,7 +902,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Xenoglossy": {
     "id": 16507,
@@ -832,7 +922,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blizzard II": {
     "id": 25793,
@@ -850,7 +942,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "High Fire II": {
     "id": 25794,
@@ -868,7 +962,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "High Blizzard II": {
     "id": 25795,
@@ -886,7 +982,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Amplifier": {
     "id": 25796,
@@ -904,7 +1002,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Paradox": {
     "id": 25797,
@@ -922,7 +1022,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Sleep": {
     "id": 25880,
@@ -940,7 +1042,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "High Thunder": {
     "id": 36986,
@@ -958,7 +1062,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "High Thunder II": {
     "id": 36987,
@@ -976,7 +1082,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Flare Star": {
     "id": 36989,
@@ -994,7 +1102,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.65
+    "falloff": 0.65,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -1017,7 +1127,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Straight Shot": {
     "id": 98,
@@ -1035,7 +1147,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Venomous Bite": {
     "id": 100,
@@ -1053,7 +1167,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Raging Strikes": {
     "id": 101,
@@ -1071,7 +1187,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Quick Nock": {
     "id": 106,
@@ -1089,7 +1207,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Barrage": {
     "id": 107,
@@ -1107,7 +1227,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bloodletter": {
     "id": 110,
@@ -1125,7 +1247,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Windbite": {
     "id": 113,
@@ -1143,7 +1267,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Mage's Ballad": {
     "id": 114,
@@ -1161,7 +1287,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Army's Paeon": {
     "id": 116,
@@ -1179,7 +1307,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rain of Death": {
     "id": 117,
@@ -1197,7 +1327,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Battle Voice": {
     "id": 118,
@@ -1215,7 +1347,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Empyreal Arrow": {
     "id": 3558,
@@ -1233,7 +1367,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "the Wanderer's Minuet": {
     "id": 3559,
@@ -1251,7 +1387,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Iron Jaws": {
     "id": 3560,
@@ -1269,7 +1407,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Sidewinder": {
     "id": 3562,
@@ -1287,7 +1427,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Pitch Perfect": {
     "id": 7404,
@@ -1305,7 +1447,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Caustic Bite": {
     "id": 7406,
@@ -1323,7 +1467,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Stormbite": {
     "id": 7407,
@@ -1341,7 +1487,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Refulgent Arrow": {
     "id": 7409,
@@ -1359,7 +1507,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Second Wind": {
     "id": 7541,
@@ -1377,7 +1527,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arm's Length": {
     "id": 7548,
@@ -1395,7 +1547,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Head Graze": {
     "id": 7551,
@@ -1413,7 +1567,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Foot Graze": {
     "id": 7553,
@@ -1431,7 +1587,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Leg Graze": {
     "id": 7554,
@@ -1449,7 +1607,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Peloton": {
     "id": 7557,
@@ -1467,7 +1627,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Shadowbite": {
     "id": 16494,
@@ -1485,7 +1647,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Burst Shot": {
     "id": 16495,
@@ -1503,7 +1667,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Apex Arrow": {
     "id": 16496,
@@ -1521,7 +1687,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ladonsbite": {
     "id": 25783,
@@ -1539,7 +1707,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blast Arrow": {
     "id": 25784,
@@ -1557,7 +1727,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Radiant Finale": {
     "id": 25785,
@@ -1575,7 +1747,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Wide Volley": {
     "id": 36974,
@@ -1593,7 +1767,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Heartbreak Shot": {
     "id": 36975,
@@ -1611,7 +1787,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Resonant Arrow": {
     "id": 36976,
@@ -1629,7 +1807,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Radiant Encore": {
     "id": 36977,
@@ -1647,7 +1827,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -1670,7 +1852,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arm's Length": {
     "id": 7548,
@@ -1688,7 +1872,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Head Graze": {
     "id": 7551,
@@ -1706,7 +1892,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Foot Graze": {
     "id": 7553,
@@ -1724,7 +1912,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Leg Graze": {
     "id": 7554,
@@ -1742,7 +1932,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Peloton": {
     "id": 7557,
@@ -1760,7 +1952,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Cascade": {
     "id": 15989,
@@ -1778,7 +1972,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fountain": {
     "id": 15990,
@@ -1796,7 +1992,9 @@
     "canTargetParty": false,
     "comboFrom": 15989,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Reverse Cascade": {
     "id": 15991,
@@ -1814,7 +2012,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fountainfall": {
     "id": 15992,
@@ -1832,7 +2032,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Windmill": {
     "id": 15993,
@@ -1850,7 +2052,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bladeshower": {
     "id": 15994,
@@ -1868,7 +2072,9 @@
     "canTargetParty": false,
     "comboFrom": 15993,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rising Windmill": {
     "id": 15995,
@@ -1886,7 +2092,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bloodshower": {
     "id": 15996,
@@ -1904,7 +2112,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Standard Step": {
     "id": 15997,
@@ -1922,7 +2132,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Technical Step": {
     "id": 15998,
@@ -1940,7 +2152,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Standard Finish": {
     "id": 16003,
@@ -1958,7 +2172,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Technical Finish": {
     "id": 16004,
@@ -1976,7 +2192,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Saber Dance": {
     "id": 16005,
@@ -1994,7 +2212,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fan Dance": {
     "id": 16007,
@@ -2012,7 +2232,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fan Dance II": {
     "id": 16008,
@@ -2030,7 +2252,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fan Dance III": {
     "id": 16009,
@@ -2048,7 +2272,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Devilment": {
     "id": 16011,
@@ -2066,7 +2292,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Flourish": {
     "id": 16013,
@@ -2084,7 +2312,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Tillana": {
     "id": 25790,
@@ -2102,7 +2332,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fan Dance IV": {
     "id": 25791,
@@ -2120,7 +2352,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Starfall Dance": {
     "id": 25792,
@@ -2138,7 +2372,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.75
+    "falloff": 0.75,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Last Dance": {
     "id": 36983,
@@ -2156,7 +2392,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Finishing Move": {
     "id": 36984,
@@ -2174,7 +2412,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Dance of the Dawn": {
     "id": 36985,
@@ -2192,7 +2432,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -2215,7 +2457,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Vorpal Thrust": {
     "id": 78,
@@ -2233,7 +2477,9 @@
     "canTargetParty": false,
     "comboFrom": 75,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Life Surge": {
     "id": 83,
@@ -2251,7 +2497,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Full Thrust": {
     "id": 84,
@@ -2269,7 +2517,9 @@
     "canTargetParty": false,
     "comboFrom": 78,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lance Charge": {
     "id": 85,
@@ -2287,7 +2537,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Doom Spike": {
     "id": 86,
@@ -2305,7 +2557,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Disembowel": {
     "id": 87,
@@ -2323,7 +2577,9 @@
     "canTargetParty": false,
     "comboFrom": 75,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Chaos Thrust": {
     "id": 88,
@@ -2341,7 +2597,9 @@
     "canTargetParty": false,
     "comboFrom": 87,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "rear",
+    "positionalBonus": 40
    },
    "Piercing Talon": {
     "id": 90,
@@ -2359,7 +2617,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Jump": {
     "id": 92,
@@ -2377,7 +2637,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Elusive Jump": {
     "id": 94,
@@ -2395,7 +2657,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Dragonfire Dive": {
     "id": 96,
@@ -2413,7 +2677,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fang and Claw": {
     "id": 3554,
@@ -2431,7 +2697,9 @@
     "canTargetParty": false,
     "comboFrom": 84,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "flank",
+    "positionalBonus": 40
    },
    "Geirskogul": {
     "id": 3555,
@@ -2449,7 +2717,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Wheeling Thrust": {
     "id": 3556,
@@ -2467,7 +2737,9 @@
     "canTargetParty": false,
     "comboFrom": 88,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "rear",
+    "positionalBonus": 40
    },
    "Battle Litany": {
     "id": 3557,
@@ -2485,7 +2757,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Sonic Thrust": {
     "id": 7397,
@@ -2503,7 +2777,9 @@
     "canTargetParty": false,
     "comboFrom": 86,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Mirage Dive": {
     "id": 7399,
@@ -2521,7 +2797,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Nastrond": {
     "id": 7400,
@@ -2539,7 +2817,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Second Wind": {
     "id": 7541,
@@ -2557,7 +2837,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bloodbath": {
     "id": 7542,
@@ -2575,7 +2857,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "True North": {
     "id": 7546,
@@ -2593,7 +2877,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arm's Length": {
     "id": 7548,
@@ -2611,7 +2897,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Feint": {
     "id": 7549,
@@ -2629,7 +2917,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Leg Sweep": {
     "id": 7863,
@@ -2647,7 +2937,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Coerthan Torment": {
     "id": 16477,
@@ -2665,7 +2957,9 @@
     "canTargetParty": false,
     "comboFrom": 7397,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "High Jump": {
     "id": 16478,
@@ -2683,7 +2977,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Raiden Thrust": {
     "id": 16479,
@@ -2701,7 +2997,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Stardiver": {
     "id": 16480,
@@ -2719,7 +3017,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0.4
+    "falloff": 0.4,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Draconian Fury": {
     "id": 25770,
@@ -2737,7 +3037,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Heavens' Thrust": {
     "id": 25771,
@@ -2755,7 +3057,9 @@
     "canTargetParty": false,
     "comboFrom": 78,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Chaotic Spring": {
     "id": 25772,
@@ -2773,7 +3077,9 @@
     "canTargetParty": false,
     "comboFrom": 87,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "rear",
+    "positionalBonus": 40
    },
    "Wyrmwind Thrust": {
     "id": 25773,
@@ -2791,7 +3097,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Winged Glide": {
     "id": 36951,
@@ -2809,7 +3117,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Drakesbane": {
     "id": 36952,
@@ -2827,7 +3137,9 @@
     "canTargetParty": false,
     "comboFrom": 3554,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rise of the Dragon": {
     "id": 36953,
@@ -2845,7 +3157,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lance Barrage": {
     "id": 36954,
@@ -2863,7 +3177,9 @@
     "canTargetParty": false,
     "comboFrom": 75,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Spiral Blow": {
     "id": 36955,
@@ -2881,7 +3197,9 @@
     "canTargetParty": false,
     "comboFrom": 75,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Starcross": {
     "id": 36956,
@@ -2899,7 +3217,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.4
+    "falloff": 0.4,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -2922,7 +3242,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Unleash": {
     "id": 3621,
@@ -2940,7 +3262,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Syphon Strike": {
     "id": 3623,
@@ -2958,7 +3282,9 @@
     "canTargetParty": false,
     "comboFrom": 3617,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Unmend": {
     "id": 3624,
@@ -2976,7 +3302,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blood Weapon": {
     "id": 3625,
@@ -2994,7 +3322,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Souleater": {
     "id": 3632,
@@ -3012,7 +3342,9 @@
     "canTargetParty": false,
     "comboFrom": 3623,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Salted Earth": {
     "id": 3639,
@@ -3030,7 +3362,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Abyssal Drain": {
     "id": 3641,
@@ -3048,7 +3382,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Carve and Spit": {
     "id": 3643,
@@ -3066,7 +3402,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Delirium": {
     "id": 7390,
@@ -3084,7 +3422,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Quietus": {
     "id": 7391,
@@ -3102,7 +3442,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bloodspiller": {
     "id": 7392,
@@ -3120,7 +3462,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rampart": {
     "id": 7531,
@@ -3138,7 +3482,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Provoke": {
     "id": 7533,
@@ -3156,7 +3502,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Reprisal": {
     "id": 7535,
@@ -3174,7 +3522,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Shirk": {
     "id": 7537,
@@ -3192,7 +3542,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Interject": {
     "id": 7538,
@@ -3210,7 +3562,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Low Blow": {
     "id": 7540,
@@ -3228,7 +3582,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arm's Length": {
     "id": 7548,
@@ -3246,7 +3602,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Flood of Darkness": {
     "id": 16466,
@@ -3264,7 +3622,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Edge of Darkness": {
     "id": 16467,
@@ -3282,7 +3642,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Stalwart Soul": {
     "id": 16468,
@@ -3300,7 +3662,9 @@
     "canTargetParty": false,
     "comboFrom": 3621,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Flood of Shadow": {
     "id": 16469,
@@ -3318,7 +3682,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Edge of Shadow": {
     "id": 16470,
@@ -3336,7 +3702,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Living Shadow": {
     "id": 16472,
@@ -3354,7 +3722,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.25
+    "falloff": 0.25,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Salt and Darkness": {
     "id": 25755,
@@ -3372,7 +3742,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.25
+    "falloff": 0.25,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Shadowbringer": {
     "id": 25757,
@@ -3390,7 +3762,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.25
+    "falloff": 0.25,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Shadowstride": {
     "id": 36926,
@@ -3408,7 +3782,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Scarlet Delirium": {
     "id": 36928,
@@ -3426,7 +3802,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Comeuppance": {
     "id": 36929,
@@ -3444,7 +3822,9 @@
     "canTargetParty": false,
     "comboFrom": 36928,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Torcleaver": {
     "id": 36930,
@@ -3462,7 +3842,9 @@
     "canTargetParty": false,
     "comboFrom": 36929,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Impalement": {
     "id": 36931,
@@ -3480,7 +3862,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Disesteem": {
     "id": 36932,
@@ -3498,7 +3882,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.25
+    "falloff": 0.25,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -3521,7 +3907,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Provoke": {
     "id": 7533,
@@ -3539,7 +3927,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Reprisal": {
     "id": 7535,
@@ -3557,7 +3947,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Shirk": {
     "id": 7537,
@@ -3575,7 +3967,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Interject": {
     "id": 7538,
@@ -3593,7 +3987,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Low Blow": {
     "id": 7540,
@@ -3611,7 +4007,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arm's Length": {
     "id": 7548,
@@ -3629,7 +4027,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Keen Edge": {
     "id": 16137,
@@ -3647,7 +4047,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "No Mercy": {
     "id": 16138,
@@ -3665,7 +4067,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Brutal Shell": {
     "id": 16139,
@@ -3683,7 +4087,9 @@
     "canTargetParty": false,
     "comboFrom": 16137,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Demon Slice": {
     "id": 16141,
@@ -3701,7 +4107,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lightning Shot": {
     "id": 16143,
@@ -3719,7 +4127,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Danger Zone": {
     "id": 16144,
@@ -3737,7 +4147,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Solid Barrel": {
     "id": 16145,
@@ -3755,7 +4167,9 @@
     "canTargetParty": false,
     "comboFrom": 16139,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Gnashing Fang": {
     "id": 16146,
@@ -3773,7 +4187,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Savage Claw": {
     "id": 16147,
@@ -3791,7 +4207,9 @@
     "canTargetParty": false,
     "comboFrom": 16146,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Demon Slaughter": {
     "id": 16149,
@@ -3809,7 +4227,9 @@
     "canTargetParty": false,
     "comboFrom": 16141,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Wicked Talon": {
     "id": 16150,
@@ -3827,7 +4247,9 @@
     "canTargetParty": false,
     "comboFrom": 16147,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Sonic Break": {
     "id": 16153,
@@ -3845,7 +4267,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Jugular Rip": {
     "id": 16156,
@@ -3863,7 +4287,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Abdomen Tear": {
     "id": 16157,
@@ -3881,7 +4307,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Eye Gouge": {
     "id": 16158,
@@ -3899,7 +4327,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bow Shock": {
     "id": 16159,
@@ -3917,7 +4347,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Burst Strike": {
     "id": 16162,
@@ -3935,7 +4367,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fated Circle": {
     "id": 16163,
@@ -3953,7 +4387,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bloodfest": {
     "id": 16164,
@@ -3971,7 +4407,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blasting Zone": {
     "id": 16165,
@@ -3989,7 +4427,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hypervelocity": {
     "id": 25759,
@@ -4007,7 +4447,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Double Down": {
     "id": 25760,
@@ -4025,7 +4467,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.15
+    "falloff": 0.15,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Trajectory": {
     "id": 36934,
@@ -4043,7 +4487,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fated Brand": {
     "id": 36936,
@@ -4061,7 +4507,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Reign of Beasts": {
     "id": 36937,
@@ -4079,7 +4527,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Noble Blood": {
     "id": 36938,
@@ -4097,7 +4547,9 @@
     "canTargetParty": false,
     "comboFrom": 36937,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lion Heart": {
     "id": 36939,
@@ -4115,7 +4567,9 @@
     "canTargetParty": false,
     "comboFrom": 36938,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -4138,7 +4592,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Split Shot": {
     "id": 2866,
@@ -4156,7 +4612,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Slug Shot": {
     "id": 2868,
@@ -4174,7 +4632,9 @@
     "canTargetParty": false,
     "comboFrom": 2866,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Spread Shot": {
     "id": 2870,
@@ -4192,7 +4652,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hot Shot": {
     "id": 2872,
@@ -4210,7 +4672,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Clean Shot": {
     "id": 2873,
@@ -4228,7 +4692,9 @@
     "canTargetParty": false,
     "comboFrom": 2868,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Gauss Round": {
     "id": 2874,
@@ -4246,7 +4712,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Reassemble": {
     "id": 2876,
@@ -4264,7 +4732,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Wildfire": {
     "id": 2878,
@@ -4282,7 +4752,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ricochet": {
     "id": 2890,
@@ -4300,7 +4772,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.3
+    "falloff": 0.3,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Heat Blast": {
     "id": 7410,
@@ -4318,7 +4792,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Heated Split Shot": {
     "id": 7411,
@@ -4336,7 +4812,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Heated Slug Shot": {
     "id": 7412,
@@ -4354,7 +4832,9 @@
     "canTargetParty": false,
     "comboFrom": 2866,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Heated Clean Shot": {
     "id": 7413,
@@ -4372,7 +4852,9 @@
     "canTargetParty": false,
     "comboFrom": 2868,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Barrel Stabilizer": {
     "id": 7414,
@@ -4390,7 +4872,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Second Wind": {
     "id": 7541,
@@ -4408,7 +4892,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arm's Length": {
     "id": 7548,
@@ -4426,7 +4912,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Head Graze": {
     "id": 7551,
@@ -4444,7 +4932,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Foot Graze": {
     "id": 7553,
@@ -4462,7 +4952,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Leg Graze": {
     "id": 7554,
@@ -4480,7 +4972,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Peloton": {
     "id": 7557,
@@ -4498,7 +4992,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Auto Crossbow": {
     "id": 16497,
@@ -4516,7 +5012,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Drill": {
     "id": 16498,
@@ -4534,7 +5032,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bioblaster": {
     "id": 16499,
@@ -4552,7 +5052,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Air Anchor": {
     "id": 16500,
@@ -4570,7 +5072,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Automaton Queen": {
     "id": 16501,
@@ -4588,7 +5092,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hypercharge": {
     "id": 17209,
@@ -4606,7 +5112,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Scattergun": {
     "id": 25786,
@@ -4624,7 +5132,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Chain Saw": {
     "id": 25788,
@@ -4642,7 +5152,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.25
+    "falloff": 0.25,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blazing Shot": {
     "id": 36978,
@@ -4660,7 +5172,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Double Check": {
     "id": 36979,
@@ -4678,7 +5192,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.3
+    "falloff": 0.3,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Checkmate": {
     "id": 36980,
@@ -4696,7 +5212,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.3
+    "falloff": 0.3,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Excavator": {
     "id": 36981,
@@ -4714,7 +5232,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.25
+    "falloff": 0.25,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Full Metal Field": {
     "id": 36982,
@@ -4732,7 +5252,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.25
+    "falloff": 0.25,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -4755,7 +5277,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "True Strike": {
     "id": 54,
@@ -4773,7 +5297,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Snap Punch": {
     "id": 56,
@@ -4791,7 +5317,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "flank",
+    "positionalBonus": 60
    },
    "Twin Snakes": {
     "id": 61,
@@ -4809,7 +5337,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arm of the Destroyer": {
     "id": 62,
@@ -4827,7 +5357,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Demolish": {
     "id": 66,
@@ -4845,7 +5377,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "rear",
+    "positionalBonus": 60
    },
    "Perfect Balance": {
     "id": 69,
@@ -4863,7 +5397,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rockbreaker": {
     "id": 70,
@@ -4881,7 +5417,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Dragon Kick": {
     "id": 74,
@@ -4899,7 +5437,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Tornado Kick": {
     "id": 3543,
@@ -4917,7 +5457,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.35
+    "falloff": 0.35,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Elixir Field": {
     "id": 3545,
@@ -4935,7 +5477,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.35
+    "falloff": 0.35,
+    "positional": null,
+    "positionalBonus": 0
    },
    "the Forbidden Chakra": {
     "id": 3547,
@@ -4953,7 +5497,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Riddle of Fire": {
     "id": 7395,
@@ -4971,7 +5517,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Brotherhood": {
     "id": 7396,
@@ -4989,7 +5537,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Second Wind": {
     "id": 7541,
@@ -5007,7 +5557,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bloodbath": {
     "id": 7542,
@@ -5025,7 +5577,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "True North": {
     "id": 7546,
@@ -5043,7 +5597,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arm's Length": {
     "id": 7548,
@@ -5061,7 +5617,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Feint": {
     "id": 7549,
@@ -5079,7 +5637,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Leg Sweep": {
     "id": 7863,
@@ -5097,7 +5657,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Four-point Fury": {
     "id": 16473,
@@ -5115,7 +5677,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Enlightenment": {
     "id": 16474,
@@ -5133,7 +5697,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Steel Peak": {
     "id": 25761,
@@ -5151,7 +5717,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Thunderclap": {
     "id": 25762,
@@ -5169,7 +5737,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Howling Fist": {
     "id": 25763,
@@ -5187,7 +5757,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Celestial Revolution": {
     "id": 25765,
@@ -5205,7 +5777,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Riddle of Wind": {
     "id": 25766,
@@ -5223,7 +5797,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Shadow of the Destroyer": {
     "id": 25767,
@@ -5241,7 +5817,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rising Phoenix": {
     "id": 25768,
@@ -5259,7 +5837,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.35
+    "falloff": 0.35,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Phantom Rush": {
     "id": 25769,
@@ -5277,7 +5857,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.35
+    "falloff": 0.35,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Flint Strike": {
     "id": 25882,
@@ -5295,7 +5877,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.35
+    "falloff": 0.35,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Forbidden Meditation": {
     "id": 36942,
@@ -5313,7 +5897,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Leaping Opo": {
     "id": 36945,
@@ -5331,7 +5917,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rising Raptor": {
     "id": 36946,
@@ -5349,7 +5937,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Pouncing Coeurl": {
     "id": 36947,
@@ -5367,7 +5957,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "flank",
+    "positionalBonus": 60
    },
    "Elixir Burst": {
     "id": 36948,
@@ -5385,7 +5977,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.35
+    "falloff": 0.35,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Wind's Reply": {
     "id": 36949,
@@ -5403,7 +5997,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.35
+    "falloff": 0.35,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fire's Reply": {
     "id": 36950,
@@ -5421,7 +6017,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.35
+    "falloff": 0.35,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -5444,7 +6042,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Gust Slash": {
     "id": 2242,
@@ -5462,7 +6062,9 @@
     "canTargetParty": false,
     "comboFrom": 2240,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Assassinate": {
     "id": 2246,
@@ -5480,7 +6082,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Throwing Dagger": {
     "id": 2247,
@@ -5498,7 +6102,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Mug": {
     "id": 2248,
@@ -5516,7 +6122,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Death Blossom": {
     "id": 2254,
@@ -5534,7 +6142,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Aeolian Edge": {
     "id": 2255,
@@ -5552,7 +6162,9 @@
     "canTargetParty": false,
     "comboFrom": 2242,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "rear",
+    "positionalBonus": 60
    },
    "Trick Attack": {
     "id": 2258,
@@ -5570,7 +6182,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "rear",
+    "positionalBonus": 100
    },
    "Ten": {
     "id": 2259,
@@ -5588,7 +6202,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ninjutsu": {
     "id": 2260,
@@ -5606,7 +6222,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Chi": {
     "id": 2261,
@@ -5624,7 +6242,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Jin": {
     "id": 2263,
@@ -5642,7 +6262,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Kassatsu": {
     "id": 2264,
@@ -5660,7 +6282,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fuma Shuriken": {
     "id": 2265,
@@ -5678,7 +6302,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Katon": {
     "id": 2266,
@@ -5696,7 +6322,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Raiton": {
     "id": 2267,
@@ -5714,7 +6342,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Huton": {
     "id": 2269,
@@ -5732,7 +6362,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Doton": {
     "id": 2270,
@@ -5750,7 +6382,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Suiton": {
     "id": 2271,
@@ -5768,7 +6402,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Armor Crush": {
     "id": 3563,
@@ -5786,7 +6422,9 @@
     "canTargetParty": false,
     "comboFrom": 2242,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "flank",
+    "positionalBonus": 60
    },
    "Dream Within a Dream": {
     "id": 3566,
@@ -5804,7 +6442,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hellfrog Medium": {
     "id": 7401,
@@ -5822,7 +6462,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bhavacakra": {
     "id": 7402,
@@ -5840,7 +6482,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ten Chi Jin": {
     "id": 7403,
@@ -5858,7 +6502,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Second Wind": {
     "id": 7541,
@@ -5876,7 +6522,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bloodbath": {
     "id": 7542,
@@ -5894,7 +6542,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "True North": {
     "id": 7546,
@@ -5912,7 +6562,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arm's Length": {
     "id": 7548,
@@ -5930,7 +6582,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Feint": {
     "id": 7549,
@@ -5948,7 +6602,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Leg Sweep": {
     "id": 7863,
@@ -5966,7 +6622,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hakke Mujinsatsu": {
     "id": 16488,
@@ -5984,7 +6642,9 @@
     "canTargetParty": false,
     "comboFrom": 2254,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Meisui": {
     "id": 16489,
@@ -6002,7 +6662,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Goka Mekkyaku": {
     "id": 16491,
@@ -6020,7 +6682,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hyosho Ranryu": {
     "id": 16492,
@@ -6038,7 +6702,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bunshin": {
     "id": 16493,
@@ -6056,7 +6722,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Phantom Kamaitachi": {
     "id": 25774,
@@ -6074,7 +6742,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Forked Raiju": {
     "id": 25777,
@@ -6092,7 +6762,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fleeting Raiju": {
     "id": 25778,
@@ -6110,7 +6782,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Dokumori": {
     "id": 36957,
@@ -6128,7 +6802,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Kunai's Bane": {
     "id": 36958,
@@ -6146,7 +6822,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Deathfrog Medium": {
     "id": 36959,
@@ -6164,7 +6842,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Zesho Meppo": {
     "id": 36960,
@@ -6182,7 +6862,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Tenri Jindo": {
     "id": 36961,
@@ -6200,7 +6882,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -6223,7 +6907,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Addle": {
     "id": 7560,
@@ -6241,7 +6927,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Swiftcast": {
     "id": 7561,
@@ -6259,7 +6947,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lucid Dreaming": {
     "id": 7562,
@@ -6277,7 +6967,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Sleep": {
     "id": 25880,
@@ -6295,7 +6987,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fire in Red": {
     "id": 34650,
@@ -6313,7 +7007,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Aero in Green": {
     "id": 34651,
@@ -6331,7 +7027,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Water in Blue": {
     "id": 34652,
@@ -6349,7 +7047,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blizzard in Cyan": {
     "id": 34653,
@@ -6367,7 +7067,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Stone in Yellow": {
     "id": 34654,
@@ -6385,7 +7087,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Thunder in Magenta": {
     "id": 34655,
@@ -6403,7 +7107,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fire II in Red": {
     "id": 34656,
@@ -6421,7 +7127,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Aero II in Green": {
     "id": 34657,
@@ -6439,7 +7147,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Water II in Blue": {
     "id": 34658,
@@ -6457,7 +7167,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blizzard II in Cyan": {
     "id": 34659,
@@ -6475,7 +7187,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Stone II in Yellow": {
     "id": 34660,
@@ -6493,7 +7207,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Thunder II in Magenta": {
     "id": 34661,
@@ -6511,7 +7227,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Holy in White": {
     "id": 34662,
@@ -6529,7 +7247,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.65
+    "falloff": 0.65,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Comet in Black": {
     "id": 34663,
@@ -6547,7 +7267,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.65
+    "falloff": 0.65,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Striking Muse": {
     "id": 34674,
@@ -6565,7 +7287,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Starry Muse": {
     "id": 34675,
@@ -6583,7 +7307,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Mog of the Ages": {
     "id": 34676,
@@ -6601,7 +7327,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.7
+    "falloff": 0.7,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hammer Stamp": {
     "id": 34678,
@@ -6619,7 +7347,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.7
+    "falloff": 0.7,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hammer Brush": {
     "id": 34679,
@@ -6637,7 +7367,9 @@
     "canTargetParty": false,
     "comboFrom": 34678,
     "affectsPosition": false,
-    "falloff": 0.7
+    "falloff": 0.7,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Polishing Hammer": {
     "id": 34680,
@@ -6655,7 +7387,9 @@
     "canTargetParty": false,
     "comboFrom": 34679,
     "affectsPosition": false,
-    "falloff": 0.7
+    "falloff": 0.7,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Star Prism": {
     "id": 34681,
@@ -6673,7 +7407,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.7
+    "falloff": 0.7,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Subtractive Palette": {
     "id": 34683,
@@ -6691,7 +7427,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rainbow Drip": {
     "id": 34688,
@@ -6709,7 +7447,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.85
+    "falloff": 0.85,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Creature Motif": {
     "id": 34689,
@@ -6727,7 +7467,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Weapon Motif": {
     "id": 34690,
@@ -6745,7 +7487,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Landscape Motif": {
     "id": 34691,
@@ -6763,7 +7507,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Living Muse": {
     "id": 35347,
@@ -6781,7 +7527,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -6804,7 +7552,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Riot Blade": {
     "id": 15,
@@ -6822,7 +7572,9 @@
     "canTargetParty": false,
     "comboFrom": 9,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fight or Flight": {
     "id": 20,
@@ -6840,7 +7592,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rage of Halone": {
     "id": 21,
@@ -6858,7 +7612,9 @@
     "canTargetParty": false,
     "comboFrom": 15,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Circle of Scorn": {
     "id": 23,
@@ -6876,7 +7632,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Shield Lob": {
     "id": 24,
@@ -6894,7 +7652,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Spirits Within": {
     "id": 29,
@@ -6912,7 +7672,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Goring Blade": {
     "id": 3538,
@@ -6930,7 +7692,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Royal Authority": {
     "id": 3539,
@@ -6948,7 +7712,9 @@
     "canTargetParty": false,
     "comboFrom": 15,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Total Eclipse": {
     "id": 7381,
@@ -6966,7 +7732,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Requiescat": {
     "id": 7383,
@@ -6984,7 +7752,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Holy Spirit": {
     "id": 7384,
@@ -7002,7 +7772,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rampart": {
     "id": 7531,
@@ -7020,7 +7792,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Provoke": {
     "id": 7533,
@@ -7038,7 +7812,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Reprisal": {
     "id": 7535,
@@ -7056,7 +7832,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Shirk": {
     "id": 7537,
@@ -7074,7 +7852,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Interject": {
     "id": 7538,
@@ -7092,7 +7872,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Low Blow": {
     "id": 7540,
@@ -7110,7 +7892,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arm's Length": {
     "id": 7548,
@@ -7128,7 +7912,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Prominence": {
     "id": 16457,
@@ -7146,7 +7932,9 @@
     "canTargetParty": false,
     "comboFrom": 7381,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Holy Circle": {
     "id": 16458,
@@ -7164,7 +7952,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Confiteor": {
     "id": 16459,
@@ -7182,7 +7972,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Atonement": {
     "id": 16460,
@@ -7200,7 +7992,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Intervene": {
     "id": 16461,
@@ -7218,7 +8012,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Expiacion": {
     "id": 25747,
@@ -7236,7 +8032,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blade of Faith": {
     "id": 25748,
@@ -7254,7 +8052,9 @@
     "canTargetParty": false,
     "comboFrom": 16459,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blade of Truth": {
     "id": 25749,
@@ -7272,7 +8072,9 @@
     "canTargetParty": false,
     "comboFrom": 25748,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blade of Valor": {
     "id": 25750,
@@ -7290,7 +8092,9 @@
     "canTargetParty": false,
     "comboFrom": 25749,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Supplication": {
     "id": 36918,
@@ -7308,7 +8112,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Sepulchre": {
     "id": 36919,
@@ -7326,7 +8132,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Imperator": {
     "id": 36921,
@@ -7344,7 +8152,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blade of Honor": {
     "id": 36922,
@@ -7362,7 +8172,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -7385,7 +8197,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Verthunder": {
     "id": 7505,
@@ -7403,7 +8217,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Corps-a-corps": {
     "id": 7506,
@@ -7421,7 +8237,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Veraero": {
     "id": 7507,
@@ -7439,7 +8257,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Scatter": {
     "id": 7509,
@@ -7457,7 +8277,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Verfire": {
     "id": 7510,
@@ -7475,7 +8297,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Verstone": {
     "id": 7511,
@@ -7493,7 +8317,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Vercure": {
     "id": 7514,
@@ -7511,7 +8337,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fleche": {
     "id": 7517,
@@ -7529,7 +8357,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Acceleration": {
     "id": 7518,
@@ -7547,7 +8377,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Contre Sixte": {
     "id": 7519,
@@ -7565,7 +8397,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Embolden": {
     "id": 7520,
@@ -7583,7 +8417,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Manafication": {
     "id": 7521,
@@ -7601,7 +8437,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Jolt II": {
     "id": 7524,
@@ -7619,7 +8457,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Verflare": {
     "id": 7525,
@@ -7637,7 +8477,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.55
+    "falloff": 0.55,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Verholy": {
     "id": 7526,
@@ -7655,7 +8497,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.55
+    "falloff": 0.55,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Enchanted Riposte": {
     "id": 7527,
@@ -7673,7 +8517,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Enchanted Zwerchhau": {
     "id": 7528,
@@ -7691,7 +8537,9 @@
     "canTargetParty": false,
     "comboFrom": 7504,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Enchanted Redoublement": {
     "id": 7529,
@@ -7709,7 +8557,9 @@
     "canTargetParty": false,
     "comboFrom": 7512,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Enchanted Moulinet": {
     "id": 7530,
@@ -7727,7 +8577,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Surecast": {
     "id": 7559,
@@ -7745,7 +8597,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Addle": {
     "id": 7560,
@@ -7763,7 +8617,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Swiftcast": {
     "id": 7561,
@@ -7781,7 +8637,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lucid Dreaming": {
     "id": 7562,
@@ -7799,7 +8657,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Verthunder II": {
     "id": 16524,
@@ -7817,7 +8677,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Veraero II": {
     "id": 16525,
@@ -7835,7 +8697,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Impact": {
     "id": 16526,
@@ -7853,7 +8717,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Engagement": {
     "id": 16527,
@@ -7871,7 +8737,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Scorch": {
     "id": 16530,
@@ -7889,7 +8757,9 @@
     "canTargetParty": false,
     "comboFrom": 7525,
     "affectsPosition": false,
-    "falloff": 0.55
+    "falloff": 0.55,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Verthunder III": {
     "id": 25855,
@@ -7907,7 +8777,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Veraero III": {
     "id": 25856,
@@ -7925,7 +8797,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Resolution": {
     "id": 25858,
@@ -7943,7 +8817,9 @@
     "canTargetParty": false,
     "comboFrom": 16530,
     "affectsPosition": false,
-    "falloff": 0.55
+    "falloff": 0.55,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Sleep": {
     "id": 25880,
@@ -7961,7 +8837,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Enchanted Moulinet Deux": {
     "id": 37002,
@@ -7979,7 +8857,9 @@
     "canTargetParty": false,
     "comboFrom": 7530,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Enchanted Moulinet Trois": {
     "id": 37003,
@@ -7997,7 +8877,9 @@
     "canTargetParty": false,
     "comboFrom": 37002,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Jolt III": {
     "id": 37004,
@@ -8015,7 +8897,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Vice of Thorns": {
     "id": 37005,
@@ -8033,7 +8917,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.55
+    "falloff": 0.55,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Grand Impact": {
     "id": 37006,
@@ -8051,7 +8937,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.55
+    "falloff": 0.55,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Prefulgence": {
     "id": 37007,
@@ -8069,7 +8957,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.55
+    "falloff": 0.55,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -8092,7 +8982,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bloodbath": {
     "id": 7542,
@@ -8110,7 +9002,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "True North": {
     "id": 7546,
@@ -8128,7 +9022,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arm's Length": {
     "id": 7548,
@@ -8146,7 +9042,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Feint": {
     "id": 7549,
@@ -8164,7 +9062,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Leg Sweep": {
     "id": 7863,
@@ -8182,7 +9082,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Slice": {
     "id": 24373,
@@ -8200,7 +9102,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Waxing Slice": {
     "id": 24374,
@@ -8218,7 +9122,9 @@
     "canTargetParty": false,
     "comboFrom": 24373,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Infernal Slice": {
     "id": 24375,
@@ -8236,7 +9142,9 @@
     "canTargetParty": false,
     "comboFrom": 24374,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Spinning Scythe": {
     "id": 24376,
@@ -8254,7 +9162,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Nightmare Scythe": {
     "id": 24377,
@@ -8272,7 +9182,9 @@
     "canTargetParty": false,
     "comboFrom": 24376,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Shadow of Death": {
     "id": 24378,
@@ -8290,7 +9202,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Whorl of Death": {
     "id": 24379,
@@ -8308,7 +9222,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Soul Slice": {
     "id": 24380,
@@ -8326,7 +9242,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Soul Scythe": {
     "id": 24381,
@@ -8344,7 +9262,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Gibbet": {
     "id": 24382,
@@ -8362,7 +9282,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "flank",
+    "positionalBonus": 60
    },
    "Gallows": {
     "id": 24383,
@@ -8380,7 +9302,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "rear",
+    "positionalBonus": 60
    },
    "Guillotine": {
     "id": 24384,
@@ -8398,7 +9322,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Plentiful Harvest": {
     "id": 24385,
@@ -8416,7 +9342,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.2
+    "falloff": 0.2,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Harpe": {
     "id": 24386,
@@ -8434,7 +9362,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Soulsow": {
     "id": 24387,
@@ -8452,7 +9382,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Harvest Moon": {
     "id": 24388,
@@ -8470,7 +9402,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.4
+    "falloff": 0.4,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Blood Stalk": {
     "id": 24389,
@@ -8488,7 +9422,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Unveiled Gibbet": {
     "id": 24390,
@@ -8506,7 +9442,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Unveiled Gallows": {
     "id": 24391,
@@ -8524,7 +9462,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Grim Swathe": {
     "id": 24392,
@@ -8542,7 +9482,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Gluttony": {
     "id": 24393,
@@ -8560,7 +9502,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.25
+    "falloff": 0.25,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Enshroud": {
     "id": 24394,
@@ -8578,7 +9522,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Void Reaping": {
     "id": 24395,
@@ -8596,7 +9542,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Cross Reaping": {
     "id": 24396,
@@ -8614,7 +9562,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Grim Reaping": {
     "id": 24397,
@@ -8632,7 +9582,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Communio": {
     "id": 24398,
@@ -8650,7 +9602,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.2
+    "falloff": 0.2,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lemure's Slice": {
     "id": 24399,
@@ -8668,7 +9622,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lemure's Scythe": {
     "id": 24400,
@@ -8686,7 +9642,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hell's Ingress": {
     "id": 24401,
@@ -8704,7 +9662,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arcane Circle": {
     "id": 24405,
@@ -8722,7 +9682,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Sacrificium": {
     "id": 36969,
@@ -8740,7 +9702,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.2
+    "falloff": 0.2,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Executioner's Gibbet": {
     "id": 36970,
@@ -8758,7 +9722,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "flank",
+    "positionalBonus": 60
    },
    "Executioner's Gallows": {
     "id": 36971,
@@ -8776,7 +9742,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "rear",
+    "positionalBonus": 60
    },
    "Executioner's Guillotine": {
     "id": 36972,
@@ -8794,7 +9762,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Perfectio": {
     "id": 36973,
@@ -8812,7 +9782,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.2
+    "falloff": 0.2,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -8835,7 +9807,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Jinpu": {
     "id": 7478,
@@ -8853,7 +9827,9 @@
     "canTargetParty": false,
     "comboFrom": 7477,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Shifu": {
     "id": 7479,
@@ -8871,7 +9847,9 @@
     "canTargetParty": false,
     "comboFrom": 7477,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Yukikaze": {
     "id": 7480,
@@ -8889,7 +9867,9 @@
     "canTargetParty": false,
     "comboFrom": 7477,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Gekko": {
     "id": 7481,
@@ -8907,7 +9887,9 @@
     "canTargetParty": false,
     "comboFrom": 7478,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "rear",
+    "positionalBonus": 50
    },
    "Kasha": {
     "id": 7482,
@@ -8925,7 +9907,9 @@
     "canTargetParty": false,
     "comboFrom": 7479,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "flank",
+    "positionalBonus": 50
    },
    "Fuga": {
     "id": 7483,
@@ -8943,7 +9927,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Mangetsu": {
     "id": 7484,
@@ -8961,7 +9947,9 @@
     "canTargetParty": false,
     "comboFrom": 7483,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Oka": {
     "id": 7485,
@@ -8979,7 +9967,9 @@
     "canTargetParty": false,
     "comboFrom": 7483,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Enpi": {
     "id": 7486,
@@ -8997,7 +9987,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Midare Setsugekka": {
     "id": 7487,
@@ -9015,7 +10007,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Tenka Goken": {
     "id": 7488,
@@ -9033,7 +10027,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Higanbana": {
     "id": 7489,
@@ -9051,7 +10047,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hissatsu: Shinten": {
     "id": 7490,
@@ -9069,7 +10067,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hissatsu: Kyuten": {
     "id": 7491,
@@ -9087,7 +10087,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hissatsu: Gyoten": {
     "id": 7492,
@@ -9105,7 +10107,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hissatsu: Guren": {
     "id": 7496,
@@ -9123,7 +10127,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Meikyo Shisui": {
     "id": 7499,
@@ -9141,7 +10147,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Second Wind": {
     "id": 7541,
@@ -9159,7 +10167,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bloodbath": {
     "id": 7542,
@@ -9177,7 +10187,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "True North": {
     "id": 7546,
@@ -9195,7 +10207,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arm's Length": {
     "id": 7548,
@@ -9213,7 +10227,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Feint": {
     "id": 7549,
@@ -9231,7 +10247,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Leg Sweep": {
     "id": 7863,
@@ -9249,7 +10267,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hissatsu: Senei": {
     "id": 16481,
@@ -9267,7 +10287,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ikishoten": {
     "id": 16482,
@@ -9285,7 +10307,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Kaeshi: Goken": {
     "id": 16485,
@@ -9303,7 +10327,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Kaeshi: Setsugekka": {
     "id": 16486,
@@ -9321,7 +10347,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Shoha": {
     "id": 16487,
@@ -9339,7 +10367,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.4
+    "falloff": 0.4,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fuko": {
     "id": 25780,
@@ -9357,7 +10387,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ogi Namikiri": {
     "id": 25781,
@@ -9375,7 +10407,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.4
+    "falloff": 0.4,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Kaeshi: Namikiri": {
     "id": 25782,
@@ -9393,7 +10427,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.4
+    "falloff": 0.4,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Gyofu": {
     "id": 36963,
@@ -9411,7 +10447,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Zanshin": {
     "id": 36964,
@@ -9429,7 +10467,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.4
+    "falloff": 0.4,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Tendo Goken": {
     "id": 36965,
@@ -9447,7 +10487,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Tendo Setsugekka": {
     "id": 36966,
@@ -9465,7 +10507,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Tendo Kaeshi Goken": {
     "id": 36967,
@@ -9483,7 +10527,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Tendo Kaeshi Setsugekka": {
     "id": 36968,
@@ -9501,7 +10547,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -9524,7 +10572,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Energy Drain": {
     "id": 167,
@@ -9542,7 +10592,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Broil": {
     "id": 3584,
@@ -9560,7 +10612,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Dissipation": {
     "id": 3587,
@@ -9578,7 +10632,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Broil II": {
     "id": 7435,
@@ -9596,7 +10652,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Chain Stratagem": {
     "id": 7436,
@@ -9614,7 +10672,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Surecast": {
     "id": 7559,
@@ -9632,7 +10692,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Swiftcast": {
     "id": 7561,
@@ -9650,7 +10712,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lucid Dreaming": {
     "id": 7562,
@@ -9668,7 +10732,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Esuna": {
     "id": 7568,
@@ -9686,7 +10752,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rescue": {
     "id": 7571,
@@ -9704,7 +10772,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Art of War": {
     "id": 16539,
@@ -9722,7 +10792,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Biolysis": {
     "id": 16540,
@@ -9740,7 +10812,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Broil III": {
     "id": 16541,
@@ -9758,7 +10832,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Repose": {
     "id": 16560,
@@ -9776,7 +10852,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Summon Eos": {
     "id": 17215,
@@ -9794,7 +10872,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bio": {
     "id": 17864,
@@ -9812,7 +10892,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bio II": {
     "id": 17865,
@@ -9830,7 +10912,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ruin": {
     "id": 17869,
@@ -9848,7 +10932,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ruin II": {
     "id": 17870,
@@ -9866,7 +10952,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Broil IV": {
     "id": 25865,
@@ -9884,7 +10972,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Art of War II": {
     "id": 25866,
@@ -9902,7 +10992,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Baneful Impaction": {
     "id": 37012,
@@ -9920,7 +11012,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -9943,7 +11037,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Swiftcast": {
     "id": 7561,
@@ -9961,7 +11057,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lucid Dreaming": {
     "id": 7562,
@@ -9979,7 +11077,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Esuna": {
     "id": 7568,
@@ -9997,7 +11097,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rescue": {
     "id": 7571,
@@ -10015,7 +11117,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Repose": {
     "id": 16560,
@@ -10033,7 +11137,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Dosis": {
     "id": 24283,
@@ -10051,7 +11157,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Phlegma": {
     "id": 24289,
@@ -10069,7 +11177,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.3
+    "falloff": 0.3,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Eukrasia": {
     "id": 24290,
@@ -10087,7 +11197,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Eukrasian Dosis": {
     "id": 24293,
@@ -10105,7 +11217,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Druochole": {
     "id": 24296,
@@ -10123,7 +11237,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Dyskrasia": {
     "id": 24297,
@@ -10141,7 +11257,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Dosis II": {
     "id": 24306,
@@ -10159,7 +11277,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Phlegma II": {
     "id": 24307,
@@ -10177,7 +11297,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Eukrasian Dosis II": {
     "id": 24308,
@@ -10195,7 +11317,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rhizomata": {
     "id": 24309,
@@ -10213,7 +11337,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Dosis III": {
     "id": 24312,
@@ -10231,7 +11357,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Phlegma III": {
     "id": 24313,
@@ -10249,7 +11377,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Eukrasian Dosis III": {
     "id": 24314,
@@ -10267,7 +11397,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Dyskrasia II": {
     "id": 24315,
@@ -10285,7 +11417,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Pneuma": {
     "id": 24318,
@@ -10303,7 +11437,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.4
+    "falloff": 0.4,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Psyche": {
     "id": 37033,
@@ -10321,7 +11457,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -10344,7 +11482,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ruin II": {
     "id": 172,
@@ -10362,7 +11502,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fester": {
     "id": 181,
@@ -10380,7 +11522,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Painflare": {
     "id": 3578,
@@ -10398,7 +11542,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ruin III": {
     "id": 3579,
@@ -10416,7 +11562,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Dreadwyrm Trance": {
     "id": 3581,
@@ -10434,7 +11582,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Deathflare": {
     "id": 3582,
@@ -10452,7 +11602,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ruin IV": {
     "id": 7426,
@@ -10470,7 +11622,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Summon Bahamut": {
     "id": 7427,
@@ -10488,7 +11642,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Enkindle Bahamut": {
     "id": 7429,
@@ -10506,7 +11662,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Surecast": {
     "id": 7559,
@@ -10524,7 +11682,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Addle": {
     "id": 7560,
@@ -10542,7 +11702,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Swiftcast": {
     "id": 7561,
@@ -10560,7 +11722,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lucid Dreaming": {
     "id": 7562,
@@ -10578,7 +11742,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Energy Drain": {
     "id": 16508,
@@ -10596,7 +11762,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Energy Siphon": {
     "id": 16510,
@@ -10614,7 +11782,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Outburst": {
     "id": 16511,
@@ -10632,7 +11802,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fountain of Fire": {
     "id": 16514,
@@ -10650,7 +11822,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Brand of Purgatory": {
     "id": 16515,
@@ -10668,7 +11842,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Enkindle Phoenix": {
     "id": 16516,
@@ -10686,7 +11862,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Summon Carbuncle": {
     "id": 25798,
@@ -10704,7 +11882,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Radiant Aegis": {
     "id": 25799,
@@ -10722,7 +11902,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Aethercharge": {
     "id": 25800,
@@ -10740,7 +11922,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Searing Light": {
     "id": 25801,
@@ -10758,7 +11942,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Summon Ifrit": {
     "id": 25805,
@@ -10776,7 +11962,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Summon Titan": {
     "id": 25806,
@@ -10794,7 +11982,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Summon Garuda": {
     "id": 25807,
@@ -10812,7 +12002,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ruby Ruin": {
     "id": 25808,
@@ -10830,7 +12022,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Topaz Ruin": {
     "id": 25809,
@@ -10848,7 +12042,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Emerald Ruin": {
     "id": 25810,
@@ -10866,7 +12062,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ruby Ruin II": {
     "id": 25811,
@@ -10884,7 +12082,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Topaz Ruin II": {
     "id": 25812,
@@ -10902,7 +12102,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Emerald Ruin II": {
     "id": 25813,
@@ -10920,7 +12122,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ruby Ruin III": {
     "id": 25817,
@@ -10938,7 +12142,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Topaz Ruin III": {
     "id": 25818,
@@ -10956,7 +12162,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Emerald Ruin III": {
     "id": 25819,
@@ -10974,7 +12182,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Astral Impulse": {
     "id": 25820,
@@ -10992,7 +12202,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Astral Flare": {
     "id": 25821,
@@ -11010,7 +12222,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ruby Rite": {
     "id": 25823,
@@ -11028,7 +12242,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Topaz Rite": {
     "id": 25824,
@@ -11046,7 +12262,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Emerald Rite": {
     "id": 25825,
@@ -11064,7 +12282,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Tri-disaster": {
     "id": 25826,
@@ -11082,7 +12302,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Summon Phoenix": {
     "id": 25831,
@@ -11100,7 +12322,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ruby Catastrophe": {
     "id": 25832,
@@ -11118,7 +12342,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Topaz Catastrophe": {
     "id": 25833,
@@ -11136,7 +12362,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Emerald Catastrophe": {
     "id": 25834,
@@ -11154,7 +12382,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Crimson Cyclone": {
     "id": 25835,
@@ -11172,7 +12402,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Mountain Buster": {
     "id": 25836,
@@ -11190,7 +12422,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Slipstream": {
     "id": 25837,
@@ -11208,7 +12442,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Summon Ifrit II": {
     "id": 25838,
@@ -11226,7 +12462,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Summon Titan II": {
     "id": 25839,
@@ -11244,7 +12482,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Summon Garuda II": {
     "id": 25840,
@@ -11262,7 +12502,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Sleep": {
     "id": 25880,
@@ -11280,7 +12522,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Crimson Strike": {
     "id": 25885,
@@ -11298,7 +12542,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.6
+    "falloff": 0.6,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Necrotize": {
     "id": 36990,
@@ -11316,7 +12562,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Searing Flash": {
     "id": 36991,
@@ -11334,7 +12582,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Summon Solar Bahamut": {
     "id": 36992,
@@ -11352,7 +12602,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Umbral Impulse": {
     "id": 36994,
@@ -11370,7 +12622,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Umbral Flare": {
     "id": 36995,
@@ -11388,7 +12642,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Sunflare": {
     "id": 36996,
@@ -11406,7 +12662,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Enkindle Solar Bahamut": {
     "id": 36998,
@@ -11424,7 +12682,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -11447,7 +12707,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bloodbath": {
     "id": 7542,
@@ -11465,7 +12727,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "True North": {
     "id": 7546,
@@ -11483,7 +12747,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arm's Length": {
     "id": 7548,
@@ -11501,7 +12767,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Feint": {
     "id": 7549,
@@ -11519,7 +12787,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Leg Sweep": {
     "id": 7863,
@@ -11537,7 +12807,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Steel Fangs": {
     "id": 34606,
@@ -11555,7 +12827,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Reaving Fangs": {
     "id": 34607,
@@ -11573,7 +12847,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hunter's Sting": {
     "id": 34608,
@@ -11591,7 +12867,9 @@
     "canTargetParty": false,
     "comboFrom": 34606,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Swiftskin's Sting": {
     "id": 34609,
@@ -11609,7 +12887,9 @@
     "canTargetParty": false,
     "comboFrom": 34606,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Flanksting Strike": {
     "id": 34610,
@@ -11627,7 +12907,9 @@
     "canTargetParty": false,
     "comboFrom": 34608,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "flank",
+    "positionalBonus": 60
    },
    "Flanksbane Fang": {
     "id": 34611,
@@ -11645,7 +12927,9 @@
     "canTargetParty": false,
     "comboFrom": 34608,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "flank",
+    "positionalBonus": 60
    },
    "Hindsting Strike": {
     "id": 34612,
@@ -11663,7 +12947,9 @@
     "canTargetParty": false,
     "comboFrom": 34609,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "rear",
+    "positionalBonus": 60
    },
    "Hindsbane Fang": {
     "id": 34613,
@@ -11681,7 +12967,9 @@
     "canTargetParty": false,
     "comboFrom": 34609,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "rear",
+    "positionalBonus": 60
    },
    "Steel Maw": {
     "id": 34614,
@@ -11699,7 +12987,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Reaving Maw": {
     "id": 34615,
@@ -11717,7 +13007,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hunter's Bite": {
     "id": 34616,
@@ -11735,7 +13027,9 @@
     "canTargetParty": false,
     "comboFrom": 34614,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Swiftskin's Bite": {
     "id": 34617,
@@ -11753,7 +13047,9 @@
     "canTargetParty": false,
     "comboFrom": 34614,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Jagged Maw": {
     "id": 34618,
@@ -11771,7 +13067,9 @@
     "canTargetParty": false,
     "comboFrom": 34616,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Bloodied Maw": {
     "id": 34619,
@@ -11789,7 +13087,9 @@
     "canTargetParty": false,
     "comboFrom": 34616,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Vicewinder": {
     "id": 34620,
@@ -11807,7 +13107,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hunter's Coil": {
     "id": 34621,
@@ -11825,7 +13127,9 @@
     "canTargetParty": false,
     "comboFrom": 34620,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "flank",
+    "positionalBonus": 50
    },
    "Swiftskin's Coil": {
     "id": 34622,
@@ -11843,7 +13147,9 @@
     "canTargetParty": false,
     "comboFrom": 34620,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": "rear",
+    "positionalBonus": 50
    },
    "Vicepit": {
     "id": 34623,
@@ -11861,7 +13167,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Hunter's Den": {
     "id": 34624,
@@ -11879,7 +13187,9 @@
     "canTargetParty": false,
     "comboFrom": 34623,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Swiftskin's Den": {
     "id": 34625,
@@ -11897,7 +13207,9 @@
     "canTargetParty": false,
     "comboFrom": 34623,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Reawaken": {
     "id": 34626,
@@ -11915,7 +13227,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.75
+    "falloff": 0.75,
+    "positional": null,
+    "positionalBonus": 0
    },
    "First Generation": {
     "id": 34627,
@@ -11933,7 +13247,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.75
+    "falloff": 0.75,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Second Generation": {
     "id": 34628,
@@ -11951,7 +13267,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.75
+    "falloff": 0.75,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Third Generation": {
     "id": 34629,
@@ -11969,7 +13287,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.75
+    "falloff": 0.75,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fourth Generation": {
     "id": 34630,
@@ -11987,7 +13307,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.75
+    "falloff": 0.75,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Ouroboros": {
     "id": 34631,
@@ -12005,7 +13327,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.75
+    "falloff": 0.75,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Writhing Snap": {
     "id": 34632,
@@ -12023,7 +13347,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Uncoiled Fury": {
     "id": 34633,
@@ -12041,7 +13367,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.75
+    "falloff": 0.75,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Death Rattle": {
     "id": 34634,
@@ -12059,7 +13387,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Last Lash": {
     "id": 34635,
@@ -12077,7 +13407,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Twinfang Bite": {
     "id": 34636,
@@ -12095,7 +13427,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Twinblood Bite": {
     "id": 34637,
@@ -12113,7 +13447,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Twinfang Thresh": {
     "id": 34638,
@@ -12131,7 +13467,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Twinblood Thresh": {
     "id": 34639,
@@ -12149,7 +13487,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "First Legacy": {
     "id": 34640,
@@ -12167,7 +13507,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.75
+    "falloff": 0.75,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Second Legacy": {
     "id": 34641,
@@ -12185,7 +13527,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.75
+    "falloff": 0.75,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Third Legacy": {
     "id": 34642,
@@ -12203,7 +13547,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.75
+    "falloff": 0.75,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fourth Legacy": {
     "id": 34643,
@@ -12221,7 +13567,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.75
+    "falloff": 0.75,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Uncoiled Twinfang": {
     "id": 34644,
@@ -12239,7 +13587,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.75
+    "falloff": 0.75,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Uncoiled Twinblood": {
     "id": 34645,
@@ -12257,7 +13607,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.75
+    "falloff": 0.75,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Slither": {
     "id": 34646,
@@ -12275,7 +13627,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Serpent's Ire": {
     "id": 34647,
@@ -12293,7 +13647,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -12316,7 +13672,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Maim": {
     "id": 37,
@@ -12334,7 +13692,9 @@
     "canTargetParty": false,
     "comboFrom": 31,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Berserk": {
     "id": 38,
@@ -12352,7 +13712,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Overpower": {
     "id": 41,
@@ -12370,7 +13732,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Storm's Path": {
     "id": 42,
@@ -12388,7 +13752,9 @@
     "canTargetParty": false,
     "comboFrom": 37,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Storm's Eye": {
     "id": 45,
@@ -12406,7 +13772,9 @@
     "canTargetParty": false,
     "comboFrom": 37,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Tomahawk": {
     "id": 46,
@@ -12424,7 +13792,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Inner Beast": {
     "id": 49,
@@ -12442,7 +13812,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Steel Cyclone": {
     "id": 51,
@@ -12460,7 +13832,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Infuriate": {
     "id": 52,
@@ -12478,7 +13852,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Fell Cleave": {
     "id": 3549,
@@ -12496,7 +13872,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Decimate": {
     "id": 3550,
@@ -12514,7 +13892,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Onslaught": {
     "id": 7386,
@@ -12532,7 +13912,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Upheaval": {
     "id": 7387,
@@ -12550,7 +13932,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Inner Release": {
     "id": 7389,
@@ -12568,7 +13952,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rampart": {
     "id": 7531,
@@ -12586,7 +13972,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Provoke": {
     "id": 7533,
@@ -12604,7 +13992,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Reprisal": {
     "id": 7535,
@@ -12622,7 +14012,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Shirk": {
     "id": 7537,
@@ -12640,7 +14032,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Interject": {
     "id": 7538,
@@ -12658,7 +14052,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Low Blow": {
     "id": 7540,
@@ -12676,7 +14072,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Arm's Length": {
     "id": 7548,
@@ -12694,7 +14092,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Mythril Tempest": {
     "id": 16462,
@@ -12712,7 +14112,9 @@
     "canTargetParty": false,
     "comboFrom": 41,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Chaotic Cyclone": {
     "id": 16463,
@@ -12730,7 +14132,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Inner Chaos": {
     "id": 16465,
@@ -12748,7 +14152,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Orogeny": {
     "id": 25752,
@@ -12766,7 +14172,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Primal Rend": {
     "id": 25753,
@@ -12784,7 +14192,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Primal Wrath": {
     "id": 36924,
@@ -12802,7 +14212,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Primal Ruination": {
     "id": 36925,
@@ -12820,7 +14232,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []
@@ -12843,7 +14257,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Aero": {
     "id": 121,
@@ -12861,7 +14277,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Stone II": {
     "id": 127,
@@ -12879,7 +14297,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Aero II": {
     "id": 132,
@@ -12897,7 +14317,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Presence of Mind": {
     "id": 136,
@@ -12915,7 +14337,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Holy": {
     "id": 139,
@@ -12933,7 +14357,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Stone III": {
     "id": 3568,
@@ -12951,7 +14377,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Assize": {
     "id": 3571,
@@ -12969,7 +14397,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Stone IV": {
     "id": 7431,
@@ -12987,7 +14417,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Surecast": {
     "id": 7559,
@@ -13005,7 +14437,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Swiftcast": {
     "id": 7561,
@@ -13023,7 +14457,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Lucid Dreaming": {
     "id": 7562,
@@ -13041,7 +14477,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Esuna": {
     "id": 7568,
@@ -13059,7 +14497,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Rescue": {
     "id": 7571,
@@ -13077,7 +14517,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": true,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Afflatus Solace": {
     "id": 16531,
@@ -13095,7 +14537,9 @@
     "canTargetParty": true,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Dia": {
     "id": 16532,
@@ -13113,7 +14557,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Glare": {
     "id": 16533,
@@ -13131,7 +14577,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Afflatus Misery": {
     "id": 16535,
@@ -13149,7 +14597,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.5
+    "falloff": 0.5,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Repose": {
     "id": 16560,
@@ -13167,7 +14617,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Glare III": {
     "id": 25859,
@@ -13185,7 +14637,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Holy III": {
     "id": 25860,
@@ -13203,7 +14657,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
    },
    "Glare IV": {
     "id": 37009,
@@ -13221,7 +14677,9 @@
     "canTargetParty": false,
     "comboFrom": 0,
     "affectsPosition": false,
-    "falloff": 0.4
+    "falloff": 0.4,
+    "positional": null,
+    "positionalBonus": 0
    }
   },
   "missing": []

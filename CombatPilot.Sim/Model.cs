@@ -28,6 +28,9 @@ public sealed class ActionData
     public bool AffectsPosition { get; set; }
     /// <summary>From the tooltip ("N% less for all remaining enemies").</summary>
     public double Falloff { get; set; }
+    /// <summary>From the tooltip ("400 when executed from a target's flank"): the game's positional and its bonus.</summary>
+    public string? Positional { get; set; }
+    public double PositionalBonus { get; set; }
 }
 
 /// <summary>

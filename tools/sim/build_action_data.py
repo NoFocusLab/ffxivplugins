@@ -29,6 +29,21 @@ with open(dm / "ActionTransient.csv", encoding="utf-8-sig") as f:
     for r in csv.reader(f):
         if r and r[0].isdigit() and len(r) > 1: tips[int(r[0])] = r[1]
 FALLOFF = re.compile(r"(\d+)% less for all remaining enemies")
+# Positionals from the tooltip (Jay, Dec 2026: the descriptions are the authority, not RSR or hand-written files).
+POS_SIDE = re.compile(r"from a target's (rear|flank)|\b(Rear|Flank) (?:Combo |Enhanced )*Potency", re.I)
+POS_PLAIN = re.compile(r"potency of ([\d,]+)\.?\s*\**\s*([\d,]+)\**\s+when executed from a target's (?:rear|flank)", re.I)
+POS_COMBO = re.compile(r"(?<!Rear )(?<!Flank )Combo Potency:\**\s*([\d,]+).*?(?:Rear|Flank) Combo Potency:\**\s*([\d,]+)", re.I | re.S)
+
+
+def positional(tip):
+    """('rear'|'flank'|None, bonus over the same hit from elsewhere or 0)."""
+    m = POS_SIDE.search(tip)
+    if not m: return None, 0
+    side = (m.group(1) or m.group(2)).lower()
+    num = lambda x: int(x.replace(",", ""))
+    if (p := POS_PLAIN.search(tip)): return side, num(p.group(2)) - num(p.group(1))
+    if (c := POS_COMBO.search(tip)): return side, num(c.group(2)) - num(c.group(1))
+    return side, 0
 actions = read("Action.csv")
 T = lambda v: v == "True"
 
@@ -56,6 +71,8 @@ for job_file in sorted((ROOT / "CombatPilot" / "Jobs").glob("*.json")):
             "canTargetParty": T(r["CanTargetParty"]), "comboFrom": int(r["ActionCombo"] or 0),
             "affectsPosition": T(r["AffectsPosition"]),
             "falloff": (int(m.group(1)) / 100 if (m := FALLOFF.search(tips.get(int(r["#"]), ""))) else 0),
+            "positional": positional(tips.get(int(r["#"]), ""))[0],
+            "positionalBonus": positional(tips.get(int(r["#"]), ""))[1],
         }
     for v in found.values(): v.pop("_player")
     # Where the game behaves differently from this data dump, as seen in live logs.

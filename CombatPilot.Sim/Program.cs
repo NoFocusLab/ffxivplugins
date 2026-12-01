@@ -84,6 +84,16 @@ public static class Program
             var jd = JsonConvert.DeserializeObject<CombatPilot.Jobs.JobDef>(File.ReadAllText(jf))!;
             var have = jd.Actions.Select(a => a.Name).ToHashSet();
             var missing = CombatPilot.Jobs.RoleActions.For(jd.Job).Where(n => !have.Contains(n)).ToList();
+            // Positionals as the game's own descriptions give them (Jay: those are the authority).
+            var data = Data.Actions(jd.Job);
+            foreach (var a in jd.Actions)
+            {
+                if (!data.TryGetValue(a.Name, out var row) || (row.Positional == null && a.Positional == null)) continue;
+                if (row.Positional == a.Positional && Math.Abs(row.PositionalBonus - a.PositionalBonus) < 0.01) continue;
+                failures++;
+                Console.WriteLine($"  FAIL {Path.GetFileName(jf)}: {a.Name} positional {a.Positional ?? "none"} +{a.PositionalBonus}, tooltip {row.Positional ?? "none"} +{row.PositionalBonus}");
+                Console.WriteLine($"::error title=Positional {jd.Job}::{a.Name}: job file {a.Positional ?? "none"} +{a.PositionalBonus}, tooltip {row.Positional ?? "none"} +{row.PositionalBonus}");
+            }
             if (missing.Count == 0) continue;
             failures++;
             Console.WriteLine($"  FAIL {Path.GetFileName(jf)}: role actions missing: {string.Join(", ", missing)}");
