@@ -316,6 +316,9 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Reaper live fix (0.25.5).** Soul Reaver and Executioner end on any other weaponskill (live: a Soul Slice
+  between Unveiled Gibbet and Gibbet lost the Soul Reaver; Executioner's Gibbet/Gallows 0.3 a minute
+  instead of ~1.8). Statuses that end on the next GCD now survive a GCD that uses them.
 - **Ninja AoE, damage over time on packs (0.25.4).**
   - Ninja: Doton and Hollow Nozuchi added (job-file "minHits": Doton is only worth it on 2+ enemies).
     Icy Veins (7.55) puts the AoE weaponskills at 3 targets; with positionals hit, single target is still

@@ -318,7 +318,8 @@ public sealed class Sim
         // A weaponskill or spell ends the Continuation-style procs (before this one grants its own).
         if (a.IsGcd)
             foreach (var (name, sd) in job.Def.Statuses)
-                if (sd.EndsOnGcd) Statuses.Remove(name);
+                // ...except a status this GCD is using (Executioner's Gibbet spends one of two Executioner stacks).
+                if (sd.EndsOnGcd && !d.ConsumesStack.Contains(name) && !d.Consumes.Contains(name)) Statuses.Remove(name);
 
         foreach (var g in d.Grants)
         {

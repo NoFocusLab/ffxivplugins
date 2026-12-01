@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Potencies from the game's tooltips (xivapi datamining Nov 2026) cross-checked against EchoSim's per-hit damage on Jay's gear (all match at ~85.3 damage per potency); recasts from the Action sheet; RSR's RPR_Reborn for the buttons (Void/Cross Reaping on Gibbet/Gallows, Lemure's Slice and Unveiled Gibbet/Gallows on Blood Stalk, Sacrificium on Gluttony, Perfectio on Communio) and the gauge reads (Soul, Shroud, Lemure and Void Shroud); opener from EchoSim (34,646 DPS at 2.47 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Spinning Scythe combo, Whorl of Death, Guillotine, Grim Swathe yet). The planned gauge is Shroud (Enshroud's cost, free with Ideal Host); Soul is kept as stacks of 10 ('Soul', 0-10). Enshrouded GCDs are 1.5 s (fixed). [Assumption] Plentiful Harvest at 1,000 (full Immortal Sacrifice in a party; solo it's lower, and the tooltip may read 720). AoE (0.25.1): Spinning / Nightmare Scythe, Whorl of Death, Soul Scythe (shares Soul Slice's charges), Grim Swathe into Guillotine, Executioner's Guillotine, and in Enshroud Grim Reaping and Lemure's Scythe.",
+ "dataPolicy": "Current patch only. Level 100 single target (no Spinning Scythe combo, Whorl of Death, Guillotine, Grim Swathe yet). The planned gauge is Shroud (Enshroud's cost, free with Ideal Host); Soul is kept as stacks of 10 ('Soul', 0-10). Enshrouded GCDs are 1.5 s (fixed). [Assumption] Plentiful Harvest at 1,000 (full Immortal Sacrifice in a party; solo it's lower, and the tooltip may read 720). AoE (0.25.1): Spinning / Nightmare Scythe, Whorl of Death, Soul Scythe (shares Soul Slice's charges), Grim Swathe into Guillotine, Executioner's Guillotine, and in Enshroud Grim Reaping and Lemure's Scythe. Live fix (0.25.5): Soul Reaver and Executioner end on any other weaponskill (seen live: Soul Slice between Unveiled Gibbet and Gibbet lost the Soul Reaver, and 50 Soul with it).",
  "potencyPerSecond": 300,
  "strictCombos": true,
  "mainStat": "Strength",
@@ -28,11 +28,13 @@
   },
   "Soul Reaver": {
    "maxStacks": 1,
-   "terminalValue": 500
+   "terminalValue": 500,
+   "endsOnGcd": true
   },
   "Executioner": {
    "maxStacks": 2,
-   "terminalValue": 700
+   "terminalValue": 700,
+   "endsOnGcd": true
   },
   "Enhanced Gibbet": {},
   "Enhanced Gallows": {},
