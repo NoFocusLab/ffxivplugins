@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Potencies from the game's tooltips (xivapi datamining Nov 2026) cross-checked against EchoSim's per-hit damage on Jay's gear (all match at ~85.3 damage per potency); recasts from the Action sheet; RSR's RPR_Reborn for the buttons (Void/Cross Reaping on Gibbet/Gallows, Lemure's Slice and Unveiled Gibbet/Gallows on Blood Stalk, Sacrificium on Gluttony, Perfectio on Communio) and the gauge reads (Soul, Shroud, Lemure and Void Shroud); opener from EchoSim (34,646 DPS at 2.47 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Spinning Scythe combo, Whorl of Death, Guillotine, Grim Swathe yet). The planned gauge is Shroud (Enshroud's cost, free with Ideal Host); Soul is kept as stacks of 10 ('Soul', 0-10). Enshrouded GCDs are 1.5 s (fixed). [Assumption] Plentiful Harvest at 1,000 (full Immortal Sacrifice in a party; solo it's lower, and the tooltip may read 720).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Spinning Scythe combo, Whorl of Death, Guillotine, Grim Swathe yet). The planned gauge is Shroud (Enshroud's cost, free with Ideal Host); Soul is kept as stacks of 10 ('Soul', 0-10). Enshrouded GCDs are 1.5 s (fixed). [Assumption] Plentiful Harvest at 1,000 (full Immortal Sacrifice in a party; solo it's lower, and the tooltip may read 720). AoE (0.25.1): Spinning / Nightmare Scythe, Whorl of Death, Soul Scythe (shares Soul Slice's charges), Grim Swathe into Guillotine, Executioner's Guillotine, and in Enshroud Grim Reaping and Lemure's Scythe.",
  "potencyPerSecond": 300,
  "strictCombos": true,
  "mainStat": "Strength",
@@ -106,8 +106,46 @@
    ]
   },
   {
+   "name": "Spinning Scythe",
+   "potency": 140,
+   "grants": [
+    {
+     "status": "Soul",
+     "stacks": 1,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Nightmare Scythe",
+   "potency": 120,
+   "comboFrom": "Spinning Scythe",
+   "comboPotency": 180,
+   "grants": [
+    {
+     "status": "Soul",
+     "stacks": 1,
+     "duration": 999,
+     "comboOnly": true
+    }
+   ]
+  },
+  {
    "name": "Shadow of Death",
    "potency": 300,
+   "keepsCombo": true,
+   "grants": [
+    {
+     "status": "Death's Design",
+     "duration": 30,
+     "extend": true,
+     "max": 60
+    }
+   ]
+  },
+  {
+   "name": "Whorl of Death",
+   "potency": 100,
    "keepsCombo": true,
    "grants": [
     {
@@ -163,6 +201,26 @@
   {
    "name": "Soul Slice",
    "potency": 520,
+   "charges": 2,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Soul",
+     "stacks": 5,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Soul Scythe",
+   "potency": 180,
    "charges": 2,
    "keepsCombo": true,
    "requires": [
@@ -270,6 +328,40 @@
     {
      "status": "Enhanced Gallows"
     },
+    {
+     "not": {
+      "status": "Executioner"
+     }
+    },
+    {
+     "not": {
+      "status": "Soul Reaver"
+     }
+    },
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Soul",
+     "stacks": 5
+    }
+   ],
+   "grants": [
+    {
+     "status": "Soul Reaver",
+     "stacks": 1,
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Grim Swathe",
+   "potency": 140,
+   "requires": [
     {
      "not": {
       "status": "Executioner"
@@ -455,6 +547,44 @@
    ]
   },
   {
+   "name": "Guillotine",
+   "potency": 200,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Soul Reaver"
+    }
+   ],
+   "consumesStack": [
+    "Soul Reaver"
+   ],
+   "grants": [
+    {
+     "gauge": 10,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Executioner's Guillotine",
+   "press": "Guillotine",
+   "potency": 260,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Executioner"
+    }
+   ],
+   "consumesStack": [
+    "Executioner"
+   ],
+   "grants": [
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
    "name": "Enshroud",
    "gaugeCost": 50,
    "freeWith": "Ideal Host",
@@ -567,9 +697,56 @@
    ]
   },
   {
+   "name": "Grim Reaping",
+   "press": "Guillotine",
+   "potency": 220,
+   "gcdTime": 1.5,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Enshrouded"
+    },
+    {
+     "status": "Lemure Shroud",
+     "minStacks": 2
+    }
+   ],
+   "consumesStack": [
+    "Lemure Shroud"
+   ],
+   "grants": [
+    {
+     "status": "Void Shroud",
+     "stacks": 1,
+     "duration": 30,
+     "minLevel": 86
+    }
+   ]
+  },
+  {
    "name": "Lemure's Slice",
    "press": "Blood Stalk",
    "potency": 280,
+   "requires": [
+    {
+     "status": "Enshrouded"
+    },
+    {
+     "status": "Void Shroud",
+     "minStacks": 2
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Void Shroud",
+     "stacks": 2
+    }
+   ]
+  },
+  {
+   "name": "Lemure's Scythe",
+   "press": "Grim Swathe",
+   "potency": 100,
    "requires": [
     {
      "status": "Enshrouded"

@@ -322,6 +322,11 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Tanks (0.25.0): Dark Knight (Unleash / Stalwart Soul, Quietus, Impalement in Delirium, Flood of
     Shadow, Abyssal Drain), Gunbreaker (Demon Slice / Slaughter, Fated Circle into Fated Brand; Double Down
     and the Reign combo fall off per extra enemy); Paladin and Warrior already had theirs.
+  - Melee (0.25.1): Monk (Shadow of the Destroyer / Four-point Fury / Rockbreaker by form, Enlightenment),
+    Samurai (Fuko, Mangetsu / Oka, Tenka / Tendo Goken and Kaeshi, Kyuten, Guren), Reaper (Spinning /
+    Nightmare Scythe, Whorl of Death, Soul Scythe, Grim Swathe, Guillotine, Grim Reaping, Lemure's Scythe),
+    Viper (the Maw combo, Last Lash, Vicepit into the Dens and Threshes); Dragoon and Ninja already had theirs.
+  - The simulator now reads the "N% less for all remaining enemies" fall-off from tooltips, as the plugin does.
 - **Fixes from Jay's first run of every job (0.24.0).**
   - Gauge timers (job-file status "every"): Black Mage's Polyglot (30 s), White Mage's lilies and Sage's
     Addersgall (20 s) come from the gauge's own timer, live and in the simulator. Black Mage had been

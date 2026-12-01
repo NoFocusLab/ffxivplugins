@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Potencies from the game's tooltips and EchoSim's per-hit damage on Jay's gear (85.0 damage per potency; Hunter's Instinct 1.10); recasts from the Action sheet (the coils' 3.0 s and Reawaken's 2.2 s / Generations' 2.0 s GCDs); RSR's VPR_Reborn/ViperRotation for the buttons; opener from EchoSim (36,898 DPS at 2.07 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Steel/Reaving Maw, Vicepit or Dens yet). [Estimate] Swiftscaled's 15% speed is valued as a 15% damage buff so it's kept up (the simulator runs at your Swiftscaled GCD, so its potency/s reads high). [Assumption] Steel Fangs and Reaving Fangs are 200 (300 with the Honed buff the other grants); Vicewinder 540 and grants a Rattling Coil; Uncoiled Fury 680 and Uncoiled Twinfang/Twinblood 120; Death Rattle 280; coils add 5 Serpent Offerings, the third combo hit 10. Live fixes (0.22.1): Vicewinder is a 3.0 s GCD; the coils' combo breaks on any other GCD; the Generations go in order by Anguine Tribute (Ouroboros last); Uncoiled Twinfang before Twinblood (Poised for Twinfang/Twinblood, 170 each).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Steel/Reaving Maw, Vicepit or Dens yet). [Estimate] Swiftscaled's 15% speed is valued as a 15% damage buff so it's kept up (the simulator runs at your Swiftscaled GCD, so its potency/s reads high). [Assumption] Steel Fangs and Reaving Fangs are 200 (300 with the Honed buff the other grants); Vicewinder 540 and grants a Rattling Coil; Uncoiled Fury 680 and Uncoiled Twinfang/Twinblood 120; Death Rattle 280; coils add 5 Serpent Offerings, the third combo hit 10. Live fixes (0.22.1): Vicewinder is a 3.0 s GCD; the coils' combo breaks on any other GCD; the Generations go in order by Anguine Tribute (Ouroboros last); Uncoiled Twinfang before Twinblood (Poised for Twinfang/Twinblood, 170 each). AoE (0.25.1): Steel / Reaving Maw (Honed), Hunter's / Swiftskin's Bite, Jagged / Bloodied Maw (Grim venoms, +10 offering) into Last Lash, Vicepit (shares Vicewinder's charges) into Hunter's / Swiftskin's Den and the Threshes.",
  "potencyPerSecond": 360,
  "strictCombos": true,
  "keepProcs": true,
@@ -118,7 +118,37 @@
    "endsOnGcd": true
   },
   "Poised for Twinfang": {},
-  "Poised for Twinblood": {}
+  "Poised for Twinblood": {},
+  "Grimhunter's Venom": {
+   "terminalValue": 30
+  },
+  "Grimskin's Venom": {
+   "terminalValue": 30
+  },
+  "Last Lash Ready": {
+   "terminalValue": 90,
+   "endsOnGcd": true
+  },
+  "Hunter's Den Ready": {
+   "terminalValue": 250,
+   "endsOnGcd": true
+  },
+  "Swiftskin's Den Ready": {
+   "terminalValue": 250,
+   "endsOnGcd": true
+  },
+  "Fellhunter's Venom": {
+   "terminalValue": 20
+  },
+  "Fellskin's Venom": {
+   "terminalValue": 20
+  },
+  "Twinfang Thresh Ready": {
+   "terminalValue": 50
+  },
+  "Twinblood Thresh Ready": {
+   "terminalValue": 50
+  }
  },
  "actions": [
   {
@@ -396,6 +426,180 @@
    ]
   },
   {
+   "name": "Steel Maw",
+   "potency": 120,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Honed Steel",
+     "potency": 140
+    }
+   ],
+   "grants": [
+    {
+     "status": "Honed Reavers",
+     "duration": 60
+    }
+   ]
+  },
+  {
+   "name": "Reaving Maw",
+   "potency": 120,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Honed Reavers",
+     "potency": 140
+    }
+   ],
+   "grants": [
+    {
+     "status": "Honed Steel",
+     "duration": 60
+    }
+   ]
+  },
+  {
+   "name": "Hunter's Bite",
+   "press": "Steel Maw",
+   "comboFrom": "Steel Maw|Reaving Maw",
+   "requiresCombo": true,
+   "potency": 180,
+   "comboPotency": 180,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Hunter's Instinct",
+     "duration": 40,
+     "comboOnly": true
+    }
+   ]
+  },
+  {
+   "name": "Swiftskin's Bite",
+   "press": "Reaving Maw",
+   "comboFrom": "Steel Maw|Reaving Maw",
+   "requiresCombo": true,
+   "potency": 180,
+   "comboPotency": 180,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Swiftscaled",
+     "duration": 40,
+     "comboOnly": true
+    }
+   ]
+  },
+  {
+   "name": "Jagged Maw",
+   "press": "Steel Maw",
+   "comboFrom": "Hunter's Bite|Swiftskin's Bite",
+   "requiresCombo": true,
+   "potency": 180,
+   "comboPotency": 180,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Grimhunter's Venom",
+     "potency": 220,
+     "comboOnly": true
+    }
+   ],
+   "consumes": [
+    "Grimhunter's Venom"
+   ],
+   "grants": [
+    {
+     "status": "Grimskin's Venom",
+     "duration": 60,
+     "comboOnly": true
+    },
+    {
+     "gauge": 10,
+     "comboOnly": true
+    },
+    {
+     "status": "Last Lash Ready",
+     "duration": 15,
+     "comboOnly": true,
+     "minLevel": 60
+    }
+   ]
+  },
+  {
+   "name": "Bloodied Maw",
+   "press": "Reaving Maw",
+   "comboFrom": "Hunter's Bite|Swiftskin's Bite",
+   "requiresCombo": true,
+   "potency": 180,
+   "comboPotency": 180,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Grimskin's Venom",
+     "potency": 220,
+     "comboOnly": true
+    }
+   ],
+   "consumes": [
+    "Grimskin's Venom"
+   ],
+   "grants": [
+    {
+     "status": "Grimhunter's Venom",
+     "duration": 60,
+     "comboOnly": true
+    },
+    {
+     "gauge": 10,
+     "comboOnly": true
+    },
+    {
+     "status": "Last Lash Ready",
+     "duration": 15,
+     "comboOnly": true,
+     "minLevel": 60
+    }
+   ]
+  },
+  {
    "name": "Death Rattle",
    "press": "Serpent's Tail",
    "shownAs": "Death Rattle Ready",
@@ -407,6 +611,20 @@
    ],
    "consumes": [
     "Death Rattle Ready"
+   ]
+  },
+  {
+   "name": "Last Lash",
+   "press": "Serpent's Tail",
+   "shownAs": "Last Lash Ready",
+   "potency": 120,
+   "requires": [
+    {
+     "status": "Last Lash Ready"
+    }
+   ],
+   "consumes": [
+    "Last Lash Ready"
    ]
   },
   {
@@ -428,6 +646,16 @@
     {
      "not": {
       "status": "Swiftskin's Coil Ready"
+     }
+    },
+    {
+     "not": {
+      "status": "Hunter's Den Ready"
+     }
+    },
+    {
+     "not": {
+      "status": "Swiftskin's Den Ready"
      }
     }
    ],
@@ -541,6 +769,143 @@
    ]
   },
   {
+   "name": "Vicepit",
+   "potency": 250,
+   "keepsCombo": true,
+   "charges": 2,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    },
+    {
+     "not": {
+      "status": "Hunter's Coil Ready"
+     }
+    },
+    {
+     "not": {
+      "status": "Swiftskin's Coil Ready"
+     }
+    },
+    {
+     "not": {
+      "status": "Hunter's Den Ready"
+     }
+    },
+    {
+     "not": {
+      "status": "Swiftskin's Den Ready"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Hunter's Den Ready",
+     "duration": 30
+    },
+    {
+     "status": "Swiftskin's Den Ready",
+     "duration": 30
+    },
+    {
+     "status": "Rattling Coil",
+     "stacks": 1,
+     "duration": 999
+    }
+   ],
+   "gcdRecast": 3.0
+  },
+  {
+   "name": "Hunter's Den",
+   "potency": 300,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    },
+    {
+     "status": "Hunter's Den Ready"
+    }
+   ],
+   "consumes": [
+    "Hunter's Den Ready"
+   ],
+   "grants": [
+    {
+     "status": "Hunter's Instinct",
+     "duration": 40
+    },
+    {
+     "status": "Fellhunter's Venom",
+     "duration": 30
+    },
+    {
+     "status": "Twinfang Thresh Ready",
+     "duration": 30
+    },
+    {
+     "status": "Twinblood Thresh Ready",
+     "duration": 30
+    },
+    {
+     "gauge": 5
+    },
+    {
+     "status": "Swiftskin's Den Ready",
+     "duration": 30,
+     "ifStatus": "Swiftskin's Den Ready"
+    }
+   ]
+  },
+  {
+   "name": "Swiftskin's Den",
+   "potency": 300,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "not": {
+      "status": "Reawakened"
+     }
+    },
+    {
+     "status": "Swiftskin's Den Ready"
+    }
+   ],
+   "consumes": [
+    "Swiftskin's Den Ready"
+   ],
+   "grants": [
+    {
+     "status": "Swiftscaled",
+     "duration": 40
+    },
+    {
+     "status": "Fellskin's Venom",
+     "duration": 30
+    },
+    {
+     "status": "Twinfang Thresh Ready",
+     "duration": 30
+    },
+    {
+     "status": "Twinblood Thresh Ready",
+     "duration": 30
+    },
+    {
+     "gauge": 5
+    },
+    {
+     "status": "Hunter's Den Ready",
+     "duration": 30,
+     "ifStatus": "Hunter's Den Ready"
+    }
+   ]
+  },
+  {
    "name": "Twinfang Bite",
    "press": "Twinfang",
    "shownAs": "Twinfang Ready",
@@ -591,6 +956,60 @@
      "status": "Hunter's Venom",
      "duration": 30,
      "ifStatus": "Twinfang Ready"
+    }
+   ]
+  },
+  {
+   "name": "Twinfang Thresh",
+   "press": "Twinfang",
+   "shownAs": "Twinfang Thresh Ready",
+   "potency": 50,
+   "requires": [
+    {
+     "status": "Twinfang Thresh Ready"
+    }
+   ],
+   "consumes": [
+    "Twinfang Thresh Ready"
+   ],
+   "boosts": [
+    {
+     "status": "Fellhunter's Venom",
+     "potency": 80
+    }
+   ],
+   "grants": [
+    {
+     "status": "Fellskin's Venom",
+     "duration": 30,
+     "ifStatus": "Twinblood Thresh Ready"
+    }
+   ]
+  },
+  {
+   "name": "Twinblood Thresh",
+   "press": "Twinblood",
+   "shownAs": "Twinblood Thresh Ready",
+   "potency": 50,
+   "requires": [
+    {
+     "status": "Twinblood Thresh Ready"
+    }
+   ],
+   "consumes": [
+    "Twinblood Thresh Ready"
+   ],
+   "boosts": [
+    {
+     "status": "Fellskin's Venom",
+     "potency": 80
+    }
+   ],
+   "grants": [
+    {
+     "status": "Fellhunter's Venom",
+     "duration": 30,
+     "ifStatus": "Twinfang Thresh Ready"
     }
    ]
   },

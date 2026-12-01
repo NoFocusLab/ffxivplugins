@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Potencies from the game's tooltips, checked hit by hit against EchoSim on Jay's gear (84.9 damage per potency; Fugetsu 1.13; guaranteed crits x1.40 on Iaijutsu, Tsubame-gaeshi and Ogi/Kaeshi Namikiri); recasts from the Action sheet; RSR's SAM_Reborn/SamuraiRotation for the buttons (Iaijutsu, Tsubame-gaeshi, Ogi Namikiri -> Kaeshi: Namikiri) and gauge (Kenki, Sen, Meditation); opener from EchoSim (35,169 DPS at 2.13 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Fuko/Mangetsu/Oka, Tenka Goken, Kyuten, Guren yet). [Estimate] Fuka's 13% speed is valued as a 13% damage buff so it's kept up (the simulator runs at your Fuka GCD, so its potency/s reads ~13% high). Hissatsu: Gyoten (a dash) is never planned; Shinten spends Kenki at the same rate.",
+ "dataPolicy": "Current patch only. Level 100 single target (no Fuko/Mangetsu/Oka, Tenka Goken, Kyuten, Guren yet). [Estimate] Fuka's 13% speed is valued as a 13% damage buff so it's kept up (the simulator runs at your Fuka GCD, so its potency/s reads ~13% high). Hissatsu: Gyoten (a dash) is never planned; Shinten spends Kenki at the same rate. AoE (0.25.1): Fuko into Mangetsu / Oka (Getsu and Ka, Fugetsu and Fuka), Tenka Goken / Tendo Goken at 2 Sen and their Kaeshi, Hissatsu: Kyuten (25 Kenki) and Guren (shares Senei's recast).",
  "potencyPerSecond": 330,
  "strictCombos": true,
  "mainStat": "Strength",
@@ -61,6 +61,12 @@
   },
   "Tendo Kaeshi Next": {
    "terminalValue": 1300
+  },
+  "Kaeshi Goken Next": {
+   "terminalValue": 250
+  },
+  "Tendo Kaeshi Goken Next": {
+   "terminalValue": 250
   }
  },
  "actions": [
@@ -194,6 +200,61 @@
    "grants": [
     {
      "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Fuko",
+   "potency": 100,
+   "grants": [
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Mangetsu",
+   "potency": 100,
+   "comboFrom": "Fuko|Fuga",
+   "comboPotency": 120,
+   "comboWith": "Meikyo Shisui",
+   "grants": [
+    {
+     "gauge": 10,
+     "comboOnly": true
+    },
+    {
+     "status": "Getsu",
+     "duration": 999,
+     "comboOnly": true
+    },
+    {
+     "status": "Fugetsu",
+     "duration": 40,
+     "comboOnly": true
+    }
+   ]
+  },
+  {
+   "name": "Oka",
+   "potency": 100,
+   "comboFrom": "Fuko|Fuga",
+   "comboPotency": 120,
+   "comboWith": "Meikyo Shisui",
+   "grants": [
+    {
+     "gauge": 10,
+     "comboOnly": true
+    },
+    {
+     "status": "Ka",
+     "duration": 999,
+     "comboOnly": true
+    },
+    {
+     "status": "Fuka",
+     "duration": 40,
+     "comboOnly": true
     }
    ]
   },
@@ -397,6 +458,193 @@
    ]
   },
   {
+   "name": "Tenka Goken",
+   "press": "Iaijutsu",
+   "potency": 300,
+   "castTime": 1.8,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "any": [
+      {
+       "all": [
+        {
+         "status": "Getsu"
+        },
+        {
+         "status": "Ka"
+        },
+        {
+         "not": {
+          "status": "Setsu"
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "status": "Setsu"
+        },
+        {
+         "status": "Getsu"
+        },
+        {
+         "not": {
+          "status": "Ka"
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "status": "Setsu"
+        },
+        {
+         "status": "Ka"
+        },
+        {
+         "not": {
+          "status": "Getsu"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Tendo"
+     }
+    }
+   ],
+   "consumes": [
+    "Setsu",
+    "Getsu",
+    "Ka"
+   ],
+   "grants": [
+    {
+     "status": "Meditation",
+     "stacks": 1,
+     "duration": 999
+    },
+    {
+     "status": "Kaeshi Goken Next",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Tendo Goken",
+   "press": "Iaijutsu",
+   "potency": 410,
+   "castTime": 1.8,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Tendo"
+    },
+    {
+     "any": [
+      {
+       "all": [
+        {
+         "status": "Getsu"
+        },
+        {
+         "status": "Ka"
+        },
+        {
+         "not": {
+          "status": "Setsu"
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "status": "Setsu"
+        },
+        {
+         "status": "Getsu"
+        },
+        {
+         "not": {
+          "status": "Ka"
+         }
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "status": "Setsu"
+        },
+        {
+         "status": "Ka"
+        },
+        {
+         "not": {
+          "status": "Getsu"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "consumes": [
+    "Setsu",
+    "Getsu",
+    "Ka",
+    "Tendo"
+   ],
+   "grants": [
+    {
+     "status": "Meditation",
+     "stacks": 1,
+     "duration": 999
+    },
+    {
+     "status": "Tendo Kaeshi Goken Next",
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Kaeshi: Goken",
+   "press": "Tsubame-gaeshi",
+   "shownAs": "Kaeshi Goken Next",
+   "potency": 300,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Kaeshi Goken Next"
+    }
+   ],
+   "consumes": [
+    "Kaeshi Goken Next"
+   ]
+  },
+  {
+   "name": "Tendo Kaeshi Goken",
+   "press": "Tsubame-gaeshi",
+   "shownAs": "Tendo Kaeshi Goken Next",
+   "potency": 410,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Tendo Kaeshi Goken Next"
+    }
+   ],
+   "consumes": [
+    "Tendo Kaeshi Goken Next"
+   ]
+  },
+  {
    "name": "Ogi Namikiri",
    "potency": 1000,
    "crit": true,
@@ -487,6 +735,16 @@
   {
    "name": "Hissatsu: Senei",
    "potency": 800,
+   "gaugeCost": 25
+  },
+  {
+   "name": "Hissatsu: Kyuten",
+   "potency": 100,
+   "gaugeCost": 25
+  },
+  {
+   "name": "Hissatsu: Guren",
+   "potency": 400,
    "gaugeCost": 25
   },
   {

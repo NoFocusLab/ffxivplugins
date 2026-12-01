@@ -1,0 +1,31 @@
+{
+ "job": "RPR",
+ "fight": "pack3.json",
+ "_source": "Trash pack, 3 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 502.8 potency/s. Checks that the AoE actions are used.",
+ "seconds": 120,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Spinning Scythe": [
+   0.3,
+   1.2
+  ],
+  "Nightmare Scythe": [
+   0.3,
+   1.2
+  ],
+  "Guillotine": [
+   0.3,
+   1.2
+  ],
+  "Grim Reaping": [
+   3.3,
+   8.2
+  ],
+  "Soul Scythe": [
+   1.5,
+   4.0
+  ]
+ }
+}

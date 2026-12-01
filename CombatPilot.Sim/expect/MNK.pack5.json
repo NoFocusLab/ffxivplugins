@@ -1,0 +1,27 @@
+{
+ "job": "MNK",
+ "fight": "pack5.json",
+ "_source": "Trash pack, 5 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 532.9 potency/s. Checks that the AoE actions are used.",
+ "seconds": 120,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Rockbreaker": [
+   3.9,
+   9.6
+  ],
+  "Four-point Fury": [
+   3.9,
+   9.6
+  ],
+  "Shadow of the Destroyer": [
+   3.6,
+   8.9
+  ],
+  "Enlightenment": [
+   0.6,
+   1.9
+  ]
+ }
+}

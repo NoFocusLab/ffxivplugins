@@ -1,0 +1,35 @@
+{
+ "job": "VPR",
+ "fight": "pack5.json",
+ "_source": "Trash pack, 5 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 779.2 potency/s. Checks that the AoE actions are used.",
+ "seconds": 120,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Steel Maw": [
+   1.2,
+   3.3
+  ],
+  "Reaving Maw": [
+   0.6,
+   1.9
+  ],
+  "Vicepit": [
+   1.2,
+   3.3
+  ],
+  "Hunter's Den": [
+   1.2,
+   3.3
+  ],
+  "Swiftskin's Den": [
+   1.2,
+   3.3
+  ],
+  "Last Lash": [
+   1.5,
+   4.0
+  ]
+ }
+}

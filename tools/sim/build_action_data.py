@@ -22,6 +22,13 @@ def read(name):
     return [dict(zip(cols, r)) for r in rows[head + 1:] if r and r[0].isdigit()]
 
 cats = {int(r["#"]): r for r in read("ClassJobCategory.csv")}
+# Tooltips: "N% less for all remaining enemies" (the plugin reads the same, JobBinding.Game.cs FalloffRe).
+import re
+tips = {}
+with open(dm / "ActionTransient.csv", encoding="utf-8-sig") as f:
+    for r in csv.reader(f):
+        if r and r[0].isdigit() and len(r) > 1: tips[int(r[0])] = r[1]
+FALLOFF = re.compile(r"(\d+)% less for all remaining enemies")
 actions = read("Action.csv")
 T = lambda v: v == "True"
 
@@ -48,6 +55,7 @@ for job_file in sorted((ROOT / "CombatPilot" / "Jobs").glob("*.json")):
             "mpCost": int(r["PrimaryCostValue"]) * 100 if r["PrimaryCostType"] == "3" else 0,
             "canTargetParty": T(r["CanTargetParty"]), "comboFrom": int(r["ActionCombo"] or 0),
             "affectsPosition": T(r["AffectsPosition"]),
+            "falloff": (int(m.group(1)) / 100 if (m := FALLOFF.search(tips.get(int(r["#"]), ""))) else 0),
         }
     for v in found.values(): v.pop("_player")
     # Where the game behaves differently from this data dump, as seen in live logs.

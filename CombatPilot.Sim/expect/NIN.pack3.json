@@ -1,0 +1,19 @@
+{
+ "job": "NIN",
+ "fight": "pack3.json",
+ "_source": "Trash pack, 3 enemies, 120 s, no opener (no countdown). Simulator at 2.5 s: 441.6 potency/s. Checks that the AoE actions are used.",
+ "seconds": 120,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Katon": [
+   1.2,
+   3.3
+  ],
+  "Hellfrog Medium": [
+   1.5,
+   4.0
+  ]
+ }
+}

@@ -26,6 +26,8 @@ public sealed class ActionData
     public bool CanTargetParty { get; set; }
     public uint ComboFrom { get; set; }
     public bool AffectsPosition { get; set; }
+    /// <summary>From the tooltip ("N% less for all remaining enemies").</summary>
+    public double Falloff { get; set; }
 }
 
 /// <summary>
@@ -152,7 +154,7 @@ public static class Data
                 Recast = row.CdGroup == 58 ? row.Recast : 0,
                 ComboPotency = a.ComboPotency,
                 MpCost = a.MpCost ?? row.MpCost,
-                Falloff = a.Falloff,
+                Falloff = a.Falloff > 0 ? a.Falloff : row.Falloff,
             };
             // Same shape rules as the plugin (JobBinding.Game.cs ReadShape).
             b.Radius = row.EffectRange;
