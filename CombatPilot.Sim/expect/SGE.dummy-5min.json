@@ -1,0 +1,26 @@
+{
+ "job": "SGE",
+ "_source": "No EchoSim run for healers yet; ranges from the simulator at 2.50 s and each action's cooldown. ~190 potency/s.",
+ "seconds": 300,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Phlegma III": [
+   1.4,
+   2.0
+  ],
+  "Psyche": [
+   0.8,
+   1.05
+  ],
+  "Pneuma": [
+   0.4,
+   0.65
+  ],
+  "Eukrasian Dosis III": [
+   1.8,
+   2.4
+  ]
+ }
+}

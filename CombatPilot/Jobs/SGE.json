@@ -1,0 +1,228 @@
+{
+ "job": "SGE",
+ "classJobs": [
+  "SGE"
+ ],
+ "patch": "7.55",
+ "liveSoloOnly": true,
+ "source": "Potencies, casts and recasts from the game's tooltips and Action sheet (data dump checked 2026-11-30). No EchoSim run for healers yet, so damage per potency isn't calibrated [Estimate]. RSR's healer rotations weren't reachable from this session to cross-check [Assumption: standard 7.x damage priority].",
+ "dataPolicy": "Damage only (no healing, no shields, no Kardia/Esuna/raises): for a dummy or solo. Live is switched off in party content (liveSoloOnly). Level 100 single target. Eukrasia (a 1.0 s GCD) then Eukrasian Dosis III (90 a tick for 30 s), refreshed with 3 s or less left. Phlegma III (2 charges, 40 s), Psyche (60 s), Pneuma (120 s, a 1.5 s cast). Toxikon II needs Addersting (from shields breaking), so it's left out. MP: Addersgall (one per 20 s in combat, read from the gauge live; [Estimate] 12.5% of Dosis casts in the simulator) goes to Druochole on yourself for 7% MP; Rhizomata adds one.",
+ "potencyPerSecond": 150,
+ "mainStat": "Mind",
+ "castsWhileMoving": false,
+ "mpValue": 0.03,
+ "horizonSeconds": 25,
+ "statuses": {
+  "Eukrasia": {},
+  "Eukrasian Dosis III": {},
+  "Swiftcast": {
+   "terminalValue": 50
+  },
+  "Lucid Dreaming": {
+   "mpPerTick": 550
+  },
+  "Addersgall": {
+   "maxStacks": 3,
+   "terminalValue": 20
+  }
+ },
+ "actions": [
+  {
+   "name": "Dosis III",
+   "potency": 380,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "requires": [
+    {
+     "not": {
+      "status": "Eukrasia"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 380
+    }
+   ],
+   "grants": [
+    {
+     "status": "Addersgall",
+     "stacks": 1,
+     "duration": 999,
+     "chance": 0.125
+    }
+   ]
+  },
+  {
+   "name": "Eukrasia",
+   "gcdTime": 1.0,
+   "requires": [
+    {
+     "not": {
+      "status": "Eukrasia"
+     }
+    },
+    {
+     "status": "Eukrasian Dosis III",
+     "maxLeft": 4
+    }
+   ],
+   "grants": [
+    {
+     "status": "Eukrasia",
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Eukrasian Dosis III",
+   "press": "Dosis III",
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Eukrasia"
+    }
+   ],
+   "consumes": [
+    "Eukrasia"
+   ],
+   "dot": {
+    "status": "Eukrasian Dosis III",
+    "potency": 90,
+    "duration": 30
+   }
+  },
+  {
+   "name": "Phlegma III",
+   "potency": 690,
+   "charges": 2,
+   "ranged": true
+  },
+  {
+   "name": "Psyche",
+   "potency": 690
+  },
+  {
+   "name": "Pneuma",
+   "potency": 380,
+   "castTime": 1.5,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 380
+    }
+   ]
+  },
+  {
+   "name": "Swiftcast",
+   "planNever": true,
+   "grants": [
+    {
+     "status": "Swiftcast",
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Lucid Dreaming",
+   "grants": [
+    {
+     "status": "Lucid Dreaming",
+     "duration": 21
+    }
+   ]
+  },
+  {
+   "name": "Druochole",
+   "requires": [
+    {
+     "status": "Addersgall"
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Addersgall",
+     "stacks": 1
+    }
+   ],
+   "grants": [
+    {
+     "mp": 700
+    }
+   ]
+  },
+  {
+   "name": "Rhizomata",
+   "requires": [
+    {
+     "not": {
+      "status": "Addersgall",
+      "minStacks": 3
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Addersgall",
+     "stacks": 1,
+     "duration": 999
+    }
+   ]
+  }
+ ],
+ "burst": [
+  "Psyche"
+ ],
+ "bar": [
+  "Psyche",
+  "Swiftcast",
+  "Lucid Dreaming",
+  "Rhizomata"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 1.5,
+   "minLevel": 100,
+   "source": "Standard 7.x Sage opener [Assumption]: Dosis III at -1.5 s, Eukrasia, Eukrasian Dosis III, Dosis III x2, Phlegma III (Psyche), Phlegma III, Dosis III. Then the planner.",
+   "steps": [
+    [
+     "Dosis III"
+    ],
+    [
+     "Eukrasia"
+    ],
+    [
+     "Eukrasian Dosis III"
+    ],
+    [
+     "Dosis III",
+     "Potion"
+    ],
+    [
+     "Dosis III"
+    ],
+    [
+     "Phlegma III",
+     "Psyche"
+    ],
+    [
+     "Phlegma III"
+    ],
+    [
+     "Dosis III"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Eukrasian Dosis III",
+  "Eukrasia",
+  "Phlegma III",
+  "Dosis III"
+ ],
+ "levelNotes": "Level 100 only so far; damage only."
+}

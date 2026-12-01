@@ -1,0 +1,34 @@
+{
+ "job": "AST",
+ "_source": "No EchoSim run for healers yet; ranges from the simulator at 2.50 s and each action's cooldown. ~138 potency/s.",
+ "seconds": 300,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Divination": [
+   0.4,
+   0.65
+  ],
+  "Oracle": [
+   0.4,
+   0.65
+  ],
+  "Lord of Crowns": [
+   0.4,
+   0.65
+  ],
+  "Combust III": [
+   1.8,
+   2.4
+  ],
+  "Astral Draw": [
+   0.4,
+   0.65
+  ],
+  "Umbral Draw": [
+   0.4,
+   0.65
+  ]
+ }
+}

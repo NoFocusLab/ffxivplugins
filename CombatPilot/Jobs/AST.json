@@ -1,0 +1,274 @@
+{
+ "job": "AST",
+ "classJobs": [
+  "AST"
+ ],
+ "patch": "7.55",
+ "liveSoloOnly": true,
+ "source": "Potencies, casts and recasts from the game's tooltips and Action sheet (data dump checked 2026-11-30). No EchoSim run for healers yet, so damage per potency isn't calibrated [Estimate]. RSR's healer rotations weren't reachable from this session to cross-check [Assumption: standard 7.x damage priority].",
+ "dataPolicy": "Damage only (no healing, no shields, no Kardia/Esuna/raises): for a dummy or solo. Live is switched off in party content (liveSoloOnly). Level 100 single target. Draws alternate Astral/Umbral (55 s). Play I goes on yourself: the Balance or the Spear, +3% for 15 s (a ranged job's share; melee and tanks get 6%); Astral Draw's Minor Arcana is Lord of Crowns (400). Umbral Draw's Lady of Crowns and Play II/III are healing/defensive and left alone. Divination +6% for 20 s and Oracle (860). Earthly Star and Lightspeed left out (Earthly Star needs a place on the ground) [simplification].",
+ "potencyPerSecond": 120,
+ "mainStat": "Mind",
+ "castsWhileMoving": false,
+ "mpValue": 0.03,
+ "horizonSeconds": 25,
+ "statuses": {
+  "Divination": {
+   "damageMult": 1.06
+  },
+  "Divining": {
+   "terminalValue": 700
+  },
+  "The Balance": {
+   "damageMult": 1.03
+  },
+  "The Spear": {
+   "damageMult": 1.03
+  },
+  "The Balance Ready": {
+   "terminalValue": 150
+  },
+  "The Spear Ready": {
+   "terminalValue": 150
+  },
+  "Lord of Crowns Ready": {
+   "terminalValue": 330
+  },
+  "Umbral Draw Next": {},
+  "Combust III": {},
+  "Swiftcast": {
+   "terminalValue": 50
+  },
+  "Lucid Dreaming": {
+   "mpPerTick": 550
+  }
+ },
+ "actions": [
+  {
+   "name": "Fall Malefic",
+   "potency": 270,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 270
+    }
+   ]
+  },
+  {
+   "name": "Combust III",
+   "ranged": true,
+   "mpCost": 400,
+   "requires": [
+    {
+     "status": "Combust III",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Combust III",
+    "potency": 70,
+    "duration": 30
+   }
+  },
+  {
+   "name": "Astral Draw",
+   "requires": [
+    {
+     "not": {
+      "status": "Umbral Draw Next"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "The Balance Ready",
+     "duration": 999
+    },
+    {
+     "status": "Lord of Crowns Ready",
+     "duration": 999,
+     "minLevel": 70
+    },
+    {
+     "status": "Umbral Draw Next",
+     "duration": 999
+    },
+    {
+     "mp": 2000
+    }
+   ]
+  },
+  {
+   "name": "Umbral Draw",
+   "press": "Astral Draw",
+   "shownAs": "Umbral Draw Next",
+   "requires": [
+    {
+     "status": "Umbral Draw Next"
+    }
+   ],
+   "consumes": [
+    "Umbral Draw Next"
+   ],
+   "grants": [
+    {
+     "status": "The Spear Ready",
+     "duration": 999
+    },
+    {
+     "mp": 2000
+    }
+   ]
+  },
+  {
+   "name": "the Balance",
+   "press": "Play I",
+   "shownAs": "The Balance Ready",
+   "requires": [
+    {
+     "status": "The Balance Ready"
+    }
+   ],
+   "consumes": [
+    "The Balance Ready"
+   ],
+   "grants": [
+    {
+     "status": "The Balance",
+     "duration": 15
+    }
+   ]
+  },
+  {
+   "name": "the Spear",
+   "press": "Play I",
+   "shownAs": "The Spear Ready",
+   "requires": [
+    {
+     "status": "The Spear Ready"
+    }
+   ],
+   "consumes": [
+    "The Spear Ready"
+   ],
+   "grants": [
+    {
+     "status": "The Spear",
+     "duration": 15
+    }
+   ]
+  },
+  {
+   "name": "Lord of Crowns",
+   "press": "Minor Arcana",
+   "shownAs": "Lord of Crowns Ready",
+   "potency": 400,
+   "requires": [
+    {
+     "status": "Lord of Crowns Ready"
+    }
+   ],
+   "consumes": [
+    "Lord of Crowns Ready"
+   ]
+  },
+  {
+   "name": "Divination",
+   "grants": [
+    {
+     "status": "Divination",
+     "duration": 20
+    },
+    {
+     "status": "Divining",
+     "duration": 30,
+     "minLevel": 92
+    }
+   ]
+  },
+  {
+   "name": "Oracle",
+   "potency": 860,
+   "requires": [
+    {
+     "status": "Divining"
+    }
+   ],
+   "consumes": [
+    "Divining"
+   ]
+  },
+  {
+   "name": "Swiftcast",
+   "planNever": true,
+   "grants": [
+    {
+     "status": "Swiftcast",
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Lucid Dreaming",
+   "grants": [
+    {
+     "status": "Lucid Dreaming",
+     "duration": 21
+    }
+   ]
+  }
+ ],
+ "burst": [
+  "Divination"
+ ],
+ "bar": [
+  "Divination",
+  "Astral Draw",
+  "Swiftcast",
+  "Lucid Dreaming"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 1.5,
+   "minLevel": 100,
+   "prepullPresses": [
+    {
+     "action": "Astral Draw",
+     "at": 6
+    }
+   ],
+   "source": "Standard 7.x Astrologian opener [Assumption], damage only: Astral Draw in the countdown, Fall Malefic at -1.5 s, Combust III (The Balance on yourself), Fall Malefic (Divination, Lord of Crowns), Fall Malefic (Oracle). Then the planner.",
+   "steps": [
+    [
+     "Fall Malefic"
+    ],
+    [
+     "Combust III",
+     "the Balance"
+    ],
+    [
+     "Fall Malefic",
+     "Potion"
+    ],
+    [
+     "Fall Malefic",
+     "Divination",
+     "Lord of Crowns"
+    ],
+    [
+     "Fall Malefic",
+     "Oracle"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Combust III",
+  "Fall Malefic"
+ ],
+ "levelNotes": "Level 100 only so far; damage only."
+}

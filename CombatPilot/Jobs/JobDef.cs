@@ -60,6 +60,10 @@ public sealed class JobDef
     /// conditions hold: Monk's chakra, Pictomancer's motifs.
     /// </summary>
     public List<DowntimeUse> Downtime { get; set; } = new();
+    /// <summary>
+    /// Healers (damage only): Live runs only solo; with a party it listens instead, since nothing here heals.
+    /// </summary>
+    public bool LiveSoloOnly { get; set; }
     /// <summary>False for casters: walking costs casts, so moving is weighed more heavily.</summary>
     public bool CastsWhileMoving { get; set; } = true;
     /// <summary>Status that makes every positional land (role action True North).</summary>

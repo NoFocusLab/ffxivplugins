@@ -73,6 +73,7 @@ public sealed unsafe class Pilot : IDisposable
     private DateTime lastPress = DateTime.MinValue;
     private uint lastPressId;
     private uint lastAnnouncedJob;
+    private bool soloOnlyNoted;
     private bool wasInFight;
     private bool killHeld;
 
@@ -152,6 +153,13 @@ public sealed unsafe class Pilot : IDisposable
             else if (mode != PilotMode.Live) HandBackRsr();
         }
         Mode = Job == null ? PilotMode.Off : config.ModeFor(Job.Def.Job);
+        // Healers are damage only: never Live with a party (it would never heal).
+        if (Job != null && Mode == PilotMode.Live && Job.Def.LiveSoloOnly && Plugin.PartyList.Length > 1)
+        {
+            Mode = PilotMode.Listen;
+            if (!soloOnlyNoted) { soloOnlyNoted = true; Plugin.ChatGui.Print($"[Combat Pilot] {Job.Def.Job} is damage only: listening, not Live, while in a party."); }
+        }
+        else soloOnlyNoted = false;
         if (Job == null || Mode == PilotMode.Off) { Status = Job == null ? "No job file for this job" : "Off"; EndFight(); return; }
         // Two pilots fight over the controls: while Live, RSR is unloaded (or kept off) even if its own
         // settings turn it on (start on countdown, auto-on). Paused counts as Live: you take over, not RSR.
@@ -359,7 +367,8 @@ public sealed unsafe class Pilot : IDisposable
     /// </summary>
     private bool PetUpkeep(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter me, bool inCombat)
     {
-        if (Job == null || !Job.ByName.TryGetValue("Summon Carbuncle", out var sc)) return false;
+        // Summoner's Carbuncle, Scholar's Eos (Dissipation needs her out).
+        if (Job == null || !(Job.ByName.TryGetValue("Summon Carbuncle", out var sc) || Job.ByName.TryGetValue("Summon Eos", out sc))) return false;
         if ((DateTime.UtcNow - lastPetPress).TotalSeconds < 4 || me.IsCasting || me.IsDead) return false;
         foreach (var f in new[] { ConditionFlag.Mounted, ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51, ConditionFlag.OccupiedInCutSceneEvent,
                      ConditionFlag.WatchingCutscene, ConditionFlag.Occupied, ConditionFlag.OccupiedInEvent, ConditionFlag.Crafting, ConditionFlag.Gathering, ConditionFlag.Jumping })

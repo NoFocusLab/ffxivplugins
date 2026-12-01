@@ -1,0 +1,30 @@
+{
+ "job": "WHM",
+ "_source": "No EchoSim run for healers yet; ranges from the simulator at 2.50 s and each action's cooldown. ~186 potency/s.",
+ "seconds": 300,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Presence of Mind": [
+   0.4,
+   0.65
+  ],
+  "Glare IV": [
+   1.2,
+   2.0
+  ],
+  "Assize": [
+   1.4,
+   1.65
+  ],
+  "Dia": [
+   1.8,
+   2.4
+  ],
+  "Afflatus Misery": [
+   0.2,
+   0.8
+  ]
+ }
+}

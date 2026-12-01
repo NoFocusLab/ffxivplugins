@@ -252,6 +252,22 @@ public sealed partial class JobBinding
                 if (k > 0) statuses["Kazematoi"] = (999, k);
             }
             else if (Def.Job == "SMN") AddSummonerGauge(statuses);
+            else if (Def.Job == "WHM")
+            {
+                var g = Plugin.JobGauges.Get<WHMGauge>();
+                if (g.Lily > 0) statuses["Lily"] = (999, g.Lily);
+                if (g.BloodLily > 0) statuses["Blood Lily"] = (999, g.BloodLily);
+            }
+            else if (Def.Job == "SGE")
+            {
+                var a = Plugin.JobGauges.Get<SGEGauge>().Addersgall;
+                if (a > 0) statuses["Addersgall"] = (999, a);
+            }
+            else if (Def.Job == "SCH")
+            {
+                var a = Plugin.JobGauges.Get<SCHGauge>().Aetherflow;
+                if (a > 0) statuses["Aetherflow"] = (999, a);
+            }
             else if (Def.Job == "DRK")
             {
                 // Darkside lives on the gauge in Dawntrail. [Assumption] timer in milliseconds, like Dragoon's.

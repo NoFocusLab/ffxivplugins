@@ -316,6 +316,15 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **White Mage, Scholar, Astrologian, Sage** (0.23.0, first versions; level 100, single target, damage only).
+  - Live only solo: with a party they listen instead (job-file "liveSoloOnly"), since nothing here heals.
+  - White Mage: Glare III, Dia, Presence of Mind into Glare IV, Assize, lilies (Afflatus Solace on
+    yourself) into Afflatus Misery. Scholar: Broil IV, Biolysis, Chain Stratagem into Baneful Impaction,
+    Aetherflow/Dissipation into Energy Drain; Eos kept out (pet upkeep). Astrologian: Fall Malefic,
+    Combust III, Astral/Umbral Draw with the Balance/the Spear on yourself and Lord of Crowns, Divination
+    into Oracle (Earthly Star and Lightspeed left out). Sage: Dosis III, Eukrasia into Eukrasian Dosis III,
+    Phlegma III, Psyche, Pneuma; Addersgall to Druochole on yourself for MP.
+  - No EchoSim calibration yet and RSR's healer rotations weren't reachable to cross-check [Assumption].
 - **Fixes from Jay's Red Mage run and job switching (0.22.5).**
   - Openers on countdown fired only on the first countdown after loading: the "already fired" flag was
     only cleared while a countdown was up. Every later countdown (another job, a reset fight) did nothing

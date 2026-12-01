@@ -1,0 +1,30 @@
+{
+ "job": "SCH",
+ "_source": "No EchoSim run for healers yet; ranges from the simulator at 2.50 s and each action's cooldown. ~162 potency/s.",
+ "seconds": 300,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Chain Stratagem": [
+   0.4,
+   0.65
+  ],
+  "Baneful Impaction": [
+   0.4,
+   0.65
+  ],
+  "Aetherflow": [
+   0.8,
+   1.05
+  ],
+  "Energy Drain": [
+   3.4,
+   4.8
+  ],
+  "Biolysis": [
+   1.8,
+   2.4
+  ]
+ }
+}
