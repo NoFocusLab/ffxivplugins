@@ -316,6 +316,12 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Dancer dances (0.27.2).** Live 0.26 (Dec 1): Technical Step went out but the press call said no, so
+  the sequence waited on step 1 until its 4 s timeout and then took the dance over ("timed out at step 1/6",
+  "took over a Technical Step under way"; 6.7 s idle before one Technical Step, the opener off script). The
+  sequence now goes by the gauge: once the dance is under way it moves past step 1 whatever the press
+  returned. A press that returns false is noted in the fight log with the game's status. The opener allows a
+  multi-button step its own length (Technical Step ~7 s) before calling it off script.
 - **Dummy-run fixes (0.27.1)**, from Jay's Dec 1 runs (RPR, BLM, DNC, MCH, SGE on 0.26.0):
   - **No AoE on one target when its single-target version is ready.** Job files name it (`aoeOf`:
     Guillotine -> Gibbet/Gallows, Dyskrasia II -> Dosis III, Scattergun -> the Heated combo, High Thunder II ->

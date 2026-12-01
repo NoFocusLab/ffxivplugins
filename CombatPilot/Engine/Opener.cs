@@ -147,7 +147,9 @@ public sealed unsafe class OpenerRunner
                 Stop($"off script ({Def.Steps[Step][0]} not possible now)");
                 return null;
             }
-            if (age > g.GcdLength * 2 + 0.5)
+            // A multi-button step (Technical Step ~7 s) gets its own length, not one GCD (0.27.2).
+            var slot = stepAction.Def.Sequence != null ? stepAction.GcdTimeAt(g.GcdLength) : g.GcdLength;
+            if (age > slot + g.GcdLength + 0.5)
             {
                 Stop($"off script (couldn't press {Def.Steps[Step][0]})");
                 return null;

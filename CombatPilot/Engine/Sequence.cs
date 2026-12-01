@@ -19,6 +19,7 @@ public sealed unsafe class SequenceRunner
     private int index;
     private DateTime started, lastPress;
     private string? finished;
+    private bool refusedLogged;
 
     /// <summary>Steps still to press.</summary>
     public bool Running => action != null;
@@ -36,6 +37,7 @@ public sealed unsafe class SequenceRunner
         started = DateTime.UtcNow;
         lastPress = DateTime.MinValue;
         finished = null;
+        refusedLogged = false;
         Status = $"{a.Name}: {string.Join(" > ", steps)}";
         Plugin.Log.Debug($"[Pilot] sequence {Status}");
     }
@@ -79,6 +81,17 @@ public sealed unsafe class SequenceRunner
         // No progress for 4 s: give up (a Technical Step takes ~7 s in all, so the clock restarts on each press).
         if ((now - started).TotalSeconds > 4) { note?.Invoke($"{action.Name}: timed out at step {index + 1}/{steps.Count}"); Abort("timed out"); return false; }
         if (index >= steps.Count) { action = null; return false; }
+        // Dancer: the game started the dance (step 1 went out) even if UseAction said no. Seen live 0.26:
+        // "timed out at step 1/6" with the dance under way, then "took over a Technical Step under way"
+        // ~4 s later, every Technical Step (6.7 s idle at 47 s, the opener off script). Go by the gauge.
+        if (index == 0 && steps.Count > 1 && steps.Contains(JobBinding.DanceStep) && job.IsDancing())
+        {
+            var needed = steps.Count(x => x == JobBinding.DanceStep);
+            index = Math.Min(1 + job.DanceStepsDone(), steps.Count - 1);
+            if (job.DanceStepsDone() >= needed) index = steps.Count - 1;
+            started = now;
+            Plugin.Log.Debug($"[Pilot] sequence {action.Name}: dance under way, on to step {index + 1}/{steps.Count}");
+        }
         if ((now - lastPress).TotalSeconds < 0.3) return true;
 
         var am = ActionManager.Instance();
@@ -109,7 +122,11 @@ public sealed unsafe class SequenceRunner
         if (target != 0xE000_0000UL) { onPress?.Invoke(); _ = Facing.Face(Plugin.TargetManager.Target); }
         if (am->GetActionStatus(ActionType.Action, id, target) != 0) return true; // not yet (GCD, lock)
         lastPress = now;
-        if (!am->UseAction(ActionType.Action, id, target)) return true;
+        if (!am->UseAction(ActionType.Action, id, target))
+        {
+            if (!refusedLogged) { refusedLogged = true; note?.Invoke($"{action.Name}: step {index + 1} (#{id}) press returned false (status {am->GetActionStatus(ActionType.Action, id, target)})"); }
+            return true;
+        }
         started = now;
         Plugin.Log.Debug($"[Pilot] sequence {action.Name}: step {index + 1}/{steps.Count} {steps[index]} (#{id})");
         index++;
