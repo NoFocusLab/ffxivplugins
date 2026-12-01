@@ -106,6 +106,7 @@ public sealed class MainWindow : Window
 
         ImGui.Separator();
         DrawDalamud(ref changed);
+        DrawPatchDay(ref changed);
 
         ImGui.Separator();
         ImGui.TextUnformatted("Recent activity");
@@ -138,6 +139,24 @@ public sealed class MainWindow : Window
         if (Confirm("firstsync", "This PC is set up: start uploading its changes")) S.ConfirmFirstSync();
         ImGui.EndDisabled();
         if (S.Conflicts.Count > 0) { ImGui.SameLine(); ImGui.TextColored(Dim, "(decide the conflicts first)"); }
+        ImGui.Separator();
+    }
+
+    private void DrawPatchDay(ref bool changed)
+    {
+        ImGui.TextUnformatted("Patch-day launcher");
+        ImGui.TextColored(Dim, "After a game patch, starts the game with Dalamud when the patch check says it's safe,\n" +
+                               "until the official Dalamud update. Kept installed and up to date by this plugin.");
+        changed |= Box("Install and update the patch-day launcher", C.PatchDayInstall, v => C.PatchDayInstall = v,
+            "Files go to %AppData%\\XIVLauncher\\patchday. Start the game with the desktop shortcut\n" +
+            "\"" + PatchDay.ShortcutName.Replace(".lnk", "") + "\" instead of the normal XIVLauncher one.");
+        ImGui.TextColored(Dim, PatchDay.Status);
+        if (ImGui.SmallButton("Update now")) System.Threading.Tasks.Task.Run(() => plugin.InstallPatchDay());
+        ImGui.SameLine();
+        if (ImGui.SmallButton("Make desktop shortcut")) System.Threading.Tasks.Task.Run(() => plugin.InstallPatchDay(shortcut: true));
+        ImGui.SameLine();
+        if (ImGui.SmallButton("Open folder") && System.IO.Directory.Exists(PatchDay.Folder))
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(PatchDay.Folder) { UseShellExecute = true });
         ImGui.Separator();
     }
 

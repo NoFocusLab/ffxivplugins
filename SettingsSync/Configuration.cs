@@ -43,6 +43,12 @@ public class Configuration : IPluginConfiguration
     /// <summary>Plugins (by settings name, e.g. "PluginHub") whose settings belong to this device type.</summary>
     public List<string> PerDevicePlugins { get; set; } = new();
 
+    // ---- Patch-day launcher (tools/patchday), kept installed and current by this plugin ----
+    /// <summary>Install/update the patch-day launcher in %AppData%\XIVLauncher\patchday on every start.</summary>
+    public bool PatchDayInstall { get; set; } = true;
+    /// <summary>The desktop shortcut was made once (not remade if you delete it).</summary>
+    public bool PatchDayShortcutMade { get; set; }
+
     // ---- Dalamud setup group (repo list, plugin on/off, favourites, theme, info bar, update prefs) ----
     /// <summary>Sync Dalamud setup automatically: when the game starts, on logout/close, and with the periodic push.</summary>
     public bool DalamudAuto { get; set; } = true;

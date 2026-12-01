@@ -44,6 +44,17 @@ the same across PCs:
 
 Everything else in Dalamud's settings (UI scale, fonts, logs, dev options) stays per PC.
 
+## Patch-day launcher
+After a game patch, XIVLauncher starts the game without Dalamud until goatcorp releases an update.
+The patch-day launcher (see `tools/patchday/README.md`) bridges that gap when an automatic check says
+the patch is safe for the current Dalamud, and goes back to the official Dalamud by itself.
+
+Settings Sync keeps it installed and current on every PC: on each game start it writes the launcher
+into `%AppData%\XIVLauncher\patchday` if it changed, and the first time it makes a desktop shortcut
+**FFXIV (patch-day launcher)**. Start the game with that shortcut instead of the normal XIVLauncher
+one. It has to be in place before a patch: on patch day Dalamud doesn't load, so nothing can install
+it then. Settings tab > Patch-day launcher: on/off, Update now, Make desktop shortcut, Open folder.
+
 ## Logs (troubleshoot another PC remotely)
 
 The **Logs** tab sends Dalamud logs to the settings repository's `logs` branch, so you can look at a

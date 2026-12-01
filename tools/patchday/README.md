@@ -23,6 +23,11 @@ back to the official Dalamud by itself.
   `%AppData%\XIVLauncher\patchday\state.json` (delete it to be asked again).
 
 ## Install
+Settings Sync installs and updates these files on every game start (Settings tab > Patch-day
+launcher), and makes a desktop shortcut "FFXIV (patch-day launcher)" the first time. It has to be in
+place before a patch: on patch day Dalamud doesn't load, so nothing can install it then.
+
+By hand:
 1. The files live in `%AppData%\XIVLauncher\patchday\` (`XIVLauncher-PatchDay.ps1` and `.cmd`).
 2. Right-click your XIVLauncher shortcut → Properties → Target:
    `"%AppData%\XIVLauncher\patchday\XIVLauncher-PatchDay.cmd"` (or make a new shortcut to it).

@@ -42,6 +42,24 @@ public sealed class Plugin : IDalamudPlugin
     private Services? services;
     private DateTime nextPeriodicCheck = DateTime.Now.AddMinutes(1);
 
+    /// <summary>Install/update the patch-day launcher; the desktop shortcut only the first time (or when asked).</summary>
+    public void InstallPatchDay(bool firstShortcut = false, bool shortcut = false)
+    {
+        try
+        {
+            var n = PatchDay.Install();
+            if (n > 0) Log.Information($"Settings Sync: patch-day launcher updated ({n} file(s)) in {PatchDay.Folder}");
+            if (shortcut || (firstShortcut && !Configuration.PatchDayShortcutMade))
+            {
+                PatchDay.MakeShortcut();
+                Configuration.PatchDayShortcutMade = true;
+                PluginInterface.SavePluginConfig(Configuration);
+                Log.Information($"Settings Sync: desktop shortcut made: {PatchDay.ShortcutPath}");
+            }
+        }
+        catch (Exception e) { Log.Warning(e, "Settings Sync: patch-day launcher install failed"); }
+    }
+
     public Plugin()
     {
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
@@ -57,6 +75,10 @@ public sealed class Plugin : IDalamudPlugin
             if (Configuration.AutoSync && Configuration.SyncOnOpen && Syncer.Configured) StartupSync();
         }
         catch (Exception e) { Log.Error(e, "Settings Sync: startup sync failed"); }
+
+        // Patch-day launcher: has to be on disk before a patch (Dalamud doesn't load on patch day).
+        if (Configuration.PatchDayInstall)
+            Task.Run(() => InstallPatchDay(firstShortcut: true));
 
         mainWindow = new MainWindow(this);
         conflictWindow = new ConflictWindow(this);
