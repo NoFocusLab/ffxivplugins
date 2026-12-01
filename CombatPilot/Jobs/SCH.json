@@ -30,9 +30,67 @@
   },
   "Lucid Dreaming": {
    "mpPerTick": 550
-  }
+  },
+  "Bio II": {},
+  "Bio": {}
  },
  "actions": [
+  {
+   "name": "Ruin",
+   "potency": 150,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 300,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 150
+    }
+   ],
+   "upgradedTo": "Broil"
+  },
+  {
+   "name": "Broil",
+   "potency": 220,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 220
+    }
+   ],
+   "upgradedTo": "Broil II"
+  },
+  {
+   "name": "Broil II",
+   "potency": 240,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 240
+    }
+   ],
+   "upgradedTo": "Broil III"
+  },
+  {
+   "name": "Broil III",
+   "potency": 255,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 255
+    }
+   ],
+   "upgradedTo": "Broil IV"
+  },
   {
    "name": "Broil IV",
    "potency": 320,
@@ -54,9 +112,49 @@
    "lastResort": true
   },
   {
+   "name": "Art of War",
+   "potency": 165,
+   "mpCost": 400,
+   "upgradedTo": "Art of War II"
+  },
+  {
    "name": "Art of War II",
    "potency": 180,
    "mpCost": 400
+  },
+  {
+   "name": "Bio",
+   "ranged": true,
+   "mpCost": 300,
+   "requires": [
+    {
+     "status": "Bio",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Bio",
+    "potency": 20,
+    "duration": 30
+   },
+   "upgradedTo": "Bio II"
+  },
+  {
+   "name": "Bio II",
+   "ranged": true,
+   "mpCost": 300,
+   "requires": [
+    {
+     "status": "Bio II",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Bio II",
+    "potency": 40,
+    "duration": 30
+   },
+   "upgradedTo": "Biolysis"
   },
   {
    "name": "Biolysis",

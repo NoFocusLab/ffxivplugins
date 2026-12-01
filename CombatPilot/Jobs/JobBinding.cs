@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 
@@ -76,5 +77,27 @@ public sealed partial class JobBinding
         Abbreviation = abbreviation;
         Level = level;
         foreach (var a in actions) { Actions.Add(a); ByName[a.Name] = a; }
+        AliasUpgrades();
+    }
+
+    /// <summary>
+    /// Below the level an action is learned, names that refer to it (reducesRecast, comboFrom of other
+    /// actions, burst lists...) resolve to the older version that's bound instead: Blazing Shot's
+    /// "Double Check" means Gauss Round at level 80, Clean Shot follows "Heated Slug Shot" = Slug Shot.
+    /// Only names that aren't bound themselves are aliased.
+    /// </summary>
+    private void AliasUpgrades()
+    {
+        var defs = Def.Actions.GroupBy(a => a.Name).ToDictionary(g => g.Key, g => g.First());
+        foreach (var b in Actions.ToList())
+        {
+            var next = b.Def.UpgradedTo;
+            var guard = 0;
+            while (next != null && guard++ < 10)
+            {
+                if (!ByName.ContainsKey(next)) ByName[next] = b;
+                next = defs.TryGetValue(next, out var d) ? d.UpgradedTo : null;
+            }
+        }
     }
 }

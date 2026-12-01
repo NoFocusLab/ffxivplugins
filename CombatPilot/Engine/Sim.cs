@@ -160,6 +160,7 @@ public sealed class Sim
 
     public bool Meets(Condition c, JobBinding job)
     {
+        if (c.MinLevel > job.Level || (c.MaxLevel > 0 && job.Level > c.MaxLevel)) return true;
         var ok = true;
         if (c.Status != null && c.StacksVs != null) ok &= StacksOf(c.Status) - StacksOf(c.StacksVs) <= c.MaxLead;
         else if (c.Status != null && c.MaxLeft is { } ml) ok &= !Has(c.Status) || Statuses[c.Status].Until - T <= ml;
@@ -325,7 +326,7 @@ public sealed class Sim
         {
             if (g.ComboOnly && !combo) continue;
             if (g.UnlessStatus.Count > 0 && g.UnlessStatus.Any(upAtStart.Contains)) continue;
-            if (g.Chance > 0 && g.Chance < 1 && (g.IfStatus == null || upAtStart.Contains(g.IfStatus)) && g.MinLevel <= job.Level)
+            if (g.Chance > 0 && g.Chance < 1 && (g.IfStatus == null || upAtStart.Contains(g.IfStatus)) && g.MinLevel <= job.Level && (g.MaxLevel == 0 || job.Level <= g.MaxLevel))
             {
                 if (Rng != null) { if (Rng.NextDouble() >= g.Chance) continue; }
                 else
@@ -339,7 +340,7 @@ public sealed class Sim
             }
             if (g.IfStatus != null && !upAtStart.Contains(g.IfStatus)) continue;
             if (g.IfStatus != null && g.IfStacks > 1 && stacksAtStart.GetValueOrDefault(g.IfStatus) < g.IfStacks) continue;
-            if (g.MinLevel > job.Level) continue;
+            if (g.MinLevel > job.Level || (g.MaxLevel > 0 && job.Level > g.MaxLevel)) continue;
             if (g.Gauge != 0) Gauge = Math.Min(Math.Max(GaugeMax(job), Gauge), Gauge + g.Gauge);
             if (g.Mp != 0) Mp = Math.Clamp(Mp + g.Mp, 0, MaxMp);
             if (g.Status != null) Grant(g, job);
@@ -362,6 +363,9 @@ public sealed class Sim
             }
             Cd[other.CooldownGroup] = oc;
         }
+
+        foreach (var (name, sd) in job.Def.Statuses)
+            if (sd.EndsWithout != null && Has(name) && !Has(sd.EndsWithout)) Statuses.Remove(name);
 
         // Cooldown.
         if (a.CooldownGroup >= 0 && Cd.TryGetValue(a.CooldownGroup, out var cd))

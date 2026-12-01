@@ -37,7 +37,7 @@ public static class Program
     /// <summary>dotnet run -- trace NIN 55 75: every decision between those times, with what was weighed.</summary>
     private static int TraceRun(string jobName, double from, double to)
     {
-        var job = Data.Bind(Data.Job(jobName), 100, out _);
+        var job = Data.Bind(Data.Job(jobName), int.TryParse(Environment.GetEnvironmentVariable("SIM_LEVEL"), out var tl) ? tl : 100, out _);
         var e = JsonConvert.DeserializeObject<Expectations>(File.ReadAllText(Path.Combine(Data.Root(), "CombatPilot.Sim", "expect", $"{jobName}.dummy-5min.json")))!;
         var sim = new FightSim(job, Fight(null, Math.Max(to + 1, 60)), e.GcdLength) { Trace = true };
         var r = sim.Run();
@@ -53,12 +53,13 @@ public static class Program
     private static int Run(string jobName, string? fightPath)
     {
         var def = Data.Job(jobName);
-        var job = Data.Bind(def, 100, out var problems);
+        var level = int.TryParse(Environment.GetEnvironmentVariable("SIM_LEVEL"), out var lv) ? lv : 100;
+        var job = Data.Bind(def, level, out var problems);
         // SIM_GCD=2.34: your GCD (EchoSim comparisons use the same gear).
         var sim = new FightSim(job, Fight(fightPath), double.TryParse(Environment.GetEnvironmentVariable("SIM_GCD"), out var gl) ? gl : 2.5);
         var r = sim.Run();
         r.BindProblems = problems;
-        r.OpenerProblems = sim.CheckOpener(100);
+        r.OpenerProblems = sim.CheckOpener(level);
         Print(r);
         return 0;
     }

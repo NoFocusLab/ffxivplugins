@@ -28,9 +28,53 @@
   "Addersgall Timer": {
    "every": 20,
    "everyStatus": "Addersgall"
-  }
+  },
+  "Eukrasian Dosis II": {},
+  "Eukrasian Dosis": {}
  },
  "actions": [
+  {
+   "name": "Dosis",
+   "potency": 300,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 300,
+   "requires": [
+    {
+     "not": {
+      "status": "Eukrasia"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 300
+    }
+   ],
+   "upgradedTo": "Dosis II"
+  },
+  {
+   "name": "Dosis II",
+   "potency": 320,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "requires": [
+    {
+     "not": {
+      "status": "Eukrasia"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 320
+    }
+   ],
+   "upgradedTo": "Dosis III"
+  },
   {
    "name": "Dosis III",
    "potency": 380,
@@ -50,6 +94,19 @@
      "potency": 380
     }
    ]
+  },
+  {
+   "name": "Dyskrasia",
+   "potency": 160,
+   "mpCost": 400,
+   "requires": [
+    {
+     "not": {
+      "status": "Eukrasia"
+     }
+    }
+   ],
+   "upgradedTo": "Dyskrasia II"
   },
   {
    "name": "Dyskrasia II",
@@ -86,6 +143,44 @@
    "ranged": true
   },
   {
+   "name": "Eukrasian Dosis",
+   "press": "Dosis",
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Eukrasia"
+    }
+   ],
+   "consumes": [
+    "Eukrasia"
+   ],
+   "dot": {
+    "status": "Eukrasian Dosis",
+    "potency": 40,
+    "duration": 30
+   },
+   "upgradedTo": "Eukrasian Dosis II"
+  },
+  {
+   "name": "Eukrasian Dosis II",
+   "press": "Dosis II",
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Eukrasia"
+    }
+   ],
+   "consumes": [
+    "Eukrasia"
+   ],
+   "dot": {
+    "status": "Eukrasian Dosis II",
+    "potency": 60,
+    "duration": 30
+   },
+   "upgradedTo": "Eukrasian Dosis III"
+  },
+  {
    "name": "Eukrasian Dosis III",
    "press": "Dosis III",
    "ranged": true,
@@ -102,6 +197,24 @@
     "potency": 90,
     "duration": 30
    }
+  },
+  {
+   "name": "Phlegma",
+   "potency": 400,
+   "charges": 2,
+   "ranged": true,
+   "upgradedTo": "Phlegma II",
+   "mpCost": 400,
+   "falloff": 0.3
+  },
+  {
+   "name": "Phlegma II",
+   "potency": 490,
+   "charges": 2,
+   "ranged": true,
+   "upgradedTo": "Phlegma III",
+   "mpCost": 400,
+   "falloff": 0.5
   },
   {
    "name": "Phlegma III",

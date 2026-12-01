@@ -73,6 +73,8 @@ public sealed partial class JobBinding
             ByName[a.Name] = bound;
         }
 
+        AliasUpgrades();
+
         // The job's raise, if it has one at this level (for the MP reserve).
         foreach (var n in RaiseNames)
             if (byName.TryGetValue(n, out var raise) && raise.ClassJobLevel <= level && raise.PrimaryCostType == 3)

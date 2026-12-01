@@ -82,7 +82,9 @@
   "Ready to Reawaken": {
    "terminalValue": 1800
   },
-  "Reawakened": {},
+  "Reawakened": {
+   "endsWithout": "Anguine Tribute"
+  },
   "Anguine Tribute": {
    "maxStacks": 5
   },
@@ -1151,7 +1153,14 @@
     {
      "status": "Anguine Tribute",
      "stacks": 5,
-     "duration": 30
+     "duration": 30,
+     "minLevel": 96
+    },
+    {
+     "status": "Anguine Tribute",
+     "stacks": 4,
+     "duration": 30,
+     "maxLevel": 95
     },
     {
      "status": "First Generation Next",
@@ -1171,13 +1180,27 @@
     },
     {
      "status": "Anguine Tribute",
-     "minStacks": 5
+     "minStacks": 5,
+     "minLevel": 96
+    },
+    {
+     "status": "Anguine Tribute",
+     "minStacks": 4,
+     "maxLevel": 95
     },
     {
      "not": {
       "status": "Anguine Tribute",
       "minStacks": 6
-     }
+     },
+     "minLevel": 96
+    },
+    {
+     "not": {
+      "status": "Anguine Tribute",
+      "minStacks": 5
+     },
+     "maxLevel": 95
     }
    ],
    "consumes": [
@@ -1225,13 +1248,27 @@
     },
     {
      "status": "Anguine Tribute",
-     "minStacks": 4
+     "minStacks": 4,
+     "minLevel": 96
+    },
+    {
+     "status": "Anguine Tribute",
+     "minStacks": 3,
+     "maxLevel": 95
     },
     {
      "not": {
       "status": "Anguine Tribute",
       "minStacks": 5
-     }
+     },
+     "minLevel": 96
+    },
+    {
+     "not": {
+      "status": "Anguine Tribute",
+      "minStacks": 4
+     },
+     "maxLevel": 95
     }
    ],
    "consumes": [
@@ -1279,13 +1316,27 @@
     },
     {
      "status": "Anguine Tribute",
-     "minStacks": 3
+     "minStacks": 3,
+     "minLevel": 96
+    },
+    {
+     "status": "Anguine Tribute",
+     "minStacks": 2,
+     "maxLevel": 95
     },
     {
      "not": {
       "status": "Anguine Tribute",
       "minStacks": 4
-     }
+     },
+     "minLevel": 96
+    },
+    {
+     "not": {
+      "status": "Anguine Tribute",
+      "minStacks": 3
+     },
+     "maxLevel": 95
     }
    ],
    "consumes": [
@@ -1333,13 +1384,27 @@
     },
     {
      "status": "Anguine Tribute",
-     "minStacks": 2
+     "minStacks": 2,
+     "minLevel": 96
+    },
+    {
+     "status": "Anguine Tribute",
+     "minStacks": 1,
+     "maxLevel": 95
     },
     {
      "not": {
       "status": "Anguine Tribute",
       "minStacks": 3
-     }
+     },
+     "minLevel": 96
+    },
+    {
+     "not": {
+      "status": "Anguine Tribute",
+      "minStacks": 2
+     },
+     "maxLevel": 95
     }
    ],
    "consumes": [

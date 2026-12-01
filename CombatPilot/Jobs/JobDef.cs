@@ -143,6 +143,11 @@ public sealed class StatusDef
     public List<string> CritFor { get; set; } = new();
     /// <summary>[Estimate] potency a stack is worth when still up at the end of the look-ahead.</summary>
     public double TerminalValue { get; set; }
+    /// <summary>
+    /// Simulator: this status ends as soon as that one is gone (Reaper below 90: Enshrouded ends with the
+    /// last Lemure Shroud). Live reads the real status.
+    /// </summary>
+    public string? EndsWithout { get; set; }
     public int MaxStacks { get; set; } = 0;
     /// <summary>While up, every damaging weaponskill adds this potency and uses a stack (Bunshin's shadow).</summary>
     public double ExtraPerWeaponskill { get; set; }
@@ -383,6 +388,14 @@ public sealed class DowntimeUse
 
 public sealed class Condition
 {
+    /// <summary>
+    /// The condition only applies from this level (the trait or action that makes it matter); below it
+    /// it always holds. Reaper: keep one Lemure Shroud for Communio only from 90 - below, Void/Cross
+    /// Reaping spend all five.
+    /// </summary>
+    public int MinLevel { get; set; }
+    /// <summary>The condition only applies up to this level (0 = no limit); above it it always holds.</summary>
+    public int MaxLevel { get; set; }
     public string? Status { get; set; }
     /// <summary>With Status: at least this many stacks (Reaper: 5 Soul stacks = 50 Soul).</summary>
     public int? MinStacks { get; set; }
@@ -422,6 +435,8 @@ public sealed class Grant
     public string? IfStatus { get; set; }
     /// <summary>Only from this level (the trait that adds it).</summary>
     public int MinLevel { get; set; }
+    /// <summary>Only up to this level (0 = no limit): a lower-level version of the effect.</summary>
+    public int MaxLevel { get; set; }
     /// <summary>Not when one of these is up as the action starts (Red Mage: only a hard cast grants Dualcast).</summary>
     public List<string> UnlessStatus { get; set; } = new();
     /// <summary>With IfStatus: only with at least this many stacks of it (Paradox: three Umbral Hearts).</summary>

@@ -41,9 +41,67 @@
   },
   "Lucid Dreaming": {
    "mpPerTick": 550
-  }
+  },
+  "Combust II": {},
+  "Combust": {}
  },
  "actions": [
+  {
+   "name": "Malefic",
+   "potency": 150,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 150
+    }
+   ],
+   "upgradedTo": "Malefic II"
+  },
+  {
+   "name": "Malefic II",
+   "potency": 160,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 160
+    }
+   ],
+   "upgradedTo": "Malefic III"
+  },
+  {
+   "name": "Malefic III",
+   "potency": 190,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 190
+    }
+   ],
+   "upgradedTo": "Malefic IV"
+  },
+  {
+   "name": "Malefic IV",
+   "potency": 230,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 230
+    }
+   ],
+   "upgradedTo": "Fall Malefic"
+  },
   {
    "name": "Fall Malefic",
    "potency": 270,
@@ -58,6 +116,20 @@
    ]
   },
   {
+   "name": "Gravity",
+   "potency": 120,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 120
+    }
+   ],
+   "upgradedTo": "Gravity II"
+  },
+  {
    "name": "Gravity II",
    "potency": 140,
    "castTime": 1.5,
@@ -69,6 +141,40 @@
      "potency": 140
     }
    ]
+  },
+  {
+   "name": "Combust",
+   "ranged": true,
+   "mpCost": 400,
+   "requires": [
+    {
+     "status": "Combust",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Combust",
+    "potency": 50,
+    "duration": 30
+   },
+   "upgradedTo": "Combust II"
+  },
+  {
+   "name": "Combust II",
+   "ranged": true,
+   "mpCost": 400,
+   "requires": [
+    {
+     "status": "Combust II",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Combust II",
+    "potency": 60,
+    "duration": 30
+   },
+   "upgradedTo": "Combust III"
   },
   {
    "name": "Combust III",

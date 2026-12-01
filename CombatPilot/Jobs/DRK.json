@@ -283,6 +283,20 @@
    ]
   },
   {
+   "name": "Flood of Darkness",
+   "potency": 100,
+   "grants": [
+    {
+     "status": "Darkside",
+     "duration": 30,
+     "extend": true,
+     "max": 60
+    }
+   ],
+   "upgradedTo": "Flood of Shadow",
+   "mpCost": 3000
+  },
+  {
    "name": "Flood of Shadow",
    "potency": 160,
    "grants": [

@@ -185,6 +185,83 @@
    ]
   },
   {
+   "name": "Verthunder",
+   "potency": 360,
+   "castTime": 5.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 360
+    },
+    {
+     "status": "Acceleration",
+     "potency": 360
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 360
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 6,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verfire Ready",
+     "duration": 30,
+     "chance": 0.5,
+     "unlessStatus": [
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verfire Ready",
+     "duration": 30,
+     "ifStatus": "Acceleration"
+    }
+   ],
+   "requires": [
+    {
+     "status": "Black Mana",
+     "stacksVs": "White Mana",
+     "maxLead": 24
+    },
+    {
+     "any": [
+      {
+       "status": "Dualcast"
+      },
+      {
+       "status": "Acceleration"
+      },
+      {
+       "status": "Swiftcast"
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Mana Stack",
+      "minStacks": 3
+     }
+    }
+   ],
+   "upgradedTo": "Verthunder III",
+   "mpCost": 300
+  },
+  {
    "name": "Verthunder III",
    "potency": 440,
    "castTime": 5.0,
@@ -258,6 +335,83 @@
      }
     }
    ]
+  },
+  {
+   "name": "Veraero",
+   "potency": 360,
+   "castTime": 5.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 360
+    },
+    {
+     "status": "Acceleration",
+     "potency": 360
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 360
+    }
+   ],
+   "grants": [
+    {
+     "status": "White Mana",
+     "stacks": 6,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verstone Ready",
+     "duration": 30,
+     "chance": 0.5,
+     "unlessStatus": [
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verstone Ready",
+     "duration": 30,
+     "ifStatus": "Acceleration"
+    }
+   ],
+   "requires": [
+    {
+     "status": "White Mana",
+     "stacksVs": "Black Mana",
+     "maxLead": 24
+    },
+    {
+     "any": [
+      {
+       "status": "Dualcast"
+      },
+      {
+       "status": "Acceleration"
+      },
+      {
+       "status": "Swiftcast"
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Mana Stack",
+      "minStacks": 3
+     }
+    }
+   ],
+   "upgradedTo": "Veraero III",
+   "mpCost": 300
   },
   {
    "name": "Veraero III",
@@ -503,6 +657,72 @@
    ]
   },
   {
+   "name": "Scatter",
+   "potency": 120,
+   "castTime": 5.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 120
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 120
+    },
+    {
+     "status": "Acceleration",
+     "potency": 120
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Dualcast"
+      },
+      {
+       "status": "Acceleration"
+      },
+      {
+       "status": "Swiftcast"
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Grand Impact Ready"
+     }
+    }
+   ],
+   "consumes": [
+    "Acceleration"
+   ],
+   "upgradedTo": "Impact",
+   "mpCost": 400
+  },
+  {
    "name": "Impact",
    "potency": 210,
    "castTime": 5.0,
@@ -637,7 +857,8 @@
     {
      "status": "Mana Stack",
      "stacks": 1,
-     "duration": 999
+     "duration": 999,
+     "minLevel": 68
     }
    ],
    "gcdTime": 1.5,
@@ -682,7 +903,8 @@
     {
      "status": "Mana Stack",
      "stacks": 1,
-     "duration": 999
+     "duration": 999,
+     "minLevel": 68
     }
    ],
    "comboFrom": "Enchanted Riposte",
@@ -730,7 +952,8 @@
     {
      "status": "Mana Stack",
      "stacks": 1,
-     "duration": 999
+     "duration": 999,
+     "minLevel": 68
     }
    ],
    "comboFrom": "Enchanted Zwerchhau",
@@ -784,7 +1007,8 @@
     {
      "status": "Mana Stack",
      "stacks": 1,
-     "duration": 999
+     "duration": 999,
+     "minLevel": 68
     }
    ],
    "press": "Moulinet"
@@ -829,7 +1053,8 @@
     {
      "status": "Mana Stack",
      "stacks": 1,
-     "duration": 999
+     "duration": 999,
+     "minLevel": 68
     }
    ],
    "press": "Moulinet",
@@ -877,7 +1102,8 @@
     {
      "status": "Mana Stack",
      "stacks": 1,
-     "duration": 999
+     "duration": 999,
+     "minLevel": 68
     }
    ],
    "press": "Moulinet",

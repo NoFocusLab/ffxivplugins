@@ -204,6 +204,16 @@
    ]
   },
   {
+   "name": "Fuga",
+   "potency": 90,
+   "grants": [
+    {
+     "gauge": 10
+    }
+   ],
+   "upgradedTo": "Fuko"
+  },
+  {
    "name": "Fuko",
    "potency": 100,
    "grants": [

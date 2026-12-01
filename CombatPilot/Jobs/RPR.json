@@ -40,7 +40,9 @@
   "Enhanced Gallows": {},
   "Enhanced Void Reaping": {},
   "Enhanced Cross Reaping": {},
-  "Enshrouded": {},
+  "Enshrouded": {
+   "endsWithout": "Lemure Shroud"
+  },
   "Lemure Shroud": {
    "maxStacks": 5,
    "terminalValue": 550
@@ -635,8 +637,12 @@
      "status": "Enshrouded"
     },
     {
+     "status": "Lemure Shroud"
+    },
+    {
      "status": "Lemure Shroud",
-     "minStacks": 2
+     "minStacks": 2,
+     "minLevel": 90
     }
    ],
    "consumesStack": [
@@ -672,8 +678,12 @@
      "status": "Enshrouded"
     },
     {
+     "status": "Lemure Shroud"
+    },
+    {
      "status": "Lemure Shroud",
-     "minStacks": 2
+     "minStacks": 2,
+     "minLevel": 90
     }
    ],
    "consumesStack": [
@@ -709,8 +719,12 @@
      "status": "Enshrouded"
     },
     {
+     "status": "Lemure Shroud"
+    },
+    {
      "status": "Lemure Shroud",
-     "minStacks": 2
+     "minStacks": 2,
+     "minLevel": 90
     }
    ],
    "consumesStack": [

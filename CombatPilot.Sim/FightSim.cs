@@ -175,9 +175,10 @@ public sealed class FightSim
         // Without it the simulator started every fight from the planner's own choices, so cooldowns
         // lined up differently than in game and burst checks passed that failed live.
         // Trash packs (adds from the pull) start without a countdown: no opener, straight to the planner.
-        if (fight.Adds.Count > 0)
+        // In combat from the pull: when there's no opener to run (packs, or a level below every opener).
+        if (fight.Adds.Count > 0 || !opener || !job.Def.Openers.Any(o => o.MinLevel <= job.Level))
             foreach (var cs in job.Def.CombatStatuses) w.Statuses[cs.Status!] = (w.T + cs.Duration, Math.Max(1, cs.Stacks));
-        if (opener && fight.Adds.Count == 0 && job.Def.Openers.FirstOrDefault(o => o.MinLevel <= 100) is { } op)
+        if (opener && fight.Adds.Count == 0 && job.Def.Openers.FirstOrDefault(o => o.MinLevel <= job.Level) is { } op)
         {
             Prepull(w, op, r);
             foreach (var step in op.Steps)

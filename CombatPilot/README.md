@@ -316,6 +316,18 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Level sync (0.26.0).** Older versions of actions for synced content, from the game data (tooltip
+  potencies at the level they're used): healers' fillers and DoTs (Stone→Glare III, Aero→Dia, Ruin→Broil IV,
+  Bio→Biolysis, Malefic→Fall Malefic, Combust→Combust III, Dosis/Eukrasian Dosis/Phlegma I-II...), Thunder
+  I-IV, Ruin I-II and the Gemshine/Summon I spells, Slug/Clean Shot, Heat Blast, Spread Shot, Bootshine/True
+  Strike/Snap Punch with their Fury bonuses, Elixir Field / Flint Strike / Tornado Kick, Verthunder/Veraero/
+  Scatter, Fuga, Flood of Darkness, Arm of the Destroyer, Howling Fist. Below 82 the healers had nothing to
+  cast; below 96 Viper's Reawaken never started (4 Anguine Tribute, not 5); below 100 Summoner never
+  summoned Bahamut; Reaper at 80-89 spends all five Lemure Shroud (no Communio). Names that point at a newer
+  action (Blazing Shot's Double Check, Clean Shot's combo) resolve to the older one that's bound.
+  Simulator: `SIM_LEVEL=80 dotnet run -- run WHM` (and `trace`); level table in the project doc
+  `claude/combat-pilot-level-sync.md` [Estimate: the simulator still uses level-100 numbers for actions
+  that only gain potency from traits].
 - **Dancer Esprit (0.25.6).** Cascade/Fountain/Windmill/Bladeshower give 5 Esprit, the procs 10 (was 10 for
   everything): the live run spent ~108 Esprit a minute solo, the simulator had ~160. Saber Dance 1.8 a minute
   in the simulator now, 1.7 live.

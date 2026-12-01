@@ -99,6 +99,50 @@
  },
  "actions": [
   {
+   "name": "Ruin",
+   "potency": 240,
+   "castTime": 1.5,
+   "ranged": true,
+   "lastResort": true,
+   "requires": [
+    {
+     "not": {
+      "status": "Demi Summoned"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 240
+    }
+   ],
+   "upgradedTo": "Ruin II",
+   "mpCost": 300
+  },
+  {
+   "name": "Ruin II",
+   "potency": 270,
+   "castTime": 1.5,
+   "ranged": true,
+   "lastResort": true,
+   "requires": [
+    {
+     "not": {
+      "status": "Demi Summoned"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 270
+    }
+   ],
+   "upgradedTo": "Ruin III",
+   "mpCost": 300
+  },
+  {
    "name": "Ruin III",
    "potency": 400,
    "castTime": 1.5,
@@ -164,6 +208,28 @@
      "status": "Phoenix Summoned"
     }
    ]
+  },
+  {
+   "name": "Outburst",
+   "potency": 100,
+   "castTime": 1.5,
+   "ranged": true,
+   "lastResort": true,
+   "requires": [
+    {
+     "not": {
+      "status": "Demi Summoned"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 100
+    }
+   ],
+   "upgradedTo": "Tri-disaster",
+   "mpCost": 300
   },
   {
    "name": "Tri-disaster",
@@ -276,12 +342,14 @@
    "ranged": true,
    "requires": [
     {
-     "status": "Lesser Next"
+     "status": "Lesser Next",
+     "minLevel": 100
     },
     {
      "not": {
       "status": "Phoenix Primed"
-     }
+     },
+     "minLevel": 80
     }
    ],
    "consumes": [
@@ -310,7 +378,8 @@
     },
     {
      "status": "Phoenix Primed",
-     "duration": 999
+     "duration": 999,
+     "minLevel": 80
     },
     {
      "status": "Titan's Arcanum",
@@ -332,7 +401,8 @@
    "ranged": true,
    "requires": [
     {
-     "status": "Lesser Next"
+     "status": "Lesser Next",
+     "minLevel": 100
     },
     {
      "status": "Phoenix Primed"
@@ -449,6 +519,40 @@
    ]
   },
   {
+   "name": "Summon Titan",
+   "press": "Summon Topaz",
+   "potency": 600,
+   "petMult": 0.775,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Titan's Arcanum"
+    },
+    {
+     "not": {
+      "status": "Demi Summoned"
+     }
+    }
+   ],
+   "consumes": [
+    "Titan's Arcanum",
+    "Ifrit Attuned",
+    "Garuda Attuned",
+    "Ifrit's Favor",
+    "Crimson Strike Ready",
+    "Garuda's Favor"
+   ],
+   "grants": [
+    {
+     "status": "Titan Attuned",
+     "duration": 30,
+     "stacks": 4
+    }
+   ],
+   "upgradedTo": "Summon Titan II",
+   "falloff": 0.5
+  },
+  {
    "name": "Summon Titan II",
    "press": "Summon Topaz",
    "potency": 800,
@@ -479,6 +583,69 @@
      "stacks": 4
     }
    ]
+  },
+  {
+   "name": "Topaz Ruin",
+   "press": "Gemshine",
+   "potency": 240,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Titan Attuned"
+    }
+   ],
+   "consumesStack": [
+    "Titan Attuned"
+   ],
+   "grants": [
+    {
+     "status": "Titan's Favor",
+     "duration": 20
+    }
+   ],
+   "upgradedTo": "Topaz Ruin II"
+  },
+  {
+   "name": "Topaz Ruin II",
+   "press": "Gemshine",
+   "potency": 270,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Titan Attuned"
+    }
+   ],
+   "consumesStack": [
+    "Titan Attuned"
+   ],
+   "grants": [
+    {
+     "status": "Titan's Favor",
+     "duration": 20
+    }
+   ],
+   "upgradedTo": "Topaz Ruin III"
+  },
+  {
+   "name": "Topaz Ruin III",
+   "press": "Gemshine",
+   "potency": 300,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Titan Attuned"
+    }
+   ],
+   "consumesStack": [
+    "Titan Attuned"
+   ],
+   "grants": [
+    {
+     "status": "Titan's Favor",
+     "duration": 20
+    }
+   ],
+   "upgradedTo": "Topaz Rite"
   },
   {
    "name": "Topaz Rite",
@@ -515,6 +682,43 @@
    ]
   },
   {
+   "name": "Summon Ifrit",
+   "press": "Summon Ruby",
+   "potency": 600,
+   "petMult": 0.775,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Ifrit's Arcanum"
+    },
+    {
+     "not": {
+      "status": "Demi Summoned"
+     }
+    }
+   ],
+   "consumes": [
+    "Ifrit's Arcanum",
+    "Titan Attuned",
+    "Garuda Attuned",
+    "Titan's Favor",
+    "Garuda's Favor"
+   ],
+   "grants": [
+    {
+     "status": "Ifrit Attuned",
+     "duration": 30,
+     "stacks": 2
+    },
+    {
+     "status": "Ifrit's Favor",
+     "duration": 30
+    }
+   ],
+   "upgradedTo": "Summon Ifrit II",
+   "falloff": 0.5
+  },
+  {
    "name": "Summon Ifrit II",
    "press": "Summon Ruby",
    "potency": 800,
@@ -548,6 +752,72 @@
      "duration": 30
     }
    ]
+  },
+  {
+   "name": "Ruby Ruin",
+   "press": "Gemshine",
+   "potency": 340,
+   "castTime": 2.8,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Ifrit Attuned"
+    }
+   ],
+   "consumesStack": [
+    "Ifrit Attuned"
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 340
+    }
+   ],
+   "upgradedTo": "Ruby Ruin II"
+  },
+  {
+   "name": "Ruby Ruin II",
+   "press": "Gemshine",
+   "potency": 380,
+   "castTime": 2.8,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Ifrit Attuned"
+    }
+   ],
+   "consumesStack": [
+    "Ifrit Attuned"
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 380
+    }
+   ],
+   "upgradedTo": "Ruby Ruin III"
+  },
+  {
+   "name": "Ruby Ruin III",
+   "press": "Gemshine",
+   "potency": 410,
+   "castTime": 2.8,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Ifrit Attuned"
+    }
+   ],
+   "consumesStack": [
+    "Ifrit Attuned"
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 410
+    }
+   ],
+   "upgradedTo": "Ruby Rite"
   },
   {
    "name": "Ruby Rite",
@@ -605,6 +875,44 @@
    ]
   },
   {
+   "name": "Summon Garuda",
+   "press": "Summon Emerald",
+   "potency": 600,
+   "petMult": 0.775,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Garuda's Arcanum"
+    },
+    {
+     "not": {
+      "status": "Demi Summoned"
+     }
+    }
+   ],
+   "consumes": [
+    "Garuda's Arcanum",
+    "Titan Attuned",
+    "Ifrit Attuned",
+    "Titan's Favor",
+    "Ifrit's Favor",
+    "Crimson Strike Ready"
+   ],
+   "grants": [
+    {
+     "status": "Garuda Attuned",
+     "duration": 30,
+     "stacks": 4
+    },
+    {
+     "status": "Garuda's Favor",
+     "duration": 30
+    }
+   ],
+   "upgradedTo": "Summon Garuda II",
+   "falloff": 0.5
+  },
+  {
    "name": "Summon Garuda II",
    "press": "Summon Emerald",
    "potency": 800,
@@ -639,6 +947,51 @@
      "duration": 30
     }
    ]
+  },
+  {
+   "name": "Emerald Ruin",
+   "press": "Gemshine",
+   "potency": 160,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Garuda Attuned"
+    }
+   ],
+   "consumesStack": [
+    "Garuda Attuned"
+   ],
+   "upgradedTo": "Emerald Ruin II"
+  },
+  {
+   "name": "Emerald Ruin II",
+   "press": "Gemshine",
+   "potency": 170,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Garuda Attuned"
+    }
+   ],
+   "consumesStack": [
+    "Garuda Attuned"
+   ],
+   "upgradedTo": "Emerald Ruin III"
+  },
+  {
+   "name": "Emerald Ruin III",
+   "press": "Gemshine",
+   "potency": 180,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Garuda Attuned"
+    }
+   ],
+   "consumesStack": [
+    "Garuda Attuned"
+   ],
+   "upgradedTo": "Emerald Rite"
   },
   {
    "name": "Emerald Rite",
@@ -748,6 +1101,13 @@
      "duration": 60
     }
    ]
+  },
+  {
+   "name": "Fester",
+   "potency": 340,
+   "ranged": true,
+   "gaugeCost": 1,
+   "upgradedTo": "Necrotize"
   },
   {
    "name": "Necrotize",

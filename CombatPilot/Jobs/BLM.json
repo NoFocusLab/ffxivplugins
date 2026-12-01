@@ -58,7 +58,11 @@
    "every": 30,
    "everyStatus": "Polyglot"
   },
-  "High Thunder II": {}
+  "High Thunder II": {},
+  "Thunder III": {},
+  "Thunder": {},
+  "Thunder IV": {},
+  "Thunder II": {}
  },
  "actions": [
   {
@@ -505,6 +509,52 @@
    "keepPotency": true
   },
   {
+   "name": "Thunder",
+   "potency": 100,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Thunderhead"
+    },
+    {
+     "status": "Thunder",
+     "maxLeft": 4
+    }
+   ],
+   "consumes": [
+    "Thunderhead"
+   ],
+   "dot": {
+    "status": "Thunder",
+    "potency": 45,
+    "duration": 24
+   },
+   "upgradedTo": "Thunder III"
+  },
+  {
+   "name": "Thunder III",
+   "potency": 120,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Thunderhead"
+    },
+    {
+     "status": "Thunder III",
+     "maxLeft": 4
+    }
+   ],
+   "consumes": [
+    "Thunderhead"
+   ],
+   "dot": {
+    "status": "Thunder III",
+    "potency": 50,
+    "duration": 27
+   },
+   "upgradedTo": "High Thunder"
+  },
+  {
    "name": "High Thunder",
    "potency": 150,
    "ranged": true,
@@ -525,6 +575,52 @@
     "potency": 60,
     "duration": 30
    }
+  },
+  {
+   "name": "Thunder II",
+   "potency": 60,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Thunderhead"
+    },
+    {
+     "status": "Thunder II",
+     "maxLeft": 4
+    }
+   ],
+   "consumes": [
+    "Thunderhead"
+   ],
+   "dot": {
+    "status": "Thunder II",
+    "potency": 30,
+    "duration": 18
+   },
+   "upgradedTo": "Thunder IV"
+  },
+  {
+   "name": "Thunder IV",
+   "potency": 80,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Thunderhead"
+    },
+    {
+     "status": "Thunder IV",
+     "maxLeft": 4
+    }
+   ],
+   "consumes": [
+    "Thunderhead"
+   ],
+   "dot": {
+    "status": "Thunder IV",
+    "potency": 35,
+    "duration": 21
+   },
+   "upgradedTo": "High Thunder II"
   },
   {
    "name": "High Thunder II",

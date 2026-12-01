@@ -140,6 +140,12 @@
       }
      ]
     }
+   ],
+   "boosts": [
+    {
+     "status": "Opo-opo's Fury",
+     "potency": 420
+    }
    ]
   },
   {
@@ -318,6 +324,12 @@
      "duration": 999,
      "ifStatus": "Perfect Balance"
     }
+   ],
+   "boosts": [
+    {
+     "status": "Raptor's Fury",
+     "potency": 500
+    }
    ]
   },
   {
@@ -467,6 +479,12 @@
      "duration": 999,
      "ifStatus": "Perfect Balance"
     }
+   ],
+   "boosts": [
+    {
+     "status": "Coeurl's Fury",
+     "potency": 420
+    }
    ]
   },
   {
@@ -573,6 +591,69 @@
      "ifStatus": "Perfect Balance"
     }
    ]
+  },
+  {
+   "name": "Arm of the Destroyer",
+   "potency": 110,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Opo-opo Form"
+      },
+      {
+       "status": "Perfect Balance"
+      },
+      {
+       "status": "Formless Fist"
+      },
+      {
+       "all": [
+        {
+         "not": {
+          "status": "Raptor Form"
+         }
+        },
+        {
+         "not": {
+          "status": "Coeurl Form"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "consumes": [
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "consumesStack": [
+    "Perfect Balance"
+   ],
+   "grants": [
+    {
+     "status": "Raptor Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    },
+    {
+     "status": "Opo Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    },
+    {
+     "status": "Beast Chakra",
+     "stacks": 1,
+     "duration": 999,
+     "ifStatus": "Perfect Balance"
+    }
+   ],
+   "upgradedTo": "Shadow of the Destroyer"
   },
   {
    "name": "Shadow of the Destroyer",
@@ -727,6 +808,53 @@
    ]
   },
   {
+   "name": "Elixir Field",
+   "press": "Masterful Blitz",
+   "potency": 800,
+   "requires": [
+    {
+     "status": "Opo Chakra",
+     "minStacks": 3
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "status": "Lunar Nadi"
+       },
+       {
+        "status": "Solar Nadi"
+       }
+      ]
+     }
+    }
+   ],
+   "consumes": [
+    "Opo Chakra",
+    "Raptor Chakra",
+    "Coeurl Chakra",
+    "Beast Chakra",
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "grants": [
+    {
+     "status": "Lunar Nadi",
+     "duration": 999
+    },
+    {
+     "status": "Opo-opo Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    }
+   ],
+   "upgradedTo": "Elixir Burst",
+   "falloff": 0.35
+  },
+  {
    "name": "Elixir Burst",
    "press": "Masterful Blitz",
    "potency": 900,
@@ -770,6 +898,58 @@
      "gauge": 3
     }
    ]
+  },
+  {
+   "name": "Flint Strike",
+   "press": "Masterful Blitz",
+   "potency": 800,
+   "requires": [
+    {
+     "status": "Opo Chakra"
+    },
+    {
+     "status": "Raptor Chakra"
+    },
+    {
+     "status": "Coeurl Chakra"
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "status": "Lunar Nadi"
+       },
+       {
+        "status": "Solar Nadi"
+       }
+      ]
+     }
+    }
+   ],
+   "consumes": [
+    "Opo Chakra",
+    "Raptor Chakra",
+    "Coeurl Chakra",
+    "Beast Chakra",
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "grants": [
+    {
+     "status": "Solar Nadi",
+     "duration": 999
+    },
+    {
+     "status": "Opo-opo Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    }
+   ],
+   "upgradedTo": "Rising Phoenix",
+   "falloff": 0.35
   },
   {
    "name": "Rising Phoenix",
@@ -820,6 +1000,45 @@
      "gauge": 3
     }
    ]
+  },
+  {
+   "name": "Tornado Kick",
+   "press": "Masterful Blitz",
+   "potency": 1200,
+   "requires": [
+    {
+     "status": "Lunar Nadi"
+    },
+    {
+     "status": "Solar Nadi"
+    },
+    {
+     "status": "Beast Chakra",
+     "minStacks": 3
+    }
+   ],
+   "consumes": [
+    "Opo Chakra",
+    "Raptor Chakra",
+    "Coeurl Chakra",
+    "Beast Chakra",
+    "Lunar Nadi",
+    "Solar Nadi",
+    "Opo-opo Form",
+    "Raptor Form",
+    "Coeurl Form"
+   ],
+   "grants": [
+    {
+     "status": "Opo-opo Form",
+     "duration": 30
+    },
+    {
+     "gauge": 3
+    }
+   ],
+   "upgradedTo": "Phantom Rush",
+   "falloff": 0.35
   },
   {
    "name": "Phantom Rush",
@@ -1037,6 +1256,12 @@
    "name": "the Forbidden Chakra",
    "potency": 400,
    "gaugeCost": 50
+  },
+  {
+   "name": "Howling Fist",
+   "potency": 100,
+   "gaugeCost": 50,
+   "upgradedTo": "Enlightenment"
   },
   {
    "name": "Enlightenment",

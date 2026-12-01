@@ -83,6 +83,23 @@
    ]
   },
   {
+   "name": "Spread Shot",
+   "potency": 110,
+   "grants": [
+    {
+     "gauge": 10
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ],
+   "upgradedTo": "Scattergun"
+  },
+  {
    "name": "Scattergun",
    "potency": 130,
    "grants": [
@@ -97,6 +114,26 @@
      }
     }
    ]
+  },
+  {
+   "name": "Slug Shot",
+   "potency": 100,
+   "comboFrom": "Heated Split Shot|Split Shot",
+   "comboPotency": 210,
+   "grants": [
+    {
+     "gauge": 5,
+     "comboOnly": true
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ],
+   "upgradedTo": "Heated Slug Shot"
   },
   {
    "name": "Heated Slug Shot",
@@ -118,9 +155,35 @@
    ]
   },
   {
+   "name": "Clean Shot",
+   "potency": 100,
+   "comboFrom": "Heated Slug Shot|Slug Shot",
+   "comboPotency": 270,
+   "grants": [
+    {
+     "gauge": 5,
+     "comboOnly": true
+    },
+    {
+     "status": "Battery",
+     "stacks": 1,
+     "duration": 999,
+     "comboOnly": true
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ],
+   "upgradedTo": "Heated Clean Shot"
+  },
+  {
    "name": "Heated Clean Shot",
    "potency": 160,
-   "comboFrom": "Heated Slug Shot",
+   "comboFrom": "Heated Slug Shot|Slug Shot",
    "comboPotency": 420,
    "grants": [
     {
@@ -280,6 +343,31 @@
    "consumes": [
     "Full Metal Machinist"
    ]
+  },
+  {
+   "name": "Heat Blast",
+   "potency": 200,
+   "gcdTime": 1.5,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Overheated"
+    }
+   ],
+   "consumesStack": [
+    "Overheated"
+   ],
+   "reducesRecast": {
+    "action": "Double Check",
+    "seconds": 15
+   },
+   "reducesRecastMore": [
+    {
+     "action": "Checkmate",
+     "seconds": 15
+    }
+   ],
+   "upgradedTo": "Blazing Shot"
   },
   {
    "name": "Blazing Shot",

@@ -39,9 +39,86 @@
   "Lily Timer": {
    "every": 20,
    "everyStatus": "Lily"
-  }
+  },
+  "Aero II": {},
+  "Aero": {}
  },
  "actions": [
+  {
+   "name": "Stone",
+   "potency": 140,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 200,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 140
+    }
+   ],
+   "grants": [],
+   "upgradedTo": "Stone II"
+  },
+  {
+   "name": "Stone II",
+   "potency": 190,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 200,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 190
+    }
+   ],
+   "grants": [],
+   "upgradedTo": "Stone III"
+  },
+  {
+   "name": "Stone III",
+   "potency": 220,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 300,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 220
+    }
+   ],
+   "grants": [],
+   "upgradedTo": "Stone IV"
+  },
+  {
+   "name": "Stone IV",
+   "potency": 260,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 260
+    }
+   ],
+   "grants": [],
+   "upgradedTo": "Glare"
+  },
+  {
+   "name": "Glare",
+   "potency": 290,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 290
+    }
+   ],
+   "grants": [],
+   "upgradedTo": "Glare III"
+  },
   {
    "name": "Glare III",
    "potency": 350,
@@ -71,6 +148,19 @@
    "grants": []
   },
   {
+   "name": "Holy",
+   "potency": 140,
+   "castTime": 1.5,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 140
+    }
+   ],
+   "upgradedTo": "Holy III"
+  },
+  {
    "name": "Holy III",
    "potency": 150,
    "castTime": 1.5,
@@ -81,6 +171,42 @@
      "potency": 150
     }
    ]
+  },
+  {
+   "name": "Aero",
+   "potency": 50,
+   "ranged": true,
+   "mpCost": 200,
+   "requires": [
+    {
+     "status": "Aero",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Aero",
+    "potency": 30,
+    "duration": 30
+   },
+   "upgradedTo": "Aero II"
+  },
+  {
+   "name": "Aero II",
+   "potency": 50,
+   "ranged": true,
+   "mpCost": 200,
+   "requires": [
+    {
+     "status": "Aero II",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Aero II",
+    "potency": 50,
+    "duration": 30
+   },
+   "upgradedTo": "Dia"
   },
   {
    "name": "Dia",
