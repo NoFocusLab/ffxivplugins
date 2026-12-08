@@ -106,6 +106,8 @@ public sealed class HealUpkeep
     public bool Gcd { get; set; }
     /// <summary>Only out of combat in a duty (between pulls), not mid-fight.</summary>
     public bool BetweenPulls { get; set; }
+    /// <summary>Only one member can have it (Kardia/Kardion): on anyone of the role counts.</summary>
+    public bool OnlyOne { get; set; }
     /// <summary>Re-apply when the status has less than this left (s).</summary>
     public double Refresh { get; set; } = 3;
 }
@@ -137,6 +139,9 @@ public static class HealPlanner
             if (u.BetweenPulls && (s.InCombat || !s.InDuty)) continue;
             if (!u.BetweenPulls && !s.InCombat && !s.InDuty) continue;
             if (u.Gcd != gcd) continue;
+            // One at a time (Kardia): already on someone of that role is done. Seen in replay of an 8-man
+            // fight: Kardia flipped between the two tanks every 5 s, each time to the nearer one.
+            if (u.OnlyOne && all.Any(m => RoleIs(m, u.Role) && m.Has(u.Status))) continue;
             var who = all.Where(m => RoleIs(m, u.Role)).OrderBy(m => m.Distance).FirstOrDefault();
             if (who == null) continue;
             if (who.Statuses.TryGetValue(u.Status, out var left) && (left <= 0 || left > u.Refresh)) continue;
@@ -167,11 +172,13 @@ public static class HealPlanner
                 var thr = e.Below ?? (gcd ? r.AoeGcd : r.AoeOgcd);
                 if (pool.Count(m => HasHot(m, kit)) * 2 >= pool.Count) thr = Math.Min(thr, r.AoeHot);
                 var needing = near.Count(m => m.Frac < Threshold(m, null, gcd, kit));
-                if (!(avg < thr && (sd < r.AoeSpread || needing >= 3)) && needing < 3) continue;
+                // RSR: AoE when the party is evenly hurt, or when 3+ need a heal. A heal with its own line
+                // (Holos 50%) keeps it: seen in replay, Holos at 55% average because 3 were low.
+                if (e.Below != null ? avg >= thr : !(avg < thr && sd < r.AoeSpread) && needing < 3) continue;
                 if (e.SkipIfStatus != null && pool.Count(m => HasAny(m, e.SkipIfStatus)) * 2 >= pool.Count) continue;
                 if (!s.Ready(e.Action, me) || (e.Via != null && !s.Ready(e.Via, me))) continue;
                 return new HealDecision(e.Action, e.Via, null,
-                    $"party {avg * 100:0}% avg (under {thr * 100:0}%), spread {sd * 100:0}%, {needing} low", gcd, true);
+                    $"party {avg * 100:0}% avg (line {thr * 100:0}%), spread {sd * 100:0}%, {needing} under their single-heal line", gcd, true);
             }
             if (target == null) continue;
             if (e.Kind == "tank" && target.Role != HealRole.Tank) continue;

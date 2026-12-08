@@ -316,6 +316,10 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Healing shadow fixes from the first replays (0.29.1).** Kardia stays on the tank that has it (it
+  flipped between two tanks every 5 s in an 8-man replay); a heal with its own line (Holos 50%, Panhaima
+  55%) waits for it instead of going out because 3 people were low. Replay: Addersgall spent on 1 s heals,
+  its own shields/Kardion count, names as they were at the time.
 - **Healing, step 1: shadow mode (0.29.0; Sage first). Nothing is pressed.**
   - A heal planner with RotationSolverReborn's defaults: single heals under 70% (oGCD) / 65% (GCD), AoE
     heals under 75% / 65% party average when the party is evenly hurt (spread under 25%) or 3+ need one;

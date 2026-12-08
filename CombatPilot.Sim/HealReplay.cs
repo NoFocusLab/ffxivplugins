@@ -34,11 +34,12 @@ public static class HealReplay
         var statusName = new Dictionary<int, string>();
         var expires = new Dictionary<(string Who, string Name), double>();
         string? healer = healerSlot;
+        var healerJob = "";
         bool inCombat = false, inDuty = false;
         double targetHp = 100, lastT = 0;
         var thpHistory = new Queue<(double T, double Hp)>();
         var actual = new List<Ev>();
-        var calls = new List<(double T, HealDecision D)>();
+        var calls = new List<(double T, HealDecision D, string Who)>();
         var lows = new List<string>();
         var lowSince = new Dictionary<string, double>();
 
@@ -63,6 +64,7 @@ public static class HealReplay
             if (healer == null || !members.ContainsKey(healer))
                 healer = members.Values.Where(m => m.Role == HealRole.Healer).Select(m => m.Key)
                     .OrderBy(k => k == "me" ? 0 : 1).FirstOrDefault() ?? healer;
+            if (healerJob.Length == 0 && healer != null && members.TryGetValue(healer, out var hj) && hj.Job.Length > 0) healerJob = hj.Job;
         }
 
         bool Ready(string name, HealMember? who, double t)
@@ -77,6 +79,7 @@ public static class HealReplay
 
         void Use(string name, double t)
         {
+            if (name is "Druochole" or "Taurochole" or "Kerachole" or "Ixochole") adders--;
             if (!data.TryGetValue(name, out var a) || a.Recast <= 2.5) return;
             if (a.MaxCharges > 1)
             {
@@ -87,7 +90,6 @@ public static class HealReplay
                 if (c.N <= 0) cdUntil[name] = c.Next;
             }
             else cdUntil[name] = t + a.Recast;
-            if (name is "Druochole" or "Taurochole" or "Kerachole" or "Ixochole") adders--;
         }
 
         void Step(double t)
@@ -135,7 +137,23 @@ public static class HealReplay
             if (d == null) return;
             if (!gcd) weaves++;
             Use(d.Action, t);
-            calls.Add((t, d));
+            calls.Add((t, d, d.Target?.Job ?? ""));
+            // Our call's own status lands virtually (the real party's HP doesn't change, but Kardion or a
+            // shield we "put up" must count, or the upkeep and shield calls repeat every step).
+            var up = kit.Upkeep.FirstOrDefault(u => u.Action == d.Action && d.Reason.StartsWith("upkeep"));
+            var put = up?.Status ?? kit.Entries.FirstOrDefault(x => x.Action == d.Action)?.SkipIfStatus?.Split('|')[0];
+            if (put != null)
+            {
+                var dur = put == "Kardion" ? 0 : 30.0;
+                var radius = kit.Entries.FirstOrDefault(x => x.Action == d.Action)?.Radius ?? 15;
+                var who = d.Target != null ? new[] { d.Target } : members.Values.Where(m => m.IsMe || m.Distance <= radius).ToArray();
+                foreach (var m in who)
+                {
+                    if (put == "Kardion") foreach (var o in members.Values) { o.Statuses.Remove(put); expires.Remove((o.Key, put)); }
+                    m.Statuses[put] = dur;
+                    expires[(m.Key, put)] = dur > 0 ? t + dur : 0;
+                }
+            }
         }
 
         using var gz = new GZipStream(File.OpenRead(path), CompressionMode.Decompress);
@@ -229,7 +247,7 @@ public static class HealReplay
 
         // Report.
         var names = data.ToDictionary(kv => kv.Value.Id, kv => kv.Key);
-        Console.WriteLine($"Heal replay ({job} kit) of {Path.GetFileName(path)}; real healer: {healer} ({members.GetValueOrDefault(healer ?? "")?.Job})");
+        Console.WriteLine($"Heal replay ({job} kit) of {Path.GetFileName(path)}; real healer: {healer} ({healerJob})");
         var matchedCalls = calls.Count(c => actual.Any(a => Math.Abs(a.T - c.T) <= 3));
         var matchedReal = actual.Count(a => calls.Any(c => Math.Abs(a.T - c.T) <= 3));
         var healed = actual.Sum(a => a.Healed);
@@ -242,7 +260,7 @@ public static class HealReplay
         Console.WriteLine($"Low moments ({lows.Count}):");
         foreach (var l in lows.Take(60)) Console.WriteLine("  " + l);
         Console.WriteLine("Timeline (P = planner, R = real healer):");
-        var rows = calls.Select(c => (c.T, $"P {(c.D.Via != null ? c.D.Via + " > " : "")}{c.D.Action}{(c.D.Target != null ? $" on {c.D.Target.Job}" : "")}: {c.D.Reason}"))
+        var rows = calls.Select(c => (c.T, $"P {(c.D.Via != null ? c.D.Via + " > " : "")}{c.D.Action}{(c.Who.Length > 0 ? $" on {c.Who}" : "")}: {c.D.Reason}"))
             .Concat(actual.Select(a => (a.T, $"R {(names.TryGetValue(a.Act, out var n) ? n : $"#{a.Act}")} -> {string.Join(",", a.To.Distinct())} +{a.Healed:0} ({(a.Healed > 0 ? a.Over / a.Healed * 100 : 0):0}% over)")))
             .OrderBy(x => x.Item1);
         foreach (var (t, text) in rows) Console.WriteLine($"  {t,7:0.0}s {text}");

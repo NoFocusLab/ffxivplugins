@@ -449,7 +449,8 @@
    {
     "action": "Kardia",
     "status": "Kardion",
-    "role": "Tank"
+    "role": "Tank",
+    "onlyOne": true
    },
    {
     "action": "Eukrasian Diagnosis",
