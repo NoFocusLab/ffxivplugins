@@ -166,7 +166,8 @@ public sealed partial class GameState
     }
 
     private static Vector3 lastPos;
-    private static DateTime lastPosAt = DateTime.MinValue;
+    private static DateTime lastPosAt = DateTime.MinValue, movingSeenAt = DateTime.MinValue;
+    private static bool wasMoving;
 
     public static unsafe GameState Read(JobBinding job, PartyBuffTracker? party = null, MitBridge? mit = null, DangerBridge? danger = null, bool autoMove = false)
     {
@@ -177,9 +178,20 @@ public sealed partial class GameState
 
         s.InCombat = Plugin.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat];
         var nowT = DateTime.UtcNow;
-        if ((nowT - lastPosAt).TotalSeconds < 0.5) s.PlayerMoving = Vector3.Distance(me.Position, lastPos) > 0.05f;
-        lastPos = me.Position;
-        lastPosAt = nowT;
+        // Moving = speed over at least 0.1 s, never "since the last read". The state is read several times
+        // a frame, and the second read saw no change and said "still": live, a 1.3 s Harpe was started four
+        // times while AutoDuty ran you 23 y into a pack (Reaper, Alexandria), each one broken.
+        var since = (nowT - lastPosAt).TotalSeconds;
+        if (since >= 0.1)
+        {
+            if (since < 0.6) wasMoving = Vector3.Distance(me.Position, lastPos) / since > 0.5;
+            else wasMoving = false;
+            if (wasMoving) movingSeenAt = nowT;
+            lastPos = me.Position;
+            lastPosAt = nowT;
+        }
+        // Held a short moment after the last step (a stop between two sample points isn't standing still).
+        s.PlayerMoving = wasMoving || (nowT - movingSeenAt).TotalSeconds < 0.2;
         s.AnimationLock = am->AnimationLock;
         var gcd = am->GetRecastGroupDetail(57);
         if (gcd != null)
@@ -291,6 +303,7 @@ public sealed partial class GameState
             // Ring to ring, the way the game measures range: centre distance minus both hitbox radii.
             var reach = Vector2.Distance(new(me.Position.X, me.Position.Z), new(target.Position.X, target.Position.Z))
                         - target.HitboxRadius - me.HitboxRadius;
+            s.TargetRing = reach;
             foreach (var a in job.Actions)
             {
                 if (a.IsItem) continue;
@@ -354,7 +367,17 @@ public sealed partial class GameState
         }
 
         if (s.HasTarget && target != null && job.Actions.Any(a => a.Def.Positional != null))
+        {
             s.Position = Positionals.Read(me, target, autoMove, danger);
+            // On a pack (3+ fighting) auto-move stands for the AoE, not for positionals (Jay, 0.28.0): only
+            // a positional you're already in counts. Seen live: Gallows scored with its rear bonus from the
+            // pack's front, so Guillotine (3 hits) lost to it.
+            if (s.Enemies.Count >= 3)
+            {
+                s.Position.RearEta = s.Position.FlankEta = double.PositiveInfinity;
+                s.Position.Note = "pack: positionals only where you stand";
+            }
+        }
 
         if (mit != null) s.Downtime = mit.Downtime();
         if (party != null)

@@ -62,6 +62,8 @@ public sealed class JobDef
     public List<string> SafeOrder { get; set; } = new();
     /// <summary>Gap closer whose charges can be kept in reserve (bar toggle).</summary>
     public TravelDef? Travel { get; set; }
+    /// <summary>A short self shield pressed just before a raidwide (Reaper's Arcane Crest).</summary>
+    public RaidwideShieldDef? RaidwideShield { get; set; }
     /// <summary>Actions held while the bar's Burst toggle is on Hold.</summary>
     public List<string> Burst { get; set; } = new();
     /// <summary>Main stat, for picking potions (Strength, Dexterity, Intelligence, Mind).</summary>
@@ -116,6 +118,15 @@ public sealed class PrepullPress
 {
     public string Action { get; set; } = "";
     public double At { get; set; }
+}
+
+public sealed class RaidwideShieldDef
+{
+    public string Action { get; set; } = "";
+    /// <summary>Pressed when the hit lands within this many seconds (the shield must still be up then).</summary>
+    public double Before { get; set; } = 3;
+    /// <summary>Not this close to the hit (the press would land after it).</summary>
+    public double After { get; set; } = 0.4;
 }
 
 public sealed class TravelDef
@@ -208,6 +219,11 @@ public sealed class ActionDef
     /// Soul Scythe, Dyskrasia II, Scattergun, High Thunder II and Moulinet all went out on a single dummy).
     /// </summary>
     public string? AoeOf { get; set; }
+    /// <summary>
+    /// From this many targets hit, the single-target actions named in AoeOf are left out while this one
+    /// is usable (the job's AoE breakpoint, from The Balance). 0 = the score decides.
+    /// </summary>
+    public int PreferAt { get; set; }
     public double Potency { get; set; }
     /// <summary>
     /// Potency from a trait's level up, below level 100 ("84": 200 = Melee Mastery at 84). From the

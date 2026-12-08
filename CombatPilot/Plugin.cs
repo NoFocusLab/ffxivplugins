@@ -57,6 +57,7 @@ public sealed class Plugin : IDalamudPlugin
         queueIpc = PluginInterface.GetIpcProvider<uint, bool>("CombatPilot.Queue");
         queueIpc.RegisterFunc(id =>
         {
+            if (id == Engine.Pilot.LimitBreakId) { if (Pilot.Mode != PilotMode.Live || Pilot.Paused) return false; Pilot.QueueLimitBreak(); return true; }
             var a = Pilot.Job?.Actions.FirstOrDefault(x => x.Id == id || x.PressId == id);
             if (a == null) return false;
             Pilot.Queue(a);

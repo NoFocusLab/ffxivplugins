@@ -292,6 +292,8 @@ public sealed class MainWindow : Window
 
         b = C.NoPullWithAoe;
         if (ImGui.Checkbox("Never use an AoE that would hit an enemy that isn't fighting yet", ref b)) { C.NoPullWithAoe = b; changed = true; }
+        b = C.RaidwideShields;
+        if (ImGui.Checkbox("Use the job's raidwide shield just before a raidwide (Reaper: Arcane Crest)", ref b)) { C.RaidwideShields = b; changed = true; }
 
         ImGui.Separator();
         DrawMoveRules(ref changed);

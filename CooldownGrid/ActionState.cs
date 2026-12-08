@@ -73,7 +73,11 @@ public static unsafe class ActionState
         var am = ActionManager.Instance();
         if (am == null) return false;
         if (ActionCatalog.IsGeneralAction(baseActionId))
-            return am->UseAction(ActionType.GeneralAction, baseActionId & ~ActionCatalog.GeneralActionFlag);
+        {
+            // Melee and ranged Limit Breaks go at your target: sent without one, the game ignored the click.
+            var lbTarget = targetObjectId == 0xE000_0000 && Plugin.TargetManager.Target is { } t ? t.GameObjectId : targetObjectId;
+            return am->UseAction(ActionType.GeneralAction, baseActionId & ~ActionCatalog.GeneralActionFlag, lbTarget);
+        }
         return am->UseAction(ActionType.Action, am->GetAdjustedActionId(baseActionId), targetObjectId);
     }
 

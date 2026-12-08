@@ -67,7 +67,8 @@
   },
   "Soulsow": {
    "terminalValue": 300
-  }
+  },
+  "Enhanced Harpe": {}
  },
  "actions": [
   {
@@ -220,7 +221,9 @@
      "extend": true,
      "max": 60
     }
-   ]
+   ],
+   "aoeOf": "Shadow of Death",
+   "preferAt": 3
   },
   {
    "name": "Harpe",
@@ -238,7 +241,13 @@
      "duration": 999
     }
    ],
-   "lastResort": true
+   "lastResort": true,
+   "boosts": [
+    {
+     "status": "Enhanced Harpe",
+     "potency": 300
+    }
+   ]
   },
   {
    "name": "Harvest Moon",
@@ -312,7 +321,8 @@
      "stacks": 5,
      "duration": 999
     }
-   ]
+   ],
+   "preferAt": 3
   },
   {
    "name": "Blood Stalk",
@@ -472,7 +482,10 @@
      "stacks": 1,
      "duration": 30
     }
-   ]
+   ],
+   "angle": 180,
+   "aoeOf": "Blood Stalk",
+   "preferAt": 3
   },
   {
    "name": "Gluttony",
@@ -652,7 +665,9 @@
      "gauge": 10,
      "minLevel": 80
     }
-   ]
+   ],
+   "angle": 180,
+   "preferAt": 3
   },
   {
    "name": "Executioner's Guillotine",
@@ -672,7 +687,9 @@
     {
      "gauge": 10
     }
-   ]
+   ],
+   "angle": 180,
+   "preferAt": 3
   },
   {
    "name": "Enshroud",
@@ -830,7 +847,9 @@
      "duration": 30,
      "minLevel": 86
     }
-   ]
+   ],
+   "angle": 180,
+   "preferAt": 3
   },
   {
    "name": "Lemure's Slice",
@@ -873,7 +892,10 @@
      "status": "Void Shroud",
      "stacks": 2
     }
-   ]
+   ],
+   "angle": 180,
+   "aoeOf": "Lemure's Slice",
+   "preferAt": 3
   },
   {
    "name": "Sacrificium",
@@ -1045,6 +1067,10 @@
    "planNever": true
   },
   {
+   "name": "Arcane Crest",
+   "planNever": true
+  },
+  {
    "name": "Arm's Length",
    "planNever": true
   }
@@ -1054,6 +1080,10 @@
   "Plentiful Harvest",
   "Enshroud"
  ],
+ "raidwideShield": {
+  "action": "Arcane Crest",
+  "before": 3
+ },
  "bar": [
   "Arcane Circle",
   "Gluttony",

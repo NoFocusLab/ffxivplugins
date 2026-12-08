@@ -9666,6 +9666,26 @@
     "positional": null,
     "positionalBonus": 0
    },
+   "Arcane Crest": {
+    "id": 24404,
+    "level": 40,
+    "cdGroup": 7,
+    "cdGroup2": 0,
+    "recast": 30.0,
+    "cast": 0.0,
+    "maxCharges": 0,
+    "range": 0,
+    "effectRange": 0,
+    "castType": 1,
+    "xAxis": 0,
+    "mpCost": 0,
+    "canTargetParty": false,
+    "comboFrom": 0,
+    "affectsPosition": false,
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
+   },
    "Arcane Circle": {
     "id": 24405,
     "level": 72,

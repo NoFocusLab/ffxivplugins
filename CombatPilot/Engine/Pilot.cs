@@ -259,6 +259,7 @@ public sealed unsafe class Pilot : IDisposable
 
         var g = GameState.Read(Job, Party, mit, danger, config.AutoMove);
         if (g.AnimationLock > 0.05) return;
+        if (LimitBreakPending(g)) return;
 
         var forGcd = g.GcdRemaining <= config.QueueWindow;
         if (!forGcd && g.GcdRemaining < Sim.OgcdLock + 0.05) return; // too late to weave, too early to queue
@@ -294,6 +295,7 @@ public sealed unsafe class Pilot : IDisposable
             Log.Note($"opener {Opener.Status}");
         }
 
+        if (!forGcd && RaidwideShield(g)) return;
         RefreshPotion();
         var t = config.TogglesFor(Job.Def.Job);
         var set = new PlannerSettings
@@ -443,6 +445,89 @@ public sealed unsafe class Pilot : IDisposable
             return true;
         }
         return false;
+    }
+
+    // ================================================================ Limit Break
+
+    /// <summary>The Limit Break button (GeneralAction 3), as Cooldown Grid sends it.</summary>
+    public const uint LimitBreakId = 0x8000_0000 | 3;
+    private DateTime lbUntil = DateTime.MinValue, lbLastTry = DateTime.MinValue;
+    public bool LimitBreakQueued => DateTime.UtcNow < lbUntil;
+
+    /// <summary>
+    /// Clicked in Cooldown Grid. While Live the Pilot keeps the game's action queue busy, so a direct press
+    /// was refused every time (Jay, Alexandria: clicked several times, never went out). It now holds its
+    /// own presses until the Limit Break goes out, or the queue time runs out.
+    /// </summary>
+    public void QueueLimitBreak()
+    {
+        lbUntil = DateTime.UtcNow.AddSeconds(Math.Clamp(config.QueueSeconds, 1, 30));
+        Log.Note("you queued Limit Break");
+    }
+
+    private bool LimitBreakPending(GameState g)
+    {
+        if (!LimitBreakQueued) return false;
+        var am = ActionManager.Instance();
+        var me = Plugin.ObjectTable.LocalPlayer;
+        if (am == null || me == null) return false;
+        if (me.IsCasting) { lbUntil = DateTime.MinValue; return false; } // it's going out (or something else is)
+        // Melee and ranged Limit Breaks go at your target; the game resolves the rest.
+        var target = g.HasTarget ? g.TargetId : 0xE000_0000UL;
+        var status = am->GetActionStatus(ActionType.GeneralAction, 3, target);
+        // No bars, or not allowed here: give up quietly rather than freeze the rotation.
+        if (status != 0 && status != 582) { Log.Note($"Limit Break refused (code {status})"); lbUntil = DateTime.MinValue; return false; }
+        if ((DateTime.UtcNow - lbLastTry).TotalSeconds < 0.2) return true;
+        lbLastTry = DateTime.UtcNow;
+        if (am->UseAction(ActionType.GeneralAction, 3, target)) { Log.Note("Limit Break pressed"); lbUntil = DateTime.MinValue; }
+        return true;
+    }
+
+    private DateTime lastShieldTry = DateTime.MinValue;
+    public string RaidwideWhy { get; private set; } = "";
+
+    /// <summary>
+    /// The job's raidwide shield (Reaper's Arcane Crest: 10% max HP for 5 s, a party regen if it's used
+    /// up) pressed in the weave slot just before a raidwide lands. Jay asked for it after a Reaper
+    /// dungeon: it was never used. No damage either way, so the planner never weighs it.
+    /// </summary>
+    private bool RaidwideShield(GameState g)
+    {
+        if (!config.RaidwideShields || Job?.Def.RaidwideShield is not { } rs || !g.InCombat) return false;
+        if (!Job.ByName.TryGetValue(rs.Action, out var a)) return false;
+        if ((DateTime.UtcNow - lastShieldTry).TotalSeconds < 1) return false;
+        if (g.GcdRemaining < 0.7 || g.AnimationLock > 0.05) return false; // a weave that clips the GCD isn't worth it
+        if (RaidwideDueIn() is not { } due || due > rs.Before || due < rs.After) return false;
+        var am = ActionManager.Instance();
+        var me = Plugin.ObjectTable.LocalPlayer;
+        if (am == null || me == null) return false;
+        if (am->GetActionStatus(ActionType.Action, am->GetAdjustedActionId(a.Id), me.GameObjectId) != 0) return false;
+        lastShieldTry = DateTime.UtcNow;
+        if (!Press(a, g)) return false;
+        Log.Note($"{a.Name}: raidwide in {due:0.0}s ({RaidwideWhy})");
+        return true;
+    }
+
+    /// <summary>
+    /// Seconds until the next raidwide: Mit Planner's running timeline first, else an enemy casting a
+    /// circle centred on itself that covers the room. [Assumption] cast type 2 (circle), range 0
+    /// (around the caster) and a radius of 30 y or more is a raidwide; most are 40-100 y.
+    /// </summary>
+    private double? RaidwideDueIn()
+    {
+        if (mit.NextRaidwideIn() is { } t) { RaidwideWhy = "Mit Planner timeline"; return t; }
+        var sheet = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>();
+        double? best = null;
+        foreach (var o in Plugin.ObjectTable)
+        {
+            if (o is not Dalamud.Game.ClientState.Objects.Types.IBattleNpc n || n.IsDead || !n.IsCasting) continue;
+            if ((n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) == 0) continue;
+            if (sheet.GetRowOrDefault(n.CastActionId) is not { } row) continue;
+            if (row.CastType != 2 || row.Range != 0 || row.EffectRange < 30) continue;
+            var left = Math.Max(0, n.TotalCastTime - n.CurrentCastTime);
+            if (best == null || left < best) { best = left; RaidwideWhy = $"{n.Name} casting {row.Name.ExtractText()}"; }
+        }
+        return best;
     }
 
     private DateTime lastFightBack = DateTime.MinValue;

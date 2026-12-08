@@ -152,6 +152,17 @@ public static class Planner
                 decision.RootDamage[grp.Key] = top.Sim.Damage;
             }
             var best = done.OrderByDescending(d => d.Score).First();
+            // A tie between two positional finishers (Reaper: Executioner's Gibbet and Gallows with no
+            // Enhanced buff up) goes to the one for where you already stand. Seen live: Gibbet (flank)
+            // picked from the rear, twice in one dungeon, on a +0 tie.
+            if (forGcd && g.Position is { } pos && job.ByName.GetValueOrDefault(best.Root) is { Def.Positional: { } bp } &&
+                pos.SafeSide != bp && !pos.Omni)
+            {
+                var here = done.Where(d => d.Root != best.Root && best.Score - d.Score <= 1.0 &&
+                                           job.ByName.GetValueOrDefault(d.Root)?.Def.Positional == pos.SafeSide)
+                               .OrderByDescending(d => d.Score).FirstOrDefault();
+                if (here != null) best = here;
+            }
             decision.Score = best.Score;
             decision.Path = best.Sim.Path;
             decision.Label = best.Root;
@@ -256,6 +267,17 @@ public static class Planner
                 if (nearNow && (!g.HasTarget || !Reaches(a, g, set))) { excluded?.Add($"{a.Name}: {(g.HasTarget ? "can't reach" : "no target")}"); continue; }
                 // A hard cast can't start while you're moving.
                 if (nearNow && g.PlayerMoving && at0.CastFor(a) > 0) { excluded?.Add($"{a.Name}: moving"); continue; }
+                // A hard-cast ranged filler (Reaper's Harpe without Enhanced Harpe) is for a target you can't
+                // reach, not one a few steps away: walking in is as quick as the cast and the cast would
+                // stop you (seen live: Harpe at 6.8 y, the Pilot stopping its own walk-in to cast it).
+                if (nearNow && a.Def.Ranged && a.Def.LastResort && at0.CastFor(a) > 0 && g.TargetRing < 8)
+                { excluded?.Add($"{a.Name}: {g.TargetRing:0.0} y out, closing in instead"); continue; }
+                // A melee job a few steps outside melee range gets walked in (auto-move, or BossMod's AI under
+                // AutoDuty), and the walk breaks a cast. Seen live: Communio started at 5 y twice and broken
+                // both times by the AI closing to melee. Inside melee range, or clearly ranged (8 y+), it's fine.
+                if (nearNow && at0.CastFor(a) > 0 && g.TargetRing is > 3.5 and < 8 && job.Def.CastsWhileMoving &&
+                    job.Actions.Any(x => x.IsGcd && !x.Def.Ranged && !x.Def.RangedOk && x.Potency > 0 && x.Def.CastTime <= 0))
+                { excluded?.Add($"{a.Name}: {g.TargetRing:0.0} y out, would be walked in mid-cast"); continue; }
                 // A cast that can't finish before you have to move (BossMod: its leeway if it has one,
                 // else the next AoE when where you stand will be hit, less the run to safety; 0.5 s slide-cast).
                 if (nearNow && at0.CastFor(a) is > 0 and var cast && CastRoom(g) is { } room && cast - 0.5 > room)
@@ -271,6 +293,13 @@ public static class Planner
                     guardNote = $"held {a.Name}: hits 1 (target ttk {(g.TargetTtk >= 999 ? "none" : g.TargetTtk.ToString("0.0"))}s)";
                     continue;
                 }
+                // At the job's AoE breakpoint the area version goes out (Reaper at 3+: Grim Reaping, Guillotine,
+                // Soul Scythe, Whorl of Death). Seen live: Void/Cross Reaping into 5-6 enemies because the
+                // look-ahead valued keeping the Enhanced Reaping chain going over the extra hits.
+                if (nearNow && !a.IsAoe && job.Actions.FirstOrDefault(x => x.IsAoe && x.Def.PreferAt > 0 && x.Def.AoeOf != null &&
+                        x.Def.AoeOf.Split('|').Contains(a.Name) && Hits(x, g, set, at0.T) >= x.Def.PreferAt &&
+                        Usable(at0, x, job, set) && Reaches(x, g, set)) is { } wide)
+                { excluded?.Add($"{a.Name}: {wide.Name} hits {Hits(wide, g, set, at0.T)}"); continue; }
                 if (nearNow && a.Def.AoeOf != null && Hits(a, g, set, at0.T) <= 1 &&
                     a.Def.AoeOf.Split('|').Any(n => job.ByName.TryGetValue(n, out var x) && x != a && Usable(at0, x, job, set) && Reaches(x, g, set)))
                 {

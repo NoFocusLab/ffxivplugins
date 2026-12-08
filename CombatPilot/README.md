@@ -316,6 +316,29 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Reaper dungeon fixes (0.28.4; Alexandria run on 0.28.3).**
+  - Moving is measured as speed over at least 0.1 s. The state is read several times a frame and the
+    second read always said "still", so casts went out on the move: Harpe was started 3-4 times on
+    every walk into a pack and broken each time.
+  - Harpe (without Enhanced Harpe) isn't used within 8 y of melee range: walking in is as quick. Enhanced
+    Harpe (after a Hell's Ingress/Egress you press) makes it instant.
+  - Casts aren't started 3.5-8 y out on melee jobs: auto-move or BossMod's AI walks you in and breaks
+    them (Communio broken twice that way in one pack).
+  - AoE: Reaper's cones (Guillotine, Grim Reaping, Grim Swathe, Lemure's Scythe, Executioner's
+    Guillotine) are 180° (they were counted as 90°, so enemies beside you didn't count), and from 3
+    targets the AoE versions go out (new job-file field preferAt): Grim Reaping over Void/Cross Reaping,
+    Guillotine over Gibbet/Gallows, Soul Scythe, Whorl of Death, Grim Swathe, Lemure's Scythe. Seen:
+    Void/Cross Reaping into 5-6 enemies.
+  - Positionals: on a pack (3+ enemies) a positional only counts where you already stand (auto-move
+    stands for the AoE there), so Gibbet/Gallows aren't credited a bonus they won't get. A tie between
+    two positional finishers (Executioner's Gibbet/Gallows with no Enhanced buff) goes to the side you're
+    on: Gibbet had gone out from the rear twice.
+  - Arcane Crest is pressed in a weave slot 0.4-3 s before a raidwide (option on the Pilot tab, on by
+    default): from Mit Planner's timeline, else an enemy casting a room-sized circle around itself
+    [Assumption: cast type 2, range 0, radius 30 y+]. Other jobs can use it with "raidwideShield".
+  - Limit Break clicked in Cooldown Grid while Live: the Pilot holds its own presses until it goes
+    out (at your target). It was refused every time because the Pilot kept the game's action queue busy.
+    Cooldown Grid 0.7.2 also sends your target when it presses the Limit Break itself.
 - **Fixes from the first savage-floor runs (0.28.3; Reaper M1, Dragoon M4).**
   - Reaper: the Slice and Scythe combos are blocked while Enshrouded (the game answers "Cannot use yet").
     The planner thought Slice was usable on the last Lemure Shroud whenever Communio couldn't be cast,

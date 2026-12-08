@@ -23,6 +23,15 @@ public sealed class MitBridge
         Plugin.PluginInterface.GetIpcSubscriber<float>("MitPlanner.TimelineTime");
     private readonly ICallGateSubscriber<uint> territory =
         Plugin.PluginInterface.GetIpcSubscriber<uint>("MitPlanner.FightTerritory");
+    private readonly ICallGateSubscriber<int, float> nextMechanic =
+        Plugin.PluginInterface.GetIpcSubscriber<int, float>("MitPlanner.NextMechanicIn");
+
+    /// <summary>Seconds until the next raidwide (or stack) on Mit Planner's running timeline; null: none / not loaded.</summary>
+    public double? NextRaidwideIn()
+    {
+        try { var v = nextMechanic.InvokeFunc(2); return v >= float.MaxValue / 2 ? null : v; }
+        catch (Exception) { return null; }
+    }
 
     public float PressDueIn()
     {
