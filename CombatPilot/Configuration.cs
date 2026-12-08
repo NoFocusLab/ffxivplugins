@@ -98,6 +98,8 @@ public class Configuration : IPluginConfiguration
     public bool NoPullWithAoe { get; set; } = true;
     /// <summary>Press the job's raidwide shield (Reaper's Arcane Crest) just before a raidwide.</summary>
     public bool RaidwideShields { get; set; } = true;
+    /// <summary>Healers: log what the heal planner would do (shadow mode; nothing is pressed).</summary>
+    public bool HealShadow { get; set; } = true;
 
     // ---- RotationSolver Reborn
     public bool TurnOffRsr { get; set; } = true;

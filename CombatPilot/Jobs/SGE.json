@@ -331,6 +331,58 @@
   {
    "name": "Rescue",
    "planNever": true
+  },
+  {
+   "name": "Kardia",
+   "planNever": true
+  },
+  {
+   "name": "Diagnosis",
+   "planNever": true
+  },
+  {
+   "name": "Eukrasian Diagnosis",
+   "planNever": true
+  },
+  {
+   "name": "Prognosis",
+   "planNever": true
+  },
+  {
+   "name": "Eukrasian Prognosis",
+   "planNever": true
+  },
+  {
+   "name": "Physis II",
+   "planNever": true
+  },
+  {
+   "name": "Kerachole",
+   "planNever": true
+  },
+  {
+   "name": "Ixochole",
+   "planNever": true
+  },
+  {
+   "name": "Taurochole",
+   "planNever": true
+  },
+  {
+   "name": "Haima",
+   "planNever": true
+  },
+  {
+   "name": "Panhaima",
+   "planNever": true
+  },
+  {
+   "name": "Holos",
+   "planNever": true
+  },
+  {
+   "name": "Krasis",
+   "planNever": true
   }
  ],
  "burst": [
@@ -390,5 +442,104 @@
    "status": "Addersgall Timer",
    "duration": 20
   }
- ]
+ ],
+ "heals": {
+  "source": "RotationSolverReborn defaults (SGE_Reborn, Configs), 2026-11-28; Jay: Sage shields only the tank between trash pulls",
+  "upkeep": [
+   {
+    "action": "Kardia",
+    "status": "Kardion",
+    "role": "Tank"
+   },
+   {
+    "action": "Eukrasian Diagnosis",
+    "via": "Eukrasia",
+    "status": "Eukrasian Diagnosis",
+    "role": "Tank",
+    "gcd": true,
+    "betweenPulls": true
+   }
+  ],
+  "hotStatuses": [
+   "Kerakeia",
+   "Physis II",
+   "Autophysis"
+  ],
+  "entries": [
+   {
+    "action": "Kerachole",
+    "kind": "aoe"
+   },
+   {
+    "action": "Ixochole",
+    "kind": "aoe"
+   },
+   {
+    "action": "Physis II",
+    "kind": "aoe"
+   },
+   {
+    "action": "Holos",
+    "kind": "aoe",
+    "below": 0.5
+   },
+   {
+    "action": "Panhaima",
+    "kind": "aoe",
+    "below": 0.55
+   },
+   {
+    "action": "Taurochole",
+    "kind": "tank",
+    "below": 0.8
+   },
+   {
+    "action": "Druochole",
+    "kind": "single"
+   },
+   {
+    "action": "Haima",
+    "kind": "tank",
+    "below": 0.7
+   },
+   {
+    "action": "Krasis",
+    "kind": "single",
+    "below": 0.3,
+    "tankBelow": 0.7
+   },
+   {
+    "action": "Pneuma",
+    "kind": "aoe",
+    "gcd": true,
+    "cast": true
+   },
+   {
+    "action": "Eukrasian Prognosis",
+    "kind": "aoe",
+    "gcd": true,
+    "via": "Eukrasia",
+    "skipIfStatus": "Eukrasian Prognosis|Eukrasian Diagnosis"
+   },
+   {
+    "action": "Prognosis",
+    "kind": "aoe",
+    "gcd": true,
+    "cast": true
+   },
+   {
+    "action": "Eukrasian Diagnosis",
+    "kind": "single",
+    "gcd": true,
+    "via": "Eukrasia",
+    "skipIfStatus": "Eukrasian Diagnosis"
+   },
+   {
+    "action": "Diagnosis",
+    "kind": "single",
+    "gcd": true,
+    "cast": true
+   }
+  ]
+ }
 }

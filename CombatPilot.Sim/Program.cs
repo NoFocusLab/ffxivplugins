@@ -10,6 +10,7 @@ namespace CombatPilot.Sim;
 /// <summary>
 /// dotnet run --project CombatPilot.Sim -- check                 every expectations file (CI)
 /// dotnet run --project CombatPilot.Sim -- run DRG [fight.json]  one job on a fight (default: 5-min dummy), report to stdout
+/// dotnet run --project CombatPilot.Sim -- heal-replay SGE log.jsonl.gz [p2]  heal planner vs the real healer in a Combat Recorder log
 /// Exit code 1 when an expectation fails.
 /// </summary>
 public static class Program
@@ -24,6 +25,7 @@ public static class Program
             {
                 "run" => Run(args[1], args.Length > 2 ? args[2] : null),
                 "trace" => TraceRun(args[1], double.Parse(args[2]), double.Parse(args[3])),
+                "heal-replay" => HealReplay.Run(args[1], args[2], args.Length > 3 ? args[3] : null),
                 _ => CheckAll(),
             };
         }

@@ -294,6 +294,9 @@ public sealed class MainWindow : Window
         if (ImGui.Checkbox("Never use an AoE that would hit an enemy that isn't fighting yet", ref b)) { C.NoPullWithAoe = b; changed = true; }
         b = C.RaidwideShields;
         if (ImGui.Checkbox("Use the job's raidwide shield just before a raidwide (Reaper: Arcane Crest)", ref b)) { C.RaidwideShields = b; changed = true; }
+        b = C.HealShadow;
+        if (ImGui.Checkbox("Healers: log what the heal planner would do (shadow mode, nothing pressed)", ref b)) { C.HealShadow = b; changed = true; }
+        if (C.HealShadow && plugin.Pilot.Heal.Status.Length > 0) ImGui.TextDisabled($"Healing shadow: {plugin.Pilot.Heal.Status} ({plugin.Pilot.Heal.Would} would / {plugin.Pilot.Heal.Did} did)");
 
         ImGui.Separator();
         DrawMoveRules(ref changed);

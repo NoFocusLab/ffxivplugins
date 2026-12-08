@@ -64,6 +64,8 @@ public sealed class JobDef
     public TravelDef? Travel { get; set; }
     /// <summary>A short self shield pressed just before a raidwide (Reaper's Arcane Crest).</summary>
     public RaidwideShieldDef? RaidwideShield { get; set; }
+    /// <summary>Healers: what to heal and when (shadow mode only for now: logged, never pressed).</summary>
+    public CombatPilot.Engine.Healing.HealKitDef? Heals { get; set; }
     /// <summary>Actions held while the bar's Burst toggle is on Hold.</summary>
     public List<string> Burst { get; set; } = new();
     /// <summary>Main stat, for picking potions (Strength, Dexterity, Intelligence, Mind).</summary>

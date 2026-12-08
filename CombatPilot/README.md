@@ -316,6 +316,22 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Healing, step 1: shadow mode (0.29.0; Sage first). Nothing is pressed.**
+  - A heal planner with RotationSolverReborn's defaults: single heals under 70% (oGCD) / 65% (GCD), AoE
+    heals under 75% / 65% party average when the party is evenly hurt (spread under 25%) or 3+ need one;
+    tank first under 45%, another healer or you under 40%; thresholds slide down while a HoT is up; no
+    heals when every enemy dies within 8 s unless someone is under 30%; GCD heals only in an emergency
+    when there's another healer.
+  - Sage's kit (job file "heals"): Kardia kept on the tank; between trash pulls Eukrasian Diagnosis on
+    the tank only (Jay); oGCDs Kerachole > Ixochole > Physis II > Holos (50%) > Panhaima (55%) >
+    Taurochole (tank 80%) > Druochole > Haima (tank 70%) > Krasis; GCDs Pneuma > Eukrasian Prognosis >
+    Prognosis > Eukrasian Diagnosis > Diagnosis.
+  - While you play a healer in Listen (you or RSR healing), each call it would make is written to
+    fights/<time>-SGE.heal.tsv with the party's HP, next to the heals that actually went out. Option on the
+    Pilot tab (on by default); the tab shows the current call.
+  - Simulator: "heal-replay SGE <recorder log>" plays a Combat Recorder log through the planner as if it
+    stood where the real healer did, and compares: calls vs real heals within 3 s, real overhealing, low-HP
+    moments and deaths. CI runs it on a "heal-replay/..." branch (logs never go to main).
 - **Reaper dungeon fixes (0.28.4; Alexandria run on 0.28.3).**
   - Moving is measured as speed over at least 0.1 s. The state is read several times a frame and the
     second read always said "still", so casts went out on the move: Harpe was started 3-4 times on

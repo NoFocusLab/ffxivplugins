@@ -40,6 +40,8 @@ public sealed unsafe class Pilot : IDisposable
     public Decision? LastWeave { get; private set; }
     /// <summary>The game state of the last plan (for the Pilot tab's AoE line).</summary>
     public GameState? LastState { get; private set; }
+    /// <summary>Healers: what the heal planner would do, logged next to what went out (nothing pressed).</summary>
+    public readonly Healing.HealShadow Heal = new();
     public string Status
     {
         get => status;
@@ -105,6 +107,7 @@ public sealed unsafe class Pilot : IDisposable
     public void Dispose()
     {
         Plugin.Framework.Update -= OnUpdate;
+        Heal.Close();
         rsr.Reload(); // never leave RSR unloaded behind us (it comes back off)
         Mover.Bmr.Restore(); // BossMod's own positional/margin settings back
         Mover.RestoreCamera();
@@ -189,6 +192,7 @@ public sealed unsafe class Pilot : IDisposable
         if (Mode == PilotMode.Live && !Paused && !Opener.Active && DowntimeUpkeep(me)) return;
         if (Mode == PilotMode.Live && !Paused && !Opener.Active && !Sequence.Running && Job.Def.Job == "DNC" &&
             Partner.Update(me, inCombat, GameState.Read(Job).GcdRemaining, Log.Note)) return;
+        if (config.HealShadow) Heal.Tick(Job, LastState, inCombat);
         if (!inCombat && !Opener.Active && !MayEngage()) { EndFight(); return; }
         if (!wasInFight)
         {
@@ -855,6 +859,7 @@ public sealed unsafe class Pilot : IDisposable
                     // Otherwise the gap is the previous GCD's own length (Slipstream 3.3 s, Emerald Rite 1.4 s).
                     : Job.ByName.TryGetValue(Log.LastGcdName, out var prev) && prev.Def.Sequence == null ? prev.GcdTimeAt(gl) - gl : 0);
                 Log.Used(used, true, allow);
+                Heal.Used(Job, used);
                 // Positional: judged where you stand as it goes out (the report's landed/missed).
                 if (Job.ByName.TryGetValue(used, out var ua) && ua.Def.Positional is { } need &&
                     Plugin.TargetManager.Target is { } pt && Plugin.ObjectTable.LocalPlayer is { } pme && LastState?.Position is { Omni: false })
@@ -904,6 +909,7 @@ public sealed unsafe class Pilot : IDisposable
                     // Mudras and ninjutsu belong to their sequence (logged once, as the GCD it makes).
                     if (Sequence.Running || a.Def.PlanNever || (Job.ByName.TryGetValue(name, out var na) && (na.IsGcd || na.Def.PlanNever)))
                     {
+                        if (!Sequence.Running) Heal.Used(Job, name);
                         lastCd[group] = (charges, elapsed);
                         continue;
                     }

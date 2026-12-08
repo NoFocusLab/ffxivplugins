@@ -26,6 +26,7 @@
     <Compile Include="../CombatPilot/Engine/GameState.cs" Link="Core/GameState.cs" />
     <Compile Include="../CombatPilot/Engine/PositionInfo.cs" Link="Core/PositionInfo.cs" />
     <Compile Include="../CombatPilot/Jobs/JobDef.cs" Link="Core/JobDef.cs" />
+    <Compile Include="../CombatPilot/Engine/Healing/HealModel.cs" Link="Core/HealModel.cs" />
     <Compile Include="../CombatPilot/Jobs/JobBinding.cs" Link="Core/JobBinding.cs" />
   </ItemGroup>
 </Project>
