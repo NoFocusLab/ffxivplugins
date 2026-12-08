@@ -84,6 +84,13 @@
      "stacks": 1,
      "duration": 999
     }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
    ]
   },
   {
@@ -102,6 +109,13 @@
      "stacks": 1,
      "duration": 999,
      "comboOnly": true
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
     }
    ]
   },
@@ -122,6 +136,13 @@
      "duration": 999,
      "comboOnly": true
     }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
    ]
   },
   {
@@ -135,6 +156,13 @@
      "status": "Soul",
      "stacks": 1,
      "duration": 999
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
     }
    ]
   },
@@ -152,6 +180,13 @@
      "stacks": 1,
      "duration": 999,
      "comboOnly": true
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
     }
    ]
   },

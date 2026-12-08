@@ -712,6 +712,10 @@ public sealed unsafe class Pilot : IDisposable
             if (id != a.Id) continue;
             if (!Planner.Reaches(a, g)) continue;
             if (am->GetActionStatus(ActionType.Action, id, g.TargetId) != 0 && g.GcdRemaining <= 0.05) continue;
+            // No casts on the move or into a mechanic: safe mode started Communio while BossMod was
+            // walking you out (Reaper M1, 210 s), the cast broke and it went again 5 s later.
+            if (a.IsGcd && Sim.From(g).CastFor(a) is > 0 and var cast &&
+                (g.PlayerMoving || Mover.Moving || (Planner.CastRoom(g) is { } room && cast - 0.5 > room))) continue;
             list.Add(a);
         }
         return list;
@@ -792,15 +796,20 @@ public sealed unsafe class Pilot : IDisposable
 
         ogcds:
         var seenIds = new HashSet<uint>();
+        var seenGroups = new HashSet<int>();
         foreach (var a in Job.Actions)
         {
             if (a.IsGcd || a.IsItem || a.CooldownGroup < 0) continue;
             var id = am->GetAdjustedActionId(a.Id);
-            // Two entries on one button (Imperator and Blade of Honor) are one use, not two.
-            if (!seenIds.Add(id)) { lastCd[a.CooldownGroup] = ((int)am->GetCurrentCharges(id), am->GetRecastTimeElapsed(ActionType.Action, id)); continue; }
+            // Keyed by the timer of the action the button is NOW (High Jump -> Mirage Dive, Geirskogul ->
+            // Nastrond): keyed by the base button's group, two different timers were compared and phantom
+            // uses were logged (Dragoon M4: 36 Mirage Dives reported, 12 in the game's log).
+            var group = am->GetRecastGroup((int)ActionType.Action, id);
+            // Two entries on one button (Imperator and Blade of Honor) or one timer are one use, not two.
+            if (!seenIds.Add(id) || !seenGroups.Add(group)) continue;
             var charges = (int)am->GetCurrentCharges(id);
             var elapsed = am->GetRecastTimeElapsed(ActionType.Action, id);
-            if (lastCd.TryGetValue(a.CooldownGroup, out var prev))
+            if (lastCd.TryGetValue(group, out var prev))
             {
                 var used = charges < prev.Charges || (am->IsRecastTimerActive(ActionType.Action, id) && elapsed + 0.05f < prev.Elapsed && elapsed < 1f);
                 if (used)
@@ -810,7 +819,7 @@ public sealed unsafe class Pilot : IDisposable
                     // Mudras and ninjutsu belong to their sequence (logged once, as the GCD it makes).
                     if (Sequence.Running || a.Def.PlanNever || (Job.ByName.TryGetValue(name, out var na) && (na.IsGcd || na.Def.PlanNever)))
                     {
-                        lastCd[a.CooldownGroup] = (charges, elapsed);
+                        lastCd[group] = (charges, elapsed);
                         continue;
                     }
                     Record(pendingWeave, name, false);
@@ -819,7 +828,7 @@ public sealed unsafe class Pilot : IDisposable
                     weaveUsedThisWindow = true;
                 }
             }
-            lastCd[a.CooldownGroup] = (charges, elapsed);
+            lastCd[group] = (charges, elapsed);
         }
     }
 

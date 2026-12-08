@@ -316,6 +316,17 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Fixes from the first savage-floor runs (0.28.3; Reaper M1, Dragoon M4).**
+  - Reaper: the Slice and Scythe combos are blocked while Enshrouded (the game answers "Cannot use yet").
+    The planner thought Slice was usable on the last Lemure Shroud whenever Communio couldn't be cast,
+    stalled on the refused Slice for 2.7-7.7 s (six times in M1) and fell into safe mode. Spinning and
+    Nightmare Scythe are blocked the same way [Assumption]: only the Slice combo was seen refused.
+  - Safe mode never starts a cast while you're moving (yourself or BossMod's AI) or when a mechanic is
+    due before it would finish: it started Communio mid-walk at 210 s, the cast broke and went again 5 s later.
+  - Fight report counts of oGCDs: the button's current action is checked against its own cooldown timer.
+    Buttons that change (High Jump to Mirage Dive, Geirskogul to Nastrond, Stardiver to Starcross,
+    Dragonfire Dive to Rise of the Dragon) were checked against the old one and logged uses that didn't
+    happen (36 Mirage Dives reported in M4, 12 in the game's log). Counts only; no rotation change.
 - **Positionals from the game's descriptions (0.28.2).** The tooltip is the authority ("400 when executed from
   a target's flank"): live, Combat Pilot reads each action's positional and bonus from it and corrects a job
   file that disagrees (logged as a warning); offline, the action data records them and the simulator check
