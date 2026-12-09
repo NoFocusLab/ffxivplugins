@@ -40,10 +40,8 @@ public sealed class MainWindow : Window
 
         if (ImGui.CollapsingHeader("Settings"))
         {
-            var at = c.CaptureAtPercent;
-            if (ImGui.SliderInt("Capture at HP %", ref at, 5, 90)) { c.CaptureAtPercent = at; c.Save(); }
-            var early = c.CaptureBeforeKillingHit;
-            if (ImGui.Checkbox("Capture early if the next hit would kill it", ref early)) { c.CaptureBeforeKillingHit = early; c.Save(); }
+            var at = c.FinishBelowPercent;
+            if (ImGui.SliderInt("Capture until the beast is at HP %", ref at, 1, 50)) { c.FinishBelowPercent = at; c.Save(); }
             var tries = c.TriesPerBeast;
             if (ImGui.SliderInt("Tries per beast", ref tries, 1, 10)) { c.TriesPerBeast = tries; c.Save(); }
             var grind = c.GrindWhenUnderLevel;

@@ -9,11 +9,8 @@ public class Configuration : IPluginConfiguration
 {
     public int Version { get; set; } = 1;
 
-    /// <summary>Use Capture once the beast is at or below this much HP (success is better the lower it is).</summary>
-    public int CaptureAtPercent { get; set; } = 35;
-
-    /// <summary>Also use Capture early when the next Smash Axe would probably kill it (from the last hit's damage).</summary>
-    public bool CaptureBeforeKillingHit { get; set; } = true;
+    /// <summary>Capture is used until the beast is at or below this much HP (the odds go by the HP left), then it's finished off.</summary>
+    public int FinishBelowPercent { get; set; } = 10;
 
     /// <summary>Tries per beast before moving on (a failed capture, or it died first).</summary>
     public int TriesPerBeast { get; set; } = 4;

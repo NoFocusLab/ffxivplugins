@@ -15,9 +15,9 @@ For each beast that isn't in your Master's Bestiary yet and is at or below your 
    doesn't work on higher-level beasts). Not there after 20 s: wander around the spot (5 rounds, then it
    moves on and comes back to it on the next run).
 3. **Capture fight**: Combat Pilot is paused for it (its familiar loop and combo finishers would kill the
-   beast first). The helper hits it with Smash Axe only (the weakest hit) and uses Capture once it's at or
-   below 35% HP, or earlier when the next hit would probably kill it (from how much the last one took).
-   Capture can't kill. Then it finishes the beast: the capture is decided when it dies.
+   beast first). Capture can't kill, so the helper uses nothing but Capture, from 10 y (out of auto-attack
+   reach), until the beast is at or below 10% HP: the odds go by the HP left when Capture lands. Then it
+   finishes the beast: the capture is decided when it dies. Only higher-level ones about: it levels first.
 4. **Check**: the Bestiary's count going up means it worked; otherwise it tries another (4 tries).
 
 When every beast left is above your level, it goes to the lowest one's area and fights mobs at or below your

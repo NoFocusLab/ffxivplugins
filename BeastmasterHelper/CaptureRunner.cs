@@ -26,6 +26,7 @@ public sealed unsafe class CaptureRunner : IDisposable
     private const uint SmashAxe = 44879, AxebladeBite = 44883, Shieldsplitter = 44885, CaptureAction = 44880;
     private const uint InterestCaptured = 4626;
     private const float MeleeReach = 2.6f;
+    private const float CaptureReach = 9.5f; // Capture: 10 y
 
     private readonly Configuration config;
     private readonly VNavIpc vnav;
@@ -46,10 +47,6 @@ public sealed unsafe class CaptureRunner : IDisposable
     private ulong targetId;
     private uint prevHp;
     private uint lastDrop;
-    /// <summary>The biggest single drop in a target's HP seen this run (your hits, plus your familiar's).</summary>
-    private uint bestHit;
-    private ulong hitTarget;
-    private uint hitPrevHp;
     private int countBefore;
     private int tries;
     private int wanderRounds;
@@ -212,9 +209,19 @@ public sealed unsafe class CaptureRunner : IDisposable
     private void Search(IBattleChara me)
     {
         if (Current == null) { Enter(RunState.Picking); return; }
-        // Any of that beast counts, whatever its level: the lowest level first, then the nearest.
-        var found = Candidates(me, n => string.Equals(n.Name.TextValue, Current.Name, StringComparison.OrdinalIgnoreCase))
+        // Capture doesn't work on a beast above your level: take the lowest level at or below yours, then the nearest.
+        var beast = Current.Name;
+        bool IsBeast(IBattleNpc n) => string.Equals(n.Name.TextValue, beast, StringComparison.OrdinalIgnoreCase);
+        var found = Candidates(me, n => IsBeast(n) && n.Level <= me.Level)
             .OrderBy(n => n.Level).ThenBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+        if (found == null && config.GrindWhenUnderLevel && Candidates(me, IsBeast).Any())
+        {
+            // Only higher-level ones about: level up on the mobs here, then look again.
+            goalLevel = me.Level + 1;
+            Note($"{Current.Name}: the ones here are above level {me.Level}; levelling to {goalLevel} first.");
+            Enter(RunState.Grinding);
+            return;
+        }
         if (found != null)
         {
             targetId = found.GameObjectId;
@@ -273,7 +280,7 @@ public sealed unsafe class CaptureRunner : IDisposable
         Status = $"Closing in on {t.Name}";
         // Pause Combat Pilot from the start: on "any target" it attacks the beast as soon as it's in reach.
         pilot.Pause();
-        if (Reach(me, t) <= MeleeReach)
+        if (Reach(me, t) <= CaptureReach)
         {
             vnav.Stop();
             countBefore = Bestiary.Count;
@@ -294,22 +301,20 @@ public sealed unsafe class CaptureRunner : IDisposable
     {
         if (Target() is not { } t)
         {
-            Note($"{Current?.Name} died before Capture.");
+            Note($"{Current?.Name} died before it was weak enough.");
             Enter(RunState.Verifying);
             return;
         }
         TrackDrop(t);
-        if (HasMark(me, t)) { Enter(RunState.Finishing); return; }
         var pct = t.MaxHp == 0 ? 100 : t.CurrentHp * 100.0 / t.MaxHp;
-        // The next hit could kill it: Capture now. Before your first hit on it, go by the biggest hit seen this run;
-        // with none seen yet, Capture straight away (a low-level beast can die to one hit).
-        var hit = Math.Max(lastDrop, bestHit);
-        var nextKills = config.CaptureBeforeKillingHit && (hit == 0 ? lastDrop == 0 : t.CurrentHp <= hit * 1.5);
-        var useCapture = pct <= config.CaptureAtPercent || nextKills;
-        Status = $"{t.Name}: {pct:0}% HP" + (useCapture ? ", Capture" : ", weakening");
-        if (Reach(me, t) > (useCapture ? 9.5f : MeleeReach)) { Enter(RunState.Approaching); return; }
-        Press(useCapture ? CaptureAction : NextCombo(me), t);
-        if ((DateTime.UtcNow - phaseStarted).TotalSeconds > 60) { Note($"{t.Name}: capture fight took too long."); Enter(RunState.Finishing); }
+        // Capture can't kill and its odds go by the HP left when it lands, so it's the only attack until the beast
+        // is low; from 10 y, so no auto-attacks land meanwhile. Then anything can finish it.
+        if (HasMark(me, t) && pct <= config.FinishBelowPercent) { Enter(RunState.Finishing); return; }
+        Status = $"{t.Name}: {pct:0}% HP, Capture";
+        if (Reach(me, t) > CaptureReach) { Enter(RunState.Approaching); return; }
+        vnav.Stop();
+        Press(CaptureAction, t);
+        if ((DateTime.UtcNow - phaseStarted).TotalSeconds > 90 && HasMark(me, t)) { Note($"{t.Name}: capture fight took too long; finishing it."); Enter(RunState.Finishing); }
     }
 
     private void Finish(IBattleChara me)
@@ -426,7 +431,6 @@ public sealed unsafe class CaptureRunner : IDisposable
     private void Fight(IBattleChara me, IBattleNpc t)
     {
         pilot.Resume();
-        TrackHit(t);
         if (Reach(me, t) > MeleeReach)
         {
             if ((DateTime.UtcNow - lastMove).TotalSeconds > 1) { travel.Walk(t.Position); lastMove = DateTime.UtcNow; }
@@ -460,17 +464,8 @@ public sealed unsafe class CaptureRunner : IDisposable
 
     private void TrackDrop(IBattleNpc t)
     {
-        TrackHit(t);
         if (t.CurrentHp < prevHp) lastDrop = Math.Max(lastDrop * 3 / 4, prevHp - t.CurrentHp);
         prevHp = t.CurrentHp;
-    }
-
-    /// <summary>Learns how hard you hit, from any fight: the biggest HP drop on a target between two frames.</summary>
-    private void TrackHit(IBattleNpc t)
-    {
-        if (hitTarget == t.GameObjectId && t.CurrentHp < hitPrevHp) bestHit = Math.Max(bestHit, hitPrevHp - t.CurrentHp);
-        hitTarget = t.GameObjectId;
-        hitPrevHp = t.CurrentHp;
     }
 
     private static bool HasMark(IBattleChara me, IBattleNpc t)
