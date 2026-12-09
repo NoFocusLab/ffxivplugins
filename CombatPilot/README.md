@@ -136,6 +136,33 @@ Worked out per decision, for every job, from the enemies each AoE would actually
 
 Both combos give the same gauge per GCD (10), and Mythril Tempest keeps Surging Tempest up too.
 
+## Damage over time on packs (0.32.0)
+- **Only the ticks that land count:** a DoT is worth its hit plus the ticks before each enemy it hits is
+  expected to die (time to live from its HP drop), less what a refresh overwrites. A 30 s Dia on a mob
+  with 5 s left is worth its hit and 1 tick, so the filler wins. Enemies with no estimate yet (the first
+  ~1.5 s, striking dummies) count as not dying.
+- **Spreading (bar switch "Spread DoTs", on by default):** single-target GCD DoTs (Dia, Combust,
+  Biolysis, Eukrasian Dosis, the Bard bites and Iron Jaws, High Thunder) can also go on another enemy
+  that's fighting you, your pet or your party and is in range: pressed on that enemy, **your target isn't
+  changed** (Jay). It's weighed against everything else every GCD, only when it adds more than the same
+  press on your target, under the same rotation rules (combos, procs, the job's AoE breakpoint). Your
+  DoTs on each enemy are read back from the game, so a refresh follows the job file's rules for that
+  enemy. Not spread: combo-step or positional DoTs (Chaotic Spring), area DoTs (they hit everything
+  anyway), oGCDs. Considered for the next GCD and the one after (deeper, the planner counted on spreads it
+  never made). Another enemy behind a wall (line of sight) isn't reachable.
+- **Per job (`spreadUpTo` in the job file):** Bard spreads only while 2 or fewer enemies are fighting
+  (The Balance: bites on other mobs until Ladonsbite hits 3+). Samurai never spreads Higanbana (no gain
+  measured; it spends Sen a Tenka/Tendo Goken would use). Black Mage doesn't spread High Thunder for now:
+  +3.5% on 2 long-lived enemies but -5% on 2-3 enemy packs dying at different times, because the Black
+  Mage plan leaves Astral Fire early after the first enemy dies (to fix, then back on at 2 as Icy Veins
+  has it). Sonic Break stays on your target (worth the same either way).
+- **Simulator:** packs of 2-6 enemies dying at different times (`fights/dots2..6`) for every job with a
+  single-target DoT: spreads happen, never onto an enemy with under 6 s to live, the target moves on when
+  it dies. Against the same model without spreading: White Mage +7% to +9% on long packs (`pack2..5`) and
+  +2% to +4% on the staggered ones; Scholar and Astrologian +3% to +9% on 2-4 long-lived enemies, +1% to
+  +4% staggered; Sage +2% to +6% on 2-4, under +1% staggered; Bard +7% on 2 long-lived enemies. Nothing
+  worse than -0.5%.
+
 ## Your level
 Everything follows the level you're at (level sync included): actions you don't have yet aren't
 considered, trait upgrades swap in (Berserk -> Inner Release), effects a trait adds only count from
@@ -207,8 +234,8 @@ with no change here. The Pilot tab shows the timeline clock and the downtime it 
 A bar for your current job (`/pilot bar` shows/hides it):
 - **Switches** (iOS style): mode Off/Listen/Live, Running (pause), Engage Wait/Fighting/Any, Burst
   (off = held: the job file's burst list, Warrior: Inner Release and Infuriate; orange when held),
-  AoE Off/Auto/Force, travel reserve (Warrior: keep 1 Onslaught), keep raise MP, opener on countdown,
-  auto-move, potions.
+  AoE Off/Auto/Force, Spread DoTs (jobs with a single-target DoT), travel reserve (Warrior: keep 1
+  Onslaught), keep raise MP, opener on countdown, auto-move, potions.
 - **Layout:** switches stacked vertically by default; the bar's Rows/Stack button flips it (per PC, e.g.
   the Legion Go). The Options button opens Settings.
 - **"Move to ally" dashes** (any dash the game lets you aim at a party member) clicked in Cooldown Grid
@@ -613,5 +640,8 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   detection used for reports, the 0.65 s weave timing.
 - [Estimate] values: party buff multipliers, the
   leftover-value numbers in the job file (gauge point, procs, buff time).
-- No targeting (uses your current target), no prediction of downtime yet, no
-  time-to-kill (it may start a burst on a dying pack).
+- No targeting (uses your current target; DoT spreads go on other enemies without changing it), no
+  prediction of downtime yet, no time-to-kill for bursts (it may start a burst on a dying pack; DoTs do
+  use time to kill since 0.32.0).
+- Black Mage: after your target dies on a pack, the plan can leave Astral Fire early (found with the
+  DoT-spread packs); High Thunder spreading waits on that fix.

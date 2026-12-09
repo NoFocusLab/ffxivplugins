@@ -5,7 +5,7 @@
   "THM"
  ],
  "patch": "7.55",
- "source": "Potencies checked against EchoSim's per-hit damage on Jay's gear (134.9 damage per potency including Enochian; Astral Fire III x1.8 on fire spells); recasts and casts from the Action sheet; RSR's BLM rotation and the gauge (Astral Fire/Umbral Ice and their stacks, Umbral Hearts, Polyglot, Paradox, Astral Soul); opener from EchoSim (34,817 DPS at 2.33 s).",
+ "source": "Potencies checked against EchoSim's per-hit damage on Jay's gear (134.9 damage per potency including Enochian; Astral Fire III x1.8 on fire spells); recasts and casts from the Action sheet; RSR's BLM rotation and the gauge (Astral Fire/Umbral Ice and their stacks, Umbral Hearts, Polyglot, Paradox, Astral Soul); opener from EchoSim (34,817 DPS at 2.33 s). High Thunder is not spread to other enemies for now (spreadUpTo 1): Icy Veins' Black Mage guide alternates High Thunder on both of 2 targets (one Thunder DoT per caster per target), and the simulator gains 3.5% on 2 long-lived enemies, but loses 5% on 2-3 enemy packs that die at different times: after the first one dies the Black Mage plan leaves Astral Fire early (Blizzard III after 2 Fire IVs). [Assumption] back on at 2 once that's fixed.",
  "dataPolicy": "Current patch only. Level 100 single target (no Fire II/High Fire II, Blizzard II/Freeze, Flare, Thunder IV/High Thunder II, Foul, Transpose, Umbral Soul yet). Simplified phases: Fire III enters Astral Fire III (Thunderhead when coming from Umbral Ice or nothing), Fire IV x6 for Astral Soul (the planned gauge), Paradox, Despair, Flare Star; Blizzard III enters Umbral Ice III, Blizzard IV gives 3 Umbral Hearts and [simplification] a full MP bar. Fire potencies already include Astral Fire III (Fire IV 540, Flare Star 900 per EchoSim). [Assumption] Paradox 520 instant, Despair 630 (all MP), Fire III/Blizzard III 290; one Polyglot every 30 s (the Enochian timer, read from the gauge live) plus Amplifier; Paradox from Fire III out of Umbral Ice with 3 Umbral Hearts; High Thunder refreshed with at most 4 s left (about one per 30 s) plus Amplifier; Ley Lines valued as +15% damage (it's speed). No MP regeneration in Astral Fire. Live fix (0.24.0): the simulator had Blizzard III granting Polyglot (behind a simulator-only timer); live there was no such timer, so the planner switched Fire III / Blizzard III back and forth for Polyglot and Paradox that never came (Fire IV 3 a minute, -22%). AoE (0.25.2): High Blizzard II and Freeze (3 Umbral Hearts, MP back) into High Fire II, Flare (+3 Astral Soul; [Estimate] with Umbral Hearts it leaves MP for a second Flare, without them it takes all) into Flare Star, Foul, High Thunder II. Live fix (0.25.3): the fire spells used in Astral Fire keep this file's potencies (Astral Fire III's x1.8 included: Fire IV 540, Despair 630, Flare Star 900, [Estimate] Flare 430 and High Fire II 180); live, the tooltips' base numbers (300 / 350 / 500) had replaced them, so Fire IV looked worse than Paradox and Fire III.",
  "potencyPerSecond": 330,
  "mainStat": "Intelligence",
@@ -748,6 +748,7 @@
     "potency": 45,
     "duration": 24
    },
+   "spreadUpTo": 1,
    "upgradedTo": "Thunder III"
   },
   {
@@ -771,6 +772,7 @@
     "potency": 50,
     "duration": 27
    },
+   "spreadUpTo": 1,
    "upgradedTo": "High Thunder"
   },
   {
@@ -793,7 +795,8 @@
     "status": "High Thunder",
     "potency": 60,
     "duration": 30
-   }
+   },
+   "spreadUpTo": 1
   },
   {
    "name": "Thunder II",

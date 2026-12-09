@@ -1,0 +1,13 @@
+{
+ "job": "BLM",
+ "fight": "dots4.json",
+ "_source": "Trash pack of 4 pulled together, dying at 40, 70, 25, 55 s (first alive is your target). Simulator at 2.33 s: 325.9 potency/s. Checks single-target DoTs: spread to other enemies without switching target, never on one with under 6 s to live. High Thunder isn't spread for now (spreadUpTo 1, see the job file); the second enemy gets it once it's your target.",
+ "seconds": 70,
+ "gcdLength": 2.33,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": false,
+ "minDotEnemies": 2,
+ "minSpreads": 0,
+ "noDotUnder": 6,
+ "maxSpreads": 0
+}

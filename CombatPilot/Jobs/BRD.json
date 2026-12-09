@@ -5,7 +5,7 @@
   "ARC"
  ],
  "patch": "7.55",
- "source": "Potencies from the game's tooltips, checked against EchoSim's per-hit damage on Jay's gear (105.0 damage per potency; Raging Strikes 1.15, Radiant Finale, Battle Voice); recasts from the Action sheet; RSR's BRD rotation for the gauge reads (song, timer, Repertoire, Coda, Soul Voice); opener from EchoSim (25,103 DPS at 2.50 s).",
+ "source": "Potencies from the game's tooltips, checked against EchoSim's per-hit damage on Jay's gear (105.0 damage per potency; Raging Strikes 1.15, Radiant Finale, Battle Voice); recasts from the Action sheet; RSR's BRD rotation for the gauge reads (song, timer, Repertoire, Coda, Soul Voice); opener from EchoSim (25,103 DPS at 2.50 s). DoT spreading capped at 2 enemies (spreadUpTo): The Balance's Bard skills overview puts the bites on other dungeon mobs only while Ladonsbite can't hit 3+; the simulator measured +2-3% at 2 and -4% at 3 long-lived enemies (Dec 2026).",
  "dataPolicy": "Current patch only. Level 100 single target (no Ladonsbite/Shadowbite/Rain of Death yet). Chance procs are rolled by the simulator and valued at their expected worth by the look-ahead: Hawk's Eye 35%, and per GCD during a song [Estimate] 67% for a Repertoire tick (80% every 3 s). [Estimate] Battle Voice as +5% damage; Radiant Finale as 6% (three Coda; 2% in the opener); Radiant Encore 900 (between 700 and 1,100); Apex Arrow spent at 80 Soul Voice for 560. Barrage triples the next Refulgent Arrow (840; EchoSim). [Estimate] Mage's Ballad's extra Heartbreak Shots are valued as +60 potency per weaponskill while it plays, Army's Paeon's speed as +12. Live fix (0.24.0): the Wanderer's Minuet may cut Army's Paeon short (the 120 s cycle); before, every song ran to its last 3 s and the cycle drifted to ~130 s. AoE (0.25.2): Ladonsbite (Hawk's Eye 35%) into Shadowbite, Rain of Death (shares Heartbreak Shot's charges). Live fix (0.25.3): Apex Arrow keeps 560 (at 100 Soul Voice); its tooltip says 140, the minimum, and live the planner then held it.",
  "potencyPerSecond": 240,
  "mainStat": "Dexterity",
@@ -427,6 +427,7 @@
     "potency": 15,
     "duration": 45
    },
+   "spreadUpTo": 2,
    "grants": [
     {
      "status": "Repertoire",
@@ -464,6 +465,7 @@
     "potency": 20,
     "duration": 45
    },
+   "spreadUpTo": 2,
    "grants": [
     {
      "status": "Hawk's Eye",
@@ -505,6 +507,7 @@
     "potency": 20,
     "duration": 45
    },
+   "spreadUpTo": 2,
    "grants": [
     {
      "status": "Repertoire",
@@ -542,6 +545,7 @@
     "potency": 25,
     "duration": 45
    },
+   "spreadUpTo": 2,
    "grants": [
     {
      "status": "Hawk's Eye",
@@ -622,6 +626,7 @@
      "maxLevel": 63
     }
    ],
+   "spreadUpTo": 2,
    "grants": [
     {
      "status": "Hawk's Eye",

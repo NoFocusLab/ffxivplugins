@@ -49,6 +49,21 @@ public sealed class FightTimeline
     public List<double[]> OutOfMelee { get; set; } = new();
     /// <summary>Extra enemies in range: from, until, count (AoE math).</summary>
     public List<double[]> Adds { get; set; } = new();
+    /// <summary>
+    /// Every enemy, one by one: [from, dies] (seconds). The first one alive is your target; when it dies
+    /// the next one alive is. Empty: your target for the whole fight plus Adds (each its own enemy).
+    /// </summary>
+    public List<double[]> Enemies { get; set; } = new();
+
+    /// <summary>Enemies as [from, dies]: Enemies, or the target plus one per add.</summary>
+    public List<double[]> EnemyList()
+    {
+        if (Enemies.Count > 0) return Enemies;
+        var list = new List<double[]> { new[] { 0, Duration } };
+        foreach (var a in Adds)
+            for (var k = 0; k < (int)a[2]; k++) list.Add(new[] { a[0], a[1] });
+        return list;
+    }
     /// <summary>Party raid buffs (not yours): name, from, until, damage multiplier.</summary>
     public List<PartyBuff> PartyBuffs { get; set; } = new();
     /// <summary>Raid buffs every 120 s from this time (a typical party), when PartyBuffs is empty. 0 = none.</summary>
@@ -89,6 +104,14 @@ public sealed class Expectations
     public List<NeverWhenRule> NeverWhen { get; set; } = new();
     /// <summary>Action -> most seconds it may sit ready in total over the fight (Kunai's Bane on cooldown).</summary>
     public Dictionary<string, double> MaxHeldSeconds { get; set; } = new();
+    /// <summary>Single-target DoTs: at least this many different enemies get one (spreading on packs). 0: no check.</summary>
+    public int MinDotEnemies { get; set; }
+    /// <summary>Single-target DoTs: at least this many presses on an enemy other than your target (your target is never switched).</summary>
+    public int MinSpreads { get; set; }
+    /// <summary>Single-target DoTs: at most this many presses on other enemies (-1: no check; 0: the job never spreads).</summary>
+    public int MaxSpreads { get; set; } = -1;
+    /// <summary>Single-target DoTs: never on an enemy with less than this many seconds to live. 0: no check.</summary>
+    public double NoDotUnder { get; set; }
 }
 
 public sealed class WindowRule

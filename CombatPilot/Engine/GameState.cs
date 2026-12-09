@@ -14,7 +14,15 @@ public struct CdState
 }
 
 /// <summary>An enemy the AoE math considers.</summary>
-public sealed record EnemyInfo(ulong Id, string Name, Vector3 Position, float Hitbox, bool InCombat, bool IsTarget, double Ttk);
+public sealed record EnemyInfo(ulong Id, string Name, Vector3 Position, float Hitbox, bool InCombat, bool IsTarget, double Ttk)
+{
+    /// <summary>Your damage over time on it: status name -> seconds left.</summary>
+    public Dictionary<string, double> Dots { get; init; } = new();
+    /// <summary>Single-target DoT actions that can reach it right now (range, line of sight, attackable).</summary>
+    public HashSet<uint> DotReach { get; init; } = new();
+    /// <summary>It's fighting you, your pet or your party (its target is one of you): fine to DoT.</summary>
+    public bool OnUs { get; init; }
+}
 
 /// <summary>Everything the planner needs, read from the game once per decision.</summary>
 public sealed partial class GameState

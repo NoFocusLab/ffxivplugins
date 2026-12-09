@@ -10,6 +10,8 @@ public sealed class Decision
 {
     /// <summary>The action to press now; null = nothing (skip the weave, or hold the GCD).</summary>
     public BoundAction? Action;
+    /// <summary>Press it on this enemy instead of your target (a DoT spread); 0 = your target.</summary>
+    public ulong Onto;
     public string Label = "(nothing)";
     public bool ForGcd;
     public double Score;
@@ -60,6 +62,8 @@ public sealed class PlannerSettings
     public double WalkWithin = 2.5;
     /// <summary>MP kept back (a raise's cost when the job's toggle is on).</summary>
     public int MpFloor;
+    /// <summary>Single-target DoTs may also go on other enemies fighting you (your target stays as it is).</summary>
+    public bool SpreadDots = true;
 }
 
 /// <summary>
@@ -166,7 +170,9 @@ public static class Planner
             decision.Score = best.Score;
             decision.Path = best.Sim.Path;
             decision.Label = best.Root;
-            decision.Action = job.ByName.GetValueOrDefault(best.Root);
+            // A DoT spread's label is "Dia → Goblin"; the action is the part before the arrow.
+            decision.Action = job.ByName.GetValueOrDefault(best.Root) ?? job.ByName.GetValueOrDefault(best.Root.Split(SpreadArrow)[0]);
+            decision.Onto = best.Sim.FirstOnto;
             decision.Guard = guardNote;
             decision.Excluded = excluded ?? new();
         }
@@ -237,33 +243,16 @@ public static class Planner
             foreach (var a in job.Actions)
             {
                 if (!a.IsGcd) continue;
+                // The same DoT on another enemy fighting you (your target is left alone). Only in the first
+                // GCDs of the plan: deeper in the look-ahead the planner counted on spreads it would never
+                // make, and that skewed what it did now.
+                if (set.SpreadDots && n.Gcds <= SpreadDepth && Spread(s, at0, a, g, job, set, nearNow, t) is { } spread)
+                {
+                    any = true;
+                    yield return After(n, spread, gcd: true);
+                }
                 if (!Usable(at0, a, job, set)) continue;
-                // Never break a running combo while a next step is available (xivanalysis counts it as a
-                // misuse; EchoSim never does it). Seen: Gust Slash twice in a row, picked only because the
-                // shifted plan pulled Kunai's Bane into the look-ahead.
-                if (job.Def.StrictCombos && BreaksCombo(at0, a, job, set, g, nearNow)) { if (nearNow) excluded?.Add($"{a.Name}: would break the combo"); continue; }
-                // Never overcap a stack (Armor Crush at 4+ Kazematoi) when the other step of the combo is there.
-                if (set.StaticRules && Overcaps(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would overcap"); continue; }
-                // A burst cooldown coming up that needs a setup buff (Kunai's Bane needs Suiton's Shadow
-                // Walker): set it up now rather than one more GCD later, every GCD (held 5-14 s otherwise).
-                // A ranged filler GCD (Shield Lob, Throwing Dagger, Piercing Talon, Tomahawk) is only for when
-                // nothing in melee can reach. Never a choice the score gets to weigh: seen live, 21 Shield Lobs
-                // in melee range, picked only because a 12-GCD look-ahead found stalling "paid" later.
-                if (IsRangedFiller(a) && job.Actions.Any(x => x.IsGcd && !x.Def.Ranged && !x.IsAoe && x.Potency > 0 &&
-                        Usable(at0, x, job, set) && (!nearNow || Reaches(x, g, set))))
-                { if (nearNow) excluded?.Add($"{a.Name}: ranged filler in melee range"); continue; }
-                // Never throw away a proc (Raiju Ready dropped by a melee GCD) while what uses it is there.
-                if (a.Def.LastResort && job.Actions.Any(x => x != a && x.IsGcd && !x.Def.PlanNever && !x.Def.LastResort && x.Def.Sequence == null &&
-                        Usable(at0, x, job, set) && (!nearNow || Reaches(x, g, set)) && !(nearNow && g.PlayerMoving && at0.CastFor(x) > 0)))
-                { if (nearNow) excluded?.Add($"{a.Name}: filler while another GCD is up"); continue; }
-                if ((set.StaticRules || job.Def.KeepProcs) && WastesProc(at0, a, job, set)) { if (nearNow) excluded?.Add($"{a.Name}: would drop a proc"); continue; }
-                if (set.StaticRules && DelaysSetup(at0, a, job, set, g)) { if (nearNow) excluded?.Add($"{a.Name}: burst setup first"); continue; }
-                // Until the committed finisher is placed, the whole plan keeps to it (auto-move walks by the
-                // plan: committing only the first move let it walk to the other side, 8 Armor Crush misses).
-                if (set.CommittedFinisher is { } cf && a.Def.Positional != null && a.Name != cf &&
-                    !s.Path.Any(p => job.ByName.TryGetValue(p, out var x) && x.Def.Positional != null) &&
-                    job.ByName.TryGetValue(cf, out var cfa) && Usable(at0, cfa, job, set))
-                { if (nearNow) excluded?.Add($"{a.Name}: committed to {cf}"); continue; }
+                if (RuledOut(s, at0, a, g, job, set, nearNow) is { } why) { if (nearNow) excluded?.Add($"{a.Name}: {why}"); continue; }
                 if (nearNow && (!g.HasTarget || !Reaches(a, g, set))) { excluded?.Add($"{a.Name}: {(g.HasTarget ? "can't reach" : "no target")}"); continue; }
                 // A hard cast can't start while you're moving.
                 if (nearNow && g.PlayerMoving && at0.CastFor(a) > 0) { excluded?.Add($"{a.Name}: moving"); continue; }
@@ -293,13 +282,6 @@ public static class Planner
                     guardNote = $"held {a.Name}: hits 1 (target ttk {(g.TargetTtk >= 999 ? "none" : g.TargetTtk.ToString("0.0"))}s)";
                     continue;
                 }
-                // At the job's AoE breakpoint the area version goes out (Reaper at 3+: Grim Reaping, Guillotine,
-                // Soul Scythe, Whorl of Death). Seen live: Void/Cross Reaping into 5-6 enemies because the
-                // look-ahead valued keeping the Enhanced Reaping chain going over the extra hits.
-                if (nearNow && !a.IsAoe && job.Actions.FirstOrDefault(x => x.IsAoe && x.Def.PreferAt > 0 && x.Def.AoeOf != null &&
-                        x.Def.AoeOf.Split('|').Contains(a.Name) && Hits(x, g, set, at0.T) >= x.Def.PreferAt &&
-                        Usable(at0, x, job, set) && Reaches(x, g, set)) is { } wide)
-                { excluded?.Add($"{a.Name}: {wide.Name} hits {Hits(wide, g, set, at0.T)}"); continue; }
                 if (nearNow && a.Def.AoeOf != null && Hits(a, g, set, at0.T) <= 1 &&
                     a.Def.AoeOf.Split('|').Any(n => job.ByName.TryGetValue(n, out var x) && x != a && Usable(at0, x, job, set) && Reaches(x, g, set)))
                 {
@@ -309,7 +291,7 @@ public static class Planner
                 if (a.Def.CastOnlyAtRange && at0.CastFor(a) > 0 &&
                     (!nearNow || job.Actions.Any(x => x.IsGcd && !x.Def.Ranged && !x.Def.RangedOk && Reaches(x, g, set)))) continue;
                 var c = at0.Clone();
-                c.Apply(a, job, Hits(a, g, set, c.T), set.CritDhFactor, set.CritFactor);
+                c.Apply(a, job, Hits(a, g, set, c.T), set.CritDhFactor, set.CritFactor, Lives(a, g, c.T));
                 c.GcdReadyAt = t + a.GcdTimeAt(g.GcdLength);
                 c.LastGcdAt = t;
                 // Casting: no weaving until the cast (plus slide-cast margin) is done. Sequences
@@ -349,7 +331,7 @@ public static class Planner
             if (a.Def.Potency > 0 && nearNow && (!g.HasTarget || !Reaches(a, g, set))) continue;
             if (a.Def.Potency > 0 && !g.HasTarget) continue;
             var c = w0.Clone();
-            c.Apply(a, job, Hits(a, g, set, c.T), set.CritDhFactor, set.CritFactor);
+            c.Apply(a, job, Hits(a, g, set, c.T), set.CritDhFactor, set.CritFactor, Lives(a, g, c.T));
             c.LockUntil = at + lockFor;
             // Clipping: a long lock past the GCD delays the GCD.
             if (c.LockUntil > c.GcdReadyAt)
@@ -362,6 +344,98 @@ public static class Planner
             yield return new Node { Sim = c, NextIsGcd = left <= 0, WeavesLeft = left, Gcds = n.Gcds, Root = n.Root };
         }
     }
+
+    /// <summary>
+    /// Rotation rules a GCD must pass wherever it goes (your target, or another enemy for a DoT spread):
+    /// combos, overcaps, ranged fillers, last-resort fillers, procs, burst setup, a committed finisher and
+    /// the job's AoE breakpoint. Null: allowed; else why not.
+    /// </summary>
+    private static string? RuledOut(Sim s, Sim at0, BoundAction a, GameState g, JobBinding job, PlannerSettings set, bool nearNow)
+    {
+        // Never break a running combo while a next step is available (xivanalysis counts it as a
+        // misuse; EchoSim never does it). Seen: Gust Slash twice in a row, picked only because the
+        // shifted plan pulled Kunai's Bane into the look-ahead.
+        if (job.Def.StrictCombos && BreaksCombo(at0, a, job, set, g, nearNow)) return "would break the combo";
+        // Never overcap a stack (Armor Crush at 4+ Kazematoi) when the other step of the combo is there.
+        if (set.StaticRules && Overcaps(at0, a, job, set)) return "would overcap";
+        // A ranged filler GCD (Shield Lob, Throwing Dagger, Piercing Talon, Tomahawk) is only for when
+        // nothing in melee can reach. Never a choice the score gets to weigh: seen live, 21 Shield Lobs
+        // in melee range, picked only because a 12-GCD look-ahead found stalling "paid" later.
+        if (IsRangedFiller(a) && job.Actions.Any(x => x.IsGcd && !x.Def.Ranged && !x.IsAoe && x.Potency > 0 &&
+                Usable(at0, x, job, set) && (!nearNow || Reaches(x, g, set))))
+            return "ranged filler in melee range";
+        // Never throw away a proc (Raiju Ready dropped by a melee GCD) while what uses it is there.
+        if (a.Def.LastResort && job.Actions.Any(x => x != a && x.IsGcd && !x.Def.PlanNever && !x.Def.LastResort && x.Def.Sequence == null &&
+                Usable(at0, x, job, set) && (!nearNow || Reaches(x, g, set)) && !(nearNow && g.PlayerMoving && at0.CastFor(x) > 0)))
+            return "filler while another GCD is up";
+        if ((set.StaticRules || job.Def.KeepProcs) && WastesProc(at0, a, job, set)) return "would drop a proc";
+        // A burst cooldown coming up that needs a setup buff (Kunai's Bane needs Suiton's Shadow
+        // Walker): set it up now rather than one more GCD later, every GCD (held 5-14 s otherwise).
+        if (set.StaticRules && DelaysSetup(at0, a, job, set, g)) return "burst setup first";
+        // Until the committed finisher is placed, the whole plan keeps to it (auto-move walks by the
+        // plan: committing only the first move let it walk to the other side, 8 Armor Crush misses).
+        if (set.CommittedFinisher is { } cf && a.Def.Positional != null && a.Name != cf &&
+            !s.Path.Any(p => job.ByName.TryGetValue(p, out var x) && x.Def.Positional != null) &&
+            job.ByName.TryGetValue(cf, out var cfa) && Usable(at0, cfa, job, set))
+            return $"committed to {cf}";
+        // At the job's AoE breakpoint the area version goes out (Reaper at 3+: Grim Reaping, Guillotine,
+        // Soul Scythe, Whorl of Death). Seen live: Void/Cross Reaping into 5-6 enemies because the
+        // look-ahead valued keeping the Enhanced Reaping chain going over the extra hits. Spreading a DoT
+        // follows it too (Higanbana onto a 5th mob while Tenka Goken is the play).
+        if (nearNow && !a.IsAoe && job.Actions.FirstOrDefault(x => x.IsAoe && x.Def.PreferAt > 0 && x.Def.AoeOf != null &&
+                x.Def.AoeOf.Split('|').Contains(a.Name) && Hits(x, g, set, at0.T) >= x.Def.PreferAt &&
+                Usable(at0, x, job, set) && Reaches(x, g, set)) is { } wide)
+            return $"{wide.Name} hits {Hits(wide, g, set, at0.T)}";
+        return null;
+    }
+
+    /// <summary>Separates the action from the enemy in a DoT spread's label ("Dia → Goblin").</summary>
+    public const string SpreadArrow = " → ";
+
+    /// <summary>
+    /// A single-target DoT on another enemy that's fighting you, reachable now: the one it would add
+    /// the most to (ticks that land before it dies, less what a refresh overwrites). The job file's
+    /// refresh rules are judged on that enemy's DoTs. Null: none worth it.
+    /// </summary>
+    private static Sim? Spread(Sim s, Sim at0, BoundAction a, GameState g, JobBinding job, PlannerSettings set, bool nearNow, double t)
+    {
+        if (g.Enemies.Count < 2 || !Sim.CanSpread(a, job)) return null;
+        if (a.Def.SpreadUpTo > 0 && g.Enemies.Count > a.Def.SpreadUpTo) return null;
+        // The AoE breakpoint holds at every depth for a spread (it's a root-only rule for your target).
+        if (RuledOut(s, at0, a, g, job, set, nearNow: true) != null) return null;
+        // Only where it adds more than the same press on your target would (Sonic Break: the same 15 s
+        // either way, so it stays on your target).
+        var onTarget = g.HasTarget && Usable(at0, a, job, set) && (!nearNow || Reaches(a, g, set)) ? at0.DotGain(a, job, g.TargetTtk) : 0;
+        if (nearNow && g.PlayerMoving && at0.CastFor(a) > 0) return null;
+        if (nearNow && at0.CastFor(a) is > 0 and var cast && CastRoom(g) is { } room && cast - 0.5 > room) return null;
+        EnemyInfo? best = null;
+        var bestGain = 0.0;
+        foreach (var e in g.Enemies)
+        {
+            if (e.IsTarget || !e.OnUs || !e.DotReach.Contains(a.Id) || e.Ttk <= at0.T + 0.5) continue;
+            at0.SwapDots(a, job, e.Id);
+            var gain = Usable(at0, a, job, set) ? at0.DotGain(a, job, e.Ttk) : 0;
+            at0.SwapDots(a, job, e.Id);
+            if (gain > bestGain + 1e-6) { best = e; bestGain = gain; }
+        }
+        if (best == null || bestGain <= onTarget + 1e-6) return null;
+        var c = at0.Clone();
+        var first = c.Path.Count == 0;
+        c.SwapDots(a, job, best.Id);
+        c.Apply(a, job, 1, set.CritDhFactor, set.CritFactor, new[] { best.Ttk });
+        c.SwapDots(a, job, best.Id);
+        c.Path[^1] = a.Name + SpreadArrow + best.Name;
+        if (first) c.FirstOnto = best.Id;
+        c.GcdReadyAt = t + a.GcdTimeAt(g.GcdLength);
+        c.LastGcdAt = t;
+        c.LockUntil = t + Math.Max(Math.Max(Sim.GcdLock, a.Def.WeaveFrom), c.LastCast > 0 ? c.LastCast + 0.1 : 0);
+        return c;
+    }
+
+    /// <summary>When each enemy the action hits is expected to die (seconds from now), for its damage over time.</summary>
+    private static double[] Lives(BoundAction a, GameState g, double t) =>
+        !a.IsAoe ? new[] { g.TargetTtk }
+        : g.HitTtks.TryGetValue(a.Id, out var h) ? h.Where(x => x > t).ToArray() : Array.Empty<double>();
 
     private static Node After(Node parent, Sim c, bool gcd) => new()
     {
@@ -465,6 +539,9 @@ public static class Planner
             s.Statuses.TryGetValue(gr.Status, out var have) && have.Until > s.T && have.Stacks + gr.Stacks > sd.MaxStacks);
         return over && job.Actions.Any(x => x != a && x.IsGcd && x.Def.Follows(s.Combo) && Usable(s, x, job, set));
     }
+
+    /// <summary>DoT spreads are considered for the first move and this many GCDs after it. Simulator knob: SIM_SPREADDEPTH.</summary>
+    public static int SpreadDepth = 1;
 
     /// <summary>Follow-ups kept per first move when the beam is pruned (see Prune). Simulator knob: SIM_ROOTKEEP.</summary>
     public static int RootKeep = 1;

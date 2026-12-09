@@ -37,6 +37,8 @@ public sealed class Sim
     public Dictionary<int, double> Idle = new();
     public double Damage;
     public List<string> Path = new();
+    /// <summary>The first move goes on this enemy instead of your target (a DoT spread); 0 = your target.</summary>
+    public ulong FirstOnto;
     /// <summary>When the last GCD went out (a long-lock oGCD may only be the first weave after it).</summary>
     public double LastGcdAt = -10;
     /// <summary>Cast time of the last action applied (0 = instant).</summary>
@@ -62,7 +64,7 @@ public sealed class Sim
     {
         statusDefs = statusDefs,
         SpeedScale = SpeedScale, T = T, GcdReadyAt = GcdReadyAt, LastGcdAt = LastGcdAt, LockUntil = LockUntil, Gauge = Gauge, Mp = Mp, MaxMp = MaxMp, MpFloor = MpFloor, MpRegenPerTick = MpRegenPerTick, Combo = Combo, ComboUntil = ComboUntil,
-        Statuses = new(Statuses), PartyBuffs = PartyBuffs, Downtime = Downtime, Pos = Pos, Cd = new(Cd), Idle = new(Idle), Damage = Damage, Path = new(Path),
+        Statuses = new(Statuses), PartyBuffs = PartyBuffs, Downtime = Downtime, Pos = Pos, Cd = new(Cd), Idle = new(Idle), Damage = Damage, Path = new(Path), FirstOnto = FirstOnto,
     };
 
     public static Sim From(GameState g)
@@ -86,6 +88,10 @@ public sealed class Sim
             Cd = new(g.Cooldowns),
         };
         foreach (var (k, v) in g.Statuses) s.Statuses[k] = (v.Left, v.Stacks);
+        // Your DoTs on the other enemies (spreading): "Dia@<id>".
+        foreach (var e in g.Enemies)
+            if (!e.IsTarget)
+                foreach (var (name, left) in e.Dots) s.Statuses[DotKey(name, e.Id)] = (left, 1);
         return s;
     }
 
@@ -207,11 +213,76 @@ public sealed class Sim
         return m;
     }
 
+    /// <summary>A time to live at or past this means "not dying" (a dummy, no estimate yet).</summary>
+    public const double NoDeath = 999;
+
+    /// <summary>The DoT statuses an action puts on its target, at this level.</summary>
+    public static IEnumerable<DotDef> DotsOf(BoundAction a, JobBinding job) =>
+        (a.Def.Dot != null ? a.Def.Dots.Prepend(a.Def.Dot) : a.Def.Dots)
+        .Where(d => d.MinLevel <= job.Level && (d.MaxLevel == 0 || job.Level <= d.MaxLevel));
+
+    /// <summary>
+    /// Single-target damage over time can go on an enemy other than your target (Dia, Biolysis, the
+    /// Bard bites, High Thunder): a GCD, not an area action, not tied to a combo step or a positional.
+    /// </summary>
+    public static bool Spreadable(BoundAction a, JobBinding job) =>
+        a.IsGcd && !a.IsAoe && a.Def.Sequence == null && a.Def.Positional == null && !a.Def.AllyTarget &&
+        DotsOf(a, job).Any() && DotsOf(a, job).All(d => !d.ComboOnly);
+
+    /// <summary>Spreadable and not switched off by the job file (spreadUpTo 1: never, one enemy is just your target).</summary>
+    public static bool CanSpread(BoundAction a, JobBinding job) => Spreadable(a, job) && a.Def.SpreadUpTo != 1;
+
+    /// <summary>Key of your DoT on another enemy ("Dia@1234"); the plain name is the one on your target.</summary>
+    public static string DotKey(string status, ulong enemy) => $"{status}@{enemy}";
+
+    /// <summary>
+    /// Swap the action's DoTs on your target with the ones on another enemy (call again to swap back).
+    /// In between, Allowed/Apply see that enemy's DoTs as "the target's": the refresh rules (Dia only in
+    /// its last seconds, Iron Jaws only with both bites up) then apply to that enemy.
+    /// </summary>
+    public void SwapDots(BoundAction a, JobBinding job, ulong enemy)
+    {
+        foreach (var name in DotsOf(a, job).Select(d => d.Status).Distinct())
+        {
+            var key = DotKey(name, enemy);
+            var hadPlain = Statuses.TryGetValue(name, out var plain);
+            var hadOther = Statuses.TryGetValue(key, out var other);
+            Statuses.Remove(name);
+            Statuses.Remove(key);
+            if (hadOther) Statuses[name] = other;
+            if (hadPlain) Statuses[key] = plain;
+        }
+    }
+
+    /// <summary>
+    /// Potency the action's DoTs would add on an enemy that dies at `dies` (same clock as T), from its
+    /// current DoT state (plain keys): only the ticks that land before it dies, less what a refresh overwrites.
+    /// </summary>
+    public double DotGain(BoundAction a, JobBinding job, double dies)
+    {
+        var v = 0.0;
+        foreach (var dot in DotsOf(a, job))
+        {
+            var had = Statuses.TryGetValue(dot.Status, out var old) && old.Until > T ? old.Until - T : 0;
+            v += a.DotPotencyOf(dot) * Ticking(T, dot.Duration, had, dies) / 3;
+        }
+        return v;
+    }
+
+    /// <summary>Seconds of new ticking a DoT of `duration` adds at time t over one with `had` left, on an enemy dying at `dies`.</summary>
+    private static double Ticking(double t, double duration, double had, double dies)
+    {
+        if (dies >= NoDeath || double.IsInfinity(dies)) return Math.Max(0, duration - had);
+        return Math.Max(0, Math.Min(t + duration, dies) - Math.Min(t + had, dies));
+    }
+
     /// <summary>
     /// Use an action at the current time. Returns the damage it adds. Hits: how many enemies it
-    /// reaches. critDhFactor: [Estimate] guaranteed crit+DH vs an average hit.
+    /// reaches. critDhFactor: [Estimate] guaranteed crit+DH vs an average hit. Lives: when each enemy
+    /// it hits is expected to die (same clock as T; null or 999+: never), so damage over time only
+    /// counts the ticks that land (a 30 s Dia on a mob with 5 s left is worth its hit and 1 tick).
     /// </summary>
-    public double Apply(BoundAction a, JobBinding job, int hits, double critDhFactor, double critFactor = 1.35)
+    public double Apply(BoundAction a, JobBinding job, int hits, double critDhFactor, double critFactor = 1.35, IReadOnlyList<double>? lives = null)
     {
         var d = a.Def;
         var realCombo = d.Follows(Combo) && ComboUntil > T;
@@ -262,14 +333,18 @@ public sealed class Sim
             var total = potency * (!a.IsAoe ? 1 : 1 + (h - 1) * (1 - a.Falloff));
             dmg = total * DamageMult(job) * (critDh ? critDhFactor : crit ? critFactor : 1);
         }
-        // Damage over time: the ticks it adds (a refresh loses the ticks the old one had left).
-        foreach (var dot in d.Dot != null ? d.Dots.Prepend(d.Dot) : d.Dots)
+        // Damage over time: the ticks it adds (a refresh loses the ticks the old one had left), and only
+        // those that land before each enemy it hit dies.
+        foreach (var dot in DotsOf(a, job))
         {
-            if (dot.MinLevel > job.Level || (dot.MaxLevel > 0 && job.Level > dot.MaxLevel)) continue;
             if ((dot.ComboOnly && !combo) || down || hits <= 0 || hits < d.MinHits) continue;
             var had = Statuses.TryGetValue(dot.Status, out var old) && old.Until > T ? old.Until - T : 0;
             // An AoE's damage over time ticks on everything it hit (Doton, Bow Shock, Bioblaster).
-            dmg += a.DotPotencyOf(dot) * Math.Max(0, dot.Duration - had) / 3 * DamageMult(job) * (a.IsAoe ? Math.Max(1, hits) : 1);
+            var n = a.IsAoe ? Math.Max(1, hits) : 1;
+            var seconds = 0.0;
+            for (var i = 0; i < n; i++)
+                seconds += Ticking(T, dot.Duration, had, lives != null && i < lives.Count ? lives[i] : NoDeath);
+            dmg += a.DotPotencyOf(dot) * seconds / 3 * DamageMult(job);
             Statuses[dot.Status] = (T + dot.Duration, 1);
         }
         // Potency per stack used up (Automaton Queen: Battery).

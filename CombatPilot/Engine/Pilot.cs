@@ -325,6 +325,7 @@ public sealed unsafe class Pilot : IDisposable
             WalkWithin = g.GcdLength,
             MpFloor = t.KeepRaiseMp && Job.RaiseMpCost > 0 ? Job.RaiseMpCost : 0,
             HasPartner = Job.Actions.Any(a => a.Def.AllyTarget) && PartnerFor(Job.Actions.First(a => a.Def.AllyTarget)) != null,
+            SpreadDots = t.SpreadDots,
         };
         // While the pack is gathered the potion waits too (Jay: no 2-minute burst or potions while walking).
         if (Pull.Gathering) { set.Held.Add(JobBinding.PotionName); pullNote = Pull.Why; } else pullNote = "";
@@ -373,7 +374,7 @@ public sealed unsafe class Pilot : IDisposable
         {
             // Log the decision that actually pressed the GCD, not a later re-plan of the same slot
             // (Death Blossom was pressed by one plan, then logged against the next one).
-            if (Press(d.Action, g) && forGcd)
+            if (Press(d.Action, g, onto: d.Onto) && forGcd)
             {
                 pressedGcd = d;
                 // Pick the positional finisher now, while the walk is free (a whole GCD to get there),
@@ -632,7 +633,7 @@ public sealed unsafe class Pilot : IDisposable
 
     // ================================================================ pressing
 
-    private bool Press(BoundAction a, GameState g, bool queued = false)
+    private bool Press(BoundAction a, GameState g, bool queued = false, ulong onto = 0)
     {
         var am = ActionManager.Instance();
         var now = DateTime.UtcNow;
@@ -666,6 +667,14 @@ public sealed unsafe class Pilot : IDisposable
         // At the enemy when it deals damage or the game aims it at one: 0.17.0-0.17.1 sent Summon Solar
         // Bahamut (no potency of its own) at yourself and the game refused it every time.
         var target = (a.Def.Potency > 0 || a.TargetsEnemy) && g.HasTarget ? g.TargetId : 0xE000_0000UL;
+        // A DoT spread: on that enemy, your own target stays as it is. Gone or dead since the plan: skip.
+        if (onto != 0)
+        {
+            if (Plugin.ObjectTable.SearchById(onto) is not Dalamud.Game.ClientState.Objects.Types.IBattleChara other || other.CurrentHp == 0 || !other.IsTargetable)
+                return false;
+            target = onto;
+            Plugin.Log.Debug($"[Pilot] {a.Name} spread onto {other.Name} (target unchanged)");
+        }
         if (a.Def.AllyTarget)
         {
             if (PartnerFor(a) is not { } partner) return false;

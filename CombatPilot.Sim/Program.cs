@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using CombatPilot.Engine;
 using Newtonsoft.Json;
+using SimState = CombatPilot.Engine.Sim;
 
 namespace CombatPilot.Sim;
 
@@ -73,6 +74,10 @@ public static class Program
         foreach (var p in r.OpenerProblems) Console.WriteLine("  opener: " + p);
         foreach (var e in r.Errors.Take(5)) Console.WriteLine("  planner: " + e);
         Console.WriteLine("  per minute: " + string.Join(", ", r.PerMinute().OrderByDescending(x => x.Value).Select(x => $"{x.Key} {x.Value:0.00}")));
+        // SIM_LOG=1: every press (time, action, the enemy a DoT went on).
+        if (Environment.GetEnvironmentVariable("SIM_LOG") == "1")
+            foreach (var u in r.Log)
+                Console.WriteLine($"    {u.At,6:0.0} {(u.Gcd ? "GCD " : "oGCD")} {u.Name}{(u.Enemy >= 0 ? $" -> mob {u.Enemy + 1}{(u.Spread ? " (spread)" : "")} ({u.EnemyLeft:0}s left)" : "")}  {u.Damage:0}");
     }
 
     /// <summary>Every CombatPilot.Sim/expect/*.json: run, compare, report. Non-zero exit on any failure.</summary>
@@ -165,6 +170,27 @@ public static class Program
                 if (uses.Count > 0) held += Math.Max(0, r.Seconds - uses[^1] - row.Recast);
                 if (held > maxHeld) fails.Add($"{name} held {held:0.0}s in total (recast {row.Recast:0}s), expected at most {maxHeld:0}s (at {string.Join(", ", uses.Select(x => x.ToString("0")))} s)");
             }
+
+            // Damage over time on packs: spread to the other enemies, and never on one about to die.
+            var dotPresses = r.Log.Where(u => u.Enemy >= 0 && job.ByName.TryGetValue(u.Name, out var da) && SimState.Spreadable(da, job)).ToList();
+            if (e.MinDotEnemies > 0)
+            {
+                var got = dotPresses.Select(u => u.Enemy).Distinct().Count();
+                if (got < e.MinDotEnemies)
+                    fails.Add($"DoTs on {got} enemies, expected at least {e.MinDotEnemies} ({string.Join(", ", dotPresses.Select(u => $"{u.Name} on mob {u.Enemy + 1} at {u.At:0}s"))})");
+            }
+            if (dotPresses.Count(u => u.Spread) < e.MinSpreads)
+                fails.Add($"DoT spread {dotPresses.Count(u => u.Spread)}x onto other enemies, expected at least {e.MinSpreads}");
+            if (e.MaxSpreads >= 0 && dotPresses.Count(u => u.Spread) > e.MaxSpreads)
+                fails.Add($"DoT spread {dotPresses.Count(u => u.Spread)}x onto other enemies, expected at most {e.MaxSpreads}");
+            if (e.NoDotUnder > 0)
+            {
+                var late = dotPresses.Where(u => u.EnemyLeft < e.NoDotUnder).ToList();
+                if (late.Count > 0)
+                    fails.Add($"DoT on an enemy with under {e.NoDotUnder:0}s to live: {string.Join(", ", late.Select(u => $"{u.Name} on mob {u.Enemy + 1} at {u.At:0}s ({u.EnemyLeft:0.0}s left)"))}");
+            }
+            if (dotPresses.Count > 0)
+                Console.WriteLine($"  DoTs: {string.Join(", ", dotPresses.GroupBy(u => u.Enemy).OrderBy(x => x.Key).Select(x => $"mob {x.Key + 1} x{x.Count()}"))}; spread presses {dotPresses.Count(u => u.Spread)}");
 
             // Standing in melee the whole fight: a ranged filler GCD is never right.
             if (fight.OutOfMelee.Count == 0)

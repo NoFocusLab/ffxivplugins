@@ -117,6 +117,15 @@ public sealed unsafe class BarsWindow : Window
             { t.KeepTravel = !t.KeepTravel; changed = true; }
         }
 
+        if (job.Actions.Where(a => Sim.CanSpread(a, job)).Select(a => a.Name).ToList() is { Count: > 0 } dotActions)
+        {
+            Next();
+            if (Controls.Switch("dots", "Spread DoTs", t.SpreadDots,
+                    $"On: {string.Join(", ", dotActions)} also go on the other enemies fighting you, when that adds more than\n" +
+                    "the same press on your target (only the ticks that land before each one dies count). Your target isn't changed."))
+            { t.SpreadDots = !t.SpreadDots; changed = true; }
+        }
+
         if (job.RaiseMpCost > 0)
         {
             Next();

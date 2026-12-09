@@ -75,6 +75,18 @@ public sealed partial class GameState
     private static unsafe void ReadEnemies(GameState s, JobBinding job, IBattleChara me, IBattleChara? target, uint starterId)
     {
         var others = new List<(EnemyInfo Info, bool Counts)>();
+        // DoT spreading: your DoTs on every enemy, which single-target DoTs reach it, and whether it's
+        // fighting one of you (you, your pet, your party): only those get a DoT.
+        var dotNames = job.Actions.SelectMany(a => Sim.DotsOf(a, job)).Select(d => d.Status).ToHashSet();
+        var spreadable = job.Actions.Where(a => Sim.CanSpread(a, job)).ToList();
+        var ours = new HashSet<ulong> { me.GameObjectId };
+        if (spreadable.Count > 0)
+        {
+            foreach (var o in Plugin.ObjectTable)
+                if (o is IBattleNpc pet && pet.OwnerId == me.EntityId) ours.Add(pet.GameObjectId);
+            foreach (var m in Plugin.PartyList) if (m.GameObject is { } go) ours.Add(go.GameObjectId);
+        }
+        var rows = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>();
         foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>())
         {
             if (n.CurrentHp == 0 || !n.IsTargetable || Vector3.Distance(n.Position, me.Position) > 30) continue;
@@ -82,8 +94,33 @@ public sealed partial class GameState
             if (!isTarget && !ActionManager.CanUseActionOnTarget(starterId, (GameObjectStruct*)n.Address)) continue;
             if (Invulnerable(n)) continue;
             var inCombat = (n.StatusFlags & StatusFlags.InCombat) != 0;
+            var dots = new Dictionary<string, double>();
+            var reach = new HashSet<uint>();
+            if (dotNames.Count > 0)
+                foreach (var st in n.StatusList)
+                    if (st.StatusId != 0 && st.SourceId == me.EntityId && StatusNames.Of(st.StatusId) is var sn && dotNames.Contains(sn))
+                        dots[sn] = st.RemainingTime;
+            if (!isTarget && inCombat)
+            {
+                // The game's range/line-of-sight check. "Not in range" while facing away (565/566) counts as in
+                // reach when the rings are within the action's range (the Pilot turns to it before pressing);
+                // "line of sight" (562) doesn't, unlike for your target: on another enemy it may be a real wall.
+                var ring = Vector2.Distance(new(me.Position.X, me.Position.Z), new(n.Position.X, n.Position.Z)) - n.HitboxRadius - me.HitboxRadius;
+                foreach (var a in spreadable)
+                {
+                    if (!ActionManager.CanUseActionOnTarget(a.Id, (GameObjectStruct*)n.Address)) continue;
+                    var rc = ActionManager.GetActionInRangeOrLoS(a.Id, (GameObjectStruct*)me.Address, (GameObjectStruct*)n.Address);
+                    var range = rows.GetRowOrDefault(a.Id) is { } row && row.Range > 0 ? (int)row.Range : 3;
+                    if (rc == 0 || (rc is 565 or 566 && ring <= range)) reach.Add(a.Id);
+                }
+            }
             var info = new EnemyInfo(n.GameObjectId, n.Name.TextValue, n.Position, n.HitboxRadius, inCombat, isTarget,
-                HpHistory.Ttk(n.GameObjectId, n.NameId, n.Name.TextValue, n.CurrentHp, n.MaxHp));
+                HpHistory.Ttk(n.GameObjectId, n.NameId, n.Name.TextValue, n.CurrentHp, n.MaxHp))
+            {
+                Dots = dots,
+                DotReach = reach,
+                OnUs = ours.Contains(n.TargetObjectId),
+            };
             if (isTarget) s.TargetTtk = info.Ttk;
             others.Add((info, inCombat || isTarget));
         }

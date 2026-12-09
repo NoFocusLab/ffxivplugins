@@ -43,6 +43,8 @@ public class JobToggles
     public bool OpenerOnCountdown { get; set; } = true;
     /// <summary>Never spend MP below what a raise costs (jobs with a raise).</summary>
     public bool KeepRaiseMp { get; set; } = true;
+    /// <summary>Put single-target DoTs on the other enemies fighting you too (your target isn't changed).</summary>
+    public bool SpreadDots { get; set; } = true;
     /// <summary>Which opener (name); empty = the job file's first.</summary>
     public string Opener { get; set; } = "";
     public MoveRules Move { get; set; } = new();

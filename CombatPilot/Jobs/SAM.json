@@ -4,7 +4,7 @@
   "SAM"
  ],
  "patch": "7.55",
- "source": "Potencies from the game's tooltips, checked hit by hit against EchoSim on Jay's gear (84.9 damage per potency; Fugetsu 1.13; guaranteed crits x1.40 on Iaijutsu, Tsubame-gaeshi and Ogi/Kaeshi Namikiri); recasts from the Action sheet; RSR's SAM_Reborn/SamuraiRotation for the buttons (Iaijutsu, Tsubame-gaeshi, Ogi Namikiri -> Kaeshi: Namikiri) and gauge (Kenki, Sen, Meditation); opener from EchoSim (35,169 DPS at 2.13 s).",
+ "source": "Potencies from the game's tooltips, checked hit by hit against EchoSim on Jay's gear (84.9 damage per potency; Fugetsu 1.13; guaranteed crits x1.40 on Iaijutsu, Tsubame-gaeshi and Ogi/Kaeshi Namikiri); recasts from the Action sheet; RSR's SAM_Reborn/SamuraiRotation for the buttons (Iaijutsu, Tsubame-gaeshi, Ogi Namikiri -> Kaeshi: Namikiri) and gauge (Kenki, Sen, Meditation); opener from EchoSim (35,169 DPS at 2.13 s). Higanbana is never spread to other enemies (spreadUpTo 1): the simulator measured no gain on 2-6 enemy packs (-2% to +2%, it spends the Sen a Tenka/Tendo Goken would use); [Assumption] to revisit with live pack data.",
  "dataPolicy": "Current patch only. Level 100 single target (no Fuko/Mangetsu/Oka, Tenka Goken, Kyuten, Guren yet). [Estimate] Fuka's 13% speed is valued as a 13% damage buff so it's kept up (the simulator runs at your Fuka GCD, so its potency/s reads ~13% high). Hissatsu: Gyoten (a dash) is never planned; Shinten spends Kenki at the same rate. AoE (0.25.1): Fuko into Mangetsu / Oka (Getsu and Ka, Fugetsu and Fuka), Tenka Goken / Tendo Goken at 2 Sen and their Kaeshi, Hissatsu: Kyuten (25 Kenki) and Guren (shares Senei's recast).",
  "potencyPerSecond": 330,
  "strictCombos": true,
@@ -371,6 +371,7 @@
     "potency": 50,
     "duration": 60
    },
+   "spreadUpTo": 1,
    "grants": [
     {
      "status": "Meditation",

@@ -1,0 +1,13 @@
+{
+ "job": "SAM",
+ "fight": "dots2.json",
+ "_source": "Trash pack of 2 pulled together, dying at 40, 70 s (first alive is your target). Simulator at 2.5 s: 430.2 potency/s. Checks single-target DoTs: spread to other enemies without switching target, never on one with under 6 s to live. Higanbana is never spread (spreadUpTo 1: no measured gain); the second enemy gets it once it's your target.",
+ "seconds": 70,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": false,
+ "minDotEnemies": 2,
+ "minSpreads": 0,
+ "noDotUnder": 6,
+ "maxSpreads": 0
+}

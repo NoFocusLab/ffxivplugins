@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using CombatPilot.Engine;
 using CombatPilot.Jobs;
 using SimState = CombatPilot.Engine.Sim;
@@ -8,7 +9,14 @@ using SimState = CombatPilot.Engine.Sim;
 namespace CombatPilot.Sim;
 
 /// <summary>One action that went out in a simulated fight.</summary>
-public sealed record Used(double At, string Name, bool Gcd, double Damage, Dictionary<string, int> StacksBefore);
+public sealed record Used(double At, string Name, bool Gcd, double Damage, Dictionary<string, int> StacksBefore)
+{
+    /// <summary>Single-target DoT actions: which enemy it went on (0-based, -1: none) and its seconds left to live.</summary>
+    public int Enemy { get; init; } = -1;
+    /// <summary>Pressed on an enemy other than your target.</summary>
+    public bool Spread { get; init; }
+    public double EnemyLeft { get; init; } = 999;
+}
 
 public sealed class SimResult
 {
@@ -41,6 +49,9 @@ public sealed class FightSim
     private readonly FightTimeline fight;
     private readonly PlannerSettings set;
     private readonly double gcd;
+    /// <summary>Every enemy: [from, dies]. Id in the world = index + 1.</summary>
+    private readonly List<double[]> enemies;
+    private readonly bool dummy;
     /// <summary>The look-ahead live runs with (Configuration.HorizonGcds as set in game: 12).</summary>
     public const int LiveHorizonGcds = 12;
 
@@ -55,6 +66,9 @@ public sealed class FightSim
         this.job = job;
         this.fight = fight;
         gcd = gcdLength;
+        enemies = fight.EnemyList();
+        // Live, a training dummy never has a time to kill (0.15.3); a real fight ends.
+        dummy = fight.Name.Contains("dummy", StringComparison.OrdinalIgnoreCase);
         set = settings ?? new PlannerSettings();
         if (Environment.GetEnvironmentVariable("SIM_BEAM") is { } bw) set.BeamWidth = int.Parse(bw);
         if (Environment.GetEnvironmentVariable("SIM_ROOTKEEP") is { } rk) Planner.RootKeep = int.Parse(rk);
@@ -68,6 +82,9 @@ public sealed class FightSim
         Planner.HorizonSeconds = Environment.GetEnvironmentVariable("SIM_SECONDS") is { } hs ? double.Parse(hs) : 0;
         Planner.FillRate = Environment.GetEnvironmentVariable("SIM_FILL") is { } fr ? double.Parse(fr) : job.Def.PotencyPerSecond;
         set.NoPull = false;
+        // Experiment: SIM_NOSPREAD=1 keeps single-target DoTs on your target only.
+        if (Environment.GetEnvironmentVariable("SIM_NOSPREAD") == "1") set.SpreadDots = false;
+        if (Environment.GetEnvironmentVariable("SIM_SPREADDEPTH") is { } sd) Planner.SpreadDepth = int.Parse(sd);
         set.WalkWithin = gcd;
         if (job.Def.Travel is { } tr) { set.ReserveAction = tr.Action; set.ReserveKeep = tr.Keep; }
     }
@@ -104,6 +121,7 @@ public sealed class FightSim
     private GameState Read(SimState w)
     {
         var now = w.T;
+        var tid = TargetAt(now);
         var g = new GameState
         {
             GcdRemaining = Math.Max(0, w.GcdReadyAt - now),
@@ -115,37 +133,104 @@ public sealed class FightSim
             Combo = w.Combo != null && w.ComboUntil > now ? w.Combo : null,
             ComboRemaining = Math.Max(0, w.ComboUntil - now),
             Cooldowns = new Dictionary<int, CdState>(w.Cd),
-            HasTarget = !fight.In(fight.Downtime, now),
+            HasTarget = !fight.In(fight.Downtime, now) && tid != 0,
+            TargetId = tid,
             InCombat = true,
             TargetEngaged = true,
-            // Live, a training dummy never has a time to kill (0.15.3); a real fight ends.
-            TargetTtk = fight.Name.Contains("dummy", StringComparison.OrdinalIgnoreCase) ? 999 : Math.Max(1, fight.Duration - now),
+            TargetTtk = tid == 0 ? 999 : Ttk(tid, now),
             Position = new PositionInfo { Omni = true },
         };
         foreach (var (name, v) in w.Statuses)
-            if (v.Until > now && v.Stacks > 0) g.Statuses[name] = (v.Until - now, v.Stacks);
+        {
+            if (v.Until <= now || v.Stacks <= 0) continue;
+            // Your DoTs are kept per enemy in the world ("Dia@2"): your target's read back as plain "Dia".
+            var at = name.LastIndexOf('@');
+            if (at < 0) g.Statuses[name] = (v.Until - now, v.Stacks);
+            else if (ulong.Parse(name[(at + 1)..]) == tid) g.Statuses[name[..at]] = (v.Until - now, v.Stacks);
+        }
         foreach (var (mult, from, until) in w.PartyBuffs)
             if (until > now) g.PartyBuffs.Add((mult, from - now, until - now));
         foreach (var (from, until) in w.Downtime)
             if (until > now) g.Downtime.Add((from - now, until - now));
         var melee = !fight.In(fight.OutOfMelee, now);
-        var adds = fight.Adds.Where(a => a[0] <= now && now < a[1]).Sum(a => (int)a[2]);
+        // Everything alive is in range of every AoE, your target first.
+        var alive = Alive(now).OrderBy(id => id == tid ? 0 : 1).ToList();
         foreach (var a in job.Actions)
         {
             if (a.IsItem) continue;
             if (melee || a.Def.Ranged || a.Def.RangedOk) g.InRange.Add(a.Id);
-            if (a.IsAoe) g.HitTtks[a.Id] = Enumerable.Repeat(g.TargetTtk, 1 + adds).ToArray();
+            if (a.IsAoe) g.HitTtks[a.Id] = alive.Select(id => Ttk(id, now)).ToArray();
+        }
+        foreach (var id in alive)
+        {
+            var dots = new Dictionary<string, double>();
+            var suffix = "@" + id;
+            foreach (var (name, v) in w.Statuses)
+                if (v.Until > now && name.EndsWith(suffix)) dots[name[..^suffix.Length]] = v.Until - now;
+            g.Enemies.Add(new EnemyInfo(id, $"Mob {id}", Vector3.Zero, 1, true, id == tid, Ttk(id, now))
+            {
+                Dots = dots,
+                DotReach = job.Actions.Where(a => SimState.Spreadable(a, job) && g.InRange.Contains(a.Id)).Select(a => a.Id).ToHashSet(),
+                OnUs = true,
+            });
         }
         return g;
     }
 
-    /// <summary>Press an action in the world (the same steps the planner takes in its look-ahead).</summary>
-    private double Press(SimState w, BoundAction a, SimResult r)
+    /// <summary>Your target now: the first enemy alive (0: none).</summary>
+    private ulong TargetAt(double now)
+    {
+        for (var i = 0; i < enemies.Count; i++)
+            if (enemies[i][0] <= now && now < enemies[i][1]) return (ulong)i + 1;
+        return 0;
+    }
+
+    private IEnumerable<ulong> Alive(double now) =>
+        Enumerable.Range(0, enemies.Count).Where(i => enemies[i][0] <= now && now < enemies[i][1]).Select(i => (ulong)i + 1);
+
+    /// <summary>When an enemy dies, on the world's clock (999+: never, a dummy).</summary>
+    private double Dies(ulong id) => dummy ? SimState.NoDeath * 10 : enemies[(int)id - 1][1];
+
+    /// <summary>Seconds it has left to live as the planner sees it (999: dummy).</summary>
+    private double Ttk(ulong id, double now) => dummy ? 999 : Math.Max(0.1, enemies[(int)id - 1][1] - now);
+
+    /// <summary>Single-target actions that put a DoT on their target: the world keeps those per enemy.</summary>
+    private bool DotsPerEnemy(BoundAction a) => !a.IsAoe && SimState.DotsOf(a, job).Any();
+
+    /// <summary>Requirements, with the target's DoTs as "the target's" (Dia's refresh window, Iron Jaws).</summary>
+    private bool AllowedNow(SimState w, BoundAction a)
+    {
+        var tid = TargetAt(w.T);
+        if (!DotsPerEnemy(a) || tid == 0) return w.Allowed(a, job);
+        w.SwapDots(a, job, tid);
+        var ok = w.Allowed(a, job);
+        w.SwapDots(a, job, tid);
+        return ok;
+    }
+
+    /// <summary>Press an action in the world (the same steps the planner takes in its look-ahead). Onto: another enemy (a DoT spread).</summary>
+    private double Press(SimState w, BoundAction a, SimResult r, ulong onto = 0)
     {
         var now = w.T;
-        var hits = fight.In(fight.Downtime, now) ? 0 : a.IsAoe ? 1 + fight.Adds.Where(x => x[0] <= now && now < x[1]).Sum(x => (int)x[2]) : 1;
+        var down = fight.In(fight.Downtime, now);
+        var tid = TargetAt(now);
+        var alive = Alive(now).OrderBy(id => id == tid ? 0 : 1).ToList();
         var before = w.Statuses.Where(x => x.Value.Until > now && x.Value.Stacks > 0).ToDictionary(x => x.Key, x => x.Value.Stacks);
-        var dmg = w.Apply(a, job, hits, set.CritDhFactor, set.CritFactor);
+        var on = onto != 0 ? onto : DotsPerEnemy(a) ? tid : 0;
+        double dmg;
+        if (on != 0)
+        {
+            var hits = down || !alive.Contains(on) ? 0 : 1;
+            w.SwapDots(a, job, on);
+            dmg = w.Apply(a, job, hits, set.CritDhFactor, set.CritFactor, new[] { Dies(on) });
+            w.SwapDots(a, job, on);
+        }
+        else
+        {
+            var hits = down || tid == 0 ? 0 : a.IsAoe ? alive.Count : 1;
+            var lives = a.IsAoe ? alive.Select(Dies).ToArray() : new[] { tid == 0 ? 0 : Dies(tid) };
+            dmg = w.Apply(a, job, hits, set.CritDhFactor, set.CritFactor, lives);
+        }
         if (a.IsGcd)
         {
             w.GcdReadyAt = now + a.GcdTimeAt(gcd);
@@ -162,7 +247,12 @@ public sealed class FightSim
                 w.GcdReadyAt = w.LockUntil;
             }
         }
-        r.Log.Add(new Used(now, a.Name, a.IsGcd, dmg, before));
+        r.Log.Add(new Used(now, a.Name, a.IsGcd, dmg, before)
+        {
+            Spread = onto != 0,
+            Enemy = on != 0 ? (int)on - 1 : -1,
+            EnemyLeft = on != 0 ? Ttk(on, now) : 999,
+        });
         return dmg;
     }
 
@@ -187,7 +277,7 @@ public sealed class FightSim
                     if (step[k] == "Potion" || !job.ByName.TryGetValue(step[k], out var a)) continue;
                     var at = a.IsGcd ? Math.Max(w.GcdReadyAt, w.LockUntil) : w.LockUntil;
                     w.AdvanceTo(Math.Max(w.T, at));
-                    if (!w.Ready(a) || !w.Allowed(a, job)) continue;
+                    if (!w.Ready(a) || !AllowedNow(w, a)) continue;
                     r.Potency += Press(w, a, r);
                 }
         }
@@ -202,7 +292,7 @@ public sealed class FightSim
             {
                 // A fixed reference rotation in place of the planner.
                 var pick = Policy(w, forGcd);
-                if (pick != null && job.ByName.TryGetValue(pick, out var pa) && w.Ready(pa) && w.Allowed(pa, job) &&
+                if (pick != null && job.ByName.TryGetValue(pick, out var pa) && w.Ready(pa) && AllowedNow(w, pa) &&
                     (!forGcd || pa.IsGcd) && (forGcd || !pa.IsGcd))
                 { r.Potency += Press(w, pa, r); continue; }
                 if (pick != null) r.Errors.Add($"{w.T:0.0}s: policy picked {pick}, not usable");
@@ -228,7 +318,7 @@ public sealed class FightSim
                     " | cd " + string.Join(" ", w.Cd.Where(c => c.Value.Charges < c.Value.MaxCharges).Select(c => $"{c.Key}:{c.Value.Charges}/{c.Value.MaxCharges}@{c.Value.NextChargeIn:0}")) +
                     string.Concat(d.RootScores.OrderByDescending(x => x.Value).Take(3).Select(x =>
                         $"\n         {x.Key} {x.Value - d.Score:+0;-0} (damage {d.RootDamage.GetValueOrDefault(x.Key):0}, rest {x.Value - d.RootDamage.GetValueOrDefault(x.Key):0}): {string.Join(" > ", d.RootPaths.GetValueOrDefault(x.Key) ?? new())}")));
-            r.Potency += Press(w, d.Action, r);
+            r.Potency += Press(w, d.Action, r, d.Onto);
         }
         r.LostGcdSeconds += r.ClipSeconds;
         return r;
@@ -244,7 +334,7 @@ public sealed class FightSim
         if (op.StartGauge > 0) w.Gauge = op.StartGauge;
         foreach (var p in op.PrepullPresses)
         {
-            if (!job.ByName.TryGetValue(p.Action, out var a) || !w.Ready(a) || !w.Allowed(a, job)) continue;
+            if (!job.ByName.TryGetValue(p.Action, out var a) || !w.Ready(a) || !AllowedNow(w, a)) continue;
             Press(w, a, r);
         }
         w.GcdReadyAt = 0;
@@ -278,7 +368,7 @@ public sealed class FightSim
                 var at = a.IsGcd ? Math.Max(w.GcdReadyAt, w.LockUntil) : w.LockUntil;
                 w.AdvanceTo(Math.Max(w.T, at));
                 if (!w.Ready(a)) problems.Add($"step {i + 1}: {name} still on cooldown");
-                else if (!w.Allowed(a, job)) problems.Add($"step {i + 1}: {name} not usable (requirements/combo/gauge)");
+                else if (!AllowedNow(w, a)) problems.Add($"step {i + 1}: {name} not usable (requirements/combo/gauge)");
                 Press(w, a, r);
             }
         }

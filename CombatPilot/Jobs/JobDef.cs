@@ -250,6 +250,12 @@ public sealed class ActionDef
     /// <summary>More damage over time it applies or refreshes (Bard's Iron Jaws: both bites).</summary>
     public List<DotDef> Dots { get; set; } = new();
     /// <summary>
+    /// Single-target DoT spread to other enemies only while at most this many are fighting (0: no limit).
+    /// Set from the simulator's packs where spreading measured a loss (Samurai's Higanbana spends the Sen
+    /// a Tenka/Tendo Goken would use).
+    /// </summary>
+    public int SpreadUpTo { get; set; }
+    /// <summary>
     /// Uses up every stack of a status and adds this much potency per stack (Machinist's Automaton
     /// Queen: Battery, kept as stacks of 10).
     /// </summary>
