@@ -1,0 +1,459 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Objects.Enums;
+using Dalamud.Game.ClientState.Objects.Types;
+using Dalamud.Plugin.Services;
+using FFXIVClientStructs.FFXIV.Client.Game;
+
+namespace BeastmasterHelper;
+
+public enum RunState { Idle, Picking, Travelling, Searching, Approaching, Weakening, Finishing, Verifying, Grinding, Defending, Done }
+
+/// <summary>
+/// The capture loop. For each beast on the route that isn't in your Bestiary yet and is at or below your
+/// level: travel there, find one nobody else is fighting, weaken it with Smash Axe (weakest hit, no combo),
+/// Capture it once it's low (or the next hit would kill it), then finish it; the capture is decided when it
+/// dies. Combat Pilot is paused for that fight (its familiar loop and combos would kill the beast first) and
+/// fights everything else when it's Live: mobs that attack you, and EXP grinding when the next beast is
+/// above your level.
+/// </summary>
+public sealed unsafe class CaptureRunner : IDisposable
+{
+    public const uint BeastmasterJob = 43;
+    private const uint SmashAxe = 44879, AxebladeBite = 44883, Shieldsplitter = 44885, CaptureAction = 44880;
+    private const uint InterestCaptured = 4626;
+    private const float MeleeReach = 2.6f;
+
+    private readonly Configuration config;
+    private readonly VNavIpc vnav;
+    private readonly Travel travel;
+    private readonly PilotIpc pilot;
+    private readonly Random rng = new();
+
+    public List<RouteStop> Stops { get; } = Route.Load();
+    public RunState State { get; private set; } = RunState.Idle;
+    public string Status { get; private set; } = "Idle";
+    public RouteStop? Current { get; private set; }
+    public List<string> Log { get; } = new();
+    /// <summary>Beasts given up on this run (not found, or failed every try).</summary>
+    public HashSet<string> GaveUp { get; } = new();
+    public int Captured { get; private set; }
+
+    private RouteStop? only;               // "capture just this one"
+    private ulong targetId;
+    private uint prevHp;
+    private uint lastDrop;
+    private int countBefore;
+    private int tries;
+    private int wanderRounds;
+    private int goalLevel;
+    private DateTime phaseStarted, lastTick, lastPress, lastMove;
+    private RunState afterDefending;
+
+    public CaptureRunner(Configuration config, VNavIpc vnav, Travel travel, PilotIpc pilot)
+    {
+        this.config = config;
+        this.vnav = vnav;
+        this.travel = travel;
+        this.pilot = pilot;
+        Plugin.Framework.Update += OnUpdate;
+    }
+
+    public void Dispose()
+    {
+        Plugin.Framework.Update -= OnUpdate;
+        pilot.Resume();
+    }
+
+    public bool Running => State is not (RunState.Idle or RunState.Done);
+
+    /// <summary>Start the route (or capture just one beast).</summary>
+    public void Start(RouteStop? just)
+    {
+        only = just;
+        GaveUp.Clear();
+        Captured = 0;
+        Note(just == null ? "Started the capture route." : $"Capturing {just.Name}.");
+        Enter(RunState.Picking);
+    }
+
+    public void Stop(string why)
+    {
+        travel.Stop();
+        vnav.Stop();
+        pilot.Resume();
+        if (Running) Note($"Stopped: {why}.");
+        State = RunState.Idle;
+        Status = why;
+    }
+
+    /// <summary>Next beast to capture now: route order, not caught, not skipped, at or below your level.</summary>
+    public RouteStop? NextStop(int level) =>
+        (only != null ? new List<RouteStop> { only } : Stops)
+        .FirstOrDefault(s => Bestiary.IsCaught(s.Pet) != true && !config.Skip.Contains(s.Name) && !GaveUp.Contains(s.Name) && s.Level <= level);
+
+    private RouteStop? NextAboveLevel(int level) =>
+        (only != null ? new List<RouteStop> { only } : Stops)
+        .Where(s => Bestiary.IsCaught(s.Pet) != true && !config.Skip.Contains(s.Name) && !GaveUp.Contains(s.Name) && s.Level > level)
+        .OrderBy(s => s.Level).FirstOrDefault();
+
+    // ================================================================ loop
+
+    private void OnUpdate(IFramework framework)
+    {
+        if (!Running) return;
+        var now = DateTime.UtcNow;
+        if ((now - lastTick).TotalSeconds < 0.15) return;
+        lastTick = now;
+        try { Tick(); }
+        catch (Exception ex)
+        {
+            Plugin.Log.Error(ex, "Beastmaster Helper tick failed");
+            Stop("error (see /xllog)");
+        }
+    }
+
+    private void Tick()
+    {
+        var me = Plugin.ObjectTable.LocalPlayer;
+        if (me == null || Plugin.Condition[ConditionFlag.BetweenAreas] || Plugin.Condition[ConditionFlag.BetweenAreas51]) return;
+        if (me.IsDead) { Stop("you died"); return; }
+        if (me.ClassJob.RowId != BeastmasterJob) { Stop("switch to Beastmaster first"); return; }
+        if (!Bestiary.Ready) { Status = "Waiting for the Bestiary list"; return; }
+
+        // Something attacked you outside a capture fight: deal with it first.
+        if (Plugin.Condition[ConditionFlag.InCombat] && State is RunState.Picking or RunState.Travelling or RunState.Searching or RunState.Grinding)
+        {
+            afterDefending = State == RunState.Grinding ? RunState.Grinding : RunState.Picking;
+            travel.Stop();
+            Enter(RunState.Defending);
+        }
+
+        switch (State)
+        {
+            case RunState.Picking: Pick(me); break;
+            case RunState.Travelling: TickTravel(); break;
+            case RunState.Searching: Search(me); break;
+            case RunState.Approaching: Approach(me); break;
+            case RunState.Weakening: Weaken(me); break;
+            case RunState.Finishing: Finish(me); break;
+            case RunState.Verifying: Verify(); break;
+            case RunState.Grinding: Grind(me); break;
+            case RunState.Defending: Defend(me); break;
+        }
+    }
+
+    private void Pick(IBattleChara me)
+    {
+        pilot.Resume();
+        var level = (int)me.Level;
+        Current = NextStop(level);
+        if (Current != null)
+        {
+            goalLevel = 0;
+            tries = 0;
+            wanderRounds = 0;
+            if (Current.Territory == Plugin.ClientState.TerritoryType && FlatDistance(me.Position, Spot(Current)) < 60)
+            {
+                Enter(RunState.Searching);
+                return;
+            }
+            Note($"Next: {Current.Name} ({Current.Zone}, level {Current.Level}).");
+            travel.Go(Current.Territory, Current.WorldX, Current.WorldZ);
+            Enter(RunState.Travelling);
+            return;
+        }
+        var above = NextAboveLevel(level);
+        if (above != null && config.GrindWhenUnderLevel)
+        {
+            Current = above;
+            goalLevel = above.Level;
+            Note($"Next beast is {above.Name} at level {above.Level}: levelling there first.");
+            travel.Go(above.Territory, above.WorldX, above.WorldZ);
+            Enter(RunState.Travelling);
+            return;
+        }
+        State = RunState.Done;
+        Status = above != null ? $"Done for now: next beast ({above.Name}) needs level {above.Level}" :
+                 GaveUp.Count > 0 ? $"Done; gave up on {string.Join(", ", GaveUp)}" : "Done: every beast on the route is caught";
+        Note(Status);
+    }
+
+    private void TickTravel()
+    {
+        Status = $"{Current?.Name}: {travel.Status}";
+        if (travel.Busy) return;
+        if (travel.State == TravelState.Failed)
+        {
+            Note($"{Current?.Name}: {travel.Status}; skipping it for now.");
+            if (Current != null) GaveUp.Add(Current.Name);
+            Enter(RunState.Picking);
+            return;
+        }
+        Enter(goalLevel > 0 && Current != null && Current.Level > (Plugin.ObjectTable.LocalPlayer?.Level ?? 0) ? RunState.Grinding : RunState.Searching);
+    }
+
+    // ---------------------------------------------------------------- finding the beast
+
+    private void Search(IBattleChara me)
+    {
+        if (Current == null) { Enter(RunState.Picking); return; }
+        var found = Candidates(me, n => string.Equals(n.Name.TextValue, Current.Name, StringComparison.OrdinalIgnoreCase) && n.Level <= me.Level)
+            .OrderBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+        if (found != null)
+        {
+            targetId = found.GameObjectId;
+            Plugin.TargetManager.Target = found;
+            travel.Stop();
+            Enter(RunState.Approaching);
+            return;
+        }
+        Status = $"Looking for {Current.Name}";
+        if ((DateTime.UtcNow - phaseStarted).TotalSeconds < config.SearchSeconds && vnav.IsBusy) return;
+        if ((DateTime.UtcNow - phaseStarted).TotalSeconds < config.SearchSeconds) return;
+        // Not here: wander around the spot.
+        if (++wanderRounds > config.WanderRounds)
+        {
+            Note($"{Current.Name}: none found around {Current.Zone} ({Current.MapX:0.0}, {Current.MapY:0.0}); skipping it for now.");
+            GaveUp.Add(Current.Name);
+            Enter(RunState.Picking);
+            return;
+        }
+        var spot = Spot(Current);
+        var angle = rng.NextDouble() * Math.PI * 2;
+        var r = 15 + rng.NextDouble() * 25;
+        var p = new Vector3(spot.X + (float)(Math.Cos(angle) * r), me.Position.Y, spot.Z + (float)(Math.Sin(angle) * r));
+        if (vnav.NearestPoint(p, 5f, 60f) is { } ground) travel.Walk(ground);
+        phaseStarted = DateTime.UtcNow;
+    }
+
+    /// <summary>Living, targetable enemies within 60 y that nobody else is already fighting.</summary>
+    private IEnumerable<IBattleNpc> Candidates(IBattleChara me, Func<IBattleNpc, bool> filter)
+    {
+        var ours = Ours(me);
+        foreach (var o in Plugin.ObjectTable)
+        {
+            if (o is not IBattleNpc n || (byte)n.BattleNpcKind != 5 || n.IsDead || n.CurrentHp == 0 || !n.IsTargetable) continue;
+            if (Vector3.Distance(n.Position, me.Position) > 60) continue;
+            // Claimed by someone else: in combat with a target that isn't you or yours.
+            if ((n.StatusFlags & StatusFlags.InCombat) != 0 && !ours.Contains(n.TargetObjectId)) continue;
+            if (filter(n)) yield return n;
+        }
+    }
+
+    private static HashSet<ulong> Ours(IBattleChara me)
+    {
+        var ours = new HashSet<ulong> { me.GameObjectId };
+        foreach (var o in Plugin.ObjectTable)
+            if (o is IBattleNpc pet && pet.OwnerId == me.EntityId) ours.Add(pet.GameObjectId);
+        return ours;
+    }
+
+    // ---------------------------------------------------------------- the capture fight
+
+    private void Approach(IBattleChara me)
+    {
+        if (Target() is not { } t) { Enter(RunState.Searching); return; }
+        Status = $"Closing in on {t.Name}";
+        if (Reach(me, t) <= MeleeReach)
+        {
+            vnav.Stop();
+            pilot.Pause();
+            countBefore = Bestiary.Count;
+            prevHp = t.CurrentHp;
+            lastDrop = 0;
+            Enter(RunState.Weakening);
+            return;
+        }
+        if ((DateTime.UtcNow - phaseStarted).TotalSeconds > 40) { Note($"Couldn't reach {t.Name}."); targetId = 0; Enter(RunState.Searching); return; }
+        if ((DateTime.UtcNow - lastMove).TotalSeconds > 1 || !vnav.IsBusy)
+        {
+            travel.Walk(t.Position);
+            lastMove = DateTime.UtcNow;
+        }
+    }
+
+    private void Weaken(IBattleChara me)
+    {
+        if (Target() is not { } t)
+        {
+            Note($"{Current?.Name} died before Capture.");
+            Enter(RunState.Verifying);
+            return;
+        }
+        TrackDrop(t);
+        if (HasMark(me, t)) { Enter(RunState.Finishing); return; }
+        var pct = t.MaxHp == 0 ? 100 : t.CurrentHp * 100.0 / t.MaxHp;
+        var nextKills = config.CaptureBeforeKillingHit && lastDrop > 0 && t.CurrentHp <= lastDrop * 1.3;
+        var useCapture = pct <= config.CaptureAtPercent || nextKills;
+        Status = $"{t.Name}: {pct:0}% HP" + (useCapture ? ", Capture" : ", weakening");
+        if (Reach(me, t) > (useCapture ? 9.5f : MeleeReach)) { Enter(RunState.Approaching); return; }
+        Press(useCapture ? CaptureAction : SmashAxe, t);
+        if ((DateTime.UtcNow - phaseStarted).TotalSeconds > 60) { Note($"{t.Name}: capture fight took too long."); Enter(RunState.Finishing); }
+    }
+
+    private void Finish(IBattleChara me)
+    {
+        if (Target() is not { } t) { Enter(RunState.Verifying); return; }
+        Status = $"{t.Name}: marked, finishing it";
+        if (Reach(me, t) > MeleeReach)
+        {
+            if ((DateTime.UtcNow - lastMove).TotalSeconds > 1) { travel.Walk(t.Position); lastMove = DateTime.UtcNow; }
+            return;
+        }
+        vnav.Stop();
+        Press(SmashAxe, t);
+    }
+
+    private void Verify()
+    {
+        var name = Current?.Name ?? "beast";
+        var got = Bestiary.Count > countBefore || (Current != null && Bestiary.IsCaught(Current.Pet) == true);
+        if (got)
+        {
+            Captured++;
+            Note($"Captured {name}!");
+            targetId = 0;
+            Enter(RunState.Picking);
+            return;
+        }
+        if ((DateTime.UtcNow - phaseStarted).TotalSeconds < 5) { Status = $"{name}: checking the Bestiary"; return; }
+        targetId = 0;
+        if (++tries >= config.TriesPerBeast)
+        {
+            Note($"{name}: no capture after {tries} tries; skipping it for now.");
+            if (Current != null) GaveUp.Add(Current.Name);
+            Enter(RunState.Picking);
+            return;
+        }
+        Note($"{name}: not captured (try {tries}/{config.TriesPerBeast}); trying another.");
+        pilot.Resume();
+        Enter(RunState.Searching);
+    }
+
+    // ---------------------------------------------------------------- grinding and self-defence
+
+    private void Grind(IBattleChara me)
+    {
+        if (me.Level >= goalLevel) { Note($"Level {me.Level}: back to capturing."); goalLevel = 0; Enter(RunState.Picking); return; }
+        Status = $"Levelling to {goalLevel} (now {me.Level})";
+        var t = Target();
+        if (t == null || t.IsDead)
+        {
+            t = Candidates(me, n => n.Level <= me.Level).OrderBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+            if (t == null)
+            {
+                if (!vnav.IsBusy && Current != null && (DateTime.UtcNow - lastMove).TotalSeconds > 5)
+                {
+                    var spot = Spot(Current);
+                    var angle = rng.NextDouble() * Math.PI * 2;
+                    var p = new Vector3(spot.X + (float)(Math.Cos(angle) * 30), me.Position.Y, spot.Z + (float)(Math.Sin(angle) * 30));
+                    if (vnav.NearestPoint(p, 5f, 60f) is { } ground) travel.Walk(ground);
+                    lastMove = DateTime.UtcNow;
+                }
+                return;
+            }
+            targetId = t.GameObjectId;
+            Plugin.TargetManager.Target = t;
+        }
+        Fight(me, t);
+    }
+
+    private void Defend(IBattleChara me)
+    {
+        if (!Plugin.Condition[ConditionFlag.InCombat])
+        {
+            targetId = 0;
+            Enter(afterDefending);
+            return;
+        }
+        var ours = Ours(me);
+        var t = Target();
+        if (t == null || t.IsDead)
+        {
+            t = Plugin.ObjectTable.OfType<IBattleNpc>()
+                .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && ours.Contains(n.TargetObjectId))
+                .OrderBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+            if (t == null) { Status = "In combat (waiting it out)"; return; }
+            targetId = t.GameObjectId;
+            Plugin.TargetManager.Target = t;
+        }
+        Status = $"Fighting {t.Name}";
+        Fight(me, t);
+    }
+
+    /// <summary>A normal fight: Combat Pilot when it's Live (opened with Smash Axe), else the axe combo.</summary>
+    private void Fight(IBattleChara me, IBattleNpc t)
+    {
+        pilot.Resume();
+        if (Reach(me, t) > MeleeReach)
+        {
+            if ((DateTime.UtcNow - lastMove).TotalSeconds > 1) { travel.Walk(t.Position); lastMove = DateTime.UtcNow; }
+            return;
+        }
+        vnav.Stop();
+        if (config.UseCombatPilot && pilot.IsLive && Plugin.Condition[ConditionFlag.InCombat]) return; // it has this
+        var am = ActionManager.Instance();
+        var combo = am == null ? 0u : am->Combo.Action;
+        var next = combo == SmashAxe && me.Level >= 2 ? AxebladeBite : combo == AxebladeBite && me.Level >= 12 ? Shieldsplitter : SmashAxe;
+        Press(next, t);
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private IBattleNpc? Target()
+    {
+        if (targetId == 0) return null;
+        return Plugin.ObjectTable.SearchById(targetId) is IBattleNpc n && !n.IsDead && n.CurrentHp > 0 ? n : null;
+    }
+
+    private void TrackDrop(IBattleNpc t)
+    {
+        if (t.CurrentHp < prevHp) lastDrop = Math.Max(lastDrop * 3 / 4, prevHp - t.CurrentHp);
+        prevHp = t.CurrentHp;
+    }
+
+    private static bool HasMark(IBattleChara me, IBattleNpc t)
+    {
+        foreach (var st in t.StatusList)
+            if (st.StatusId == InterestCaptured && st.SourceId == me.EntityId) return true;
+        return false;
+    }
+
+    private void Press(uint action, IBattleNpc t)
+    {
+        if ((DateTime.UtcNow - lastPress).TotalSeconds < 0.3) return;
+        var am = ActionManager.Instance();
+        if (am == null || am->AnimationLock > 0) return;
+        if (Travel.IsMounted()) { Travel.DoDismount(); lastPress = DateTime.UtcNow; return; }
+        if (am->GetActionStatus(ActionType.Action, action, t.GameObjectId) != 0) return;
+        Plugin.TargetManager.Target = t;
+        if (am->UseAction(ActionType.Action, action, t.GameObjectId)) lastPress = DateTime.UtcNow;
+    }
+
+    private static float Reach(IBattleChara me, IGameObject t) =>
+        Vector2.Distance(new(me.Position.X, me.Position.Z), new(t.Position.X, t.Position.Z)) - t.HitboxRadius - me.HitboxRadius;
+
+    private static float FlatDistance(Vector3 a, Vector3 b) => Vector2.Distance(new(a.X, a.Z), new(b.X, b.Z));
+
+    private static Vector3 Spot(RouteStop s) => new(s.WorldX, 0, s.WorldZ);
+
+    private void Enter(RunState s)
+    {
+        if (s is RunState.Picking or RunState.Searching or RunState.Defending or RunState.Grinding && State is RunState.Weakening or RunState.Finishing)
+            pilot.Resume();
+        State = s;
+        phaseStarted = DateTime.UtcNow;
+    }
+
+    private void Note(string msg)
+    {
+        Log.Insert(0, $"{DateTime.Now:HH:mm:ss} {msg}");
+        if (Log.Count > 60) Log.RemoveAt(Log.Count - 1);
+        Plugin.Log.Information($"[BeastmasterHelper] {msg}");
+        if (config.ChatFeedback) Plugin.ChatGui.Print($"[Beastmaster Helper] {msg}");
+    }
+}

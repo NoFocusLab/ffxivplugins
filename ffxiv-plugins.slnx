@@ -3,6 +3,7 @@
   <Project Path="CombatRecorder/CombatRecorder.csproj" />
   <Project Path="CooldownGrid/CooldownGrid.csproj" />
   <Project Path="DailyTracker/DailyTracker.csproj" />
+  <Project Path="BeastmasterHelper/BeastmasterHelper.csproj" />
   <Project Path="MapClickNav/MapClickNav.csproj" />
   <Project Path="MateriaManager/MateriaManager.csproj" />
   <Project Path="MaterialStash/MaterialStash.csproj" />

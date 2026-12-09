@@ -1,0 +1,91 @@
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Windowing;
+
+namespace BeastmasterHelper.Windows;
+
+public sealed class MainWindow : Window
+{
+    private static readonly Vector4 Good = new(0.45f, 0.85f, 0.45f, 1), Dim = new(0.6f, 0.6f, 0.6f, 1), Warn = new(1f, 0.7f, 0.3f, 1);
+    private readonly Plugin plugin;
+
+    public MainWindow(Plugin plugin) : base("Beastmaster Helper###BSTHelper")
+    {
+        this.plugin = plugin;
+        SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(460, 380), MaximumSize = new Vector2(1200, 1400) };
+    }
+
+    public override void Draw()
+    {
+        var r = plugin.Runner;
+        var c = plugin.Configuration;
+        var me = Plugin.ObjectTable.LocalPlayer;
+
+        if (r.Running) { if (ImGui.Button("Stop")) r.Stop("stopped"); }
+        else if (ImGui.Button("Start capture route")) r.Start(null);
+        ImGui.SameLine();
+        ImGui.TextUnformatted(r.Status);
+
+        var bst = me != null && me.ClassJob.RowId == CaptureRunner.BeastmasterJob;
+        ImGui.TextColored(bst ? Good : Warn, bst ? $"Beastmaster level {me!.Level}" : "Switch to Beastmaster to run the route");
+        ImGui.SameLine();
+        var cuSith = Bestiary.IsCaught(1);
+        ImGui.TextColored(Dim, Bestiary.Ready
+            ? $"  Bestiary: {Bestiary.Count}/50{(cuSith == false ? "  (check: Cu Sith reads as not caught)" : "")}"
+            : "  Bestiary: not loaded yet");
+        if (!plugin.VNav.IsLoaded) ImGui.TextColored(Warn, "vnavmesh isn't installed or enabled: it's needed for travel.");
+        ImGui.TextColored(Dim, plugin.Pilot.IsLive ? "Combat Pilot is Live: it fights mobs that attack you and grinds; capture fights pause it."
+                                                    : "Combat Pilot isn't Live on this job: the helper fights with the axe combo itself.");
+        ImGui.TextColored(Dim, "Stop Questionable first (both would move you).");
+
+        if (ImGui.CollapsingHeader("Settings"))
+        {
+            var at = c.CaptureAtPercent;
+            if (ImGui.SliderInt("Capture at HP %", ref at, 5, 90)) { c.CaptureAtPercent = at; c.Save(); }
+            var early = c.CaptureBeforeKillingHit;
+            if (ImGui.Checkbox("Capture early if the next hit would kill it", ref early)) { c.CaptureBeforeKillingHit = early; c.Save(); }
+            var tries = c.TriesPerBeast;
+            if (ImGui.SliderInt("Tries per beast", ref tries, 1, 10)) { c.TriesPerBeast = tries; c.Save(); }
+            var grind = c.GrindWhenUnderLevel;
+            if (ImGui.Checkbox("Level up on nearby mobs when the next beast is above my level", ref grind)) { c.GrindWhenUnderLevel = grind; c.Save(); }
+            var usePilot = c.UseCombatPilot;
+            if (ImGui.Checkbox("Let Combat Pilot fight when it's Live (not capture fights)", ref usePilot)) { c.UseCombatPilot = usePilot; c.Save(); }
+            var mount = c.AutoMount;
+            if (ImGui.Checkbox("Mount for travel", ref mount)) { c.AutoMount = mount; c.Save(); }
+            var chat = c.ChatFeedback;
+            if (ImGui.Checkbox("Progress in chat", ref chat)) { c.ChatFeedback = chat; c.Save(); }
+        }
+
+        if (ImGui.CollapsingHeader("Route", ImGuiTreeNodeFlags.DefaultOpen) &&
+            ImGui.BeginTable("route", 6, ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.ScrollY, new Vector2(0, 300)))
+        {
+            ImGui.TableSetupColumn("Beast");
+            ImGui.TableSetupColumn("Where");
+            ImGui.TableSetupColumn("Lv", ImGuiTableColumnFlags.WidthFixed, 28);
+            ImGui.TableSetupColumn("Caught", ImGuiTableColumnFlags.WidthFixed, 52);
+            ImGui.TableSetupColumn("Skip", ImGuiTableColumnFlags.WidthFixed, 34);
+            ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, 40);
+            ImGui.TableHeadersRow();
+            foreach (var s in r.Stops)
+            {
+                ImGui.TableNextRow();
+                var caught = Bestiary.IsCaught(s.Pet);
+                var col = caught == true ? Dim : r.GaveUp.Contains(s.Name) ? Warn : r.Current == s && r.Running ? Good : new Vector4(1, 1, 1, 1);
+                ImGui.TableNextColumn(); ImGui.TextColored(col, s.Name);
+                if (ImGui.IsItemHovered()) ImGui.SetTooltip($"Bestiary entry #{s.Pet}. Spot from {s.Source}.");
+                ImGui.TableNextColumn(); ImGui.TextColored(col, $"{s.Zone} ({s.MapX:0.0}, {s.MapY:0.0})");
+                ImGui.TableNextColumn(); ImGui.TextColored(me != null && me.Level < s.Level ? Warn : col, s.Level.ToString());
+                ImGui.TableNextColumn(); ImGui.TextColored(col, caught == true ? "yes" : caught == false ? "" : "?");
+                ImGui.TableNextColumn();
+                var skip = c.Skip.Contains(s.Name);
+                if (ImGui.Checkbox($"##skip{s.Name}", ref skip)) { if (skip) c.Skip.Add(s.Name); else c.Skip.Remove(s.Name); c.Save(); }
+                ImGui.TableNextColumn();
+                if (caught != true && !r.Running && ImGui.SmallButton($"Go##{s.Name}")) r.Start(s);
+            }
+            ImGui.EndTable();
+        }
+
+        if (ImGui.CollapsingHeader("Log"))
+            foreach (var line in r.Log) ImGui.TextColored(Dim, line);
+    }
+}

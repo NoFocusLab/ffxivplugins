@@ -16,6 +16,7 @@
     <EmbeddedResource Include="..\CombatRecorder\images\icon.png" LogicalName="PluginHub.Icons.CombatRecorder.png" />
     <EmbeddedResource Include="..\CooldownGrid\images\icon.png" LogicalName="PluginHub.Icons.CooldownGrid.png" />
     <EmbeddedResource Include="..\DailyTracker\images\icon.png" LogicalName="PluginHub.Icons.DailyTracker.png" />
+    <EmbeddedResource Include="..\BeastmasterHelper\images\icon.png" LogicalName="PluginHub.Icons.BeastmasterHelper.png" />
     <EmbeddedResource Include="..\MapClickNav\images\icon.png" LogicalName="PluginHub.Icons.MapClickNav.png" />
     <EmbeddedResource Include="..\MateriaManager\images\icon.png" LogicalName="PluginHub.Icons.MateriaManager.png" />
     <EmbeddedResource Include="..\MaterialStash\images\icon.png" LogicalName="PluginHub.Icons.MaterialStash.png" />

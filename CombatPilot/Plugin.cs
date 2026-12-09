@@ -43,6 +43,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly Dalamud.Plugin.Ipc.ICallGateProvider<uint[]> offenseIpc;
     private readonly Dalamud.Plugin.Ipc.ICallGateProvider<bool> liveIpc;
     private readonly Dalamud.Plugin.Ipc.ICallGateProvider<uint> queuedIpc;
+    private readonly Dalamud.Plugin.Ipc.ICallGateProvider<bool, bool> pauseIpc;
 
     public Plugin()
     {
@@ -76,6 +77,14 @@ public sealed class Plugin : IDalamudPlugin
         liveIpc.RegisterFunc(() => Pilot.Job != null && Pilot.Mode == PilotMode.Live && !Pilot.Paused);
         queuedIpc = PluginInterface.GetIpcProvider<uint>("CombatPilot.Queued");
         queuedIpc.RegisterFunc(() => Pilot.Queued?.Id ?? 0);
+        // Beastmaster Helper pauses it for a capture fight (its familiar loop would kill the beast first).
+        pauseIpc = PluginInterface.GetIpcProvider<bool, bool>("CombatPilot.SetPaused");
+        pauseIpc.RegisterFunc(paused =>
+        {
+            if (Pilot.Mode != PilotMode.Live) return false;
+            Pilot.SetPaused(paused, paused ? "Beastmaster Helper: capture fight" : "");
+            return true;
+        });
 
         CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
@@ -103,6 +112,7 @@ public sealed class Plugin : IDalamudPlugin
         offenseIpc.UnregisterFunc();
         liveIpc.UnregisterFunc();
         queuedIpc.UnregisterFunc();
+        pauseIpc.UnregisterFunc();
         CommandManager.RemoveHandler(CommandName);
         Pilot.Dispose();
     }

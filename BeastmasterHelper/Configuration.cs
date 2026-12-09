@@ -1,0 +1,43 @@
+using System;
+using System.Collections.Generic;
+using Dalamud.Configuration;
+
+namespace BeastmasterHelper;
+
+[Serializable]
+public class Configuration : IPluginConfiguration
+{
+    public int Version { get; set; } = 1;
+
+    /// <summary>Use Capture once the beast is at or below this much HP (success is better the lower it is).</summary>
+    public int CaptureAtPercent { get; set; } = 35;
+
+    /// <summary>Also use Capture early when the next Smash Axe would probably kill it (from the last hit's damage).</summary>
+    public bool CaptureBeforeKillingHit { get; set; } = true;
+
+    /// <summary>Tries per beast before moving on (a failed capture, or it died first).</summary>
+    public int TriesPerBeast { get; set; } = 4;
+
+    /// <summary>Seconds to look around a spot before wandering nearby for the beast.</summary>
+    public int SearchSeconds { get; set; } = 20;
+
+    /// <summary>Wander rounds around a spot before giving up on that beast for now.</summary>
+    public int WanderRounds { get; set; } = 5;
+
+    /// <summary>When the next beast is above your level, fight nearby mobs for EXP until you can capture it.</summary>
+    public bool GrindWhenUnderLevel { get; set; } = true;
+
+    /// <summary>Let Combat Pilot fight (grinding, and mobs that attack you) when it's Live on Beastmaster.</summary>
+    public bool UseCombatPilot { get; set; } = true;
+
+    /// <summary>Mount for travel (Mount Roulette); fly where you can.</summary>
+    public bool AutoMount { get; set; } = true;
+
+    /// <summary>Beasts left out of the route (by monster name).</summary>
+    public HashSet<string> Skip { get; set; } = new();
+
+    /// <summary>Echo what the runner does to chat.</summary>
+    public bool ChatFeedback { get; set; } = true;
+
+    public void Save() => Plugin.PluginInterface.SavePluginConfig(this);
+}

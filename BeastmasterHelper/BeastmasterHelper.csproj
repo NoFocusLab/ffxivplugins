@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>NoFocusLab</Author>
+    <Name>Beastmaster Helper</Name>
+    <Punchline>Levels Beastmaster: travels to each uncaught beast, weakens it, Captures it.</Punchline>
+    <Description>Capture runner for the Beastmaster limited job. Follows a route of beasts (the Beastmaster quests' own levelling tour), skips the ones already in your Master's Bestiary, teleports and travels there with vnavmesh, finds the beast, weakens it with Smash Axe, uses Capture at low HP and finishes it. When the next beast is above your level it grinds nearby mobs (with Combat Pilot if it's Live). Requires vnavmesh; Combat Pilot optional.</Description>
+    <Tags>beastmaster;capture;levelling;vnavmesh</Tags>
+    <RepoUrl>https://github.com/NoFocusLab/ffxivplugins</RepoUrl>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Data\BeastRoute.json" LogicalName="BeastmasterHelper.Data.BeastRoute.json" />
+  </ItemGroup>
+</Project>

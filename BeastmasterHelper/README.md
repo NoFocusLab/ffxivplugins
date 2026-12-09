@@ -1,0 +1,35 @@
+# Beastmaster Helper
+
+Levels the Beastmaster limited job by capturing beasts. `/bst` opens the window; `/bst start` / `/bst stop`.
+
+## Capture route
+The route is the Beastmaster quests' own levelling tour (from Questionable's notes on *The Wilds Call*):
+Ground Squirrel and Lost Lamb first (that quest needs them), then the Middle and Lower La Noscea beasts,
+the Central Shroud ones, Western/Central Thanalan and Western La Noscea, about 27 of 50 Bestiary entries and
+around level 16 (what *Hearts Aligned* needs). Geshunpest (the crypt in Central Shroud) is at the end.
+
+For each beast that isn't in your Master's Bestiary yet and is at or below your level:
+1. **Travel**: teleport to the nearest attuned aetheryte if it's in another zone (or that's faster), wait
+   for vnavmesh, mount, fly or ride there.
+2. **Find one**: a living one within 60 y that nobody else is fighting, at or below your level (Capture
+   doesn't work on higher-level beasts). Not there after 20 s: wander around the spot (5 rounds, then it
+   moves on and comes back to it on the next run).
+3. **Capture fight**: Combat Pilot is paused for it (its familiar loop and combo finishers would kill the
+   beast first). The helper hits it with Smash Axe only (the weakest hit) and uses Capture once it's at or
+   below 35% HP, or earlier when the next hit would probably kill it (from how much the last one took).
+   Capture can't kill. Then it finishes the beast: the capture is decided when it dies.
+4. **Check**: the Bestiary's count going up means it worked; otherwise it tries another (4 tries).
+
+When every beast left is above your level, it goes to the lowest one's area and fights mobs at or below your
+level until you get there (Combat Pilot fights if it's Live on Beastmaster; otherwise the axe combo).
+Mobs that attack you on the way are dealt with the same way.
+
+## Notes
+- **Stop Questionable** while it runs: both move you. Start Questionable again for the next quest step.
+- A **familiar** that's out keeps attacking, so it can still kill a beast before Capture. If that happens a
+  lot, use Parting Blow to send it off before a capture fight (to be automated).
+- Spots: Teamcraft's monster spawns; Central Shroud and the Horizon Sabotenders from Icy Veins' bestiary (Teamcraft
+  has none there). [Assumption] the Rothlyt Pelican counts as Ziz.
+- [Assumption] the game's Bestiary check takes the Bestiary entry number; the window shows Cu Sith (entry 1,
+  the starting beast) as a check. The capture itself is confirmed by the Bestiary count going up either way.
+- Requires vnavmesh. Combat Pilot (Live on Beastmaster) is optional.

@@ -69,6 +69,13 @@ GLYPHS = {
     "MapClickNav": ("travel", f"""
       <path d="M128 214 C128 214 64 150 64 104 A64 64 0 0 1 192 104 C192 150 128 214 128 214 Z" fill="{W}"/>
       <circle cx="128" cy="104" r="24" fill="currentColor"/>"""),
+    # Paw print: Beastmaster (capturing beasts).
+    "BeastmasterHelper": ("combat", f"""
+      <ellipse cx="128" cy="160" rx="46" ry="38" fill="{W}"/>
+      <ellipse cx="78" cy="112" rx="17" ry="22" fill="{W}"/>
+      <ellipse cx="108" cy="82" rx="17" ry="22" fill="{W}"/>
+      <ellipse cx="148" cy="82" rx="17" ry="22" fill="{W}"/>
+      <ellipse cx="178" cy="112" rx="17" ry="22" fill="{W}"/>"""),
     # Card with a star: Triple Triad / Gold Saucer.
     "SaucerRun": ("travel", f"""
       <rect x="70" y="56" width="104" height="144" rx="14" fill="{SOFT}" transform="rotate(-12 122 128)"/>
