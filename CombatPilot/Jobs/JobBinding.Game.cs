@@ -306,6 +306,7 @@ public sealed partial class JobBinding
                 "DNC" => Plugin.JobGauges.Get<DNCGauge>().Esprit,
                 "BLM" => Plugin.JobGauges.Get<BLMGauge>().AstralSoulStacks,
                 "PCT" => Plugin.JobGauges.Get<PCTGauge>().PalleteGauge,
+                "BST" => BeastmasterTp(),
                 _ => 0,
             };
         }
@@ -333,6 +334,7 @@ public sealed partial class JobBinding
                 if (k > 0) statuses["Kazematoi"] = (999, k);
             }
             else if (Def.Job == "SMN") AddSummonerGauge(statuses);
+            else if (Def.Job == "BST") AddBeastmasterGauge(statuses);
             else if (Def.Job == "WHM")
             {
                 var g = Plugin.JobGauges.Get<WHMGauge>();
@@ -472,6 +474,42 @@ public sealed partial class JobBinding
     /// - attunement: type, count and timer.
     /// [Assumption] the summon and attunement timers are in milliseconds, like Dragoon's.
     /// </summary>
+    /// <summary>Beastmaster's TP (0-250). Dalamud has no wrapper yet: FFXIVClientStructs' BeastmasterGauge.</summary>
+    private static unsafe int BeastmasterTp()
+    {
+        var m = FFXIVClientStructs.FFXIV.Client.Game.JobGaugeManager.Instance();
+        return m == null ? 0 : m->Beastmaster.TPGauge;
+    }
+
+    /// <summary>
+    /// Beastmaster: familiar TP and the Instinct stacks as stacks, whether a familiar is out (your pet in
+    /// the object table, or the gauge's active Battlehorn), and the familiar's TP timer while it's out
+    /// ([Estimate] +8 every 3 s, BST.json). Instinct stacks are bitfields (Natural bits 0-1, Mastered 2-3),
+    /// read from the raw byte so it doesn't depend on generated properties.
+    /// </summary>
+    private unsafe void AddBeastmasterGauge(Dictionary<string, (double Left, int Stacks)> statuses)
+    {
+        var m = FFXIVClientStructs.FFXIV.Client.Game.JobGaugeManager.Instance();
+        if (m == null) return;
+        var g = m->Beastmaster;
+        if (g.PetTPGauge > 0) statuses["Familiar TP"] = (999, g.PetTPGauge);
+        var natural = g.InstinctState & 0x3;
+        var mastered = (g.InstinctState >> 2) & 0x3;
+        if (natural > 0) statuses["Natural Instinct"] = (999, natural);
+        if (mastered > 0) statuses["Mastered Instinct"] = (999, mastered);
+        var me = Plugin.ObjectTable.LocalPlayer;
+        var petOut = g.ActiveBattlehorn != 0;
+        if (!petOut && me != null)
+            foreach (var o in Plugin.ObjectTable)
+                if (o is Dalamud.Game.ClientState.Objects.Types.IBattleNpc n && n.OwnerId == me.EntityId &&
+                    n.BattleNpcKind == Dalamud.Game.ClientState.Objects.Enums.BattleNpcSubKind.Pet) { petOut = true; break; }
+        if (petOut)
+        {
+            statuses["Familiar Out"] = (999, 1);
+            statuses["Familiar TP Timer"] = (1.5, 1);
+        }
+    }
+
     private unsafe void AddSummonerGauge(Dictionary<string, (double Left, int Stacks)> statuses)
     {
         var g = Plugin.JobGauges.Get<SMNGauge>();

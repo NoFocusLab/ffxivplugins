@@ -332,6 +332,8 @@ public static class Planner
             // oGCD (seen live: Geirskogul + Stardiver pushed the next GCD back ~0.8 s, 11 times in 9 min).
             if (a.Def.AnimationLock > Sim.OgcdLock && at > w0.LastGcdAt + Sim.GcdLock + 0.45) continue;
             if (!Usable(w0, a, job, set)) continue;
+            // An ability with a cast (Beastmaster's Battlehorns: 1 s) can't start while you're moving.
+            if (nearNow && g.PlayerMoving && a.Def.CastTime > 0) continue;
             if (a.Def.Potency > 0 && nearNow && (!g.HasTarget || !Reaches(a, g, set))) continue;
             if (a.Def.Potency > 0 && !g.HasTarget) continue;
             var c = w0.Clone();

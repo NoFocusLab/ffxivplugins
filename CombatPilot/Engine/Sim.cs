@@ -296,6 +296,9 @@ public sealed class Sim
             .Concat(d.Grants.SelectMany(gr => gr.UnlessStatus)).Where(Has).ToHashSet();
         var stacksAtStart = d.Grants.Where(gr => gr.IfStatus != null).Select(gr => gr.IfStatus!).Distinct().ToDictionary(n => n, StacksOf);
         var potency = combo && a.ComboPotency > 0 ? a.ComboPotency : a.Potency;
+        // Gauge-scaled (Beastmaster's TP spenders): from the gauge before it's spent.
+        if (d.PotencyByGauge is { } pg && pg.To > pg.From)
+            potency = pg.Min + (pg.Max - pg.Min) * Math.Clamp((Gauge - pg.From) / (double)(pg.To - pg.From), 0, 1);
         Mp -= MpCostOf(a);
         // Walking could do this job (True North while auto-move can reach the rear or flank).
         if (d.CostIfCanMove > 0 && Pos != null && !Pos.Omni && (Pos.RearEta < 999 || Pos.FlankEta < 999)) Damage -= d.CostIfCanMove;
@@ -305,7 +308,8 @@ public sealed class Sim
         LastCast = CastFor(a);
         // A boost at the action's own level-100 potency only changes the cast (Swiftcast, Firestarter):
         // below 100 it keeps the potency at your level.
-        if (boost != null && !(a.LevelScaled && Math.Abs(boost.Potency - d.Potency) < 0.01)) potency = boost.Potency;
+        if (boost is { Bonus: > 0 }) potency += boost.Bonus;
+        else if (boost != null && !(a.LevelScaled && Math.Abs(boost.Potency - d.Potency) < 0.01)) potency = boost.Potency;
         // Positional: lands under True North, on a target without positionals, if you're already on
         // that side, or if auto-move can get you there before this GCD.
         if (d.Positional != null && d.PositionalBonus > 0 && potency > 0 &&
@@ -359,10 +363,24 @@ public sealed class Sim
         Damage += dmg * Math.Max(0.5, 1 - TimePreference * T);
 
         // Costs: a free-with stack, else gauge.
-        if (d.GaugeCost > 0)
+        if (d.GaugeAll) Gauge = 0;
+        else if (d.GaugeCost > 0)
         {
             if (d.FreeWith != null && Has(d.FreeWith)) UseStack(d.FreeWith);
             else Gauge -= d.GaugeCost;
+        }
+        // Every stack of a status into gauge / other stacks (Rally: 70 TP per Mastered Instinct).
+        if (d.PerStack is { } ps && StacksOf(ps.Status) is var used and > 0)
+        {
+            Gauge = Math.Min(GaugeMax(job), Gauge + ps.Gauge * used);
+            if (ps.Grant != null && ps.GrantStacks > 0)
+            {
+                job.Def.Statuses.TryGetValue(ps.Grant, out var gsd);
+                var have = StacksOf(ps.Grant);
+                var max = gsd?.MaxStacks > 0 ? gsd.MaxStacks : 999;
+                Statuses[ps.Grant] = (999999, Math.Min(max, have + ps.GrantStacks * used));
+            }
+            Statuses.Remove(ps.Status);
         }
         if (stackUsed != null && stackUsed != d.FreeWith) UseStack(stackUsed);
         if (boost is { Consume: true }) UseStack(boost.Status);

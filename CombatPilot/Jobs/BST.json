@@ -1,0 +1,1098 @@
+{
+ "job": "BST",
+ "classJobs": [
+  "BST"
+ ],
+ "patch": "7.58",
+ "source": "Beastmaster (limited job, level 1-50). Actions, potencies, recasts, cooldown groups, ranges and costs from the game data (xivapi ffxiv-datamining 7.58h1: Action, ActionTransient, Trait, Status); the TP gauge and familiar state from FFXIVClientStructs' BeastmasterGauge. Mechanics from the tooltips and Icy Veins' Beastmaster guide (7.56): note the four TP axes have no cast time; they're weaponskills on their own shared 5 s recast, woven like oGCDs.",
+ "dataPolicy": "Current patch only. [Estimate] values not in the public data, to calibrate from Listen-mode logs: familiar TP from auto-attacks (+8 every 3 s while out), Trick and Tempered Release damage (300 each; the familiar's skill differs by beast), instinctual combo damage (+200 for an intentional combo, +100 for any other pairing, +300 for Universality), and the Battlehorn summon lock (1.6 s for its 1.0 s cast). [Assumption] TP spender potency is linear between 100 TP (400) and 250 TP (1,000). Which Heart Trick grants depends on the beast (phase 2 beast table); live, the Heart is read back and the planner picks the axe that completes the intentional combo. Kinship defensives (Beastskin, Vileskin, Scaleskin, Scouring Ash, Cloud Skim, Seedsower) are left to you (bar queue).",
+ "levelNotes": "Smash Axe and Shield Charge are weaker below 38 (Beastmastery); live, the game's tooltip at your level is used. Rally/Rallying Cheer recasts drop to 90 s at 42/48 (not modelled: 120 s). Shield Charge charges (3) from 36 (not modelled: 1).",
+ "potencyPerSecond": 300,
+ "mainStat": "Strength",
+ "minHorizonGcds": 8,
+ "strictCombos": true,
+ "gauge": {
+  "name": "TP",
+  "max": 250,
+  "valuePerUnit": 3.5
+ },
+ "statuses": {
+  "Familiar Out": {},
+  "Familiar TP": {
+   "maxStacks": 250,
+   "terminalValue": 2
+  },
+  "Familiar TP Timer": {
+   "every": 3,
+   "everyStatus": "Familiar TP",
+   "everyStacks": 8
+  },
+  "One with Nature": {},
+  "Lingering Vantage": {
+   "terminalValue": 300
+  },
+  "Volant Heart": {
+   "terminalValue": 60
+  },
+  "Rampant Heart": {
+   "terminalValue": 60
+  },
+  "Durant Heart": {
+   "terminalValue": 60
+  },
+  "Eldritch Heart": {
+   "terminalValue": 60
+  },
+  "Sunstrider": {
+   "terminalValue": 100
+  },
+  "Moonstalker": {
+   "terminalValue": 100
+  },
+  "Mastered Instinct": {
+   "maxStacks": 3,
+   "terminalValue": 200
+  },
+  "Natural Instinct": {
+   "maxStacks": 3,
+   "terminalValue": 150
+  },
+  "Borrowed": {
+   "terminalValue": 60
+  },
+  "Beast Kinship": {},
+  "Vile Kinship": {},
+  "Cloud Kinship": {},
+  "Seed Kinship": {},
+  "Wave Kinship": {},
+  "Scale Kinship": {},
+  "Soul Kinship": {},
+  "Ash Kinship": {}
+ },
+ "actions": [
+  {
+   "name": "Smash Axe",
+   "potency": 160
+  },
+  {
+   "name": "Axeblade Bite",
+   "potency": 260,
+   "comboFrom": "Smash Axe",
+   "comboPotency": 500,
+   "grants": [
+    {
+     "gauge": 13,
+     "comboOnly": true
+    }
+   ]
+  },
+  {
+   "name": "Shieldsplitter",
+   "potency": 280,
+   "comboFrom": "Axeblade Bite",
+   "comboPotency": 600,
+   "grants": [
+    {
+     "gauge": 15,
+     "comboOnly": true
+    }
+   ]
+  },
+  {
+   "name": "Avalanche Axe",
+   "potency": 400,
+   "potencyByGauge": {
+    "from": 100,
+    "to": 250,
+    "min": 400,
+    "max": 1000
+   },
+   "gaugeCost": 100,
+   "gaugeAll": true,
+   "requires": [
+    {
+     "not": {
+      "gauge": 250
+     },
+     "minLevel": 50
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Volant Heart",
+     "bonus": 200,
+     "consume": true
+    },
+    {
+     "status": "Rampant Heart",
+     "bonus": 100,
+     "consume": true
+    },
+    {
+     "status": "Durant Heart",
+     "bonus": 100,
+     "consume": true
+    },
+    {
+     "status": "Eldritch Heart",
+     "bonus": 100,
+     "consume": true
+    }
+   ],
+   "consumes": [
+    "Volant Heart",
+    "Rampant Heart",
+    "Durant Heart",
+    "Eldritch Heart"
+   ],
+   "grants": [
+    {
+     "status": "Rampant Heart",
+     "duration": 7
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Volant Heart",
+     "minLevel": 28
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Rampant Heart",
+     "minLevel": 28
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Durant Heart",
+     "minLevel": 28
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Eldritch Heart",
+     "minLevel": 28
+    }
+   ]
+  },
+  {
+   "name": "Mistral Axe",
+   "potency": 400,
+   "potencyByGauge": {
+    "from": 100,
+    "to": 250,
+    "min": 400,
+    "max": 1000
+   },
+   "gaugeCost": 100,
+   "gaugeAll": true,
+   "requires": [
+    {
+     "not": {
+      "gauge": 250
+     },
+     "minLevel": 50
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Rampant Heart",
+     "bonus": 200,
+     "consume": true
+    },
+    {
+     "status": "Volant Heart",
+     "bonus": 100,
+     "consume": true
+    },
+    {
+     "status": "Durant Heart",
+     "bonus": 100,
+     "consume": true
+    },
+    {
+     "status": "Eldritch Heart",
+     "bonus": 100,
+     "consume": true
+    }
+   ],
+   "consumes": [
+    "Volant Heart",
+    "Rampant Heart",
+    "Durant Heart",
+    "Eldritch Heart"
+   ],
+   "grants": [
+    {
+     "status": "Durant Heart",
+     "duration": 7
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Volant Heart",
+     "minLevel": 28
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Rampant Heart",
+     "minLevel": 28
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Durant Heart",
+     "minLevel": 28
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Eldritch Heart",
+     "minLevel": 28
+    }
+   ]
+  },
+  {
+   "name": "Spinning Axe",
+   "potency": 400,
+   "potencyByGauge": {
+    "from": 100,
+    "to": 250,
+    "min": 400,
+    "max": 1000
+   },
+   "gaugeCost": 100,
+   "gaugeAll": true,
+   "requires": [
+    {
+     "not": {
+      "gauge": 250
+     },
+     "minLevel": 50
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Durant Heart",
+     "bonus": 200,
+     "consume": true
+    },
+    {
+     "status": "Volant Heart",
+     "bonus": 100,
+     "consume": true
+    },
+    {
+     "status": "Rampant Heart",
+     "bonus": 100,
+     "consume": true
+    },
+    {
+     "status": "Eldritch Heart",
+     "bonus": 100,
+     "consume": true
+    }
+   ],
+   "consumes": [
+    "Volant Heart",
+    "Rampant Heart",
+    "Durant Heart",
+    "Eldritch Heart"
+   ],
+   "grants": [
+    {
+     "status": "Eldritch Heart",
+     "duration": 7
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Volant Heart",
+     "minLevel": 28
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Rampant Heart",
+     "minLevel": 28
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Durant Heart",
+     "minLevel": 28
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Eldritch Heart",
+     "minLevel": 28
+    }
+   ]
+  },
+  {
+   "name": "Gale Axe",
+   "potency": 400,
+   "potencyByGauge": {
+    "from": 100,
+    "to": 250,
+    "min": 400,
+    "max": 1000
+   },
+   "gaugeCost": 100,
+   "gaugeAll": true,
+   "requires": [
+    {
+     "not": {
+      "gauge": 250
+     },
+     "minLevel": 50
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Eldritch Heart",
+     "bonus": 200,
+     "consume": true
+    },
+    {
+     "status": "Volant Heart",
+     "bonus": 100,
+     "consume": true
+    },
+    {
+     "status": "Rampant Heart",
+     "bonus": 100,
+     "consume": true
+    },
+    {
+     "status": "Durant Heart",
+     "bonus": 100,
+     "consume": true
+    }
+   ],
+   "consumes": [
+    "Volant Heart",
+    "Rampant Heart",
+    "Durant Heart",
+    "Eldritch Heart"
+   ],
+   "grants": [
+    {
+     "status": "Volant Heart",
+     "duration": 7
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Volant Heart",
+     "minLevel": 28
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Rampant Heart",
+     "minLevel": 28
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Durant Heart",
+     "minLevel": 28
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Eldritch Heart",
+     "minLevel": 28
+    }
+   ]
+  },
+  {
+   "name": "Brutal Rage",
+   "press": "Avalanche Axe",
+   "potency": 1200,
+   "gaugeCost": 250,
+   "gaugeAll": true,
+   "boosts": [
+    {
+     "status": "Moonstalker",
+     "bonus": 300,
+     "consume": true
+    }
+   ],
+   "consumes": [
+    "Volant Heart",
+    "Rampant Heart",
+    "Durant Heart",
+    "Eldritch Heart",
+    "Sunstrider",
+    "Moonstalker"
+   ],
+   "grants": [
+    {
+     "status": "Sunstrider",
+     "duration": 7
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Volant Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Rampant Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Durant Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Eldritch Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Sunstrider"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Moonstalker"
+    }
+   ],
+   "movesToTarget": true
+  },
+  {
+   "name": "Hawkish Talons",
+   "press": "Mistral Axe",
+   "potency": 1200,
+   "gaugeCost": 250,
+   "gaugeAll": true,
+   "boosts": [
+    {
+     "status": "Sunstrider",
+     "bonus": 300,
+     "consume": true
+    }
+   ],
+   "consumes": [
+    "Volant Heart",
+    "Rampant Heart",
+    "Durant Heart",
+    "Eldritch Heart",
+    "Sunstrider",
+    "Moonstalker"
+   ],
+   "grants": [
+    {
+     "status": "Moonstalker",
+     "duration": 7
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Volant Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Rampant Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Durant Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Eldritch Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Sunstrider"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Moonstalker"
+    }
+   ],
+   "movesToTarget": true
+  },
+  {
+   "name": "Risen Fall",
+   "press": "Spinning Axe",
+   "potency": 1200,
+   "gaugeCost": 250,
+   "gaugeAll": true,
+   "boosts": [
+    {
+     "status": "Moonstalker",
+     "bonus": 300,
+     "consume": true
+    }
+   ],
+   "consumes": [
+    "Volant Heart",
+    "Rampant Heart",
+    "Durant Heart",
+    "Eldritch Heart",
+    "Sunstrider",
+    "Moonstalker"
+   ],
+   "grants": [
+    {
+     "status": "Sunstrider",
+     "duration": 7
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Volant Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Rampant Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Durant Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Eldritch Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Sunstrider"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Moonstalker"
+    }
+   ]
+  },
+  {
+   "name": "Calamity",
+   "press": "Gale Axe",
+   "potency": 1200,
+   "gaugeCost": 250,
+   "gaugeAll": true,
+   "boosts": [
+    {
+     "status": "Sunstrider",
+     "bonus": 300,
+     "consume": true
+    }
+   ],
+   "consumes": [
+    "Volant Heart",
+    "Rampant Heart",
+    "Durant Heart",
+    "Eldritch Heart",
+    "Sunstrider",
+    "Moonstalker"
+   ],
+   "grants": [
+    {
+     "status": "Moonstalker",
+     "duration": 7
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Volant Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Rampant Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Durant Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Eldritch Heart"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Sunstrider"
+    },
+    {
+     "status": "Mastered Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Moonstalker"
+    }
+   ]
+  },
+  {
+   "name": "First Battlehorn",
+   "animationLock": 1.6,
+   "requires": [
+    {
+     "not": {
+      "status": "Familiar Out"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Familiar Out",
+     "duration": 999999
+    },
+    {
+     "status": "Familiar TP Timer",
+     "duration": 3
+    },
+    {
+     "status": "One with Nature",
+     "duration": 999999,
+     "minLevel": 18
+    }
+   ],
+   "reducesRecastMore": [
+    {
+     "action": "Tempered Release",
+     "seconds": 30,
+     "minLevel": 30
+    },
+    {
+     "action": "Borrow",
+     "seconds": 30,
+     "minLevel": 34
+    }
+   ],
+   "castTime": 1.0
+  },
+  {
+   "name": "Second Battlehorn",
+   "animationLock": 1.6,
+   "requires": [
+    {
+     "not": {
+      "status": "Familiar Out"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Familiar Out",
+     "duration": 999999
+    },
+    {
+     "status": "Familiar TP Timer",
+     "duration": 3
+    },
+    {
+     "status": "One with Nature",
+     "duration": 999999,
+     "minLevel": 18
+    }
+   ],
+   "reducesRecastMore": [
+    {
+     "action": "Tempered Release",
+     "seconds": 30,
+     "minLevel": 30
+    },
+    {
+     "action": "Borrow",
+     "seconds": 30,
+     "minLevel": 34
+    }
+   ],
+   "castTime": 1.0
+  },
+  {
+   "name": "Third Battlehorn",
+   "animationLock": 1.6,
+   "requires": [
+    {
+     "not": {
+      "status": "Familiar Out"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Familiar Out",
+     "duration": 999999
+    },
+    {
+     "status": "Familiar TP Timer",
+     "duration": 3
+    },
+    {
+     "status": "One with Nature",
+     "duration": 999999,
+     "minLevel": 18
+    }
+   ],
+   "reducesRecastMore": [
+    {
+     "action": "Tempered Release",
+     "seconds": 30,
+     "minLevel": 30
+    },
+    {
+     "action": "Borrow",
+     "seconds": 30,
+     "minLevel": 34
+    }
+   ],
+   "castTime": 1.0
+  },
+  {
+   "name": "Parting Blow",
+   "potency": 1000,
+   "rangedOk": true,
+   "requires": [
+    {
+     "status": "Familiar Out"
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Lingering Vantage",
+     "potency": 1500,
+     "consume": true
+    }
+   ],
+   "consumes": [
+    "Familiar Out",
+    "One with Nature",
+    "Familiar TP Timer"
+   ],
+   "grants": [
+    {
+     "status": "Familiar TP",
+     "stacks": 24,
+     "duration": 999999
+    }
+   ],
+   "aoe": "target",
+   "radius": 8
+  },
+  {
+   "name": "Trick",
+   "potency": 300,
+   "rangedOk": true,
+   "requires": [
+    {
+     "status": "Familiar Out"
+    },
+    {
+     "status": "Familiar TP",
+     "minStacks": 100
+    }
+   ],
+   "consumes": [
+    "Familiar TP"
+   ],
+   "boosts": [
+    {
+     "status": "Volant Heart",
+     "bonus": 100,
+     "consume": true
+    },
+    {
+     "status": "Rampant Heart",
+     "bonus": 100,
+     "consume": true
+    },
+    {
+     "status": "Durant Heart",
+     "bonus": 100,
+     "consume": true
+    },
+    {
+     "status": "Eldritch Heart",
+     "bonus": 100,
+     "consume": true
+    }
+   ],
+   "grants": [
+    {
+     "status": "Natural Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Volant Heart",
+     "minLevel": 40
+    },
+    {
+     "status": "Natural Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Rampant Heart",
+     "minLevel": 40
+    },
+    {
+     "status": "Natural Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Durant Heart",
+     "minLevel": 40
+    },
+    {
+     "status": "Natural Instinct",
+     "stacks": 1,
+     "duration": 999999,
+     "ifStatus": "Eldritch Heart",
+     "minLevel": 40
+    }
+   ]
+  },
+  {
+   "name": "Tempered Release",
+   "potency": 300,
+   "requires": [
+    {
+     "status": "One with Nature"
+    },
+    {
+     "status": "Familiar Out"
+    }
+   ],
+   "grants": [
+    {
+     "status": "Lingering Vantage",
+     "duration": 60,
+     "minLevel": 44
+    }
+   ]
+  },
+  {
+   "name": "Borrow",
+   "requires": [
+    {
+     "status": "One with Nature"
+    },
+    {
+     "status": "Familiar Out"
+    }
+   ],
+   "grants": [
+    {
+     "status": "Borrowed",
+     "duration": 90
+    },
+    {
+     "status": "Lingering Vantage",
+     "duration": 60,
+     "minLevel": 46
+    }
+   ]
+  },
+  {
+   "name": "Quelling Wave",
+   "press": "Beast Mode",
+   "potency": 350,
+   "rangedOk": true,
+   "requires": [
+    {
+     "status": "Wave Kinship"
+    }
+   ],
+   "grants": [
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Soul Crush",
+   "press": "Beast Mode",
+   "potency": 300,
+   "requires": [
+    {
+     "status": "Soul Kinship"
+    }
+   ]
+  },
+  {
+   "name": "Beastskin",
+   "press": "Beast Mode",
+   "planNever": true,
+   "requires": [
+    {
+     "status": "Beast Kinship"
+    }
+   ]
+  },
+  {
+   "name": "Vileskin",
+   "press": "Beast Mode",
+   "planNever": true,
+   "requires": [
+    {
+     "status": "Vile Kinship"
+    }
+   ]
+  },
+  {
+   "name": "Cloud Skim",
+   "press": "Beast Mode",
+   "planNever": true,
+   "requires": [
+    {
+     "status": "Cloud Kinship"
+    }
+   ]
+  },
+  {
+   "name": "Seedsower",
+   "press": "Beast Mode",
+   "planNever": true,
+   "requires": [
+    {
+     "status": "Seed Kinship"
+    }
+   ]
+  },
+  {
+   "name": "Scaleskin",
+   "press": "Beast Mode",
+   "planNever": true,
+   "requires": [
+    {
+     "status": "Scale Kinship"
+    }
+   ]
+  },
+  {
+   "name": "Scouring Ash",
+   "press": "Beast Mode",
+   "planNever": true,
+   "requires": [
+    {
+     "status": "Ash Kinship"
+    }
+   ]
+  },
+  {
+   "name": "Rally",
+   "grants": [
+    {
+     "gauge": 40
+    }
+   ],
+   "perStack": {
+    "status": "Mastered Instinct",
+    "gauge": 70
+   }
+  },
+  {
+   "name": "Rallying Cheer",
+   "grants": [
+    {
+     "status": "Familiar TP",
+     "stacks": 30,
+     "duration": 999999
+    }
+   ],
+   "perStack": {
+    "status": "Natural Instinct",
+    "grant": "Familiar TP",
+    "grantStacks": 70
+   }
+  },
+  {
+   "name": "Shield Charge",
+   "potency": 300,
+   "movesToTarget": true
+  },
+  {
+   "name": "Capture",
+   "potency": 100,
+   "planNever": true
+  },
+  {
+   "name": "Gauge",
+   "planNever": true
+  }
+ ],
+ "bar": [
+  "Parting Blow",
+  "Tempered Release",
+  "Borrow",
+  "Rally",
+  "Rallying Cheer",
+  "Shield Charge",
+  "First Battlehorn",
+  "Second Battlehorn",
+  "Third Battlehorn"
+ ],
+ "combatStatuses": [
+  {
+   "status": "Familiar Out",
+   "duration": 999999
+  },
+  {
+   "status": "Familiar TP Timer",
+   "duration": 3
+  },
+  {
+   "status": "One with Nature",
+   "duration": 999999
+  }
+ ]
+}

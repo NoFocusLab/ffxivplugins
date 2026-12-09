@@ -9,7 +9,7 @@ the new starting point.
 `/pilot pause | resume` (or the kill-switch key, Ctrl+Shift+End by default) stops and restarts it,
 `/pilot report` opens the reports.
 
-**Jobs:** Warrior, Dragoon, Paladin, Ninja, Summoner, Dark Knight, Gunbreaker, Reaper, Monk, Samurai, Viper, Bard, Machinist, Dancer (7.55; the jobs added since Summoner are level 100 single target for now). Dragoon notes: both combo branches, Draconian Fire into
+**Jobs:** Warrior, Dragoon, Paladin, Ninja, Summoner, Dark Knight, Gunbreaker, Reaper, Monk, Samurai, Viper, Bard, Machinist, Dancer, Beastmaster (7.55, Beastmaster 7.58 levels 1-30; the jobs added since Summoner are level 100 single target for now). Dragoon notes: both combo branches, Draconian Fire into
 Raiden Thrust / Draconian Fury, Firstminds' Focus for Wyrmwind Thrust, Life Surge (a guaranteed crit
 on the next weaponskill, valued from your crit stats), Chaotic Spring's damage over time (refreshes
 are valued by the ticks they actually add), Life of the Dragon windows for Stardiver/Nastrond, and
@@ -135,6 +135,26 @@ Worked out per decision, for every job, from the enemies each AoE would actually
 | Primal Rend / Ruination / Wrath | already AoE (50% less on others) | always |
 
 Both combos give the same gauge per GCD (10), and Mythril Tempest keeps Surging Tempest up too.
+
+## Beastmaster (0.33.0, first version)
+For levelling 1-30 (the Beastmaster helper's FATE loop); higher levels play but aren't tuned yet.
+- **What it plays:** Smash Axe > Axeblade Bite > Shieldsplitter on the GCD (TP from the combo). The four TP axes
+  have **no cast**: they're weaponskills on their own shared 5 s recast, woven between GCDs once TP is 100+
+  (potency 400 at 100 TP up to 1,000 at 250, all TP spent). The familiar: Battlehorn (1 s cast, not while
+  moving) > Tempered Release > Borrow > Parting Blow (familiar AoE, sends it back) > Battlehorn again; from 30
+  each summon resets Tempered Release (and Borrow from 34), so the loop runs about every 10 s. Trick at 100+
+  familiar TP. Rally / Rallying Cheer spend Instinct stacks; Quelling Wave / Soul Crush when your familiar's
+  kinship gives them; the defensive kinship skills are yours to press (bar).
+- **Hearts:** the Heart up now (from an axe or Trick) is read back each decision, and the axe that completes
+  the intentional combo (Sunstrider / Moonstalker) gets the bonus.
+- **Out of combat** the First Battlehorn familiar is summoned (setting "Keep pet out"); in combat the planner
+  summons.
+- **Data:** game data 7.58 (actions, recasts, tooltips, traits) and the gauge from FFXIVClientStructs. Not in the
+  public data, so [Estimate] until Listen-mode logs calibrate them: familiar TP from its auto-attacks
+  (+8 / 3 s), Trick and Tempered Release damage (300; differs by beast), combo bonuses (+200 intentional,
+  +100 other). Which Heart Trick gives depends on the beast (the beast table is the next step).
+- **Not yet:** saving TP to 250 for the level-50 upgrades (Brutal Rage and the others); Shield Charge
+  charges (36+) and the 90 s Rally recasts (42+/48+).
 
 ## Damage over time on packs (0.32.0)
 - **Only the ticks that land count:** a DoT is worth its hit plus the ticks before each enemy it hits is

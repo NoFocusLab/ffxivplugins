@@ -265,6 +265,15 @@ public sealed class ActionDef
     /// Queen: Battery, kept as stacks of 10).
     /// </summary>
     public PotencyPerStack? PotencyPerStack { get; set; }
+    /// <summary>
+    /// Potency that grows with the gauge (Beastmaster's TP spenders: 400 at 100 TP up to 1,000 at 250).
+    /// [Assumption] linear in between ("increases up to 1,000 as TP nears maximum").
+    /// </summary>
+    public GaugeScale? PotencyByGauge { get; set; }
+    /// <summary>Spends the whole gauge (GaugeCost is then the minimum): "All TP will be expended".</summary>
+    public bool GaugeAll { get; set; }
+    /// <summary>Uses up every stack of a status for gauge and/or stacks of another (Beastmaster's Rally, Rallying Cheer).</summary>
+    public PerStackGain? PerStack { get; set; }
     /// <summary>Guaranteed critical direct hit.</summary>
     public bool CritDh { get; set; }
     /// <summary>Guaranteed critical hit (not direct hit): Samurai's Iaijutsu and Ogi Namikiri.</summary>
@@ -387,6 +396,24 @@ public sealed class ActionDef
         previous != null && ComboFrom != null && (comboFroms ??= ComboFrom.Split('|', StringSplitOptions.TrimEntries)).Contains(previous);
 }
 
+public sealed class GaugeScale
+{
+    public int From { get; set; }
+    public int To { get; set; }
+    public double Min { get; set; }
+    public double Max { get; set; }
+}
+
+public sealed class PerStackGain
+{
+    public string Status { get; set; } = "";
+    /// <summary>Gauge per stack used.</summary>
+    public int Gauge { get; set; }
+    /// <summary>Stacks of this status per stack used (Rallying Cheer: Familiar TP).</summary>
+    public string? Grant { get; set; }
+    public int GrantStacks { get; set; }
+}
+
 public sealed class PotencyPerStack
 {
     public string Status { get; set; } = "";
@@ -417,6 +444,8 @@ public sealed class Boost
     /// <summary>Only when the action lands as a combo step (Kazematoi on Aeolian Edge).</summary>
     public bool ComboOnly { get; set; }
     public double Potency { get; set; }
+    /// <summary>Added to the action's own potency instead of replacing it (Beastmaster's combo damage).</summary>
+    public double Bonus { get; set; }
     /// <summary>Uses one stack (or the status) up.</summary>
     public bool Consume { get; set; } = true;
     /// <summary>Removes the cast time.</summary>

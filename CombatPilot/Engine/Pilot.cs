@@ -404,14 +404,19 @@ public sealed unsafe class Pilot : IDisposable
     /// </summary>
     private bool PetUpkeep(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter me, bool inCombat)
     {
-        // Summoner's Carbuncle, Scholar's Eos (Dissipation needs her out).
-        if (Job == null || !(Job.ByName.TryGetValue("Summon Carbuncle", out var sc) || Job.ByName.TryGetValue("Summon Eos", out sc))) return false;
+        // Summoner's Carbuncle, Scholar's Eos (Dissipation needs her out), Beastmaster's first familiar (out
+        // of combat only: in combat the planner summons, since Parting Blow sends the familiar off on purpose).
+        if (Job == null || !(Job.ByName.TryGetValue("Summon Carbuncle", out var sc) || Job.ByName.TryGetValue("Summon Eos", out sc) ||
+                             Job.ByName.TryGetValue("First Battlehorn", out sc))) return false;
+        if (sc.Name == "First Battlehorn" && inCombat) return false;
         if ((DateTime.UtcNow - lastPetPress).TotalSeconds < 4 || me.IsCasting || me.IsDead) return false;
         foreach (var f in new[] { ConditionFlag.Mounted, ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51, ConditionFlag.OccupiedInCutSceneEvent,
                      ConditionFlag.WatchingCutscene, ConditionFlag.Occupied, ConditionFlag.OccupiedInEvent, ConditionFlag.Crafting, ConditionFlag.Gathering, ConditionFlag.Jumping })
             if (Plugin.Condition[f]) return false;
         if (HasPet(me)) return false;
         var g = GameState.Read(Job);
+        // Beastmaster: the gauge's active Battlehorn also counts ([Assumption] a familiar may not show as a pet).
+        if (g.Statuses.ContainsKey("Familiar Out")) return false;
         if (g.PlayerMoving || g.AnimationLock > 0.05) return false;
         // Away on purpose: Scholar's Dissipation sends Eos off for 30 s and she comes back by herself (seen
         // live: Summon Eos at every Dissipation, a GCD lost each time).
@@ -419,7 +424,7 @@ public sealed unsafe class Pilot : IDisposable
         if (inCombat && (g.Statuses.ContainsKey("Demi Summoned") || g.GcdRemaining > config.QueueWindow)) return false;
         lastPetPress = DateTime.UtcNow;
         if (!Press(sc, g)) return false;
-        var pet = sc.Name.Replace("Summon ", "");
+        var pet = sc.Name == "First Battlehorn" ? "familiar (First Battlehorn)" : sc.Name.Replace("Summon ", "");
         Log.Note(inCombat ? $"pet missing in combat: resummoned {pet}" : $"pet: summoned {pet}");
         Plugin.Log.Debug($"[Pilot] {sc.Name}");
         return true;
