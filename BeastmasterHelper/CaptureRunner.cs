@@ -46,6 +46,10 @@ public sealed unsafe class CaptureRunner : IDisposable
     private ulong targetId;
     private uint prevHp;
     private uint lastDrop;
+    /// <summary>The biggest single drop in a target's HP seen this run (your hits, plus your familiar's).</summary>
+    private uint bestHit;
+    private ulong hitTarget;
+    private uint hitPrevHp;
     private int countBefore;
     private int tries;
     private int wanderRounds;
@@ -265,19 +269,20 @@ public sealed unsafe class CaptureRunner : IDisposable
 
     private void Approach(IBattleChara me)
     {
-        if (Target() is not { } t) { Enter(RunState.Searching); return; }
+        if (Target() is not { } t) { pilot.Resume(); Enter(RunState.Searching); return; }
         Status = $"Closing in on {t.Name}";
+        // Pause Combat Pilot from the start: on "any target" it attacks the beast as soon as it's in reach.
+        pilot.Pause();
         if (Reach(me, t) <= MeleeReach)
         {
             vnav.Stop();
-            pilot.Pause();
             countBefore = Bestiary.Count;
             prevHp = t.CurrentHp;
             lastDrop = 0;
             Enter(RunState.Weakening);
             return;
         }
-        if ((DateTime.UtcNow - phaseStarted).TotalSeconds > 40) { Note($"Couldn't reach {t.Name}."); targetId = 0; Enter(RunState.Searching); return; }
+        if ((DateTime.UtcNow - phaseStarted).TotalSeconds > 40) { Note($"Couldn't reach {t.Name}."); targetId = 0; pilot.Resume(); Enter(RunState.Searching); return; }
         if ((DateTime.UtcNow - lastMove).TotalSeconds > 1 || !vnav.IsBusy)
         {
             travel.Walk(t.Position);
@@ -296,7 +301,10 @@ public sealed unsafe class CaptureRunner : IDisposable
         TrackDrop(t);
         if (HasMark(me, t)) { Enter(RunState.Finishing); return; }
         var pct = t.MaxHp == 0 ? 100 : t.CurrentHp * 100.0 / t.MaxHp;
-        var nextKills = config.CaptureBeforeKillingHit && lastDrop > 0 && t.CurrentHp <= lastDrop * 1.3;
+        // The next hit could kill it: Capture now. Before your first hit on it, go by the biggest hit seen this run;
+        // with none seen yet, Capture straight away (a low-level beast can die to one hit).
+        var hit = Math.Max(lastDrop, bestHit);
+        var nextKills = config.CaptureBeforeKillingHit && (hit == 0 ? lastDrop == 0 : t.CurrentHp <= hit * 1.5);
         var useCapture = pct <= config.CaptureAtPercent || nextKills;
         Status = $"{t.Name}: {pct:0}% HP" + (useCapture ? ", Capture" : ", weakening");
         if (Reach(me, t) > (useCapture ? 9.5f : MeleeReach)) { Enter(RunState.Approaching); return; }
@@ -418,6 +426,7 @@ public sealed unsafe class CaptureRunner : IDisposable
     private void Fight(IBattleChara me, IBattleNpc t)
     {
         pilot.Resume();
+        TrackHit(t);
         if (Reach(me, t) > MeleeReach)
         {
             if ((DateTime.UtcNow - lastMove).TotalSeconds > 1) { travel.Walk(t.Position); lastMove = DateTime.UtcNow; }
@@ -451,8 +460,17 @@ public sealed unsafe class CaptureRunner : IDisposable
 
     private void TrackDrop(IBattleNpc t)
     {
+        TrackHit(t);
         if (t.CurrentHp < prevHp) lastDrop = Math.Max(lastDrop * 3 / 4, prevHp - t.CurrentHp);
         prevHp = t.CurrentHp;
+    }
+
+    /// <summary>Learns how hard you hit, from any fight: the biggest HP drop on a target between two frames.</summary>
+    private void TrackHit(IBattleNpc t)
+    {
+        if (hitTarget == t.GameObjectId && t.CurrentHp < hitPrevHp) bestHit = Math.Max(bestHit, hitPrevHp - t.CurrentHp);
+        hitTarget = t.GameObjectId;
+        hitPrevHp = t.CurrentHp;
     }
 
     private static bool HasMark(IBattleChara me, IBattleNpc t)
