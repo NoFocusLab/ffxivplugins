@@ -55,6 +55,8 @@ public sealed unsafe class CaptureRunner : IDisposable
     /// <summary>Mobs it couldn't reach while levelling: left alone for the rest of the run.</summary>
     private readonly HashSet<ulong> ignored = new();
     private DateTime targetSince;
+    private DateTime lastGcd;
+    private const int GcdGroup = 57;
 
     public CaptureRunner(Configuration config, VNavIpc vnav, Travel travel, PilotIpc pilot)
     {
@@ -206,8 +208,9 @@ public sealed unsafe class CaptureRunner : IDisposable
     private void Search(IBattleChara me)
     {
         if (Current == null) { Enter(RunState.Picking); return; }
-        var found = Candidates(me, n => string.Equals(n.Name.TextValue, Current.Name, StringComparison.OrdinalIgnoreCase) && n.Level <= me.Level)
-            .OrderBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+        // Any of that beast counts, whatever its level: the lowest level first, then the nearest.
+        var found = Candidates(me, n => string.Equals(n.Name.TextValue, Current.Name, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(n => n.Level).ThenBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
         if (found != null)
         {
             targetId = found.GameObjectId;
@@ -297,7 +300,7 @@ public sealed unsafe class CaptureRunner : IDisposable
         var useCapture = pct <= config.CaptureAtPercent || nextKills;
         Status = $"{t.Name}: {pct:0}% HP" + (useCapture ? ", Capture" : ", weakening");
         if (Reach(me, t) > (useCapture ? 9.5f : MeleeReach)) { Enter(RunState.Approaching); return; }
-        Press(useCapture ? CaptureAction : SmashAxe, t);
+        Press(useCapture ? CaptureAction : NextCombo(me), t);
         if ((DateTime.UtcNow - phaseStarted).TotalSeconds > 60) { Note($"{t.Name}: capture fight took too long."); Enter(RunState.Finishing); }
     }
 
@@ -311,7 +314,7 @@ public sealed unsafe class CaptureRunner : IDisposable
             return;
         }
         vnav.Stop();
-        Press(SmashAxe, t);
+        Press(NextCombo(me), t);
     }
 
     private void Verify()
@@ -421,11 +424,21 @@ public sealed unsafe class CaptureRunner : IDisposable
             return;
         }
         vnav.Stop();
-        if (config.UseCombatPilot && pilot.IsLive && Plugin.Condition[ConditionFlag.InCombat]) return; // it has this
+        var am = ActionManager.Instance();
+        var gcd = am == null ? null : am->GetRecastGroupDetail(GcdGroup);
+        if (gcd != null && gcd->IsActive) lastGcd = DateTime.UtcNow;
+        // Combat Pilot fights when it's Live and actually pressing; if no GCD has gone off for a few seconds
+        // (not Live on this job, paused, nothing planned) the axe combo takes over.
+        if (config.UseCombatPilot && pilot.IsLive && Plugin.Condition[ConditionFlag.InCombat] && (DateTime.UtcNow - lastGcd).TotalSeconds < 3) return;
+        Press(NextCombo(me), t);
+    }
+
+    /// <summary>The next step of the axe combo: Smash Axe → Axeblade Bite (2) → Shieldsplitter (12).</summary>
+    private static uint NextCombo(IBattleChara me)
+    {
         var am = ActionManager.Instance();
         var combo = am == null ? 0u : am->Combo.Action;
-        var next = combo == SmashAxe && me.Level >= 2 ? AxebladeBite : combo == AxebladeBite && me.Level >= 12 ? Shieldsplitter : SmashAxe;
-        Press(next, t);
+        return combo == SmashAxe && me.Level >= 2 ? AxebladeBite : combo == AxebladeBite && me.Level >= 12 ? Shieldsplitter : SmashAxe;
     }
 
     // ---------------------------------------------------------------- helpers
