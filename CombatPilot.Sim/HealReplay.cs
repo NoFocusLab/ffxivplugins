@@ -21,7 +21,7 @@ public static class HealReplay
     private static readonly HashSet<string> Tanks = new() { "PLD", "WAR", "DRK", "GNB", "GLA", "MRD" };
     private static readonly HashSet<string> Healers = new() { "WHM", "SCH", "AST", "SGE", "CNJ" };
 
-    private sealed class Ev { public double T; public string Who = ""; public uint Act; public List<string> To = new(); public double Healed, Over; }
+    private sealed class Ev { public double T; public string Who = ""; public uint Act; public List<string> To = new(); public double Healed, Over, Lowest = 1, Avg = 1; public string Party = ""; }
 
     public static int Run(string job, string path, string? healerSlot)
     {
@@ -35,6 +35,7 @@ public static class HealReplay
         var expires = new Dictionary<(string Who, string Name), double>();
         string? healer = healerSlot;
         var healerJob = "";
+        var level = 100;
         bool inCombat = false, inDuty = false;
         double targetHp = 100, lastT = 0;
         var thpHistory = new Queue<(double T, double Hp)>();
@@ -69,6 +70,8 @@ public static class HealReplay
 
         bool Ready(string name, HealMember? who, double t)
         {
+            // Level sync: Great Gubal Library at 60 has no Pneuma, Holos or Panhaima.
+            if (data.TryGetValue(name, out var lv) && lv.Level > level) return false;
             if (cdUntil.TryGetValue(name, out var u) && t < u)
             {
                 if (!charges.TryGetValue(name, out var c) || c.N <= 0) return false;
@@ -171,6 +174,7 @@ public static class HealReplay
             {
                 case "head":
                     inDuty = e["cfc"] != null && (int)e["cfc"]! > 0;
+                    level = (int?)e["sync"] is > 0 and var sl ? sl : (int?)e["lvl"] ?? 100;
                     if (e["party"] is JArray hp) SetParty(hp);
                     break;
                 case "party":
@@ -226,6 +230,9 @@ public static class HealReplay
                 {
                     if ((string?)e["who"] != healer || e["hits"] is not JArray hits) break;
                     var ev = new Ev { T = t, Who = healer!, Act = (uint?)e["act"] ?? 0 };
+                    var alive = members.Values.Where(m => !m.Dead && m.MaxHp > 0).ToList();
+                    if (alive.Count > 0) { ev.Lowest = alive.Min(m => m.Frac); ev.Avg = alive.Average(m => m.Frac); }
+                    ev.Party = string.Join(" ", alive.Select(m => $"{m.Job}:{m.Frac * 100:0}"));
                     foreach (var h in hits)
                     {
                         if (h["fx"] is not JArray fx) continue;
@@ -247,7 +254,7 @@ public static class HealReplay
 
         // Report.
         var names = data.ToDictionary(kv => kv.Value.Id, kv => kv.Key);
-        Console.WriteLine($"Heal replay ({job} kit) of {Path.GetFileName(path)}; real healer: {healer} ({healerJob})");
+        Console.WriteLine($"Heal replay ({job} kit, level {level}) of {Path.GetFileName(path)}; real healer: {healer} ({healerJob})");
         var matchedCalls = calls.Count(c => actual.Any(a => Math.Abs(a.T - c.T) <= 3));
         var matchedReal = actual.Count(a => calls.Any(c => Math.Abs(a.T - c.T) <= 3));
         var healed = actual.Sum(a => a.Healed);
@@ -257,11 +264,19 @@ public static class HealReplay
         Console.WriteLine("Planner calls by action: " + string.Join(", ", calls.GroupBy(c => c.D.Action).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}")));
         Console.WriteLine("Real heals by action id: " + string.Join(", ", actual.GroupBy(a => a.Act).OrderByDescending(g => g.Count())
             .Select(g => $"{(names.TryGetValue(g.Key, out var n) ? n : $"#{g.Key}")} {g.Count()} ({g.Sum(x => x.Over) / Math.Max(1, g.Sum(x => x.Healed)) * 100:0}% over)")));
+        // Where the real healer healed: the lowest member and the party average at the moment (shields counted).
+        if (actual.Count > 0)
+        {
+            string Band(double f) => f >= 0.9 ? "90+" : f >= 0.8 ? "80-90" : f >= 0.7 ? "70-80" : f >= 0.6 ? "60-70" : f >= 0.5 ? "50-60" : "<50";
+            var order = new[] { "90+", "80-90", "70-80", "60-70", "50-60", "<50" };
+            Console.WriteLine("Real heals by lowest member's HP: " + string.Join(", ", order.Select(b => $"{b} {actual.Count(a => Band(a.Lowest) == b)}")));
+            Console.WriteLine("Real heals by party average:     " + string.Join(", ", order.Select(b => $"{b} {actual.Count(a => Band(a.Avg) == b)}")));
+        }
         Console.WriteLine($"Low moments ({lows.Count}):");
         foreach (var l in lows.Take(60)) Console.WriteLine("  " + l);
         Console.WriteLine("Timeline (P = planner, R = real healer):");
         var rows = calls.Select(c => (c.T, $"P {(c.D.Via != null ? c.D.Via + " > " : "")}{c.D.Action}{(c.Who.Length > 0 ? $" on {c.Who}" : "")}: {c.D.Reason}"))
-            .Concat(actual.Select(a => (a.T, $"R {(names.TryGetValue(a.Act, out var n) ? n : $"#{a.Act}")} -> {string.Join(",", a.To.Distinct())} +{a.Healed:0} ({(a.Healed > 0 ? a.Over / a.Healed * 100 : 0):0}% over)")))
+            .Concat(actual.Select(a => (a.T, $"R {(names.TryGetValue(a.Act, out var n) ? n : $"#{a.Act}")} -> {string.Join(",", a.To.Distinct())} +{a.Healed:0} ({(a.Healed > 0 ? a.Over / a.Healed * 100 : 0):0}% over) [{a.Party}]")))
             .OrderBy(x => x.Item1);
         foreach (var (t, text) in rows) Console.WriteLine($"  {t,7:0.0}s {text}");
         return 0;

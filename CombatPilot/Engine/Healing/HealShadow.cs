@@ -71,7 +71,8 @@ public sealed unsafe class HealShadow
     public void Used(JobBinding job, string name)
     {
         if (job.Def.Heals is not { } kit || file == null) return;
-        if (!kit.Entries.Any(e => e.Action == name || e.Via == name) && !kit.Upkeep.Any(u => u.Action == name || u.Via == name)) return;
+        // Only the heals themselves: Eukrasia also goes before Eukrasian Dosis (damage), so it says nothing.
+        if (!kit.Entries.Any(e => e.Action == name) && !kit.Upkeep.Any(u => u.Action == name)) return;
         Did++;
         Write("did", "", name, "", "", null);
     }

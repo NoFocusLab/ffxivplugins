@@ -316,6 +316,9 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Healing shadow (0.29.2).** The shadow log no longer lists Eukrasia as a heal (it also goes before
+  Eukrasian Dosis). Replay: level sync respected; each real heal shows the party's HP at that moment, with
+  a count of real heals by the lowest member's HP and by party average.
 - **Healing shadow fixes from the first replays (0.29.1).** Kardia stays on the tank that has it (it
   flipped between two tanks every 5 s in an 8-man replay); a heal with its own line (Holos 50%, Panhaima
   55%) waits for it instead of going out because 3 people were low. Replay: Addersgall spent on 1 s heals,
