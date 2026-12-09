@@ -364,6 +364,38 @@
   {
    "name": "Rescue",
    "planNever": true
+  },
+  {
+   "name": "Aspected Benefic",
+   "planNever": true
+  },
+  {
+   "name": "Aspected Helios",
+   "planNever": true
+  },
+  {
+   "name": "Benefic II",
+   "planNever": true
+  },
+  {
+   "name": "Celestial Intersection",
+   "planNever": true
+  },
+  {
+   "name": "Celestial Opposition",
+   "planNever": true
+  },
+  {
+   "name": "Essential Dignity",
+   "planNever": true
+  },
+  {
+   "name": "Exaltation",
+   "planNever": true
+  },
+  {
+   "name": "Helios",
+   "planNever": true
   }
  ],
  "burst": [
@@ -415,5 +447,73 @@
   "Combust III",
   "Fall Malefic"
  ],
- "levelNotes": "Level 100 only so far; damage only."
+ "levelNotes": "Level 100 only so far; damage only.",
+ "heals": {
+  "source": "RotationSolverReborn defaults (AST_Reborn, Configs), 2026-11-28; ground-targeted heals (Earthly Star) left out until they can be placed; cards (Arrow/Ewer), Horoscope and Lady of Crowns not yet",
+  "rules": {
+   "gcdHealsWithCoHealer": false
+  },
+  "gauges": [],
+  "upkeep": [
+   {
+    "action": "Aspected Benefic",
+    "status": "Aspected Benefic",
+    "role": "Tank",
+    "gcd": true,
+    "betweenPulls": true
+   }
+  ],
+  "hotStatuses": [
+   "Aspected Benefic",
+   "Aspected Helios",
+   "Helios Conjunction",
+   "Opposition"
+  ],
+  "entries": [
+   {
+    "action": "Celestial Opposition",
+    "kind": "aoe"
+   },
+   {
+    "action": "Essential Dignity",
+    "kind": "single"
+   },
+   {
+    "action": "Celestial Intersection",
+    "kind": "tank",
+    "below": 0.8,
+    "skipIfStatus": "Intersection"
+   },
+   {
+    "action": "Exaltation",
+    "kind": "tank",
+    "below": 0.7
+   },
+   {
+    "action": "Aspected Helios",
+    "kind": "aoe",
+    "gcd": true,
+    "skipIfStatus": "Aspected Helios|Helios Conjunction",
+    "cast": true
+   },
+   {
+    "action": "Helios",
+    "kind": "aoe",
+    "gcd": true,
+    "cast": true
+   },
+   {
+    "action": "Aspected Benefic",
+    "kind": "single",
+    "gcd": true,
+    "skipIfStatus": "Aspected Benefic"
+   },
+   {
+    "action": "Benefic II",
+    "kind": "single",
+    "gcd": true,
+    "cast": true
+   }
+  ]
+ }
 }

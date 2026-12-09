@@ -92,6 +92,19 @@ public sealed class HealEntry
     public string? SkipIfStatus { get; set; }
     /// <summary>A cast that can't go while moving.</summary>
     public bool Cast { get; set; }
+    /// <summary>The healing gauge this spends one of (Addersgall, Lily, Aetherflow); the live game checks it
+    /// itself, the replay keeps a count (kit "gauges").</summary>
+    public string? Gauge { get; set; }
+}
+
+/// <summary>A healing resource the replay has to keep count of (the game does it live).</summary>
+public sealed class HealGauge
+{
+    public string Name { get; set; } = "";
+    public int Max { get; set; } = 3;
+    /// <summary>One comes back every this many seconds.</summary>
+    public double Every { get; set; } = 20;
+    public int Start { get; set; } = 3;
 }
 
 /// <summary>Keep a status on a member of a role (Sage: Kardia on the tank).</summary>
@@ -118,6 +131,9 @@ public sealed class HealKitDef
     public List<HealUpkeep> Upkeep { get; set; } = new();
     /// <summary>HoTs and shields that slide a member's threshold down (RSR: by time left, 15 s = full).</summary>
     public List<string> HotStatuses { get; set; } = new();
+    public List<HealGauge> Gauges { get; set; } = new();
+    /// <summary>Where the kit came from (notes only).</summary>
+    public string? Source { get; set; }
     public HealRules Rules { get; set; } = new();
 }
 

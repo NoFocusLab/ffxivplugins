@@ -330,6 +330,42 @@
   {
    "name": "Rescue",
    "planNever": true
+  },
+  {
+   "name": "Afflatus Rapture",
+   "planNever": true
+  },
+  {
+   "name": "Benediction",
+   "planNever": true
+  },
+  {
+   "name": "Cure II",
+   "planNever": true
+  },
+  {
+   "name": "Cure III",
+   "planNever": true
+  },
+  {
+   "name": "Divine Benison",
+   "planNever": true
+  },
+  {
+   "name": "Medica II",
+   "planNever": true
+  },
+  {
+   "name": "Regen",
+   "planNever": true
+  },
+  {
+   "name": "Temperance",
+   "planNever": true
+  },
+  {
+   "name": "Tetragrammaton",
+   "planNever": true
   }
  ],
  "burst": [
@@ -387,5 +423,93 @@
    "status": "Lily Timer",
    "duration": 20
   }
- ]
+ ],
+ "heals": {
+  "source": "RotationSolverReborn defaults (WHM_Reborn, Configs), 2026-11-28; ground-targeted heals (Asylum, Liturgy of the Bell) left out until they can be placed",
+  "rules": {
+   "gcdHealsWithCoHealer": true
+  },
+  "gauges": [
+   {
+    "name": "Lily",
+    "max": 3,
+    "every": 20,
+    "start": 3
+   }
+  ],
+  "upkeep": [
+   {
+    "action": "Regen",
+    "status": "Regen",
+    "role": "Tank",
+    "gcd": true,
+    "betweenPulls": true
+   }
+  ],
+  "hotStatuses": [
+   "Regen",
+   "Medica II",
+   "Medica III",
+   "Asylum"
+  ],
+  "entries": [
+   {
+    "action": "Temperance",
+    "kind": "aoe",
+    "below": 0.6
+   },
+   {
+    "action": "Benediction",
+    "kind": "single",
+    "below": 0.3
+   },
+   {
+    "action": "Tetragrammaton",
+    "kind": "single"
+   },
+   {
+    "action": "Divine Benison",
+    "kind": "tank",
+    "below": 0.8,
+    "skipIfStatus": "Divine Benison"
+   },
+   {
+    "action": "Afflatus Rapture",
+    "kind": "aoe",
+    "gcd": true,
+    "gauge": "Lily"
+   },
+   {
+    "action": "Medica II",
+    "kind": "aoe",
+    "gcd": true,
+    "cast": true,
+    "skipIfStatus": "Medica II|Medica III"
+   },
+   {
+    "action": "Cure III",
+    "kind": "aoe",
+    "gcd": true,
+    "cast": true
+   },
+   {
+    "action": "Afflatus Solace",
+    "kind": "single",
+    "gcd": true,
+    "gauge": "Lily"
+   },
+   {
+    "action": "Regen",
+    "kind": "single",
+    "gcd": true,
+    "skipIfStatus": "Regen"
+   },
+   {
+    "action": "Cure II",
+    "kind": "single",
+    "gcd": true,
+    "cast": true
+   }
+  ]
+ }
 }

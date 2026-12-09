@@ -9,7 +9,8 @@ using Newtonsoft.Json.Linq;
 namespace CombatPilot.Sim;
 
 /// <summary>
-/// dotnet run --project CombatPilot.Sim -- heal-replay SGE &lt;recorder log .jsonl.gz&gt; [healer slot]
+/// dotnet run --project CombatPilot.Sim -- heal-replay SGE|WHM|SCH|AST|auto &lt;recorder log .jsonl.gz&gt; [healer slot]
+/// ("auto": the kit of the healer you played in that log)
 ///
 /// Plays a Combat Recorder log through the heal planner as if our healer stood where the real one did:
 /// party HP, shields, statuses and positions from the log; our own cooldowns and Addersgall kept virtually
@@ -25,6 +26,14 @@ public static class HealReplay
 
     public static int Run(string job, string path, string? healerSlot)
     {
+        if (job == "auto")
+        {
+            // The job you played, from the log's first line.
+            using var hz = new GZipStream(File.OpenRead(path), CompressionMode.Decompress);
+            using var hr = new StreamReader(hz);
+            job = (string?)JObject.Parse(hr.ReadLine() ?? "{}")["job"] ?? "SGE";
+            if (!Healers.Contains(job)) job = "SGE";
+        }
         var def = Data.Job(job);
         if (def.Heals is not { } kit) { Console.Error.WriteLine($"{job}: no heal kit in the job file"); return 2; }
         var data = Data.Actions(job);
@@ -47,7 +56,9 @@ public static class HealReplay
         // Our virtual healer.
         var cdUntil = new Dictionary<string, double>();
         var charges = new Dictionary<string, (int N, double Next)>();
-        double adders = 3, nextGcd = 0;
+        var gauge = kit.Gauges.ToDictionary(gg => gg.Name, gg => (double)gg.Start);
+        var gaugeOf = kit.Entries.Where(x => x.Gauge != null).GroupBy(x => x.Action).ToDictionary(gg => gg.Key, gg => gg.First().Gauge!);
+        double nextGcd = 0;
         int weaves = 0;
 
         void SetParty(JArray party)
@@ -76,13 +87,13 @@ public static class HealReplay
             {
                 if (!charges.TryGetValue(name, out var c) || c.N <= 0) return false;
             }
-            if (name is "Druochole" or "Taurochole" or "Kerachole" or "Ixochole" && adders < 1) return false;
+            if (gaugeOf.TryGetValue(name, out var gname) && gauge.GetValueOrDefault(gname) < 1) return false;
             return true;
         }
 
         void Use(string name, double t)
         {
-            if (name is "Druochole" or "Taurochole" or "Kerachole" or "Ixochole") adders--;
+            if (gaugeOf.TryGetValue(name, out var gname)) gauge[gname] = gauge.GetValueOrDefault(gname) - 1;
             if (!data.TryGetValue(name, out var a) || a.Recast <= 2.5) return;
             if (a.MaxCharges > 1)
             {
@@ -106,7 +117,7 @@ public static class HealReplay
                 while (c.N < max && t >= c.Next) { c.N++; c.Next += data[k].Recast; }
                 charges[k] = c;
             }
-            adders = Math.Min(3, adders + (t - lastT) / 20.0);
+            foreach (var gg in kit.Gauges) gauge[gg.Name] = Math.Min(gg.Max, gauge.GetValueOrDefault(gg.Name) + (t - lastT) / gg.Every);
             lastT = t;
             foreach (var (key, until) in expires.ToList())
             {

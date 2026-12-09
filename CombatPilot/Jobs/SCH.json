@@ -308,6 +308,42 @@
   {
    "name": "Rescue",
    "planNever": true
+  },
+  {
+   "name": "Adloquium",
+   "planNever": true
+  },
+  {
+   "name": "Excogitation",
+   "planNever": true
+  },
+  {
+   "name": "Fey Blessing",
+   "planNever": true
+  },
+  {
+   "name": "Indomitability",
+   "planNever": true
+  },
+  {
+   "name": "Lustrate",
+   "planNever": true
+  },
+  {
+   "name": "Physick",
+   "planNever": true
+  },
+  {
+   "name": "Protraction",
+   "planNever": true
+  },
+  {
+   "name": "Succor",
+   "planNever": true
+  },
+  {
+   "name": "Whispering Dawn",
+   "planNever": true
   }
  ],
  "burst": [
@@ -363,5 +399,78 @@
   "Broil IV",
   "Ruin II"
  ],
- "levelNotes": "Level 100 only so far; damage only."
+ "levelNotes": "Level 100 only so far; damage only.",
+ "heals": {
+  "source": "RotationSolverReborn defaults (SCH_Reborn, Configs), 2026-11-28; ground-targeted heals (Sacred Soil) left out until they can be placed; Aetherpact (channelled) not yet",
+  "rules": {
+   "gcdHealsWithCoHealer": true
+  },
+  "gauges": [
+   {
+    "name": "Aetherflow",
+    "max": 3,
+    "every": 20,
+    "start": 3
+   }
+  ],
+  "upkeep": [],
+  "hotStatuses": [
+   "Whispering Dawn",
+   "Angel's Whisper",
+   "Fey Union"
+  ],
+  "entries": [
+   {
+    "action": "Indomitability",
+    "kind": "aoe",
+    "gauge": "Aetherflow"
+   },
+   {
+    "action": "Fey Blessing",
+    "kind": "aoe"
+   },
+   {
+    "action": "Whispering Dawn",
+    "kind": "aoe"
+   },
+   {
+    "action": "Excogitation",
+    "kind": "tank",
+    "below": 0.7,
+    "skipIfStatus": "Excogitation",
+    "gauge": "Aetherflow"
+   },
+   {
+    "action": "Lustrate",
+    "kind": "single",
+    "below": 0.6,
+    "gauge": "Aetherflow"
+   },
+   {
+    "action": "Protraction",
+    "kind": "tank",
+    "below": 0.5
+   },
+   {
+    "action": "Succor",
+    "kind": "aoe",
+    "gcd": true,
+    "cast": true,
+    "skipIfStatus": "Galvanize"
+   },
+   {
+    "action": "Adloquium",
+    "kind": "single",
+    "gcd": true,
+    "cast": true,
+    "skipIfStatus": "Galvanize"
+   },
+   {
+    "action": "Physick",
+    "kind": "single",
+    "gcd": true,
+    "cast": true
+   }
+  ]
+ }
 }

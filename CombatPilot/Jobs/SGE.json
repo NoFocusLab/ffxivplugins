@@ -469,11 +469,13 @@
   "entries": [
    {
     "action": "Kerachole",
-    "kind": "aoe"
+    "kind": "aoe",
+    "gauge": "Addersgall"
    },
    {
     "action": "Ixochole",
-    "kind": "aoe"
+    "kind": "aoe",
+    "gauge": "Addersgall"
    },
    {
     "action": "Physis II",
@@ -492,11 +494,13 @@
    {
     "action": "Taurochole",
     "kind": "tank",
-    "below": 0.8
+    "below": 0.8,
+    "gauge": "Addersgall"
    },
    {
     "action": "Druochole",
-    "kind": "single"
+    "kind": "single",
+    "gauge": "Addersgall"
    },
    {
     "action": "Haima",
@@ -540,6 +544,14 @@
     "kind": "single",
     "gcd": true,
     "cast": true
+   }
+  ],
+  "gauges": [
+   {
+    "name": "Addersgall",
+    "max": 3,
+    "every": 20,
+    "start": 3
    }
   ]
  }

@@ -316,6 +316,20 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Healing shadow for all four healers (0.30.0).** Heal kits for White Mage, Scholar and Astrologian (RSR's
+  priorities), so the shadow log runs on whichever healer you queue as:
+  - White Mage: Regen on the tank between pulls; Temperance (60%) > Benediction (30%) > Tetragrammaton >
+    Divine Benison (tank 80%); GCDs Afflatus Rapture > Medica II/III > Cure III > Afflatus Solace > Regen > Cure II.
+  - Scholar: Indomitability > Fey Blessing > Whispering Dawn > Excogitation (tank 70%) > Lustrate (60%) >
+    Protraction (tank 50%); GCDs Succor/Concitation > Adloquium > Physick.
+  - Astrologian: Aspected Benefic on the tank between pulls; Celestial Opposition > Essential Dignity >
+    Celestial Intersection (tank 80%) > Exaltation (tank 70%); GCDs Aspected Helios/Helios Conjunction >
+    Helios > Aspected Benefic > Benefic II. GCD heals only in an emergency with a co-healer (RSR default for
+    AST and SGE; on for WHM and SCH).
+  - Not yet: ground-targeted heals (Asylum, Sacred Soil, Earthly Star, Liturgy of the Bell), Aetherpact,
+    Astrologian cards (Arrow, Ewer), Horoscope and Lady of Crowns.
+  - Healing gauges per kit (Lily, Aetherflow, Addersgall); the replay keeps count of them, and
+    "heal-replay auto" uses the kit of the healer you played.
 - **Healing shadow (0.29.2).** The shadow log no longer lists Eukrasia as a heal (it also goes before
   Eukrasian Dosis). Replay: level sync respected; each real heal shows the party's HP at that moment, with
   a count of real heals by the lowest member's HP and by party average.
