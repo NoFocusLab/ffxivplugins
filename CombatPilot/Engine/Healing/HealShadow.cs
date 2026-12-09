@@ -72,9 +72,17 @@ public sealed unsafe class HealShadow
     {
         if (job.Def.Heals is not { } kit || file == null) return;
         // Only the heals themselves: Eukrasia also goes before Eukrasian Dosis (damage), so it says nothing.
-        if (!kit.Entries.Any(e => e.Action == name) && !kit.Upkeep.Any(u => u.Action == name)) return;
+        if (!kit.Entries.Any(e => e.Action == name) && !kit.Upkeep.Any(u => u.Action == name) &&
+            name is not (EarthlyStar.Name or EarthlyStar.Detonate)) return;
         Did++;
         Write("did", "", name, "", "", null);
+    }
+
+    /// <summary>A call from outside the planner (Earthly Star) into the same log.</summary>
+    public void Note(string action, string target, string reason)
+    {
+        Would++;
+        Write("would", "ogcd", action, target, reason, null);
     }
 
     public void Close()

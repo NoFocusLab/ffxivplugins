@@ -316,6 +316,14 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Astrologian: Earthly Star (0.31.0; Jay).** Ground-placed in a weave slot. Dungeons: burst on trash
+  pulls, at the pack's centre once it has settled (2+ enemies, not nearly dead); not on dungeon bosses for
+  now (to revisit with data). Raids, trials and EX (a Mit Planner timeline running, or 8+ in the party): at
+  the arena's centre (the fight map's centre: (100, 100) in M1, M4 and the Gilded Araya), placed 9-13 s
+  before a known raidwide so the charged explosion goes off right after the hit; held while a raidwide is
+  due inside its recast; otherwise placed for its damage. Set off early when everything in reach is about
+  to die. Live solo; with a party (healers not Live yet) it goes in the healing shadow log as a "would".
+  Not yet: the pre-pull placement on a countdown (-12 to -4 s).
 - **Aggro means the tank has hit them (0.30.2; Jay).** The mid-pull tank HoT also needs the tank to have
   damaged every enemy fighting (from Combat Recorder 0.4.11's new "CombatRecorder.LastHit"), not just to be
   targeted by them: a body pull gives the tank aggro, but the first heal tick pulls the mobs off before

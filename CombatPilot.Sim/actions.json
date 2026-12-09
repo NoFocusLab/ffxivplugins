@@ -201,6 +201,26 @@
     "positional": null,
     "positionalBonus": 0
    },
+   "Earthly Star": {
+    "id": 7439,
+    "level": 62,
+    "cdGroup": 13,
+    "cdGroup2": 0,
+    "recast": 60.0,
+    "cast": 0.0,
+    "maxCharges": 0,
+    "range": 30,
+    "effectRange": 20,
+    "castType": 7,
+    "xAxis": 0,
+    "mpCost": 0,
+    "canTargetParty": false,
+    "comboFrom": 0,
+    "affectsPosition": false,
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0
+   },
    "Malefic III": {
     "id": 7442,
     "level": 64,

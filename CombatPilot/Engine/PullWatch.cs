@@ -25,6 +25,11 @@ public sealed class PullWatch
     private DateTime pullStart = DateTime.MinValue, lastJoin = DateTime.MinValue;
 
     public bool Gathering { get; private set; }
+    /// <summary>Centre of the fighting enemies (ground height included), null when nothing is fighting.</summary>
+    public Vector3? Centre { get; private set; }
+    public int Fighting { get; private set; }
+    /// <summary>A pack (2+) that has stopped moving: the moment for ground-placed damage (Earthly Star).</summary>
+    public bool Settled => Fighting >= 2 && !Gathering && Centre != null;
     public string Why { get; private set; } = "";
 
     private DateTime nextSample = DateTime.MinValue;
@@ -43,6 +48,10 @@ public sealed class PullWatch
                 if (o is IBattleNpc n && n.CurrentHp > 0 && n.IsTargetable && Vector3.Distance(n.Position, me.Position) <= 30 &&
                     ((n.StatusFlags & StatusFlags.InCombat) != 0 && (n.StatusFlags & StatusFlags.Hostile) != 0 || n.GameObjectId == targetId && (byte)n.BattleNpcKind == 5))
                     fighting.Add((n.GameObjectId, n.Position));
+        Fighting = inCombat ? fighting.Count : 0;
+        Centre = inCombat && fighting.Count > 0
+            ? new Vector3(fighting.Average(e => e.Position.X), fighting.Average(e => e.Position.Y), fighting.Average(e => e.Position.Z))
+            : null;
         if (!inCombat || fighting.Count == 0)
         {
             samples.Clear(); seen.Clear();

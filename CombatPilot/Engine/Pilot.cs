@@ -42,6 +42,11 @@ public sealed unsafe class Pilot : IDisposable
     public GameState? LastState { get; private set; }
     /// <summary>Healers: what the heal planner would do, logged next to what went out (nothing pressed).</summary>
     public readonly Healing.HealShadow Heal = new();
+    /// <summary>Astrologian's Earthly Star (ground-placed; burst on trash, pre-heal before raidwides).</summary>
+    public readonly Healing.EarthlyStar Star = new();
+    private DateTime starNext = DateTime.MinValue;
+    private string starLastLogged = "";
+    private DateTime starLoggedAt = DateTime.MinValue;
     public string Status
     {
         get => status;
@@ -193,6 +198,7 @@ public sealed unsafe class Pilot : IDisposable
         if (Mode == PilotMode.Live && !Paused && !Opener.Active && !Sequence.Running && Job.Def.Job == "DNC" &&
             Partner.Update(me, inCombat, GameState.Read(Job).GcdRemaining, Log.Note)) return;
         if (config.HealShadow) Heal.Tick(Job, LastState, inCombat);
+        if (Job.Def.Job == "AST" && (Mode != PilotMode.Live || Paused)) StarShadow(inCombat);
         if (!inCombat && !Opener.Active && !MayEngage()) { EndFight(); return; }
         if (!wasInFight)
         {
@@ -299,6 +305,7 @@ public sealed unsafe class Pilot : IDisposable
             Log.Note($"opener {Opener.Status}");
         }
 
+        if (!forGcd && StarLive(g)) return;
         if (!forGcd && RaidwideShield(g)) return;
         RefreshPotion();
         var t = config.TogglesFor(Job.Def.Job);
@@ -485,6 +492,36 @@ public sealed unsafe class Pilot : IDisposable
         lbLastTry = DateTime.UtcNow;
         if (am->UseAction(ActionType.GeneralAction, 3, target)) { Log.Note("Limit Break pressed"); lbUntil = DateTime.MinValue; }
         return true;
+    }
+
+    /// <summary>Live: Earthly Star in a weave slot that doesn't clip the GCD.</summary>
+    private bool StarLive(GameState g)
+    {
+        if (Job?.Def.Job != "AST" || DateTime.UtcNow < starNext) return false;
+        if (g.GcdRemaining < 0.7 || g.AnimationLock > 0.05) return false;
+        var p = Star.Decide(Job, Pull, mit, g.InCombat);
+        if (p.What == Healing.EarthlyStar.Kind.None) return false;
+        starNext = DateTime.UtcNow.AddSeconds(1);
+        if (!Star.Press(Job, p)) return false;
+        Log.Note($"{(p.What == Healing.EarthlyStar.Kind.Place ? "Earthly Star placed" : "Stellar Detonation")}: {p.Why}");
+        return true;
+    }
+
+    /// <summary>Not Live (healers in a party): what it would do, in the healing shadow log.</summary>
+    private void StarShadow(bool inCombat)
+    {
+        if (!config.HealShadow || DateTime.UtcNow < starNext || Job == null) return;
+        starNext = DateTime.UtcNow.AddSeconds(0.5);
+        var p = Star.Decide(Job, Pull, mit, inCombat);
+        if (p.What == Healing.EarthlyStar.Kind.None) return;
+        // One line per kind of call (the reason carries a countdown), again after 15 s if still wanted.
+        var key = $"{p.What}|{p.Why.Split(':')[0]}";
+        if (key == starLastLogged && (DateTime.UtcNow - starLoggedAt).TotalSeconds < 15) return;
+        starLastLogged = key;
+        starLoggedAt = DateTime.UtcNow;
+        Star.Pretend(p);
+        Heal.Note(p.What == Healing.EarthlyStar.Kind.Place ? "Earthly Star" : "Stellar Detonation",
+                  p.What == Healing.EarthlyStar.Kind.Place ? $"at {p.Where.X:0.0},{p.Where.Z:0.0}" : "", p.Why);
     }
 
     private DateTime lastShieldTry = DateTime.MinValue;

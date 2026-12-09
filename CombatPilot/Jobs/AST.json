@@ -43,7 +43,9 @@
    "mpPerTick": 550
   },
   "Combust II": {},
-  "Combust": {}
+  "Combust": {},
+  "Earthly Dominance": {},
+  "Giant Dominance": {}
  },
  "actions": [
   {
@@ -395,6 +397,10 @@
   },
   {
    "name": "Helios",
+   "planNever": true
+  },
+  {
+   "name": "Earthly Star",
    "planNever": true
   }
  ],
