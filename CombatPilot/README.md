@@ -316,6 +316,10 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **Aggro means the tank has hit them (0.30.2; Jay).** The mid-pull tank HoT also needs the tank to have
+  damaged every enemy fighting (from Combat Recorder 0.4.11's new "CombatRecorder.LastHit"), not just to be
+  targeted by them: a body pull gives the tank aggro, but the first heal tick pulls the mobs off before
+  he AoEs. Without Combat Recorder the HoT is held.
 - **No HoT on the tank between pulls (0.30.1; Jay).** White Mage Regen and Astrologian Aspected Benefic on the
   tank only mid-pull, once every enemy fighting is targeting a tank, and with the tank under 90%
   [Assumption: starting line]: a HoT ticking while the tank gathers puts enmity on the healer. Never out of

@@ -31,6 +31,10 @@ public sealed class Plugin : IDalamudPlugin
     private readonly WindowSystem windowSystem = new("CombatRecorder");
     private readonly ConfigWindow configWindow;
     private readonly Dalamud.Plugin.Ipc.ICallGateProvider<uint, double[]> dpsIpc;
+    private readonly Dalamud.Plugin.Ipc.ICallGateProvider<uint, uint, double> lastHitIpc;
+    // (enemy, attacker) -> when the attacker last damaged it. Combat Pilot uses it to tell a tank that has
+    // really hit every mob from one that only walked into them (a heal tick then pulls them off).
+    private readonly System.Collections.Generic.Dictionary<(uint Target, uint Source), System.DateTime> lastHit = new();
 
     public Plugin()
     {
@@ -48,6 +52,16 @@ public sealed class Plugin : IDalamudPlugin
         });
         // For Combat Pilot's end-of-fight report: [damage, seconds] for a player (entity id) in the
         // running encounter, or the last one if none is running. Empty if they weren't in it.
+        Recorder.Effect += (caster, _, target, type, value, _, _, onSource) =>
+        {
+            if (type != 3 || onSource || caster == target) return; // damage dealt to the target
+            if (lastHit.Count > 4000) lastHit.Clear();
+            lastHit[(target, caster)] = System.DateTime.UtcNow;
+        };
+        lastHitIpc = PluginInterface.GetIpcProvider<uint, uint, double>("CombatRecorder.LastHit");
+        // Seconds since `source` last damaged `target` (-1: never seen).
+        lastHitIpc.RegisterFunc((target, source) =>
+            lastHit.TryGetValue((target, source), out var at) ? (System.DateTime.UtcNow - at).TotalSeconds : -1);
         dpsIpc = PluginInterface.GetIpcProvider<uint, double[]>("CombatRecorder.Damage");
         dpsIpc.RegisterFunc(id =>
         {
@@ -62,6 +76,7 @@ public sealed class Plugin : IDalamudPlugin
     public void Dispose()
     {
         dpsIpc.UnregisterFunc();
+        lastHitIpc.UnregisterFunc();
         PluginInterface.UiBuilder.Draw -= windowSystem.Draw;
         PluginInterface.UiBuilder.OpenConfigUi -= configWindow.Toggle;
         PluginInterface.UiBuilder.OpenMainUi -= configWindow.Toggle;

@@ -150,7 +150,11 @@ public sealed unsafe class HealShadow
             (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) != 0 &&
             (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) != 0 &&
             System.Numerics.Vector3.Distance(n.Position, me.Position) < 50).ToList();
-        s.TankHoldsAggro = tanks.Count > 0 && fighting.Count > 0 && fighting.All(n => tanks.Contains(n.TargetObjectId));
+        // Not just targeting the tank (a body pull): the tank has hit every one of them, or the first heal
+        // tick pulls them off (Jay). Without Combat Recorder there's no way to tell: held, the safe side.
+        s.TankHoldsAggro = tanks.Count > 0 && fighting.Count > 0 && fighting.All(n =>
+            tanks.Contains(n.TargetObjectId) && Plugin.ObjectTable.SearchById(n.TargetObjectId) is IBattleChara t &&
+            TankHit(n.EntityId, t.EntityId));
         // Eukrasian Diagnosis/Prognosis need Eukrasia up to be usable at all, so the game's status check says
         // "no" before Eukrasia: those are judged on level only (Eukrasia itself on the real check).
         var viaTargets = kit.Entries.Where(e => e.Via != null).Select(e => e.Action)
@@ -163,6 +167,15 @@ public sealed unsafe class HealShadow
             return am->GetActionStatus(ActionType.Action, am->GetAdjustedActionId(a.Id), target) == 0;
         };
         return s;
+    }
+
+    private readonly Dalamud.Plugin.Ipc.ICallGateSubscriber<uint, uint, double> lastHit =
+        Plugin.PluginInterface.GetIpcSubscriber<uint, uint, double>("CombatRecorder.LastHit");
+
+    private bool TankHit(uint enemy, uint tank)
+    {
+        try { var ago = lastHit.InvokeFunc(enemy, tank); return ago >= 0 && ago < 60; }
+        catch (Exception) { return false; }
     }
 
     private string StatusName(uint id)
