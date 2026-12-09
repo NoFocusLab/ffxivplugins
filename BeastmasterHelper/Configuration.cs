@@ -27,6 +27,9 @@ public class Configuration : IPluginConfiguration
     /// <summary>When the next beast is above your level, fight nearby mobs for EXP until you can capture it.</summary>
     public bool GrindWhenUnderLevel { get; set; } = true;
 
+    /// <summary>Levelling: fight mobs up to this many levels above you (and down to 5 below).</summary>
+    public int GrindLevelsAbove { get; set; } = 2;
+
     /// <summary>Let Combat Pilot fight (grinding, and mobs that attack you) when it's Live on Beastmaster.</summary>
     public bool UseCombatPilot { get; set; } = true;
 

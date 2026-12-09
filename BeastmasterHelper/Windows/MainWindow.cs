@@ -48,6 +48,8 @@ public sealed class MainWindow : Window
             if (ImGui.SliderInt("Tries per beast", ref tries, 1, 10)) { c.TriesPerBeast = tries; c.Save(); }
             var grind = c.GrindWhenUnderLevel;
             if (ImGui.Checkbox("Level up on nearby mobs when the next beast is above my level", ref grind)) { c.GrindWhenUnderLevel = grind; c.Save(); }
+            var above = c.GrindLevelsAbove;
+            if (ImGui.SliderInt("Level on mobs up to this many levels above me", ref above, 0, 5)) { c.GrindLevelsAbove = above; c.Save(); }
             var usePilot = c.UseCombatPilot;
             if (ImGui.Checkbox("Let Combat Pilot fight when it's Live (not capture fights)", ref usePilot)) { c.UseCombatPilot = usePilot; c.Save(); }
             var mount = c.AutoMount;

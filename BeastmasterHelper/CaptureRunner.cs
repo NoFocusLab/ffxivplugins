@@ -52,6 +52,9 @@ public sealed unsafe class CaptureRunner : IDisposable
     private int goalLevel;
     private DateTime phaseStarted, lastTick, lastPress, lastMove;
     private RunState afterDefending;
+    /// <summary>Mobs it couldn't reach while levelling: left alone for the rest of the run.</summary>
+    private readonly HashSet<ulong> ignored = new();
+    private DateTime targetSince;
 
     public CaptureRunner(Configuration config, VNavIpc vnav, Travel travel, PilotIpc pilot)
     {
@@ -75,6 +78,7 @@ public sealed unsafe class CaptureRunner : IDisposable
     {
         only = just;
         GaveUp.Clear();
+        ignored.Clear();
         Captured = 0;
         Note(just == null ? "Started the capture route." : $"Capturing {just.Name}.");
         Enter(RunState.Picking);
@@ -178,7 +182,8 @@ public sealed unsafe class CaptureRunner : IDisposable
         }
         State = RunState.Done;
         Status = above != null ? $"Done for now: next beast ({above.Name}) needs level {above.Level}" :
-                 GaveUp.Count > 0 ? $"Done; gave up on {string.Join(", ", GaveUp)}" : "Done: every beast on the route is caught";
+                 GaveUp.Count > 0 ? $"Done; gave up on {string.Join(", ", GaveUp)}" :
+                 only != null ? $"Done: {only.Name} is caught" : "Done: every beast on the route is caught";
         Note(Status);
     }
 
@@ -231,13 +236,14 @@ public sealed unsafe class CaptureRunner : IDisposable
     }
 
     /// <summary>Living, targetable enemies within 60 y that nobody else is already fighting.</summary>
-    private IEnumerable<IBattleNpc> Candidates(IBattleChara me, Func<IBattleNpc, bool> filter)
+    private IEnumerable<IBattleNpc> Candidates(IBattleChara me, Func<IBattleNpc, bool> filter, float range = 60)
     {
         var ours = Ours(me);
         foreach (var o in Plugin.ObjectTable)
         {
             if (o is not IBattleNpc n || (byte)n.BattleNpcKind != 5 || n.IsDead || n.CurrentHp == 0 || !n.IsTargetable) continue;
-            if (Vector3.Distance(n.Position, me.Position) > 60) continue;
+            if (ignored.Contains(n.GameObjectId)) continue;
+            if (Vector3.Distance(n.Position, me.Position) > range) continue;
             // Claimed by someone else: in combat with a target that isn't you or yours.
             if ((n.StatusFlags & StatusFlags.InCombat) != 0 && !ours.Contains(n.TargetObjectId)) continue;
             if (filter(n)) yield return n;
@@ -341,22 +347,42 @@ public sealed unsafe class CaptureRunner : IDisposable
         if (me.Level >= goalLevel) { Note($"Level {me.Level}: back to capturing."); goalLevel = 0; Enter(RunState.Picking); return; }
         Status = $"Levelling to {goalLevel} (now {me.Level})";
         var t = Target();
+        if (t != null && !Plugin.Condition[ConditionFlag.InCombat] && (DateTime.UtcNow - targetSince).TotalSeconds > 40)
+        {
+            // Never got to it (out of reach, wrong floor, someone else's): leave it alone.
+            ignored.Add(t.GameObjectId);
+            t = null;
+            targetId = 0;
+        }
         if (t == null || t.IsDead)
         {
-            t = Candidates(me, n => n.Level <= me.Level).OrderBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+            // Mobs near your level (up to GrindLevelsAbove above, down to 5 below): the closest level first, then the nearest.
+            int lo = me.Level - 5, hi = me.Level + config.GrindLevelsAbove;
+            t = Candidates(me, n => n.Level >= lo && n.Level <= hi, 120)
+                .OrderBy(n => Math.Abs(n.Level - me.Level)).ThenBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
             if (t == null)
             {
-                if (!vnav.IsBusy && Current != null && (DateTime.UtcNow - lastMove).TotalSeconds > 5)
+                // None in sight: head for a route spot in this zone whose mobs are about your level.
+                if (!vnav.IsBusy && (DateTime.UtcNow - lastMove).TotalSeconds > 5)
                 {
-                    var spot = Spot(Current);
-                    var angle = rng.NextDouble() * Math.PI * 2;
-                    var p = new Vector3(spot.X + (float)(Math.Cos(angle) * 30), me.Position.Y, spot.Z + (float)(Math.Sin(angle) * 30));
-                    if (vnav.NearestPoint(p, 5f, 60f) is { } ground) travel.Walk(ground);
+                    var spot = Stops.Where(s => s.Territory == Plugin.ClientState.TerritoryType && s.Level >= lo && s.Level <= hi)
+                                    .OrderBy(s => Math.Abs(s.Level - me.Level)).ThenBy(s => FlatDistance(me.Position, Spot(s)))
+                                    .Select(s => (RouteStop?)s).FirstOrDefault() ?? Current;
+                    if (spot != null)
+                    {
+                        var c = Spot(spot);
+                        var angle = rng.NextDouble() * Math.PI * 2;
+                        var r = FlatDistance(me.Position, c) > 40 ? 0 : 25 + rng.NextDouble() * 20;
+                        var p = new Vector3(c.X + (float)(Math.Cos(angle) * r), me.Position.Y, c.Z + (float)(Math.Sin(angle) * r));
+                        if (vnav.NearestPoint(p, 5f, 60f) is { } ground) travel.Walk(ground);
+                        Status = $"Levelling to {goalLevel}: looking for mobs near level {me.Level} ({spot.Zone} {spot.MapX:0.0}, {spot.MapY:0.0})";
+                    }
                     lastMove = DateTime.UtcNow;
                 }
                 return;
             }
             targetId = t.GameObjectId;
+            targetSince = DateTime.UtcNow;
             Plugin.TargetManager.Target = t;
         }
         Fight(me, t);
