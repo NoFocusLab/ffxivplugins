@@ -127,6 +127,10 @@ public static class Planner
             horizonSec = HorizonSeconds > 0 ? HorizonSeconds : job.Def.HorizonFor(job.Level);
             fillRate = FillRate > 0 ? FillRate : job.Def.PotencyPerSecond;
             horizonEnd = start.T + horizonSec;
+            // When every enemy is expected to be dead (all with a time to live): MP left after that does
+            // no damage (and refills between pulls), so it isn't worth anything at the plan's end.
+            allDeadAt = g.Enemies.Count > 0 && g.Enemies.All(e => e.Ttk < Sim.NoDeath) && g.TargetTtk < Sim.NoDeath
+                ? Math.Max(g.TargetTtk, g.Enemies.Max(e => e.Ttk)) : double.PositiveInfinity;
             var frontier = new List<Node> { root };
             var done = new List<Node>();
             var guard = 0;
@@ -540,6 +544,9 @@ public static class Planner
         return over && job.Actions.Any(x => x != a && x.IsGcd && x.Def.Follows(s.Combo) && Usable(s, x, job, set));
     }
 
+    /// <summary>Experiment (simulator: SIM_MPEND=1): value MP in hand even after every enemy is expected dead for every job (the pre-0.32.1 scoring).</summary>
+    public static bool KeepMpValue;
+
     /// <summary>DoT spreads are considered for the first move and this many GCDs after it. Simulator knob: SIM_SPREADDEPTH.</summary>
     public static int SpreadDepth = 1;
 
@@ -552,7 +559,7 @@ public static class Planner
     public static double HorizonSeconds;
     /// <summary>Experiment: potency per second credited for time a plan hasn't reached yet (equalises plans).</summary>
     public static double FillRate;
-    [ThreadStatic] private static double horizonEnd, horizonSec, fillRate;
+    [ThreadStatic] private static double horizonEnd, horizonSec, fillRate, allDeadAt;
 
     public static double Score(Sim s, JobBinding job)
     {
@@ -564,7 +571,11 @@ public static class Planner
         if (PureDamage) return v;
         v += s.Gauge * (def.Gauge?.ValuePerUnit ?? 0);
         // MP in hand, plus what MP-over-time buffs will still restore (only up to the cap).
-        if (def.MpValue > 0)
+        // A job whose MP refills between pulls: MP in hand only counts while there's still something to
+        // spend it on (found with the DoT-spread packs: Black Mage left Astral Fire with 6,800 MP 22 s
+        // before the last enemy died, because the refill scored as much as two Fire IVs). Healers keep
+        // valuing it (it carries into the next pull; zeroing it cost Scholar 1-2% in the simulator).
+        if (def.MpValue > 0 && (s.T < allDeadAt || !def.MpRefillsBetweenPulls || KeepMpValue))
         {
             var mp = s.Mp;
             foreach (var (name, st) in s.Statuses)

@@ -150,18 +150,23 @@ Both combos give the same gauge per GCD (10), and Mythril Tempest keeps Surging 
   enemy. Not spread: combo-step or positional DoTs (Chaotic Spring), area DoTs (they hit everything
   anyway), oGCDs. Considered for the next GCD and the one after (deeper, the planner counted on spreads it
   never made). Another enemy behind a wall (line of sight) isn't reachable.
-- **Per job (`spreadUpTo` in the job file):** Bard spreads only while 2 or fewer enemies are fighting
-  (The Balance: bites on other mobs until Ladonsbite hits 3+). Samurai never spreads Higanbana (no gain
-  measured; it spends Sen a Tenka/Tendo Goken would use). Black Mage doesn't spread High Thunder for now:
-  +3.5% on 2 long-lived enemies but -5% on 2-3 enemy packs dying at different times, because the Black
-  Mage plan leaves Astral Fire early after the first enemy dies (to fix, then back on at 2 as Icy Veins
-  has it). Sonic Break stays on your target (worth the same either way).
+- **Per job (`spreadUpTo` in the job file):** Bard and Black Mage spread only while 2 or fewer enemies
+  are fighting (The Balance: bites on other mobs until Ladonsbite hits 3+; Icy Veins: High Thunder on both
+  of 2 targets, High Thunder II from 3). Samurai never spreads Higanbana (no gain measured; it spends Sen a
+  Tenka/Tendo Goken would use). Sonic Break stays on your target (worth the same either way).
+- **Black Mage MP at the end of a pull (0.32.1):** MP left once every enemy is expected to be dead (all
+  with a time to live) is worth nothing to the plan, since Umbral Ice refills it between pulls (job file:
+  `mpRefillsBetweenPulls`). Before, a refill scored like two Fire IVs, so it left Astral Fire with 6,800 MP
+  22 s before the last enemy died. Black Mage +1% to +4% on packs. Healers keep valuing MP (they carry it
+  into the next pull; zeroing it cost Scholar 1-2%).
 - **Simulator:** packs of 2-6 enemies dying at different times (`fights/dots2..6`) for every job with a
   single-target DoT: spreads happen, never onto an enemy with under 6 s to live, the target moves on when
   it dies. Against the same model without spreading: White Mage +7% to +9% on long packs (`pack2..5`) and
   +2% to +4% on the staggered ones; Scholar and Astrologian +3% to +9% on 2-4 long-lived enemies, +1% to
   +4% staggered; Sage +2% to +6% on 2-4, under +1% staggered; Bard +7% on 2 long-lived enemies. Nothing
-  worse than -0.5%.
+  worse than -0.5%. Black Mage (0.32.1): +0.4% to +0.8% from spreading on 2-enemy packs, counting the
+  Polyglot and Astral Soul it banks for the next pull (the simulator now reports potency/s both ways: a
+  pull that ends with resources in hand isn't a loss in a dungeon).
 
 ## Your level
 Everything follows the level you're at (level sync included): actions you don't have yet aren't
@@ -643,5 +648,3 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
 - No targeting (uses your current target; DoT spreads go on other enemies without changing it), no
   prediction of downtime yet, no time-to-kill for bursts (it may start a burst on a dying pack; DoTs do
   use time to kill since 0.32.0).
-- Black Mage: after your target dies on a pack, the plan can leave Astral Fire early (found with the
-  DoT-spread packs); High Thunder spreading waits on that fix.

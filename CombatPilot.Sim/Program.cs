@@ -69,11 +69,12 @@ public static class Program
 
     private static void Print(SimResult r)
     {
-        Console.WriteLine($"{r.Job} on {r.Fight}: {r.Seconds:0}s, {r.PotencyPerSecond:0.0} potency/s, lost GCD time {r.LostGcdSeconds:0.0}s (clipping {r.ClipSeconds:0.0}s)");
+        Console.WriteLine($"{r.Job} on {r.Fight}: {r.Seconds:0}s, {r.PotencyPerSecond:0.0} potency/s ({r.PotencyPerSecondWithLeft:0.0} with what's left), lost GCD time {r.LostGcdSeconds:0.0}s (clipping {r.ClipSeconds:0.0}s)");
         foreach (var p in r.BindProblems) Console.WriteLine("  data: " + p);
         foreach (var p in r.OpenerProblems) Console.WriteLine("  opener: " + p);
         foreach (var e in r.Errors.Take(5)) Console.WriteLine("  planner: " + e);
         Console.WriteLine("  per minute: " + string.Join(", ", r.PerMinute().OrderByDescending(x => x.Value).Select(x => $"{x.Key} {x.Value:0.00}")));
+        if (Environment.GetEnvironmentVariable("SIM_LOG") == "1") Console.WriteLine("  left at the end: " + r.EndState);
         // SIM_LOG=1: every press (time, action, the enemy a DoT went on).
         if (Environment.GetEnvironmentVariable("SIM_LOG") == "1")
             foreach (var u in r.Log)
@@ -117,10 +118,13 @@ public static class Program
             if (Environment.GetEnvironmentVariable("SIM_RAIDBUFFS") == "1") fight.StandardPartyBuffsFrom = 7;
             var sim = new FightSim(job, fight, e.GcdLength);
             if (Environment.GetEnvironmentVariable("SIM_POLICY") == "1") sim.Policy = Policies.For(e.Job, job);
+            // SIM_TRACE=1: every decision with what was weighed (this fight, not the dummy).
+            if (Environment.GetEnvironmentVariable("SIM_TRACE") == "1") sim.Trace = true;
             var r = sim.Run();
             r.BindProblems = problems;
             r.OpenerProblems = sim.CheckOpener(100);
             Print(r);
+            foreach (var line in sim.TraceLines) Console.WriteLine("    " + line);
 
             var fails = new List<string>();
             fails.AddRange(problems.Select(p => "data: " + p));

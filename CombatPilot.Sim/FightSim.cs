@@ -32,6 +32,12 @@ public sealed class SimResult
     public List<string> OpenerProblems = new();
     public List<string> BindProblems = new();
     public List<string> Errors = new();
+    /// <summary>Resources left when the fight ended (gauge, MP, stacks worth something later).</summary>
+    public string EndState = "";
+    /// <summary>Those resources' worth in potency (gauge and stacks at the job file's end-of-plan values).</summary>
+    public double EndValue;
+    /// <summary>Potency per second counting what's left at the end (the next pull gets it).</summary>
+    public double PotencyPerSecondWithLeft => Seconds > 0 ? (Potency + EndValue) / Seconds : 0;
 
     public Dictionary<string, double> PerMinute() =>
         Log.GroupBy(u => u.Name).ToDictionary(g => g.Key, g => g.Count() / Seconds * 60);
@@ -85,6 +91,7 @@ public sealed class FightSim
         // Experiment: SIM_NOSPREAD=1 keeps single-target DoTs on your target only.
         if (Environment.GetEnvironmentVariable("SIM_NOSPREAD") == "1") set.SpreadDots = false;
         if (Environment.GetEnvironmentVariable("SIM_SPREADDEPTH") is { } sd) Planner.SpreadDepth = int.Parse(sd);
+        Planner.KeepMpValue = Environment.GetEnvironmentVariable("SIM_MPEND") == "1";
         set.WalkWithin = gcd;
         if (job.Def.Travel is { } tr) { set.ReserveAction = tr.Action; set.ReserveKeep = tr.Keep; }
     }
@@ -314,13 +321,20 @@ public sealed class FightSim
             if (Trace)
                 TraceLines.Add($"{w.T,6:0.00} {(forGcd ? "GCD " : "oGCD")} {d.Label,-20} | " +
                     string.Join(", ", d.RootScores.OrderByDescending(x => x.Value).Take(4).Select(x => $"{x.Key} {x.Value - d.Score:+0;-0}")) +
-                    $" | gauge {w.Gauge}, " + string.Join(" ", w.Statuses.Where(s => s.Value.Until > w.T).Select(s => $"{s.Key}{(s.Value.Stacks > 1 ? "x" + s.Value.Stacks : "")}:{s.Value.Until - w.T:0}")) +
+                    $" | mp {w.Mp:0} gauge {w.Gauge}, " + string.Join(" ", w.Statuses.Where(s => s.Value.Until > w.T).Select(s => $"{s.Key}{(s.Value.Stacks > 1 ? "x" + s.Value.Stacks : "")}:{s.Value.Until - w.T:0}")) +
                     " | cd " + string.Join(" ", w.Cd.Where(c => c.Value.Charges < c.Value.MaxCharges).Select(c => $"{c.Key}:{c.Value.Charges}/{c.Value.MaxCharges}@{c.Value.NextChargeIn:0}")) +
                     string.Concat(d.RootScores.OrderByDescending(x => x.Value).Take(3).Select(x =>
                         $"\n         {x.Key} {x.Value - d.Score:+0;-0} (damage {d.RootDamage.GetValueOrDefault(x.Key):0}, rest {x.Value - d.RootDamage.GetValueOrDefault(x.Key):0}): {string.Join(" > ", d.RootPaths.GetValueOrDefault(x.Key) ?? new())}")));
             r.Potency += Press(w, d.Action, r, d.Onto);
         }
         r.LostGcdSeconds += r.ClipSeconds;
+        // What's left at the end carries to the next pull in a dungeon: gauge and stacks at the job file's
+        // end-of-plan values (the planner's own); MP isn't counted (it refills between pulls).
+        r.EndValue = w.Gauge * (job.Def.Gauge?.ValuePerUnit ?? 0) + w.Statuses
+            .Where(x => x.Value.Until > w.T && x.Value.Stacks > 0 && !x.Key.Contains('@'))
+            .Sum(x => job.Def.Statuses.TryGetValue(x.Key, out var sd) ? sd.TerminalValue * Math.Max(1, x.Value.Stacks) : 0);
+        r.EndState = $"gauge {w.Gauge}, mp {w.Mp:0}, " + string.Join(" ", w.Statuses.Where(x => x.Value.Until > w.T && x.Value.Stacks > 0 && !x.Key.Contains('@') &&
+            job.Def.Statuses.TryGetValue(x.Key, out var sd) && sd.TerminalValue > 0).Select(x => $"{x.Key} x{x.Value.Stacks}"));
         return r;
     }
 

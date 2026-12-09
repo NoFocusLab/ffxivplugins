@@ -91,6 +91,11 @@ public sealed class JobDef
     public List<OpenerDef> Openers { get; set; } = new();
     /// <summary>[Estimate] potency one MP is worth when still in hand at the end of the look-ahead (0: MP doesn't matter to this job's damage).</summary>
     public double MpValue { get; set; }
+    /// <summary>
+    /// MP refills between pulls (Black Mage: Umbral Ice / Umbral Soul), so MP left once every enemy is
+    /// expected dead is worth nothing at the plan's end. Healers carry theirs into the next pull.
+    /// </summary>
+    public bool MpRefillsBetweenPulls { get; set; }
     /// <summary>[Estimate] MP regained per 3 s server tick in combat (2% of 10,000).</summary>
     public int MpRegenPerTick { get; set; } = 200;
 

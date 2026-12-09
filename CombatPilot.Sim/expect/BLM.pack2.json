@@ -1,7 +1,7 @@
 {
  "job": "BLM",
  "fight": "pack2.json",
- "_source": "Trash pack, 2 enemies, 120 s, no opener (no countdown). Simulator at 2.33 s: 286.4 potency/s. Checks that the AoE actions are used.",
+ "_source": "Trash pack, 2 enemies, 120 s, no opener (no countdown). Simulator at 2.33 s: 273.9 potency/s, 298.3 counting the Polyglot/Astral Soul banked for the next pull (294.0 with High Thunder on your target only). Checks that the AoE actions are used, and High Thunder on both enemies (Icy Veins: alternate High Thunder on 2 targets).",
  "seconds": 120,
  "gcdLength": 2.33,
  "maxLostGcdSeconds": 1.5,
@@ -20,8 +20,12 @@
    4.0
   ],
   "Fire IV": [
-   1.8,
+   0.5,
    5.4
+  ],
+  "High Thunder": [
+   1.8,
+   5.2
   ]
  }
 }
