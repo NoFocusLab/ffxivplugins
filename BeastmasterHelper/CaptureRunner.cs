@@ -48,6 +48,7 @@ public sealed unsafe class CaptureRunner : IDisposable
     private uint prevHp;
     private uint lastDrop;
     private uint lowestHp;
+    private bool resting;
     private DateTime lastProgress;
     private DateTime captureRefusedSince = DateTime.MinValue;
     private int countBefore;
@@ -152,6 +153,16 @@ public sealed unsafe class CaptureRunner : IDisposable
             afterDefending = RunState.Searching;
             Enter(RunState.Defending);
         }
+
+        // Low on HP between fights: stand still until it's back up before pulling anything else.
+        if (!Plugin.Condition[ConditionFlag.InCombat] && State is RunState.Searching or RunState.Grinding)
+        {
+            var hp = me.MaxHp == 0 ? 100 : me.CurrentHp * 100.0 / me.MaxHp;
+            if (!resting && hp < config.RestBelowPercent) { resting = true; travel.Stop(); targetId = 0; }
+            if (resting && hp >= 95) resting = false;
+            if (resting) { Status = $"Resting ({hp:0}% HP)"; return; }
+        }
+        else resting = false;
 
         switch (State)
         {
@@ -286,6 +297,11 @@ public sealed unsafe class CaptureRunner : IDisposable
             .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && n.GameObjectId != except && ours.Contains(n.TargetObjectId))
             .OrderBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
     }
+
+    /// <summary>How many other living enemies stand within 10 y of this one (they may join in).</summary>
+    private static int Crowd(IBattleNpc n) =>
+        Plugin.ObjectTable.OfType<IBattleNpc>().Count(o => (byte)o.BattleNpcKind == 5 && o.GameObjectId != n.GameObjectId && !o.IsDead && o.CurrentHp > 0
+                                                         && Vector3.Distance(o.Position, n.Position) < 10);
 
     private static HashSet<ulong> Ours(IBattleChara me)
     {
@@ -427,7 +443,7 @@ public sealed unsafe class CaptureRunner : IDisposable
         if (me.Level >= goalLevel) { Note($"Level {me.Level}: back to capturing."); goalLevel = 0; Enter(RunState.Picking); return; }
         Status = $"Levelling to {goalLevel} (now {me.Level})";
         var t = Target();
-        if (t != null && !Plugin.Condition[ConditionFlag.InCombat] && (DateTime.UtcNow - targetSince).TotalSeconds > 40)
+        if (t != null && !Plugin.Condition[ConditionFlag.InCombat] && (DateTime.UtcNow - targetSince).TotalSeconds > 20)
         {
             // Never got to it (out of reach, wrong floor, someone else's): leave it alone.
             ignored.Add(t.GameObjectId);
@@ -436,10 +452,14 @@ public sealed unsafe class CaptureRunner : IDisposable
         }
         if (t == null || t.IsDead)
         {
-            // Mobs near your level (up to GrindLevelsAbove above, down to 5 below): the closest level first, then the nearest.
+            // Mobs near your level (up to GrindLevelsAbove above, down to 5 below). Safest first: on its own
+            // (nothing else within 10 y of it to join in), at or below your level, then the closest level, then the nearest.
             int lo = me.Level - 5, hi = me.Level + config.GrindLevelsAbove;
-            t = Candidates(me, n => n.Level >= lo && n.Level <= hi, 120)
-                .OrderBy(n => Math.Abs(n.Level - me.Level)).ThenBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+            var all = Candidates(me, n => n.Level >= lo && n.Level <= hi, 120).ToList();
+            t = all.OrderBy(n => Crowd(n))
+                   .ThenBy(n => n.Level > me.Level)
+                   .ThenBy(n => Math.Abs(n.Level - me.Level))
+                   .ThenBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
             if (t == null)
             {
                 // None in sight: head for a route spot in this zone whose mobs are about your level.
@@ -478,11 +498,11 @@ public sealed unsafe class CaptureRunner : IDisposable
         }
         var ours = Ours(me);
         var t = Target();
-        if (t == null || t.IsDead)
+        // Fight whatever is actually hitting you: keep the current target only while it's on you (or nothing else is).
+        var attacker = Attacker(me, 0);
+        if (t == null || t.IsDead || (attacker != null && !ours.Contains(t.TargetObjectId)))
         {
-            t = Plugin.ObjectTable.OfType<IBattleNpc>()
-                .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && ours.Contains(n.TargetObjectId))
-                .OrderBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+            t = attacker;
             if (t == null) { Status = "In combat (waiting it out)"; return; }
             targetId = t.GameObjectId;
             Plugin.TargetManager.Target = t;

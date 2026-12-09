@@ -27,6 +27,9 @@ public class Configuration : IPluginConfiguration
     /// <summary>Levelling: fight mobs up to this many levels above you (and down to 5 below).</summary>
     public int GrindLevelsAbove { get; set; } = 2;
 
+    /// <summary>Between fights, rest (stand still) when HP is under this much, until it's back to 95%.</summary>
+    public int RestBelowPercent { get; set; } = 70;
+
     /// <summary>Let Combat Pilot fight (grinding, and mobs that attack you) when it's Live on Beastmaster.</summary>
     public bool UseCombatPilot { get; set; } = true;
 
