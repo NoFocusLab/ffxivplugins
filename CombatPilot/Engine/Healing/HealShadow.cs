@@ -144,6 +144,13 @@ public sealed unsafe class HealShadow
             s.Members.Add(m);
         }
         s.OtherHealer = s.Members.Any(m => !m.IsMe && m.Role == HealRole.Healer);
+        // Aggro set: every enemy fighting us is targeting a tank.
+        var tanks = s.Members.Where(m => m.Role == HealRole.Tank && !m.Dead).Select(m => m.ObjectId).ToHashSet();
+        var fighting = Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => !n.IsDead && n.IsTargetable &&
+            (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) != 0 &&
+            (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) != 0 &&
+            System.Numerics.Vector3.Distance(n.Position, me.Position) < 50).ToList();
+        s.TankHoldsAggro = tanks.Count > 0 && fighting.Count > 0 && fighting.All(n => tanks.Contains(n.TargetObjectId));
         // Eukrasian Diagnosis/Prognosis need Eukrasia up to be usable at all, so the game's status check says
         // "no" before Eukrasia: those are judged on level only (Eukrasia itself on the real check).
         var viaTargets = kit.Entries.Where(e => e.Via != null).Select(e => e.Action)

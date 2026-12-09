@@ -44,6 +44,8 @@ public sealed class HealState
     /// <summary>Is another healer in the party (GCD heals are then held back, as RSR does).</summary>
     public bool OtherHealer;
     public double Mp = 10000;
+    /// <summary>Every enemy in combat is targeting a tank (aggro set). False when unknown (replays).</summary>
+    public bool TankHoldsAggro;
     /// <summary>Can this action be used right now on this member (cooldown, gauge, level, range, line of sight)?</summary>
     public Func<string, HealMember?, bool> Ready = (_, _) => true;
     public bool Moving;
@@ -119,6 +121,14 @@ public sealed class HealUpkeep
     public bool Gcd { get; set; }
     /// <summary>Only out of combat in a duty (between pulls), not mid-fight.</summary>
     public bool BetweenPulls { get; set; }
+    /// <summary>
+    /// Only mid-pull once the tank holds every enemy (Jay: a HoT on the tank ticking while it gathers puts
+    /// enmity on the healer; fine once they're running to the next pack with the mobs on them, never on
+    /// the approach to the first one). Never out of combat.
+    /// </summary>
+    public bool WhenTankHolds { get; set; }
+    /// <summary>Only when the member is under this (fraction, shields counted); 0 = always.</summary>
+    public double Below { get; set; }
     /// <summary>Only one member can have it (Kardia/Kardion): on anyone of the role counts.</summary>
     public bool OnlyOne { get; set; }
     /// <summary>Re-apply when the status has less than this left (s).</summary>
@@ -153,6 +163,7 @@ public static class HealPlanner
         foreach (var u in kit.Upkeep)
         {
             if (u.BetweenPulls && (s.InCombat || !s.InDuty)) continue;
+            if (u.WhenTankHolds && (!s.InCombat || !s.TankHoldsAggro)) continue;
             if (!u.BetweenPulls && !s.InCombat && !s.InDuty) continue;
             if (u.Gcd != gcd) continue;
             // One at a time (Kardia): already on someone of that role is done. Seen in replay of an 8-man
@@ -161,6 +172,7 @@ public static class HealPlanner
             var who = all.Where(m => RoleIs(m, u.Role)).OrderBy(m => m.Distance).FirstOrDefault();
             if (who == null) continue;
             if (who.Statuses.TryGetValue(u.Status, out var left) && (left <= 0 || left > u.Refresh)) continue;
+            if (u.Below > 0 && who.Frac >= u.Below) continue;
             if (!s.Ready(u.Action, who) || (u.Via != null && !s.Ready(u.Via, me))) continue;
             return new HealDecision(u.Action, u.Via, who, $"upkeep: {u.Status} on {who.Job}", gcd, false);
         }

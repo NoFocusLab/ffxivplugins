@@ -316,6 +316,10 @@ leaves an enemy you targeted yourself alone. Each pick is noted in the fight log
   - Dancer: Standard and Technical Step pressed step by step as the gauge asks; Tillana, Dance of the Dawn,
     Finishing Move, Last Dance, Starfall Dance, Saber Dance, the procs and feathers, Fan Dance I/III/IV,
     Flourish, Devilment. ~5% short of EchoSim without auto-attacks [Estimate] (no partner in the simulator).
+- **No HoT on the tank between pulls (0.30.1; Jay).** White Mage Regen and Astrologian Aspected Benefic on the
+  tank only mid-pull, once every enemy fighting is targeting a tank, and with the tank under 90%
+  [Assumption: starting line]: a HoT ticking while the tank gathers puts enmity on the healer. Never out of
+  combat, so never on the approach to the first pack. Sage's tank shield between pulls stays (no ticks).
 - **Healing shadow for all four healers (0.30.0).** Heal kits for White Mage, Scholar and Astrologian (RSR's
   priorities), so the shadow log runs on whichever healer you queue as:
   - White Mage: Regen on the tank between pulls; Temperance (60%) > Benediction (30%) > Tetragrammaton >

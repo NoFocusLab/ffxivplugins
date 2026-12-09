@@ -460,7 +460,9 @@
     "status": "Aspected Benefic",
     "role": "Tank",
     "gcd": true,
-    "betweenPulls": true
+    "whenTankHolds": true,
+    "refresh": 0,
+    "below": 0.9
    }
   ],
   "hotStatuses": [
