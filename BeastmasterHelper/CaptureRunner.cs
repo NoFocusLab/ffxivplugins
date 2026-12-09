@@ -47,6 +47,9 @@ public sealed unsafe class CaptureRunner : IDisposable
     private ulong targetId;
     private uint prevHp;
     private uint lastDrop;
+    private uint lowestHp;
+    private DateTime lastProgress;
+    private DateTime captureRefusedSince = DateTime.MinValue;
     private int countBefore;
     private int tries;
     private int wanderRounds;
@@ -136,6 +139,17 @@ public sealed unsafe class CaptureRunner : IDisposable
         {
             afterDefending = State == RunState.Grinding ? RunState.Grinding : RunState.Picking;
             travel.Stop();
+            Enter(RunState.Defending);
+        }
+        // Something other than the beast attacked you during a capture: fight it off, then look for the beast again.
+        else if (State is RunState.Approaching or RunState.Weakening && Attacker(me, targetId) is { } add)
+        {
+            Note($"{add.Name} is attacking you: fighting it off first.");
+            travel.Stop();
+            pilot.Resume();
+            targetId = add.GameObjectId;
+            Plugin.TargetManager.Target = add;
+            afterDefending = RunState.Searching;
             Enter(RunState.Defending);
         }
 
@@ -264,6 +278,15 @@ public sealed unsafe class CaptureRunner : IDisposable
         }
     }
 
+    /// <summary>The nearest living enemy attacking you or your familiar, other than <paramref name="except"/>.</summary>
+    private static IBattleNpc? Attacker(IBattleChara me, ulong except)
+    {
+        var ours = Ours(me);
+        return Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && n.GameObjectId != except && ours.Contains(n.TargetObjectId))
+            .OrderBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+    }
+
     private static HashSet<ulong> Ours(IBattleChara me)
     {
         var ours = new HashSet<ulong> { me.GameObjectId };
@@ -285,6 +308,9 @@ public sealed unsafe class CaptureRunner : IDisposable
             vnav.Stop();
             countBefore = Bestiary.Count;
             prevHp = t.CurrentHp;
+            lowestHp = t.CurrentHp;
+            lastProgress = DateTime.UtcNow;
+            captureRefusedSince = DateTime.MinValue;
             lastDrop = 0;
             Enter(RunState.Weakening);
             return;
@@ -313,8 +339,46 @@ public sealed unsafe class CaptureRunner : IDisposable
         Status = $"{t.Name}: {pct:0}% HP, Capture";
         if (Reach(me, t) > CaptureReach) { Enter(RunState.Approaching); return; }
         vnav.Stop();
+
+        // Capture refused for longer than a GCD (wrong level, a quest step first, out of sight...): don't stand there.
+        var code = ActionStatus(CaptureAction, t);
+        if (code == 0) captureRefusedSince = DateTime.MinValue;
+        else if (captureRefusedSince == DateTime.MinValue) captureRefusedSince = DateTime.UtcNow;
+        if (captureRefusedSince != DateTime.MinValue && (DateTime.UtcNow - captureRefusedSince).TotalSeconds > 8)
+        {
+            GiveUpOnBeast($"the game won't let you use Capture on it (code {code})" +
+                          (Current?.Source.Contains("Hearts Aligned") == true ? "; it may need the Hearts Aligned quest step first" : ""));
+            return;
+        }
         Press(CaptureAction, t);
+
+        // HP not going down (evading, out of reach, something healing it): give up on this one.
+        if (t.CurrentHp < lowestHp) { lowestHp = t.CurrentHp; lastProgress = DateTime.UtcNow; }
+        if ((DateTime.UtcNow - lastProgress).TotalSeconds > 25)
+        {
+            Note($"{t.Name}: no progress for 25 s; trying another.");
+            targetId = 0;
+            pilot.Resume();
+            Enter(RunState.Searching);
+            return;
+        }
         if ((DateTime.UtcNow - phaseStarted).TotalSeconds > 90 && HasMark(me, t)) { Note($"{t.Name}: capture fight took too long; finishing it."); Enter(RunState.Finishing); }
+    }
+
+    private void GiveUpOnBeast(string why)
+    {
+        var name = Current?.Name ?? "beast";
+        Note($"{name}: {why}; skipping it for now.");
+        GaveUp.Add(name);
+        targetId = 0;
+        pilot.Resume();
+        Enter(RunState.Picking);
+    }
+
+    private uint ActionStatus(uint action, IBattleNpc t)
+    {
+        var am = ActionManager.Instance();
+        return am == null ? 0 : am->GetActionStatus(ActionType.Action, action, t.GameObjectId);
     }
 
     private void Finish(IBattleChara me)
