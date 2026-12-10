@@ -741,6 +741,10 @@ public sealed unsafe class Pilot : IDisposable
                 if (++gcds >= 2) break;
             }
         }
+        // Beastmaster in the Crucible: the familiar tanks (no Parting Blow there), so stand at the rear: out of
+        // frontal cleaves and parries (Jay, 2026-12-10: the First Board's boss parries hits from the front).
+        if (Job.Def.Job == "BST" && LastState is { } bs && bs.Statuses.ContainsKey("In Crucible") && bs.Statuses.ContainsKey("Familiar Out"))
+            want = "Rear";
         Mover.Bmr.FeedPositional(want);
     }
 

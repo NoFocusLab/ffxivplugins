@@ -181,7 +181,7 @@ public sealed unsafe class Crucible : IDisposable
         // The familiar tanks: Snarl keeps the enemies on it (15 s, 15 s recast), so they face it and you hit
         // them from behind (BossMod Reborn keeps you at the rear) - that's also the answer to a frontal parry.
         var famTanks = familiar != null && famHp >= 35;
-        Positional(famTanks ? "rear" : "any");
+        // (Rear positional while the familiar tanks: Combat Pilot feeds it to BossMod Reborn.)
         if (famTanks && enemies.Any(e => e.TargetObjectId != familiar!.GameObjectId) && Use(am, "Snarl", 0xE0000000))
         { Note($"Snarl: the familiar takes the enemies (you {myHp:0}%, familiar {famHp:0}%)."); return; }
         // The familiar is low and there's none healthier to swap in: take the enemies back while you can.
