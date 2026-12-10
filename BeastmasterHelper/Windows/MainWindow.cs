@@ -48,6 +48,13 @@ public sealed class MainWindow : Window
             if (ImGui.Checkbox("Turn on BossMod Reborn's AI for dodging (/bmrai)", ref bmr)) { c.CrucibleUseBossMod = bmr; c.Save(); }
             var swap = c.CrucibleSwapBelow;
             if (ImGui.SliderInt("Swap the familiar out below HP %", ref swap, 10, 60)) { c.CrucibleSwapBelow = swap; c.Save(); }
+            var pot = c.CruciblePotions;
+            if (ImGui.Checkbox("Use Beast Potions in fights", ref pot)) { c.CruciblePotions = pot; c.Save(); }
+            if (pot)
+            {
+                var below = c.CruciblePotionBelow;
+                if (ImGui.SliderInt("...when you're below HP % (the familiar: 10 below)", ref below, 20, 70)) { c.CruciblePotionBelow = below; c.Save(); }
+            }
             var rec = c.RecordCrucibleUi;
             if (ImGui.Checkbox("Record the Crucible's windows", ref rec)) { c.RecordCrucibleUi = rec; c.Save(); }
             if (cr.Status.Length > 0) ImGui.TextUnformatted(cr.Status);

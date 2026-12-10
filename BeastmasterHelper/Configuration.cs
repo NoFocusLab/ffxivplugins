@@ -42,6 +42,11 @@ public class Configuration : IPluginConfiguration
     /// <summary>Crucible fights: swap the familiar out below this much HP.</summary>
     public int CrucibleSwapBelow { get; set; } = 30;
 
+    /// <summary>Crucible fights: Beast Potions from the item bar (you below this HP %, the familiar 10 below it).</summary>
+    public bool CruciblePotions { get; set; } = true;
+
+    public int CruciblePotionBelow { get; set; } = 45;
+
     /// <summary>Write the Crucible's windows to pluginConfigs/BeastmasterHelper/crucible-ui/.</summary>
     public bool RecordCrucibleUi { get; set; } = true;
 

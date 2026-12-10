@@ -164,6 +164,7 @@ public sealed unsafe class Crucible : IDisposable
 
         LogTargetStatuses();
         if (Parry(me)) return;
+        if (Potion(me, familiar, myHp, famHp, enemies)) return;
 
         // A familiar running low: swap in another one before it's KO'd (a KO'd one is out for the board).
         var swapped = false;
@@ -230,6 +231,134 @@ public sealed unsafe class Crucible : IDisposable
                 var name = st.GameData.ValueNullable?.Name.ExtractText() ?? "?";
                 Plugin.Log.Information($"Beastmaster Helper Crucible: {e.Name} has status {st.StatusId} {name}");
             }
+    }
+
+    // ---- Potions (Crucible items, only usable in fights) ---------------------------------------------
+    // G1-G3 Beast Potions restore a share of HP "to self or familiar" (G2 23%, G3 36%), on whoever is targeted.
+    // The items sit in the Crucible HUD's item bar (XBMContentsMainHUD): a click there is callback [6, slot, 0]
+    // (slot 1-10, recorded), which opens a menu whose first entry, Use, is ContextMenu [0, 0, 0, 0, 0].
+    // Which slot holds a potion is read off the bar's icons (each icon's id against the potions' icons in the
+    // game data). The target is set first (you or the familiar) and put back on the enemy after.
+
+    private Dictionary<uint, int>? potionIcons;      // icon id -> grade
+    private DateTime lastPotion = DateTime.MinValue;
+    private int potionStep;                           // 0 idle, 1 menu asked for
+    private ulong potionTargetBack;
+
+    private Dictionary<uint, int> PotionIcons()
+    {
+        if (potionIcons != null) return potionIcons;
+        potionIcons = new();
+        var grade = new System.Text.RegularExpressions.Regex(@"^G(\d) Beast Potion$");
+        foreach (var r in Plugin.DataManager.GetExcelSheet<Item>())
+        {
+            var m = grade.Match(r.Name.ExtractText());
+            if (m.Success && r.Icon != 0) potionIcons[r.Icon] = int.Parse(m.Groups[1].Value);
+        }
+        foreach (var r in Plugin.DataManager.GetExcelSheet<EventItem>())
+        {
+            var m = grade.Match(r.Name.ExtractText());
+            if (m.Success && r.Icon != 0) potionIcons[r.Icon] = int.Parse(m.Groups[1].Value);
+        }
+        Plugin.Log.Information($"Beastmaster Helper Crucible: potion icons {string.Join(", ", potionIcons.Select(k => $"{k.Key}=G{k.Value}"))}");
+        return potionIcons;
+    }
+
+    /// <summary>The item bar's slots that hold a potion: (slot 1-10, grade).</summary>
+    private List<(int Slot, int Grade)> PotionSlots()
+    {
+        var hud = UiAddon("XBMContentsMainHUD");
+        var result = new List<(int, int)>();
+        if (hud == null) return result;
+        var icons = new List<(uint Icon, float X, float Y, float W)>();
+        Images(hud->RootNode, icons, 0);
+        // The item bar's icons are the big ones (the beast gear row's are small), five to a row, filled from slot 1.
+        var items = icons.Where(i => i.W >= 30).OrderBy(i => MathF.Round(i.Y / 12f)).ThenBy(i => i.X).ToList();
+        var table = PotionIcons();
+        for (var i = 0; i < items.Count && i < 10; i++)
+            if (table.TryGetValue(items[i].Icon, out var g)) result.Add((i + 1, g));
+        return result;
+    }
+
+    private static void Images(AtkResNode* node, List<(uint, float, float, float)> list, int depth)
+    {
+        for (var n = node; n != null && depth < 30; n = n->NextSiblingNode)
+        {
+            if (!n->IsVisible()) continue;
+            if (n->Type == NodeType.Image)
+            {
+                var img = (AtkImageNode*)n;
+                if (img->PartsList != null && img->PartId < img->PartsList->PartCount)
+                {
+                    var asset = img->PartsList->Parts[img->PartId].UldAsset;
+                    var res = asset == null ? null : asset->AtkTexture.Resource;
+                    if (res != null && res->IconId != 0) list.Add((res->IconId, n->ScreenX, n->ScreenY, n->Width * n->ScaleX));
+                }
+            }
+            else if ((int)n->Type >= 1000)
+            {
+                var comp = ((AtkComponentNode*)n)->Component;
+                if (comp != null) Images(comp->UldManager.RootNode, list, depth + 1);
+            }
+            if (n->ChildNode != null) Images(n->ChildNode, list, depth + 1);
+        }
+    }
+
+    private bool Potion(IBattleChara me, IBattleNpc? familiar, double myHp, double famHp, List<IBattleNpc> enemies)
+    {
+        if (!config.CruciblePotions) return false;
+        // Second half: the menu is open, choose Use, then put the target back.
+        if (potionStep == 1)
+        {
+            var menu = UiAddon("ContextMenu");
+            if (menu != null)
+            {
+                FireInts(menu, 0, 0, 0, 0, 0);
+                potionStep = 0;
+                lastPotion = DateTime.UtcNow;
+                var back = enemies.FirstOrDefault(e => e.GameObjectId == potionTargetBack) ?? enemies.FirstOrDefault();
+                if (back != null) Plugin.TargetManager.Target = back;
+                return true;
+            }
+            if ((DateTime.UtcNow - lastPotion).TotalSeconds > 2) potionStep = 0; // the menu never came: give up this one
+            return true;
+        }
+        if ((DateTime.UtcNow - lastPotion).TotalSeconds < 4) return false;
+
+        IBattleChara? who = null;
+        double pct = 100;
+        if (myHp < config.CruciblePotionBelow) { who = me; pct = myHp; }
+        else if (familiar != null && famHp < config.CruciblePotionBelow - 10) { who = familiar; pct = famHp; }
+        if (who == null) return false;
+
+        var slots = PotionSlots();
+        if (slots.Count == 0) return false;
+        // Low: the strongest; just under the line: the weakest that's there.
+        var pick = pct < 25 ? slots.OrderByDescending(s => s.Grade).First() : slots.OrderBy(s => s.Grade).First();
+        var hud = UiAddon("XBMContentsMainHUD");
+        if (hud == null) return false;
+        potionTargetBack = Plugin.TargetManager.Target?.GameObjectId ?? 0;
+        Plugin.TargetManager.Target = who;
+        FireInts(hud, 6, pick.Slot, 0);
+        potionStep = 1;
+        lastPotion = DateTime.UtcNow;
+        Note($"G{pick.Grade} Beast Potion (slot {pick.Slot}) on {(who == me ? "you" : who.Name.TextValue)} at {pct:0}%.");
+        return true;
+    }
+
+    private static AtkUnitBase* UiAddon(string name)
+    {
+        var mgr = FFXIVClientStructs.FFXIV.Client.UI.RaptureAtkUnitManager.Instance();
+        if (mgr == null) return null;
+        var a = mgr->GetAddonByName(name);
+        return a != null && a->IsVisible ? a : null;
+    }
+
+    private static void FireInts(AtkUnitBase* a, params int[] args)
+    {
+        var values = stackalloc AtkValue[args.Length];
+        for (var i = 0; i < args.Length; i++) { values[i] = default; values[i].Type = AtkValueType.Int; values[i].Int = args[i]; }
+        a->FireCallback((uint)args.Length, values, true);
     }
 
     // ---- Directional Parry (status 680) ----------------------------------------------------------
