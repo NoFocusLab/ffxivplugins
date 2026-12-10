@@ -295,10 +295,26 @@ public sealed unsafe class CaptureRunner : IDisposable
             if (o is not IBattleNpc n || (byte)n.BattleNpcKind != 5 || n.IsDead || n.CurrentHp == 0 || !n.IsTargetable) continue;
             if (ignored.Contains(n.GameObjectId)) continue;
             if (Vector3.Distance(n.Position, me.Position) > range) continue;
+            // Marked stronger than usual (an icon before its level on the nameplate): leave it alone.
+            if (Strong(n)) continue;
             // Claimed by someone else: in combat with a target that isn't you or yours.
             if ((n.StatusFlags & StatusFlags.InCombat) != 0 && !ours.Contains(n.TargetObjectId)) continue;
             if (filter(n)) yield return n;
         }
+    }
+
+    private readonly HashSet<uint> loggedIcons = new();
+
+    /// <summary>
+    /// The nameplate shows an icon before the level (the blue one on stronger monsters).
+    /// [Assumption] ordinary overworld mobs have no nameplate icon, so any icon means "not a normal mob".
+    /// </summary>
+    private bool Strong(IBattleNpc n)
+    {
+        var icon = ((FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)n.Address)->NamePlateIconId;
+        if (icon == 0) return false;
+        if (loggedIcons.Add(icon)) Plugin.Log.Information($"Beastmaster Helper: skipping {n.Name} (level {n.Level}): nameplate icon {icon}");
+        return true;
     }
 
     /// <summary>The nearest living enemy attacking you or your familiar, other than <paramref name="except"/>.</summary>
