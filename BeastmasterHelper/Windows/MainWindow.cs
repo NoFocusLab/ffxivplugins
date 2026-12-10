@@ -66,6 +66,15 @@ public sealed class MainWindow : Window
             if (ImGui.Checkbox("Keep my chocobo out while levelling (Gysahl Greens)", ref choco)) { c.ChocoboWhileLevelling = choco; c.Save(); }
             var rest = c.RestBelowPercent;
             if (ImGui.SliderInt("Rest between fights below HP %", ref rest, 0, 95)) { c.RestBelowPercent = rest; c.Save(); }
+            ImGui.TextUnformatted("Mobs to avoid (added when one kills you):");
+            string? drop = null;
+            foreach (var m in c.AvoidMobs)
+            {
+                ImGui.TextColored(Dim, "  " + m);
+                ImGui.SameLine();
+                if (ImGui.SmallButton($"remove##{m}")) drop = m;
+            }
+            if (drop != null) { c.AvoidMobs.Remove(drop); c.Save(); }
             var usePilot = c.UseCombatPilot;
             if (ImGui.Checkbox("Let Combat Pilot fight when it's Live (not capture fights)", ref usePilot)) { c.UseCombatPilot = usePilot; c.Save(); }
             var mount = c.AutoMount;

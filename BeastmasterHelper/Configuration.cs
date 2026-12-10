@@ -42,6 +42,12 @@ public class Configuration : IPluginConfiguration
     /// <summary>Beasts left out of the route (by monster name).</summary>
     public HashSet<string> Skip { get; set; } = new();
 
+    /// <summary>Mobs never to pull (by name): added when one kills you; removable in Settings.</summary>
+    public HashSet<string> AvoidMobs { get; set; } = new();
+
+    /// <summary>The first two (from your deaths before the list existed) have been added once.</summary>
+    public bool AvoidSeeded { get; set; }
+
     /// <summary>Echo what the runner does to chat.</summary>
     public bool ChatFeedback { get; set; } = true;
 

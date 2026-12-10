@@ -74,6 +74,14 @@ public sealed unsafe class CaptureRunner : IDisposable
         this.vnav = vnav;
         this.travel = travel;
         this.pilot = pilot;
+        if (!config.AvoidSeeded)
+        {
+            // The two stronger monsters that killed you before the avoid list existed.
+            config.AvoidMobs.Add("Rockskin Peiste");
+            config.AvoidMobs.Add("Scarred Antelope");
+            config.AvoidSeeded = true;
+            config.Save();
+        }
         Plugin.Framework.Update += OnUpdate;
     }
 
@@ -137,7 +145,18 @@ public sealed unsafe class CaptureRunner : IDisposable
     {
         var me = Plugin.ObjectTable.LocalPlayer;
         if (me == null || Plugin.Condition[ConditionFlag.BetweenAreas] || Plugin.Condition[ConditionFlag.BetweenAreas51]) return;
-        if (me.IsDead) { Stop("you died"); return; }
+        if (me.IsDead)
+        {
+            // Whatever killed you goes on the avoid list (Settings shows it; remove a name there to allow it again).
+            var killer = Target() ?? Attacker(me, 0);
+            if (killer != null && config.AvoidMobs.Add(killer.Name.TextValue))
+            {
+                config.Save();
+                Note($"{killer.Name} (level {killer.Level}, rank {Rank(killer)}, {killer.MaxHp} HP) killed you: avoiding it from now on.");
+            }
+            Stop("you died");
+            return;
+        }
         if (me.ClassJob.RowId != BeastmasterJob) { Stop("switch to Beastmaster first"); return; }
         if (!Bestiary.Ready) { Status = "Waiting for the Bestiary list"; return; }
 
@@ -305,19 +324,39 @@ public sealed unsafe class CaptureRunner : IDisposable
         }
     }
 
-    private readonly HashSet<uint> loggedIcons = new();
+    private readonly HashSet<string> loggedStrong = new();
 
     /// <summary>
-    /// The nameplate shows an icon before the level (the blue one on stronger monsters).
-    /// [Assumption] ordinary overworld mobs have no nameplate icon, so any icon means "not a normal mob".
+    /// A mob to leave alone: one that killed you before (the avoid list), one with a nameplate icon, or one
+    /// with far more HP than the other mobs of about its level here (the blue and red icons before the level
+    /// mark stronger monsters; [Assumption] they come with much more HP, since the icons aren't the
+    /// NamePlateIconId: a blue Scarred Antelope and a red Rockskin Peiste never showed up as one).
     /// </summary>
     private bool Strong(IBattleNpc n)
     {
+        var name = n.Name.TextValue;
+        if (config.AvoidMobs.Contains(name)) return true;
         var icon = ((FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)n.Address)->NamePlateIconId;
-        if (icon == 0) return false;
-        if (loggedIcons.Add(icon)) Plugin.Log.Information($"Beastmaster Helper: skipping {n.Name} (level {n.Level}): nameplate icon {icon}");
+        if (icon != 0) { LogStrong(n, $"nameplate icon {icon}"); return true; }
+        var peers = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(o => (byte)o.BattleNpcKind == 5 && o.GameObjectId != n.GameObjectId && o.MaxHp > 0 && Math.Abs(o.Level - n.Level) <= 2
+                        && o.Name.TextValue != name)
+            .Select(o => o.MaxHp).OrderBy(h => h).ToList();
+        if (peers.Count < 3) return false;
+        var typical = peers[peers.Count / 2];
+        if (n.MaxHp <= typical * 2.5) return false;
+        LogStrong(n, $"{n.MaxHp} HP against {typical} for mobs of its level here");
         return true;
     }
+
+    private void LogStrong(IBattleNpc n, string why)
+    {
+        if (!loggedStrong.Add(n.Name.TextValue)) return;
+        Plugin.Log.Information($"Beastmaster Helper: leaving {n.Name} (level {n.Level}, rank {Rank(n)}) alone: {why}");
+    }
+
+    private static byte Rank(IBattleNpc n) =>
+        Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.BNpcBase>().GetRowOrDefault(n.BaseId)?.Rank ?? 0;
 
     /// <summary>The nearest living enemy attacking you or your familiar, other than <paramref name="except"/>.</summary>
     private static IBattleNpc? Attacker(IBattleChara me, ulong except)
