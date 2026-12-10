@@ -247,7 +247,7 @@
   "source": "Icy Veins"
  },
  {
-  "name": "Sabotender",
+  "name": "Cactuar",
   "pet": 22,
   "territory": 140,
   "zone": "Western Thanalan",
@@ -257,7 +257,7 @@
   "worldX": 349.7,
   "worldZ": 169.8,
   "level": 3,
-  "source": "Icy Veins"
+  "source": "Icy Veins; enemy name per FFXIV Wiki Master's Bestiary"
  },
  {
   "name": "Rusty Coblyn",
@@ -349,5 +349,148 @@
   "worldZ": 274.7,
   "level": 14,
   "source": "Icy Veins (crypt below; Hearts Aligned)"
+ },
+ {
+  "name": "Huge Hornet",
+  "pet": 10,
+  "territory": 141,
+  "zone": "Central Thanalan",
+  "map": 21,
+  "mapX": 20.0,
+  "mapY": 27.0,
+  "worldX": -74.9,
+  "worldZ": 274.7,
+  "level": 1,
+  "source": "FFXIV Wiki Master's Bestiary (Wespe)"
+ },
+ {
+  "name": "Opo-opo",
+  "pet": 5,
+  "territory": 154,
+  "zone": "North Shroud",
+  "map": 7,
+  "mapX": 27.0,
+  "mapY": 24.0,
+  "worldX": 274.7,
+  "worldZ": 124.9,
+  "level": 5,
+  "source": "FFXIV Wiki Master's Bestiary"
+ },
+ {
+  "name": "Nesting Buzzard",
+  "pet": 11,
+  "territory": 140,
+  "zone": "Western Thanalan",
+  "map": 20,
+  "mapX": 21.0,
+  "mapY": 25.0,
+  "worldX": -25.0,
+  "worldZ": 174.8,
+  "level": 6,
+  "source": "FFXIV Wiki Master's Bestiary (Vulture)"
+ },
+ {
+  "name": "Giant Tortoise",
+  "pet": 25,
+  "territory": 141,
+  "zone": "Central Thanalan",
+  "map": 21,
+  "mapX": 24.0,
+  "mapY": 30.0,
+  "worldX": 124.9,
+  "worldZ": 424.6,
+  "level": 12,
+  "source": "FFXIV Wiki Master's Bestiary (Adamantoise)"
+ },
+ {
+  "name": "Mossless Goobbue",
+  "pet": 30,
+  "territory": 135,
+  "zone": "Lower La Noscea",
+  "map": 16,
+  "mapX": 25.0,
+  "mapY": 26.0,
+  "worldX": 174.8,
+  "worldZ": 224.8,
+  "level": 12,
+  "source": "FFXIV Wiki Master's Bestiary (Goobbue)"
+ },
+ {
+  "name": "Master Coeurl",
+  "pet": 33,
+  "territory": 139,
+  "zone": "Upper La Noscea",
+  "map": 19,
+  "mapX": 9.0,
+  "mapY": 21.0,
+  "worldX": -624.4,
+  "worldZ": -25.0,
+  "level": 24,
+  "source": "FFXIV Wiki Master's Bestiary (Coeurl)"
+ },
+ {
+  "name": "Sandstone Golem",
+  "pet": 23,
+  "territory": 146,
+  "zone": "Southern Thanalan",
+  "map": 23,
+  "mapX": 24.0,
+  "mapY": 12.0,
+  "worldX": 124.9,
+  "worldZ": -474.5,
+  "level": 29,
+  "source": "FFXIV Wiki Master's Bestiary (Golem)"
+ },
+ {
+  "name": "Apkallu",
+  "pet": 24,
+  "territory": 137,
+  "zone": "Eastern La Noscea",
+  "map": 17,
+  "mapX": 27.0,
+  "mapY": 35.0,
+  "worldX": 274.7,
+  "worldZ": 674.3,
+  "level": 30,
+  "source": "FFXIV Wiki Master's Bestiary"
+ },
+ {
+  "name": "Stroper",
+  "pet": 39,
+  "territory": 148,
+  "zone": "Central Shroud",
+  "map": 4,
+  "mapX": 13.0,
+  "mapY": 22.0,
+  "worldX": -424.6,
+  "worldZ": 25.0,
+  "level": 31,
+  "source": "FFXIV Wiki Master's Bestiary (Morbol)"
+ },
+ {
+  "name": "Colibri",
+  "pet": 32,
+  "territory": 137,
+  "zone": "Eastern La Noscea",
+  "map": 17,
+  "mapX": 30.0,
+  "mapY": 25.0,
+  "worldX": 424.6,
+  "worldZ": 174.8,
+  "level": 33,
+  "source": "FFXIV Wiki Master's Bestiary"
+ },
+ {
+  "name": "Lake Cobra",
+  "pet": 42,
+  "territory": 156,
+  "zone": "Mor Dhona",
+  "map": 25,
+  "mapX": 25.0,
+  "mapY": 13.0,
+  "worldX": 174.8,
+  "worldZ": -424.6,
+  "level": 45,
+  "source": "FFXIV Wiki Master's Bestiary (Cobra)"
  }
 ]

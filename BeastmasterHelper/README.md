@@ -28,8 +28,12 @@ Mobs that attack you on the way are dealt with the same way.
 - **Stop Questionable** while it runs: both move you. Start Questionable again for the next quest step.
 - A **familiar** that's out keeps attacking, so it can still kill a beast before Capture. If that happens a
   lot, use Parting Blow to send it off before a capture fight (to be automated).
-- Spots: Teamcraft's monster spawns; Central Shroud and the Horizon Sabotenders from Icy Veins' bestiary (Teamcraft
-  has none there). [Assumption] the Rothlyt Pelican counts as Ziz.
+- Spots: Teamcraft's monster spawns; Central Shroud and the Horizon Cactuars (the Sabotender beast) from Icy
+  Veins' bestiary (Teamcraft has none there); the rest of the overworld beasts up to 45 (Giant Tortoise, Mossless
+  Goobbue, Master Coeurl, Sandstone Golem, Apkallu, Stroper, Colibri, Lake Cobra, plus second spots for Wespe,
+  Opo-opo and Vulture) from the FFXIV Wiki's Master's Bestiary. [Assumption] the Rothlyt Pelican counts as Ziz.
+- Not on the route: beasts from dungeons, trials and raids (they need a gourd from a level 30, 40 or 50 quest)
+  and Cu Sith (a quest reward).
 - [Assumption] the game's Bestiary check takes the Bestiary entry number; the window shows Cu Sith (entry 1,
   the starting beast) as a check. The capture itself is confirmed by the Bestiary count going up either way.
 - Requires vnavmesh. Combat Pilot (Live on Beastmaster) is optional.
