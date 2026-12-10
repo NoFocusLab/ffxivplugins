@@ -48,9 +48,14 @@ public sealed unsafe class Crucible : IDisposable
     /// <summary>For the capture runner: it stands down inside a Crucible board.</summary>
     public static bool Active { get; private set; }
 
-    public Crucible(Configuration config)
+    private readonly Travel travel;
+    private readonly PilotIpc pilot;
+
+    public Crucible(Configuration config, Travel travel, PilotIpc pilot)
     {
         this.config = config;
+        this.travel = travel;
+        this.pilot = pilot;
         Plugin.Framework.Update += OnUpdate;
         Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, OnSetup);
         try
@@ -141,7 +146,7 @@ public sealed unsafe class Crucible : IDisposable
 
         var me = Plugin.ObjectTable.LocalPlayer;
         if (me == null || me.IsDead) return;
-        if (!Plugin.Condition[ConditionFlag.InCombat]) { Status = "Crucible: waiting for a fight"; return; }
+        if (!Plugin.Condition[ConditionFlag.InCombat]) { EndParryHold(); Status = "Crucible: waiting for a fight"; return; }
         BossMod(true);
 
         var am = ActionManager.Instance();
@@ -158,6 +163,7 @@ public sealed unsafe class Crucible : IDisposable
         Status = $"Crucible fight: you {myHp:0}%, familiar {(familiar == null ? "none" : $"{famHp:0}%")}, {onMe} on you / {onFamiliar} on it";
 
         LogTargetStatuses();
+        if (Parry(me)) return;
 
         // A familiar running low: swap in another one before it's KO'd (a KO'd one is out for the board).
         var swapped = false;
@@ -220,6 +226,56 @@ public sealed unsafe class Crucible : IDisposable
                 var name = st.GameData.ValueNullable?.Name.ExtractText() ?? "?";
                 Plugin.Log.Information($"Beastmaster Helper Crucible: {e.Name} has status {st.StatusId} {name}");
             }
+    }
+
+    // ---- Directional Parry (status 680) ----------------------------------------------------------
+    // The status's param is the parrying sides: front 1, back 2, left 4, right 8 (BossMod Reborn's
+    // DirectionalParry component; e.g. 0x7 = front, back and left, so hit it from the right). Seen on the
+    // First Board's Bone Knight. Standing on a parrying side: Combat Pilot is held and BossMod's movement is
+    // paused while you walk round to an open side (back first), then both carry on.
+
+    private const uint DirectionalParry = 680;
+    private bool parryHold;
+    private DateTime lastParryWalk;
+
+    private bool Parry(IBattleChara me)
+    {
+        var target = Plugin.TargetManager.Target as IBattleNpc;
+        var st = target?.StatusList.FirstOrDefault(x => x.StatusId == DirectionalParry);
+        var blocked = st == null ? 0 : st.Param & 0xF;
+        if (target == null || blocked == 0 || blocked == 0xF) { EndParryHold(); return false; }
+
+        var facing = new System.Numerics.Vector2(MathF.Sin(target.Rotation), MathF.Cos(target.Rotation));
+        var left = new System.Numerics.Vector2(facing.Y, -facing.X);
+        var dirs = new (int Side, string Name, System.Numerics.Vector2 Dir)[] { (2, "back", -facing), (4, "left", left), (8, "right", -left), (1, "front", facing) };
+        var to = new System.Numerics.Vector2(me.Position.X - target.Position.X, me.Position.Z - target.Position.Z);
+        var toN = to.Length() < 0.01f ? -facing : System.Numerics.Vector2.Normalize(to);
+        var fwd = System.Numerics.Vector2.Dot(toN, facing);
+        var mySide = fwd > 0.7071f ? 1 : fwd < -0.7071f ? 2 : System.Numerics.Vector2.Dot(toN, left) > 0 ? 4 : 8;
+        if ((blocked & mySide) == 0) { EndParryHold(); return false; }
+
+        var open = dirs.FirstOrDefault(d => (blocked & d.Side) == 0);
+        var r = target.HitboxRadius + 1.5f;
+        var spot = new System.Numerics.Vector3(target.Position.X + open.Dir.X * r, me.Position.Y, target.Position.Z + open.Dir.Y * r);
+        if (!parryHold)
+        {
+            parryHold = true;
+            pilot.Pause();
+            try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement on"); } catch (Exception) { }
+            Note($"{target.Name} is parrying from the {string.Join("/", dirs.Where(d => (blocked & d.Side) != 0).Select(d => d.Name))}: moving to its {open.Name}.");
+        }
+        Status = $"Parry: moving to {target.Name}'s {open.Name}";
+        if ((DateTime.UtcNow - lastParryWalk).TotalSeconds > 0.4) { lastParryWalk = DateTime.UtcNow; travel.Walk(spot); }
+        return true;
+    }
+
+    private void EndParryHold()
+    {
+        if (!parryHold) return;
+        parryHold = false;
+        travel.Stop();
+        try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement off"); } catch (Exception) { }
+        pilot.Resume();
     }
 
     private static double Pct(IBattleChara c) => c.MaxHp == 0 ? 100 : c.CurrentHp * 100.0 / c.MaxHp;

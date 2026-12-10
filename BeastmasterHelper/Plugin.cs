@@ -44,7 +44,7 @@ public sealed class Plugin : IDalamudPlugin
         Travel = new Travel(Configuration, VNav);
         Runner = new CaptureRunner(Configuration, VNav, Travel, Pilot);
         Drill = new DummyDrill(Travel, Pilot);
-        Crucible = new Crucible(Configuration);
+        Crucible = new Crucible(Configuration, Travel, Pilot);
 
         main = new MainWindow(this);
         windows.AddWindow(main);
