@@ -33,8 +33,9 @@ Mobs that attack you on the way are dealt with the same way.
   Goobbue, Master Coeurl, Sandstone Golem, Apkallu, Stroper, Colibri, Lake Cobra, plus second spots for Wespe,
   Opo-opo and Vulture) from the FFXIV Wiki's Master's Bestiary. [Assumption] the Rothlyt Pelican counts as Ziz.
 - **Quest drills**: job-quest steps on the striking dummy that Questionable doesn't do. "Master of the Lhu…"
-  (Quelling Wave and Soul Crush): it summons a Wavekin familiar (Pugil or Megalocrab), then a Soulkin one
-  (Coblyn), from whichever Battlehorn has it, and uses the action Beast Mode turns into. The beasts have to
+  (Quelling Wave and Soul Crush): for each, it summons a familiar of the right class from whichever
+  Battlehorn has it (Wavekin: Pugil or Megalocrab; Soulkin: Coblyn), uses Borrow for its kinship, then Beast
+  Mode, which has turned into Quelling Wave / Soul Crush. Borrow has a 30 s recast, so the second step waits. The beasts have to
   be assigned to Battlehorns in the Master's Bestiary first.
 - **Levelling**: when the next beast is above your level, it levels at the spot for your level from
   `Data/GrindSpots.json` (built by `tools/build_grind_spots.py` from Teamcraft's spawn data: for each level, the

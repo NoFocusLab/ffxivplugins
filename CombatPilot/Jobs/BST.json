@@ -4,7 +4,7 @@
   "BST"
  ],
  "patch": "7.58",
- "source": "Beastmaster (limited job, level 1-50). Actions, potencies, recasts, cooldown groups, ranges and costs from the game data (xivapi ffxiv-datamining 7.58h1: Action, ActionTransient, Trait, Status); the TP gauge and familiar state from FFXIVClientStructs' BeastmasterGauge. Mechanics from the tooltips and Icy Veins' Beastmaster guide (7.56): note the four TP axes have no cast time; they're weaponskills on their own shared 5 s recast, woven like oGCDs.",
+ "source": "Beastmaster (limited job, level 1-50). Actions, potencies, recasts, cooldown groups, ranges and costs from the game data (xivapi ffxiv-datamining 7.58h1: Action, ActionTransient, Trait, Status); the TP gauge and familiar state from FFXIVClientStructs' BeastmasterGauge. Mechanics from the tooltips and Icy Veins' Beastmaster guide (7.56): note the four TP axes have no cast time; they're weaponskills on their own shared 5 s recast, woven like oGCDs. Borrow and Tempered Release both use up One with Nature (one or the other per summon); Borrow's kinship follows the familiar's class and turns Beast Mode into that kinship's action (FFXIV Wiki, Borrow, Dec 2026).",
  "dataPolicy": "Current patch only. [Estimate] values not in the public data, to calibrate from Listen-mode logs: familiar TP from auto-attacks (+8 every 3 s while out), Trick and Tempered Release damage (300 each; the familiar's skill differs by beast), instinctual combo damage (+200 for an intentional combo, +100 for any other pairing, +300 for Universality), and the Battlehorn summon lock (1.6 s for its 1.0 s cast). [Assumption] TP spender potency is linear between 100 TP (400) and 250 TP (1,000). Which Heart Trick grants depends on the beast (phase 2 beast table); live, the Heart is read back and the planner picks the axe that completes the intentional combo. Kinship defensives (Beastskin, Vileskin, Scaleskin, Scouring Ash, Cloud Skim, Seedsower) are left to you (bar queue).",
  "levelNotes": "Smash Axe and Shield Charge are weaker below 38 (Beastmastery); live, the game's tooltip at your level is used. Rally/Rallying Cheer recasts drop to 90 s at 42/48 (not modelled: 120 s). Shield Charge charges (3) from 36 (not modelled: 1).",
  "potencyPerSecond": 300,
@@ -918,6 +918,9 @@
      "duration": 60,
      "minLevel": 44
     }
+   ],
+   "consumes": [
+    "One with Nature"
    ]
   },
   {
@@ -940,6 +943,9 @@
      "duration": 60,
      "minLevel": 46
     }
+   ],
+   "consumes": [
+    "One with Nature"
    ]
   },
   {
