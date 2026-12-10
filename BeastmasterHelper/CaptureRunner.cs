@@ -466,14 +466,13 @@ public sealed unsafe class CaptureRunner : IDisposable
         }
         if (t == null || t.IsDead)
         {
-            // Mobs near your level (up to GrindLevelsAbove above, down to 3 below). Safest first: on its own
-            // (nothing else within 10 y of it to join in), at or below your level, then the closest level, then the nearest.
+            // Mobs near your level (up to GrindLevelsAbove above, down to 3 below): the nearest one that qualifies.
+            // Distance decides; a mob with others standing right by it (they may join in) or above your level
+            // counts as 20 y further per extra mob / level, so a close one still wins over a far "ideal" one.
             int lo = me.Level - 3, hi = me.Level + config.GrindLevelsAbove;
-            var all = Candidates(me, n => n.Level >= lo && n.Level <= hi, 120).ToList();
-            t = all.OrderBy(n => Crowd(n))
-                   .ThenBy(n => n.Level > me.Level)
-                   .ThenBy(n => Math.Abs(n.Level - me.Level))
-                   .ThenBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+            t = Candidates(me, n => n.Level >= lo && n.Level <= hi, 120)
+                .OrderBy(n => Vector3.Distance(n.Position, me.Position) + 20 * Crowd(n) + 20 * Math.Max(0, n.Level - me.Level))
+                .FirstOrDefault();
             if (t == null)
             {
                 // None in sight: go to the levelling spot for your level (another zone if need be), then look around it.
