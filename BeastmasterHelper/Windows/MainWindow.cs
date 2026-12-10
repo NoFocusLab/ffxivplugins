@@ -38,6 +38,22 @@ public sealed class MainWindow : Window
                                                     : "Combat Pilot isn't Live on this job: the helper fights with the axe combo itself.");
         ImGui.TextColored(Dim, "Stop Questionable first (both would move you).");
 
+        if (ImGui.CollapsingHeader("Crucible of the Unbroken"))
+        {
+            var cr = plugin.Crucible;
+            ImGui.TextColored(Dim, "Fights only for now: you pick the board spaces. Combat Pilot fights, BossMod Reborn dodges,");
+            ImGui.TextColored(Dim, "this swaps familiars and uses Snarl / Challenge. The Crucible's windows are recorded for the board runner.");
+            var on = c.CrucibleCombat;
+            if (ImGui.Checkbox("Help in Crucible fights", ref on)) { c.CrucibleCombat = on; c.Save(); }
+            var bmr = c.CrucibleUseBossMod;
+            if (ImGui.Checkbox("Turn on BossMod Reborn's AI for dodging (/bmrai)", ref bmr)) { c.CrucibleUseBossMod = bmr; c.Save(); }
+            var swap = c.CrucibleSwapBelow;
+            if (ImGui.SliderInt("Swap the familiar out below HP %", ref swap, 10, 60)) { c.CrucibleSwapBelow = swap; c.Save(); }
+            var rec = c.RecordCrucibleUi;
+            if (ImGui.Checkbox("Record the Crucible's windows", ref rec)) { c.RecordCrucibleUi = rec; c.Save(); }
+            if (cr.Status.Length > 0) ImGui.TextUnformatted(cr.Status);
+        }
+
         if (ImGui.CollapsingHeader("Quest drills (striking dummy)"))
         {
             var d = plugin.Drill;

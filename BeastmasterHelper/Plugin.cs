@@ -20,6 +20,7 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static ITargetManager TargetManager { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
     [PluginService] internal static IBuddyList BuddyList { get; private set; } = null!;
+    [PluginService] internal static IAddonLifecycle AddonLifecycle { get; private set; } = null!;
 
     private const string CommandName = "/bst";
 
@@ -29,6 +30,7 @@ public sealed class Plugin : IDalamudPlugin
     public Travel Travel { get; }
     public CaptureRunner Runner { get; }
     public DummyDrill Drill { get; }
+    public Crucible Crucible { get; }
 
     private readonly WindowSystem windows = new("BeastmasterHelper");
     private readonly MainWindow main;
@@ -41,6 +43,7 @@ public sealed class Plugin : IDalamudPlugin
         Travel = new Travel(Configuration, VNav);
         Runner = new CaptureRunner(Configuration, VNav, Travel, Pilot);
         Drill = new DummyDrill(Travel, Pilot);
+        Crucible = new Crucible(Configuration);
 
         main = new MainWindow(this);
         windows.AddWindow(main);
@@ -62,6 +65,7 @@ public sealed class Plugin : IDalamudPlugin
         windows.RemoveAllWindows();
         Runner.Dispose();
         Drill.Dispose();
+        Crucible.Dispose();
         Travel.Dispose();
         CommandManager.RemoveHandler(CommandName);
     }

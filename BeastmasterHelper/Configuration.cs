@@ -33,6 +33,18 @@ public class Configuration : IPluginConfiguration
     /// <summary>Keep your chocobo companion out while levelling (Gysahl Greens from your bags).</summary>
     public bool ChocoboWhileLevelling { get; set; } = true;
 
+    /// <summary>Crucible fights: swap low familiars, Snarl / Challenge.</summary>
+    public bool CrucibleCombat { get; set; } = true;
+
+    /// <summary>Crucible fights: BossMod Reborn's AI moves you (dodging), actions forbidden to it.</summary>
+    public bool CrucibleUseBossMod { get; set; } = true;
+
+    /// <summary>Crucible fights: swap the familiar out below this much HP.</summary>
+    public int CrucibleSwapBelow { get; set; } = 30;
+
+    /// <summary>Write the Crucible's windows to pluginConfigs/BeastmasterHelper/crucible-ui/.</summary>
+    public bool RecordCrucibleUi { get; set; } = true;
+
     /// <summary>Let Combat Pilot fight (grinding, and mobs that attack you) when it's Live on Beastmaster.</summary>
     public bool UseCombatPilot { get; set; } = true;
 

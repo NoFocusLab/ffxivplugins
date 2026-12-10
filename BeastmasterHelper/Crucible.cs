@@ -1,0 +1,240 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Dalamud.Game.Addon.Lifecycle;
+using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
+using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Objects.Enums;
+using Dalamud.Game.ClientState.Objects.Types;
+using Dalamud.Memory;
+using Dalamud.Plugin.Services;
+using FFXIVClientStructs.FFXIV.Client.Game;
+using FFXIVClientStructs.FFXIV.Component.GUI;
+using Lumina.Excel.Sheets;
+using Action = Lumina.Excel.Sheets.Action;
+
+namespace BeastmasterHelper;
+
+/// <summary>
+/// Crucible of the Unbroken, first part: the fights, plus a recorder for the Crucible's own windows.
+///
+/// From the FFXIV Wiki (Crucible of the Unbroken): three familiars per battle, one out at a time; HP doesn't
+/// come back on its own; you KO'd ends the board. Challenge (you take enmity, 15 s recast) and Snarl (your
+/// familiar takes enmity and the hits meant for you for 15 s, 15 s recast) are duty actions.
+///
+/// In a Crucible arena: BossMod Reborn's AI moves you (dodging; /bmrai on, forbidactions on so it doesn't press
+/// anything, followtarget on), Combat Pilot fights, and this swaps a familiar that runs low for another
+/// Battlehorn, and uses Snarl / Challenge to put the hits on whichever of you two has HP to spare.
+///
+/// The board, team and shop windows haven't been seen yet: every window that opens in the Crucible (or one
+/// whose name looks like it belongs to it) is written to pluginConfigs/BeastmasterHelper/crucible-ui/, so the
+/// board runner can be built from real layouts.
+/// </summary>
+public sealed unsafe class Crucible : IDisposable
+{
+    private readonly Configuration config;
+    private readonly Dictionary<uint, bool> crucibleTerritory = new();
+    private uint lastTerritory;
+    private bool bmrOn;
+    private DateTime lastTick, lastPress, lastSwap;
+    private readonly Dictionary<string, int> recorded = new();
+
+    private static readonly string[] HornNames = { "First Battlehorn", "Second Battlehorn", "Third Battlehorn" };
+    private static readonly string[] Keywords = { "Crucible", "Unbroken", "Bst", "BST", "Beast", "XBM", "Kornago", "Board" };
+
+    public string Status { get; private set; } = "";
+    public bool InCrucible { get; private set; }
+
+    public Crucible(Configuration config)
+    {
+        this.config = config;
+        Plugin.Framework.Update += OnUpdate;
+        Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, OnSetup);
+    }
+
+    public void Dispose()
+    {
+        Plugin.Framework.Update -= OnUpdate;
+        Plugin.AddonLifecycle.UnregisterListener(OnSetup);
+        BossMod(false);
+    }
+
+    /// <summary>Is this territory a Crucible duty (its duty name says Unbroken or Crucible)?</summary>
+    private bool IsCrucible(uint territory)
+    {
+        if (crucibleTerritory.TryGetValue(territory, out var yes)) return yes;
+        var tt = Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory);
+        var duty = tt?.ContentFinderCondition.ValueNullable?.Name.ExtractText() ?? "";
+        var place = tt?.PlaceName.ValueNullable?.Name.ExtractText() ?? "";
+        yes = new[] { duty, place }.Any(n => n.Contains("Unbroken", StringComparison.OrdinalIgnoreCase) || n.Contains("Crucible", StringComparison.OrdinalIgnoreCase));
+        crucibleTerritory[territory] = yes;
+        if (yes) Plugin.Log.Information($"Beastmaster Helper: territory {territory} is a Crucible duty ({duty} / {place}).");
+        return yes;
+    }
+
+    private void OnUpdate(IFramework _)
+    {
+        if ((DateTime.UtcNow - lastTick).TotalSeconds < 0.25) return;
+        lastTick = DateTime.UtcNow;
+        try { Tick(); }
+        catch (Exception ex) { Plugin.Log.Error(ex, "Beastmaster Helper: Crucible"); }
+    }
+
+    private void Tick()
+    {
+        var territory = Plugin.ClientState.TerritoryType;
+        if (territory != lastTerritory)
+        {
+            lastTerritory = territory;
+            InCrucible = IsCrucible(territory);
+            if (!InCrucible) BossMod(false);
+        }
+        if (!InCrucible || !config.CrucibleCombat) { Status = InCrucible ? "Crucible: fight help is off" : ""; return; }
+
+        var me = Plugin.ObjectTable.LocalPlayer;
+        if (me == null || me.IsDead) return;
+        if (!Plugin.Condition[ConditionFlag.InCombat]) { Status = "Crucible: waiting for a fight"; return; }
+        BossMod(true);
+
+        var am = ActionManager.Instance();
+        if (am == null || am->AnimationLock > 0 || (DateTime.UtcNow - lastPress).TotalSeconds < 0.6) return;
+
+        var familiar = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .FirstOrDefault(n => n.OwnerId == me.EntityId && n.BattleNpcKind == BattleNpcSubKind.Pet && !n.IsDead && n.CurrentHp > 0);
+        var myHp = Pct(me);
+        var famHp = familiar == null ? 0 : Pct(familiar);
+        var enemies = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && (n.StatusFlags & StatusFlags.InCombat) != 0).ToList();
+        var onMe = enemies.Count(e => e.TargetObjectId == me.GameObjectId);
+        var onFamiliar = familiar == null ? 0 : enemies.Count(e => e.TargetObjectId == familiar.GameObjectId);
+        Status = $"Crucible fight: you {myHp:0}%, familiar {(familiar == null ? "none" : $"{famHp:0}%")}, {onMe} on you / {onFamiliar} on it";
+
+        // A familiar running low: swap in another one before it's KO'd (a KO'd one is out for the board).
+        if (familiar != null && famHp < config.CrucibleSwapBelow && (DateTime.UtcNow - lastSwap).TotalSeconds > 5)
+        {
+            var gauge = JobGaugeManager.Instance();
+            var active = gauge == null ? 0 : (int)gauge->Beastmaster.ActiveBattlehorn;
+            for (var i = 0; i < HornNames.Length; i++)
+            {
+                if (i + 1 == active) continue;
+                if (Use(am, HornNames[i], 0xE0000000)) { lastSwap = DateTime.UtcNow; Note($"familiar at {famHp:0}%: swapping to {HornNames[i]}."); return; }
+            }
+        }
+
+        // Hits on you while the familiar is healthy: Snarl puts them on it.
+        if (familiar != null && onMe > 0 && myHp < 70 && famHp > 50 && Use(am, "Snarl", 0xE0000000)) { Note($"Snarl (you {myHp:0}%, familiar {famHp:0}%)."); return; }
+        // Hits on a familiar that's running low while you're healthy: Challenge takes them back.
+        if (familiar != null && onFamiliar > 0 && famHp < 40 && myHp > 60)
+        {
+            var t = enemies.FirstOrDefault(e => e.TargetObjectId == familiar.GameObjectId);
+            if (t != null && Use(am, "Challenge", t.GameObjectId)) { Note($"Challenge (familiar {famHp:0}%, you {myHp:0}%)."); return; }
+        }
+    }
+
+    private static double Pct(IBattleChara c) => c.MaxHp == 0 ? 100 : c.CurrentHp * 100.0 / c.MaxHp;
+
+    private bool Use(ActionManager* am, string name, ulong target)
+    {
+        var id = ActionId(name);
+        if (id == 0 || am->GetActionStatus(ActionType.Action, id, target) != 0) return false;
+        lastPress = DateTime.UtcNow;
+        return am->UseAction(ActionType.Action, id, target);
+    }
+
+    private static readonly Dictionary<string, uint> Ids = new();
+
+    private static uint ActionId(string name)
+    {
+        if (Ids.TryGetValue(name, out var id)) return id;
+        var rows = Plugin.DataManager.GetExcelSheet<Action>().Where(r => !r.IsPvP && r.Name.ExtractText() == name).ToList();
+        id = rows.OrderByDescending(r => r.ClassJob.RowId == CaptureRunner.BeastmasterJob).Select(r => r.RowId).FirstOrDefault();
+        Ids[name] = id;
+        Plugin.Log.Information($"Beastmaster Helper: {name} is action {id} (of {rows.Count} with that name).");
+        return id;
+    }
+
+    /// <summary>BossMod Reborn's AI: on for Crucible fights (movement only), off when you leave.</summary>
+    private void BossMod(bool on)
+    {
+        if (!config.CrucibleUseBossMod || on == bmrOn) return;
+        bmrOn = on;
+        try
+        {
+            if (on)
+            {
+                Plugin.CommandManager.ProcessCommand("/bmrai on");
+                Plugin.CommandManager.ProcessCommand("/bmrai forbidactions on");
+                Plugin.CommandManager.ProcessCommand("/bmrai followtarget on");
+                Note("BossMod Reborn AI on (dodging; it doesn't press actions).");
+            }
+            else
+            {
+                Plugin.CommandManager.ProcessCommand("/bmrai off");
+                Note("BossMod Reborn AI off.");
+            }
+        }
+        catch (Exception ex) { Plugin.Log.Warning(ex, "Beastmaster Helper: /bmrai"); }
+    }
+
+    private void Note(string what)
+    {
+        Plugin.Log.Information($"Beastmaster Helper Crucible: {what}");
+        if (config.ChatFeedback) Plugin.ChatGui.Print($"[Beastmaster Helper] {what}");
+    }
+
+    // ---- Recorder -------------------------------------------------------------------------------
+
+    private void OnSetup(AddonEvent type, AddonArgs args)
+    {
+        try
+        {
+            var name = args.AddonName;
+            if (!config.RecordCrucibleUi) return;
+            if (!InCrucible && !Keywords.Any(k => name.Contains(k, StringComparison.OrdinalIgnoreCase))) return;
+            if (name is "_NaviMap" or "_ParameterWidget" or "_TargetInfo" or "_ActionBar" or "ChatLog" or "_DTR") return;
+            Record((AtkUnitBase*)args.Addon.Address, name);
+        }
+        catch (Exception ex) { Plugin.Log.Warning(ex, "Beastmaster Helper: recorder"); }
+    }
+
+    /// <summary>Values and texts of a window, to a file (first few times per window name).</summary>
+    private void Record(AtkUnitBase* a, string name)
+    {
+        if (a == null) return;
+        recorded.TryGetValue(name, out var n);
+        if (n >= 5) return; // the first five openings of each window are enough
+        recorded[name] = n + 1;
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {name} (territory {Plugin.ClientState.TerritoryType}, Crucible {InCrucible}): {a->AtkValuesCount} values");
+        for (var i = 0; i < a->AtkValuesCount && i < 400; i++)
+        {
+            var v = &a->AtkValues[i];
+            var text = v->Type.ToString().Contains("String") ? Str(a, i) : $"{v->Int} (u {v->UInt})";
+            sb.AppendLine($"  {i,3} {v->Type,-14} {text}");
+        }
+        sb.AppendLine("text nodes:");
+        for (var i = 0; i < a->UldManager.NodeListCount; i++)
+        {
+            var node = a->UldManager.NodeList[i];
+            if (node == null || node->Type != NodeType.Text) continue;
+            var ptr = *(nint*)&((AtkTextNode*)node)->NodeText;
+            if (ptr == 0) continue;
+            var s = MemoryHelper.ReadSeStringNullTerminated(ptr).TextValue;
+            if (s.Length > 0) sb.AppendLine($"  node {node->NodeId}: {s}");
+        }
+        try
+        {
+            var dir = System.IO.Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), "crucible-ui");
+            System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.AppendAllText(System.IO.Path.Combine(dir, $"{DateTime.Now:yyyyMMdd}.txt"), sb + "\n");
+        }
+        catch (Exception ex) { Plugin.Log.Warning(ex, "Beastmaster Helper: recorder file"); }
+    }
+
+    private static string Str(AtkUnitBase* addon, int index)
+    {
+        var v = &addon->AtkValues[index];
+        var ptr = *(nint*)((byte*)v + 8);
+        return ptr == 0 ? "" : MemoryHelper.ReadSeStringNullTerminated(ptr).TextValue;
+    }
+}

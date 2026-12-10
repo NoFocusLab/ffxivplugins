@@ -32,6 +32,12 @@ Mobs that attack you on the way are dealt with the same way.
   Veins' bestiary (Teamcraft has none there); the rest of the overworld beasts up to 45 (Giant Tortoise, Mossless
   Goobbue, Master Coeurl, Sandstone Golem, Apkallu, Stroper, Colibri, Lake Cobra, plus second spots for Wespe,
   Opo-opo and Vulture) from the FFXIV Wiki's Master's Bestiary. [Assumption] the Rothlyt Pelican counts as Ziz.
+- **Crucible of the Unbroken** (fights, first part): in a Crucible arena, BossMod Reborn's AI moves you
+  (`/bmrai on`, `forbidactions on`, `followtarget on`; off when you leave), Combat Pilot fights, and the
+  helper swaps a familiar below 30% HP for another Battlehorn, uses Snarl when you're being hit and the
+  familiar is healthy, and Challenge when the familiar is low and you aren't. You pick the board spaces for
+  now; the Crucible's windows are written to `pluginConfigs/BeastmasterHelper/crucible-ui/` so the board
+  runner can be built from their real layouts.
 - **Quest drills**: job-quest steps on the striking dummy that Questionable doesn't do. "Master of the Lhu…"
   (Quelling Wave and Soul Crush): for each, it summons a familiar of the right class from whichever
   Battlehorn has it (Wavekin: Pugil or Megalocrab; Soulkin: Coblyn), uses Borrow for its kinship, then Beast
