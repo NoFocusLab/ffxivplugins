@@ -1,0 +1,478 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using System.Text.RegularExpressions;
+using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Objects.Types;
+using Dalamud.Memory;
+using Dalamud.Plugin.Services;
+using FFXIVClientStructs.FFXIV.Client.Game.Control;
+using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Component.GUI;
+using GameObjectStruct = FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject;
+
+namespace BeastmasterHelper;
+
+/// <summary>
+/// Runs a Crucible of the Unbroken board from Lauda to the result screen. Built from a recorded clear of
+/// the First Board (2026-12-10, Exemplary): the window clicks (callback values) and where each space is.
+///
+/// - Lauda: XBMStageList [2, 1] then [1, 1] (pick the board, open it), XBMStageDetailList [8] (Challenge This
+///   Board, with the saved team of 10), Duty Ready: ContentsFinderConfirm [8] (Commence).
+/// - The board is walked on; each space starts its event when you step on it (the game puts a marker,
+///   EventObj 2015483, on the space you're on). The route is the recorded one, one point per space.
+/// - Enemy / elite / boss space: XBMStageDetailList (enemy panel) + XBMPetParty (team): XBMPetParty [1, row]
+///   toggles a beast (a fresh selection each battle), three of them, then XBMStageDetailList [8] (Commence
+///   Battle). Beasts are read off the window's text (HP, STR, INT per row) and picked by the stat the enemies
+///   resist less (their Phys./Mag. Resistance stars), times HP left; KO'd and nearly-KO'd beasts are skipped.
+/// - Loot after a win: XBMContentsBooty [1] (Take All) + Yes. Treasure: XBMContentsTreasure [2, card] + Yes,
+///   the card that does most for staying alive. Campsite: XBMPetParty [1, row] for the two beasts missing the
+///   most HP, [3] (Rest) + Yes. Shop: left for now, XBMContentsItemShop [0] + Yes.
+/// - "Skip cutscene?" (SelectString): [0]. Results: XBMResult [0] (Continue), then [-1] (Leave).
+/// The fights themselves are Combat Pilot's and the Crucible helper's (Crucible.cs).
+/// </summary>
+public sealed unsafe class BoardRunner : IDisposable
+{
+    /// <summary>A board's spaces in the order walked (world X, Z), from the recorded clear.</summary>
+    private static readonly Dictionary<uint, Vector2[]> Routes = new()
+    {
+        // First Board of the Unbroken (territory 1339): enemy, enemy (left), campsite (left), enemy, treasure,
+        // elite, campsite (right), shop, boss. Start at (-700, 0).
+        [1339] = new Vector2[]
+        {
+            new(-700f, -9f), new(-705f, -16.5f), new(-705f, -25.5f), new(-700f, -33f), new(-700f, -42f),
+            new(-700f, -51f), new(-695f, -58.5f), new(-700f, -66f), new(-700f, -75f),
+        },
+    };
+
+    private readonly Configuration config;
+    private readonly Travel travel;
+
+    public bool Running { get; private set; }
+    public string Status { get; private set; } = "";
+    public int Space { get; private set; } = -1; // index of the last space whose event is done
+
+    private DateTime lastFire = DateTime.MinValue, lastAction = DateTime.MinValue, arrivedAt = DateTime.MinValue;
+    private DateTime resultSeen = DateTime.MinValue;
+    private int arrivedAtSpace = -1;
+    private readonly Queue<(string Addon, int[] Args)> pending = new();
+    private DateTime nextPending = DateTime.MinValue;
+
+    public BoardRunner(Configuration config, Travel travel)
+    {
+        this.config = config;
+        this.travel = travel;
+        Plugin.Framework.Update += OnUpdate;
+    }
+
+    public void Dispose() => Plugin.Framework.Update -= OnUpdate;
+
+    public void Start()
+    {
+        Running = true;
+        Space = -1;
+        arrivedAtSpace = -1;
+        resultSeen = DateTime.MinValue;
+        pending.Clear();
+        onceAt.Clear();
+        Note("Board run started.");
+    }
+
+    public void Stop(string why)
+    {
+        if (!Running) return;
+        Running = false;
+        pending.Clear();
+        travel.Stop();
+        Status = why;
+        Note($"Board run stopped: {why}");
+    }
+
+    private void OnUpdate(IFramework _)
+    {
+        if (!Running) return;
+        try { Tick(); }
+        catch (Exception ex) { Plugin.Log.Error(ex, "Beastmaster Helper: board runner"); Stop("error (see /xllog)"); }
+    }
+
+    private void Tick()
+    {
+        var me = Plugin.ObjectTable.LocalPlayer;
+        if (me == null) return;
+        if (me.IsDead) { Status = "KO'd: waiting for the result screen"; }
+
+        // Queued clicks go out one at a time, a moment apart (the window reacts between them).
+        if (pending.Count > 0)
+        {
+            if (DateTime.UtcNow < nextPending) return;
+            var (name, args) = pending.Dequeue();
+            var a = Get(name);
+            if (a != null) Fire(a, name, args);
+            nextPending = DateTime.UtcNow.AddSeconds(0.5);
+            return;
+        }
+        if ((DateTime.UtcNow - lastAction).TotalSeconds < 1.0) return;
+
+        if (Windows(me)) return;
+        if (Plugin.Condition[ConditionFlag.InCombat] || Plugin.Condition[ConditionFlag.BetweenAreas] || Plugin.Condition[ConditionFlag.OccupiedInCutSceneEvent]) return;
+
+        var territory = Plugin.ClientState.TerritoryType;
+        if (Routes.TryGetValue(territory, out var route)) { Walk(me, route); return; }
+        if (Crucible.Active) { Status = "In a Crucible duty this runner has no route for"; return; }
+        Lauda(me);
+    }
+
+    // ---- Windows ------------------------------------------------------------------------------------
+
+    private bool Windows(IBattleChara me)
+    {
+        // Duty Ready.
+        var cf = Get("ContentsFinderConfirm");
+        if (cf != null) { Act(cf, "ContentsFinderConfirm", "Duty ready: Commence", 8); return true; }
+
+        // Yes/No: "battlehorn not assigned" is No (pick again); anything else right after our own click is Yes.
+        var yn = Get("SelectYesno");
+        if (yn != null)
+        {
+            var text = AllText(yn);
+            if (text.Contains("battlehorn", StringComparison.OrdinalIgnoreCase)) { Act(yn, "SelectYesno", "Not all battlehorns assigned: No", 1); return true; }
+            if ((DateTime.UtcNow - lastFire).TotalSeconds < 6) { Act(yn, "SelectYesno", $"Yes ({Short(text)})", 0); return true; }
+            Status = $"Waiting: a Yes/No I didn't ask for ({Short(text)})";
+            return true;
+        }
+
+        // "Skip cutscene?"
+        var ss = Get("SelectString");
+        if (ss != null)
+        {
+            var text = AllText(ss);
+            if (text.Contains("Skip cutscene", StringComparison.OrdinalIgnoreCase)) { Act(ss, "SelectString", "Skip the cutscene", 0); return true; }
+            return false;
+        }
+
+        // Results: Continue, then Leave.
+        var res = Get("XBMResult");
+        if (res != null)
+        {
+            if (Get("NeedGreed") != null) { Status = "Waiting on the loot roll"; return true; }
+            if (resultSeen == DateTime.MinValue) { resultSeen = DateTime.UtcNow; Act(res, "XBMResult", "Results: Continue", 0); return true; }
+            if ((DateTime.UtcNow - resultSeen).TotalSeconds > 4) { Act(res, "XBMResult", "Results: Leave", -1); Stop("board finished"); return true; }
+            return true;
+        }
+
+        var booty = Get("XBMContentsBooty");
+        if (booty != null) { Act(booty, "XBMContentsBooty", "Loot: Take All", 1); return true; }
+        var tr = Get("XBMContentsTreasure");
+        if (tr != null) { Treasure(tr); return true; }
+        var shop = Get("XBMContentsItemShop");
+        if (shop != null) { Act(shop, "XBMContentsItemShop", "Shop: leaving (not buying yet)", 0); return true; }
+
+        var party = Get("XBMPetParty");
+        var detail = Get("XBMStageDetailList");
+        if (party != null && detail != null)
+        {
+            // Before the board (at Lauda): Challenge This Board with the saved team. On the board: pick three.
+            if (!Crucible.Active) { Act(detail, "XBMStageDetailList", "Challenge This Board", 8); return true; }
+            if (Once("team", 10)) PickTeam(party);
+            else if ((DateTime.UtcNow - onceAt["team"]).TotalSeconds > 9) Stop("the team window is still open after picking: check it (battlehorns?)");
+            return true;
+        }
+        if (party != null && Crucible.Active)
+        {
+            if (Once("camp", 10)) Campsite(party);
+            else if ((DateTime.UtcNow - onceAt["camp"]).TotalSeconds > 9) Stop("the campsite window is still open after resting: check it");
+            return true;
+        }
+
+        var list = Get("XBMStageList");
+        if (list != null)
+        {
+            if (!Once("stagelist", 15)) return true;
+            Status = "Board selection: First Board";
+            Queue("XBMStageList", 2, 1);
+            Queue("XBMStageList", 1, 1);
+            lastAction = DateTime.UtcNow.AddSeconds(1.5);
+            return true;
+        }
+        return false;
+    }
+
+    // ---- Team -----------------------------------------------------------------------------------------
+
+    private sealed record Beast(int Row, string Name, int Hp, int MaxHp, int Str, int Int)
+    {
+        public double HpPct => MaxHp == 0 ? 0 : Hp * 100.0 / MaxHp;
+    }
+
+    private void PickTeam(AtkUnitBase* party)
+    {
+        var beasts = Beasts(party);
+        if (beasts.Count == 0) { Stop("couldn't read the team window (dumped to the log)"); Dump(party, "XBMPetParty"); return; }
+        var (phys, mag) = Resistances(Get("XBMStageDetailList"));
+        var useInt = mag < phys;
+        var pick = beasts.Where(b => b.Hp > 0)
+            .OrderByDescending(b => b.HpPct >= 25)
+            .ThenByDescending(b => (useInt ? b.Int : b.Str) * Math.Max(0.25, b.HpPct / 100))
+            .Take(3).ToList();
+        Note($"Team for this fight ({(useInt ? "INT" : "STR")}: enemies' phys. res. {phys}★, mag. res. {mag}★): " +
+             string.Join(", ", pick.Select(b => $"{b.Name} {b.Hp}/{b.MaxHp}")));
+        foreach (var b in pick) Queue("XBMPetParty", 1, b.Row);
+        Queue("XBMStageDetailList", 8);
+        lastAction = DateTime.UtcNow.AddSeconds(4);
+    }
+
+    private void Campsite(AtkUnitBase* party)
+    {
+        var beasts = Beasts(party);
+        var rest = beasts.Where(b => b.Hp > 0 && b.Hp < b.MaxHp).OrderBy(b => b.HpPct).Take(2).ToList();
+        Note($"Campsite: resting you{(rest.Count > 0 ? " and " + string.Join(", ", rest.Select(b => $"{b.Name} {b.Hp}/{b.MaxHp}")) : "")}.");
+        foreach (var b in rest) Queue("XBMPetParty", 1, b.Row);
+        Queue("XBMPetParty", 3);
+        lastAction = DateTime.UtcNow.AddSeconds(3);
+    }
+
+    private static readonly Regex HpText = new(@"^(\d+)\s*/\s*(\d+)$");
+    private static readonly Regex Number = new(@"^\d+$");
+
+    /// <summary>
+    /// The team window's rows, top to bottom: each row's HP ("467/501"), then its numbers on the HP line
+    /// (STR, PHY R, CON) and the line below (INT, MAG R), left to right.
+    /// </summary>
+    private static List<Beast> Beasts(AtkUnitBase* party)
+    {
+        var texts = Texts(party);
+        var hps = texts.Where(t => HpText.IsMatch(t.Text)).OrderBy(t => t.Y).ToList();
+        var result = new List<Beast>();
+        if (hps.Count == 0) return result;
+        var spacing = hps.Count > 1 ? (hps[^1].Y - hps[0].Y) / (hps.Count - 1) : 36f;
+        var numbers = texts.Where(t => Number.IsMatch(t.Text)).ToList();
+        var names = texts.Where(t => !HpText.IsMatch(t.Text) && !Number.IsMatch(t.Text) && t.Text.Length > 2 && t.X < hps[0].X + 40).ToList();
+        for (var i = 0; i < hps.Count; i++)
+        {
+            var hp = hps[i];
+            var m = HpText.Match(hp.Text);
+            var mine = numbers.Where(n => n.Y > hp.Y - spacing * 0.3f && n.Y < hp.Y + spacing * 0.6f && n.X > hp.X).ToList();
+            var line1 = mine.Where(n => Math.Abs(n.Y - hp.Y) < spacing * 0.2f).OrderBy(n => n.X).ToList();
+            var line2 = mine.Where(n => n.Y - hp.Y >= spacing * 0.2f).OrderBy(n => n.X).ToList();
+            var name = names.Where(n => n.Y < hp.Y + 2 && n.Y > hp.Y - spacing * 0.7f).OrderByDescending(n => n.Y).Select(n => n.Text).FirstOrDefault() ?? $"row {i}";
+            result.Add(new Beast(i, name, int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value),
+                line1.Count > 0 ? int.Parse(line1[0].Text) : 0, line2.Count > 0 ? int.Parse(line2[0].Text) : 0));
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// The enemies' resistance stars from the enemy panel: each enemy has a line of three star groups
+    /// (Strength, Phys. Resistance, Constitution) and one of two (Intelligence, Mag. Resistance).
+    /// </summary>
+    private static (int Phys, int Mag) Resistances(AtkUnitBase* detail)
+    {
+        if (detail == null) return (0, 0);
+        var stars = Texts(detail).Where(t => t.Text.Length > 0 && t.Text.All(c => c == '★')).ToList();
+        int phys = 0, mag = 0;
+        foreach (var line in stars.GroupBy(s => (int)MathF.Round(s.Y / 6f)))
+        {
+            var row = line.OrderBy(s => s.X).ToList();
+            if (row.Count >= 3) phys += row[1].Text.Length;
+            else if (row.Count == 2) mag += row[1].Text.Length;
+        }
+        return (phys, mag);
+    }
+
+    // ---- Treasure -------------------------------------------------------------------------------------
+
+    /// <summary>Score of a card's text for clearing the board: staying alive first.</summary>
+    private static int Score(string text)
+    {
+        var s = 0;
+        if (Regex.IsMatch(text, @"Damage Taken\s*-")) s += 30;
+        if (text.Contains("Maximum HP")) s += 20;
+        if (text.Contains("Restores", StringComparison.OrdinalIgnoreCase)) s += 15;
+        if (text.Contains("revive", StringComparison.OrdinalIgnoreCase) || text.Contains("Sandstill")) s += 15;
+        if (text.Contains("Evasion")) s += 8;
+        if (text.Contains("Damage Dealt") || text.Contains("Critical")) s += 5;
+        return s;
+    }
+
+    private void Treasure(AtkUnitBase* tr)
+    {
+        var texts = Texts(tr);
+        // Each card has one type label ("Beast Gear" / "Crucible Item"); its text is below it in its column.
+        var labels = texts.Where(t => t.Text is "Beast Gear" or "Crucible Item").OrderBy(t => MathF.Round(t.Y / 10f)).ThenBy(t => t.X).ToList();
+        if (labels.Count == 0) { Act(tr, "XBMContentsTreasure", "Treasure: first card (couldn't read them)", 2, 0); Dump(tr, "XBMContentsTreasure"); return; }
+        var midX = labels.Average(l => l.X);
+        var best = 0; var bestScore = -1;
+        for (var i = 0; i < labels.Count; i++)
+        {
+            var l = labels[i];
+            var left = l.X <= midX;
+            var below = labels.Where(o => (o.X <= midX) == left && o.Y > l.Y + 5).Select(o => o.Y).DefaultIfEmpty(float.MaxValue).Min();
+            var body = string.Join(" ", texts.Where(t => t.Y >= l.Y && t.Y < below && (t.X <= midX + 60) == left).Select(t => t.Text));
+            var sc = Score(body);
+            if (sc > bestScore) { bestScore = sc; best = i; }
+        }
+        Act(tr, "XBMContentsTreasure", $"Treasure: card {best + 1}", 2, best);
+    }
+
+    // ---- Walking --------------------------------------------------------------------------------------
+
+    private void Walk(IBattleChara me, Vector2[] route)
+    {
+        var here = new Vector2(me.Position.X, me.Position.Z);
+        if (here.X > -300) { Status = "Waiting to return to the board"; return; } // the arena is elsewhere in the zone
+        var next = Space + 1;
+        if (next >= route.Length) { Status = "Board done: waiting for the results"; return; }
+        var target = route[next];
+        if (Vector2.Distance(here, target) < 1.2f)
+        {
+            travel.Stop();
+            if (arrivedAtSpace != next) { arrivedAtSpace = next; arrivedAt = DateTime.UtcNow; }
+            // Its event (window or fight) has come and gone: the space is done.
+            if ((DateTime.UtcNow - arrivedAt).TotalSeconds > 4) { Space = next; Note($"Space {next + 1}/{route.Length} done."); }
+            else Status = $"On space {next + 1}/{route.Length}";
+            return;
+        }
+        Status = $"Walking to space {next + 1}/{route.Length}";
+        if ((DateTime.UtcNow - lastAction).TotalSeconds > 1.5)
+        {
+            lastAction = DateTime.UtcNow;
+            travel.Walk(new Vector3(target.X, me.Position.Y, target.Y));
+        }
+    }
+
+    // ---- Lauda ----------------------------------------------------------------------------------------
+
+    private const uint CentralShroud = 148;
+
+    private void Lauda(IBattleChara me)
+    {
+        var lauda = Plugin.ObjectTable.FirstOrDefault(o => o.Name.TextValue == "Lauda");
+        if (lauda == null)
+        {
+            if (travel.Busy) { Status = $"To Lauda: {travel.Status}"; return; }
+            // [Assumption] Lauda stands by Bentbranch Meadows' aetheryte (FFXIV Wiki); map ~(22, 22).
+            Status = "Going to Lauda (Central Shroud, Bentbranch Meadows)";
+            lastAction = DateTime.UtcNow.AddSeconds(3);
+            if (Plugin.ClientState.TerritoryType != CentralShroud || Vector3.Distance(me.Position, new Vector3(20, me.Position.Y, 10)) > 60)
+                travel.Go(CentralShroud, 20f, 10f);
+            return;
+        }
+        if (Vector3.Distance(lauda.Position, me.Position) > 4)
+        {
+            Status = "Walking to Lauda";
+            if ((DateTime.UtcNow - lastAction).TotalSeconds > 1.5) { lastAction = DateTime.UtcNow; travel.Walk(lauda.Position); }
+            return;
+        }
+        travel.Stop();
+        Status = "Talking to Lauda";
+        lastAction = DateTime.UtcNow.AddSeconds(2);
+        Plugin.TargetManager.Target = lauda;
+        TargetSystem.Instance()->InteractWithObject((GameObjectStruct*)lauda.Address, true);
+    }
+
+    // ---- UI helpers -----------------------------------------------------------------------------------
+
+    private readonly Dictionary<string, DateTime> onceAt = new();
+
+    /// <summary>True the first time per <paramref name="seconds"/> (one team pick per battle window, ...).</summary>
+    private bool Once(string key, double seconds)
+    {
+        if (onceAt.TryGetValue(key, out var t) && (DateTime.UtcNow - t).TotalSeconds < seconds) return false;
+        onceAt[key] = DateTime.UtcNow;
+        return true;
+    }
+
+    /// <summary>A window's text: its string values (prompts live there) and its text nodes.</summary>
+    private static string AllText(AtkUnitBase* a)
+    {
+        var parts = new List<string>();
+        for (var i = 0; i < a->AtkValuesCount && i < 40; i++)
+        {
+            var v = &a->AtkValues[i];
+            if (!v->Type.ToString().Contains("String")) continue;
+            var ptr = *(nint*)((byte*)v + 8);
+            if (ptr != 0) parts.Add(MemoryHelper.ReadSeStringNullTerminated(ptr).TextValue);
+        }
+        parts.AddRange(Texts(a).Select(t => t.Text));
+        return string.Join(" ", parts);
+    }
+
+    private static AtkUnitBase* Get(string name)
+    {
+        var mgr = RaptureAtkUnitManager.Instance();
+        if (mgr == null) return null;
+        var a = mgr->GetAddonByName(name);
+        return a != null && a->IsVisible && a->UldManager.LoadedState == AtkLoadState.Loaded ? a : null;
+    }
+
+    private void Act(AtkUnitBase* a, string name, string what, params int[] args)
+    {
+        Note(what);
+        Fire(a, name, args);
+        lastAction = DateTime.UtcNow.AddSeconds(1.5);
+    }
+
+    private void Queue(string addon, params int[] args) => pending.Enqueue((addon, args));
+
+    private void Fire(AtkUnitBase* a, string name, int[] args)
+    {
+        var values = stackalloc AtkValue[args.Length];
+        for (var i = 0; i < args.Length; i++)
+        {
+            values[i] = default;
+            values[i].Type = AtkValueType.Int;
+            values[i].Int = args[i];
+        }
+        Plugin.Log.Information($"Beastmaster Helper board: {name} [{string.Join(", ", args)}]");
+        a->FireCallback((uint)args.Length, values, true);
+        lastFire = DateTime.UtcNow;
+    }
+
+    private readonly record struct UiText(string Text, float X, float Y);
+
+    /// <summary>Every visible text node of a window with its place on screen.</summary>
+    private static List<UiText> Texts(AtkUnitBase* a)
+    {
+        var list = new List<UiText>();
+        Walk(a->RootNode, list, 0);
+        return list;
+    }
+
+    private static void Walk(AtkResNode* node, List<UiText> list, int depth)
+    {
+        for (var n = node; n != null && depth < 30; n = n->NextSiblingNode)
+        {
+            if (!n->IsVisible()) continue;
+            if (n->Type == NodeType.Text)
+            {
+                var ptr = *(nint*)&((AtkTextNode*)n)->NodeText;
+                if (ptr != 0)
+                {
+                    var s = MemoryHelper.ReadSeStringNullTerminated(ptr).TextValue.Trim();
+                    if (s.Length > 0) list.Add(new UiText(s, n->ScreenX, n->ScreenY));
+                }
+            }
+            else if ((int)n->Type >= 1000)
+            {
+                var comp = ((AtkComponentNode*)n)->Component;
+                if (comp != null) Walk(comp->UldManager.RootNode, list, depth + 1);
+            }
+            if (n->ChildNode != null) Walk(n->ChildNode, list, depth + 1);
+        }
+    }
+
+    private static void Dump(AtkUnitBase* a, string name)
+    {
+        foreach (var t in Texts(a)) Plugin.Log.Information($"Beastmaster Helper board: {name} text ({t.X:0}, {t.Y:0}) {t.Text}");
+    }
+
+    private static string Short(string s) => s.Length > 60 ? s[..60] + "…" : s;
+
+    private void Note(string what)
+    {
+        Status = what;
+        Plugin.Log.Information($"Beastmaster Helper board: {what}");
+        if (config.ChatFeedback) Plugin.ChatGui.Print($"[Beastmaster Helper] {what}");
+    }
+}

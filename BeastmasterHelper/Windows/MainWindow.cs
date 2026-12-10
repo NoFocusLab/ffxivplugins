@@ -41,8 +41,7 @@ public sealed class MainWindow : Window
         if (ImGui.CollapsingHeader("Crucible of the Unbroken"))
         {
             var cr = plugin.Crucible;
-            ImGui.TextColored(Dim, "Fights only for now: you pick the board spaces. Combat Pilot fights, BossMod Reborn dodges,");
-            ImGui.TextColored(Dim, "this swaps familiars and uses Snarl / Challenge. The Crucible's windows are recorded for the board runner.");
+            ImGui.TextColored(Dim, "In fights: Combat Pilot fights, BossMod Reborn dodges, this swaps familiars, Snarl / Challenge, parries.");
             var on = c.CrucibleCombat;
             if (ImGui.Checkbox("Help in Crucible fights", ref on)) { c.CrucibleCombat = on; c.Save(); }
             var bmr = c.CrucibleUseBossMod;
@@ -52,6 +51,18 @@ public sealed class MainWindow : Window
             var rec = c.RecordCrucibleUi;
             if (ImGui.Checkbox("Record the Crucible's windows", ref rec)) { c.RecordCrucibleUi = rec; c.Save(); }
             if (cr.Status.Length > 0) ImGui.TextUnformatted(cr.Status);
+            ImGui.Separator();
+            var board = plugin.Board;
+            if (!board.Running)
+            {
+                if (r.Running) ImGui.BeginDisabled();
+                if (ImGui.Button("Run the First Board")) board.Start();
+                if (r.Running) ImGui.EndDisabled();
+                ImGui.SameLine();
+                ImGui.TextColored(Dim, "From Lauda (or on the board): team picks, fights, loot, treasure, campsites; skips the shop.");
+            }
+            else if (ImGui.Button("Stop the board run")) board.Stop("stopped");
+            if (board.Status.Length > 0) ImGui.TextUnformatted(board.Status);
         }
 
         if (ImGui.CollapsingHeader("Quest drills (striking dummy)"))

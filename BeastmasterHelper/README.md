@@ -32,6 +32,12 @@ Mobs that attack you on the way are dealt with the same way.
   Veins' bestiary (Teamcraft has none there); the rest of the overworld beasts up to 45 (Giant Tortoise, Mossless
   Goobbue, Master Coeurl, Sandstone Golem, Apkallu, Stroper, Colibri, Lake Cobra, plus second spots for Wespe,
   Opo-opo and Vulture) from the FFXIV Wiki's Master's Bestiary. [Assumption] the Rothlyt Pelican counts as Ziz.
+- **Board runner** (`/bst board`, or "Run the First Board"): talks to Lauda, picks the First Board, Challenge
+  This Board, Commence; on the board walks the recorded route (enemy, enemy, campsite, enemy, treasure, elite,
+  campsite, shop, boss); for each fight picks three beasts by the stat the enemies resist less (their Phys./
+  Mag. Resistance stars) times HP left and presses Commence Battle; takes all loot; picks the treasure that
+  does most for staying alive; rests the two beasts missing the most HP; leaves the shop for now; skips the
+  boss cutscene; Continue and Leave on the results.
 - **Crucible of the Unbroken** (fights, first part): in a Crucible arena, BossMod Reborn's AI moves you
   (`/bmrai on`, `forbidactions on`, `followtarget on`; off when you leave), Combat Pilot fights, and the
   helper swaps a familiar below 30% HP for another Battlehorn, uses Snarl when you're being hit and the

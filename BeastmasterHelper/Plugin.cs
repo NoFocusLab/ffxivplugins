@@ -32,6 +32,7 @@ public sealed class Plugin : IDalamudPlugin
     public CaptureRunner Runner { get; }
     public DummyDrill Drill { get; }
     public Crucible Crucible { get; }
+    public BoardRunner Board { get; }
 
     private readonly WindowSystem windows = new("BeastmasterHelper");
     private readonly MainWindow main;
@@ -45,13 +46,14 @@ public sealed class Plugin : IDalamudPlugin
         Runner = new CaptureRunner(Configuration, VNav, Travel, Pilot);
         Drill = new DummyDrill(Travel, Pilot);
         Crucible = new Crucible(Configuration, Travel, Pilot);
+        Board = new BoardRunner(Configuration, Travel);
 
         main = new MainWindow(this);
         windows.AddWindow(main);
 
         CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = "Beastmaster Helper. /bst (window) | start | stop",
+            HelpMessage = "Beastmaster Helper. /bst (window) | start | stop | board (run the First Board) | board stop",
         });
         PluginInterface.UiBuilder.Draw += windows.Draw;
         PluginInterface.UiBuilder.OpenMainUi += main.Toggle;
@@ -67,6 +69,7 @@ public sealed class Plugin : IDalamudPlugin
         Runner.Dispose();
         Drill.Dispose();
         Crucible.Dispose();
+        Board.Dispose();
         Travel.Dispose();
         CommandManager.RemoveHandler(CommandName);
     }
@@ -76,7 +79,9 @@ public sealed class Plugin : IDalamudPlugin
         switch (args.Trim().ToLowerInvariant())
         {
             case "start": Runner.Start(null); break;
-            case "stop": Runner.Stop("stopped (/bst stop)"); break;
+            case "stop": Runner.Stop("stopped (/bst stop)"); Board.Stop("stopped (/bst stop)"); break;
+            case "board": Board.Start(); break;
+            case "board stop": Board.Stop("stopped (/bst board stop)"); break;
             default: main.Toggle(); break;
         }
     }
