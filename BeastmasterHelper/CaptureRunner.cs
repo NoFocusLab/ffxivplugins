@@ -294,7 +294,9 @@ public sealed unsafe class CaptureRunner : IDisposable
     {
         var ours = Ours(me);
         return Plugin.ObjectTable.OfType<IBattleNpc>()
-            .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && n.GameObjectId != except && ours.Contains(n.TargetObjectId))
+            .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && n.GameObjectId != except
+                        // In combat, not just looking your way: an idle mob can have you as its target too.
+                        && (n.StatusFlags & StatusFlags.InCombat) != 0 && ours.Contains(n.TargetObjectId))
             .OrderBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
     }
 
