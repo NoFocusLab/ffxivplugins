@@ -35,6 +35,9 @@ public sealed unsafe class CaptureRunner : IDisposable
     private readonly Random rng = new();
 
     public List<RouteStop> Stops { get; } = Route.Load();
+    private readonly List<RouteStop> grindSpots = Route.LoadGrindSpots();
+    private RouteStop? grindSpot;          // the levelling spot it last got to (or failed to)
+    private RouteStop? toGrindSpot;        // the levelling spot it's travelling to
     public RunState State { get; private set; } = RunState.Idle;
     public string Status { get; private set; } = "Idle";
     public RouteStop? Current { get; private set; }
@@ -85,6 +88,7 @@ public sealed unsafe class CaptureRunner : IDisposable
     {
         only = just;
         GaveUp.Clear();
+        grindSpot = toGrindSpot = null;
         ignored.Clear();
         Captured = 0;
         Note(just == null ? "Started the capture route." : $"Capturing {just.Name}.");
@@ -180,6 +184,7 @@ public sealed unsafe class CaptureRunner : IDisposable
 
     private void Pick(IBattleChara me)
     {
+        toGrindSpot = null;
         pilot.Resume();
         var level = (int)me.Level;
         Current = NextStop(level);
@@ -203,9 +208,8 @@ public sealed unsafe class CaptureRunner : IDisposable
         {
             Current = above;
             goalLevel = above.Level;
-            Note($"Next beast is {above.Name} at level {above.Level}: levelling there first.");
-            travel.Go(above.Territory, above.WorldX, above.WorldZ);
-            Enter(RunState.Travelling);
+            Note($"Next beast is {above.Name} at level {above.Level}: levelling to {above.Level} first.");
+            Enter(RunState.Grinding);
             return;
         }
         State = RunState.Done;
@@ -217,8 +221,16 @@ public sealed unsafe class CaptureRunner : IDisposable
 
     private void TickTravel()
     {
-        Status = $"{Current?.Name}: {travel.Status}";
+        Status = toGrindSpot != null ? $"Levelling spot: {travel.Status}" : $"{Current?.Name}: {travel.Status}";
         if (travel.Busy) return;
+        if (toGrindSpot != null)
+        {
+            grindSpot = toGrindSpot;
+            toGrindSpot = null;
+            if (travel.State == TravelState.Failed) Note($"Couldn't get to the levelling spot ({travel.Status}); levelling where I am.");
+            Enter(RunState.Grinding);
+            return;
+        }
         if (travel.State == TravelState.Failed)
         {
             Note($"{Current?.Name}: {travel.Status}; skipping it for now.");
@@ -454,9 +466,9 @@ public sealed unsafe class CaptureRunner : IDisposable
         }
         if (t == null || t.IsDead)
         {
-            // Mobs near your level (up to GrindLevelsAbove above, down to 5 below). Safest first: on its own
+            // Mobs near your level (up to GrindLevelsAbove above, down to 3 below). Safest first: on its own
             // (nothing else within 10 y of it to join in), at or below your level, then the closest level, then the nearest.
-            int lo = me.Level - 5, hi = me.Level + config.GrindLevelsAbove;
+            int lo = me.Level - 3, hi = me.Level + config.GrindLevelsAbove;
             var all = Candidates(me, n => n.Level >= lo && n.Level <= hi, 120).ToList();
             t = all.OrderBy(n => Crowd(n))
                    .ThenBy(n => n.Level > me.Level)
@@ -464,21 +476,26 @@ public sealed unsafe class CaptureRunner : IDisposable
                    .ThenBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
             if (t == null)
             {
-                // None in sight: head for a route spot in this zone whose mobs are about your level.
+                // None in sight: go to the levelling spot for your level (another zone if need be), then look around it.
+                var spot = grindSpots.Where(g => g.Level <= me.Level).OrderByDescending(g => g.Level).FirstOrDefault();
+                if (spot != null && !Plugin.Condition[ConditionFlag.InCombat]
+                    && (spot.Territory != Plugin.ClientState.TerritoryType || FlatDistance(me.Position, Spot(spot)) > 80)
+                    && spot != grindSpot)
+                {
+                    Note($"Levelling at {spot.Zone} ({spot.MapX:0.0}, {spot.MapY:0.0}): mobs around level {spot.Level}.");
+                    toGrindSpot = spot;
+                    travel.Go(spot.Territory, spot.WorldX, spot.WorldZ);
+                    Enter(RunState.Travelling);
+                    return;
+                }
                 if (!vnav.IsBusy && (DateTime.UtcNow - lastMove).TotalSeconds > 5)
                 {
-                    var spot = Stops.Where(s => s.Territory == Plugin.ClientState.TerritoryType && s.Level >= lo && s.Level <= hi)
-                                    .OrderBy(s => Math.Abs(s.Level - me.Level)).ThenBy(s => FlatDistance(me.Position, Spot(s)))
-                                    .Select(s => (RouteStop?)s).FirstOrDefault() ?? Current;
-                    if (spot != null)
-                    {
-                        var c = Spot(spot);
-                        var angle = rng.NextDouble() * Math.PI * 2;
-                        var r = FlatDistance(me.Position, c) > 40 ? 0 : 25 + rng.NextDouble() * 20;
-                        var p = new Vector3(c.X + (float)(Math.Cos(angle) * r), me.Position.Y, c.Z + (float)(Math.Sin(angle) * r));
-                        if (vnav.NearestPoint(p, 5f, 60f) is { } ground) travel.Walk(ground);
-                        Status = $"Levelling to {goalLevel}: looking for mobs near level {me.Level} ({spot.Zone} {spot.MapX:0.0}, {spot.MapY:0.0})";
-                    }
+                    var c = spot != null && spot.Territory == Plugin.ClientState.TerritoryType ? Spot(spot) : me.Position;
+                    var angle = rng.NextDouble() * Math.PI * 2;
+                    var r = FlatDistance(me.Position, c) > 40 ? 0 : 20 + rng.NextDouble() * 25;
+                    var p = new Vector3(c.X + (float)(Math.Cos(angle) * r), me.Position.Y, c.Z + (float)(Math.Sin(angle) * r));
+                    if (vnav.NearestPoint(p, 5f, 60f) is { } ground) travel.Walk(ground);
+                    Status = $"Levelling to {goalLevel}: looking for mobs level {lo}-{hi}";
                     lastMove = DateTime.UtcNow;
                 }
                 return;

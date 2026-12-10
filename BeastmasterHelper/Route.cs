@@ -27,11 +27,16 @@ public sealed class RouteStop
 
 public static class Route
 {
-    public static List<RouteStop> Load()
+    public static List<RouteStop> Load() => Read("BeastmasterHelper.Data.BeastRoute.json");
+
+    /// <summary>One levelling spot per level (mobs 0-3 below it), from Teamcraft's spawn data.</summary>
+    public static List<RouteStop> LoadGrindSpots() => Read("BeastmasterHelper.Data.GrindSpots.json");
+
+    private static List<RouteStop> Read(string name)
     {
         try
         {
-            using var s = typeof(Route).Assembly.GetManifestResourceStream("BeastmasterHelper.Data.BeastRoute.json");
+            using var s = typeof(Route).Assembly.GetManifestResourceStream(name);
             if (s == null) return new();
             return JsonSerializer.Deserialize<List<RouteStop>>(s, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
         }

@@ -32,6 +32,9 @@ Mobs that attack you on the way are dealt with the same way.
   Veins' bestiary (Teamcraft has none there); the rest of the overworld beasts up to 45 (Giant Tortoise, Mossless
   Goobbue, Master Coeurl, Sandstone Golem, Apkallu, Stroper, Colibri, Lake Cobra, plus second spots for Wespe,
   Opo-opo and Vulture) from the FFXIV Wiki's Master's Bestiary. [Assumption] the Rothlyt Pelican counts as Ziz.
+- **Levelling**: when the next beast is above your level, it levels at the spot for your level from
+  `Data/GrindSpots.json` (built by `tools/build_grind_spots.py` from Teamcraft's spawn data: for each level, the
+  ARR overworld patch with the most mobs 0-3 levels below it and few above), moving on as you level.
 - Not on the route: beasts from dungeons, trials and raids (they need a gourd from a level 30, 40 or 50 quest)
   and Cu Sith (a quest reward).
 - [Assumption] the game's Bestiary check takes the Bestiary entry number; the window shows Cu Sith (entry 1,
