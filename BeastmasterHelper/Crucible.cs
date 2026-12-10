@@ -136,6 +136,7 @@ public sealed unsafe class Crucible : IDisposable
             Active = InCrucible;
             if (!InCrucible) BossMod(false);
         }
+        if (InCrucible && config.RecordCrucibleUi) RecordObjects();
         if (!InCrucible || !config.CrucibleCombat) { Status = InCrucible ? "Crucible: fight help is off" : ""; return; }
 
         var me = Plugin.ObjectTable.LocalPlayer;
@@ -272,6 +273,40 @@ public sealed unsafe class Crucible : IDisposable
     }
 
     // ---- Recorder -------------------------------------------------------------------------------
+
+    private string lastObjects = "";
+    private DateTime lastObjectCheck;
+    private System.Numerics.Vector3 lastMe;
+
+    /// <summary>
+    /// The board is walked on (WASD) and each space is an object in the world: every 2 s, when the set of
+    /// non-player objects changes (or you moved 3 y+), write them (kind, name, ids, position, targetable) and
+    /// where you stand, so the board runner knows where each space is and what it is.
+    /// </summary>
+    private void RecordObjects()
+    {
+        if ((DateTime.UtcNow - lastObjectCheck).TotalSeconds < 2) return;
+        lastObjectCheck = DateTime.UtcNow;
+        var me = Plugin.ObjectTable.LocalPlayer;
+        if (me == null) return;
+        var lines = Plugin.ObjectTable
+            .Where(o => o is not Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter && o.GameObjectId != me.GameObjectId)
+            .Select(o => $"  {o.ObjectKind,-12} {o.Name.TextValue,-28} base {o.BaseId,-7} ent {o.EntityId:X8} at ({o.Position.X:0.0}, {o.Position.Y:0.0}, {o.Position.Z:0.0}) r {o.HitboxRadius:0.0}{(o.IsTargetable ? " targetable" : "")}{(o is IBattleNpc b ? $" npc {b.BattleNpcKind} lv {b.Level} hp {b.CurrentHp}/{b.MaxHp}" : "")}")
+            .OrderBy(l => l).ToList();
+        var set = string.Join("\n", lines);
+        var moved = System.Numerics.Vector3.Distance(me.Position, lastMe) > 3;
+        if (set == lastObjects && !moved) return;
+        lastObjects = set;
+        lastMe = me.Position;
+        var text = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} OBJECTS (territory {Plugin.ClientState.TerritoryType}) you at ({me.Position.X:0.0}, {me.Position.Y:0.0}, {me.Position.Z:0.0}), in combat {Plugin.Condition[ConditionFlag.InCombat]}, {lines.Count} objects\n{set}\n";
+        try
+        {
+            var dir = System.IO.Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), "crucible-ui");
+            System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.AppendAllText(System.IO.Path.Combine(dir, $"{DateTime.Now:yyyyMMdd}-objects.txt"), text + "\n");
+        }
+        catch (Exception ex) { Plugin.Log.Warning(ex, "Beastmaster Helper: object recorder"); }
+    }
 
     private void OnSetup(AddonEvent type, AddonArgs args)
     {
