@@ -544,8 +544,30 @@ public sealed partial class JobBinding
         {
             statuses["Familiar Out"] = (999, 1);
             statuses["Familiar TP Timer"] = (1.5, 1);
+            // The familiar's class decides which kinship Borrow gives (BST.json's Borrow grants by it).
+            var slot = g.ActiveBattlehorn - 1;
+            var pets = FFXIVClientStructs.FFXIV.Client.Game.ActionManager.Instance()->BeastmasterPets;
+            if (slot >= 0 && slot < pets.Length && KinOf(pets[slot]) is { } kin) statuses[$"Familiar {kin}"] = (999, 1);
         }
     }
+
+    /// <summary>
+    /// Each Master's Bestiary beast's class (FFXIV Wiki, Master's Bestiary, Dec 2026): Borrow gives that class's
+    /// kinship and Beast Mode turns into its action (Wavekin: Quelling Wave, Soulkin: Soul Crush, ...).
+    /// [Assumption] Puk (14) Scalekin from the wiki's class column (its Borrow wasn't shown).
+    /// </summary>
+    private static string? KinOf(byte pet) => pet switch
+    {
+        1 or 2 or 3 or 5 or 26 or 30 or 33 or 38 or 50 => "Beastkin",
+        4 or 9 or 15 or 27 or 31 or 41 or 48 => "Wavekin",
+        6 or 11 or 19 or 24 or 32 or 46 => "Cloudkin",
+        7 or 18 or 23 or 29 or 47 => "Soulkin",
+        8 or 10 or 16 or 28 or 37 or 44 => "Vilekin",
+        12 or 20 or 22 or 36 or 39 or 49 => "Seedkin",
+        14 or 21 or 25 or 34 or 35 or 42 or 43 => "Scalekin",
+        13 or 17 or 40 or 45 => "Ashkin",
+        _ => null,
+    };
 
     private unsafe void AddSummonerGauge(Dictionary<string, (double Left, int Stacks)> statuses)
     {

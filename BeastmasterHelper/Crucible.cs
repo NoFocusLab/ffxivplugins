@@ -194,6 +194,10 @@ public sealed unsafe class Crucible : IDisposable
             .OrderBy(e => System.Numerics.Vector3.Distance(e.Position, me.Position)).FirstOrDefault();
         if (famTanks && loose != null && (Use(am, "Snarl", loose.GameObjectId) || Use(am, "Snarl", 0xE0000000)))
         { Note($"Snarl on {loose.Name}: the familiar takes it (you {myHp:0}%, familiar {famHp:0}%)."); return; }
+        // Beast Mode (after Borrow it's the kinship's action): defensive ones when you or the familiar are hurt,
+        // Seedsower (damage over time around you) whenever enemies are near. Combat Pilot plans the damage ones.
+        if (BeastMode(am, me, myHp, famHp, enemies)) return;
+
         // The familiar is low and there's none healthier to swap in: take the enemies back while you can.
         if (familiar != null && !famTanks && onFamiliar > 0 && myHp > 50)
         {
@@ -276,6 +280,26 @@ public sealed unsafe class Crucible : IDisposable
         travel.Stop();
         try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement off"); } catch (Exception) { }
         pilot.Resume();
+    }
+
+    private static readonly HashSet<string> Defensive = new() { "Beastskin", "Vileskin", "Cloud Skim", "Scaleskin", "Scouring Ash" };
+
+    private bool BeastMode(ActionManager* am, IBattleChara me, double myHp, double famHp, List<IBattleNpc> enemies)
+    {
+        var bm = ActionId("Beast Mode");
+        if (bm == 0) return false;
+        var now = am->GetAdjustedActionId(bm);
+        if (now == bm) return false;
+        var name = Plugin.DataManager.GetExcelSheet<Action>().GetRowOrDefault(now)?.Name.ExtractText() ?? "";
+        ulong target;
+        if (Defensive.Contains(name) && (myHp < 70 || famHp < 50)) target = 0xE0000000;
+        else if (name == "Seedsower" && enemies.Any(e => System.Numerics.Vector3.Distance(e.Position, me.Position) < 6)) target = 0xE0000000;
+        else return false;
+        if (am->GetActionStatus(ActionType.Action, now, target) != 0) return false;
+        lastPress = DateTime.UtcNow;
+        if (!am->UseAction(ActionType.Action, bm, target)) return false;
+        Note($"Beast Mode: {name} (you {myHp:0}%, familiar {famHp:0}%).");
+        return true;
     }
 
     private static double Pct(IBattleChara c) => c.MaxHp == 0 ? 100 : c.CurrentHp * 100.0 / c.MaxHp;
