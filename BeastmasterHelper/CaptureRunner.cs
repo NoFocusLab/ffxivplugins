@@ -159,6 +159,7 @@ public sealed unsafe class CaptureRunner : IDisposable
         }
         if (me.ClassJob.RowId != BeastmasterJob) { Stop("switch to Beastmaster first"); return; }
         if (!Bestiary.Ready) { Status = "Waiting for the Bestiary list"; return; }
+        if (Crucible.Active) { travel.Stop(); Status = "Paused: in the Crucible"; return; }
 
         // Something attacked you outside a capture fight: deal with it first.
         if (Plugin.Condition[ConditionFlag.InCombat] && State is RunState.Picking or RunState.Travelling or RunState.Searching or RunState.Grinding)

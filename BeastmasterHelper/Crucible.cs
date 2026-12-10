@@ -45,17 +45,63 @@ public sealed unsafe class Crucible : IDisposable
     public string Status { get; private set; } = "";
     public bool InCrucible { get; private set; }
 
+    /// <summary>For the capture runner: it stands down inside a Crucible board.</summary>
+    public static bool Active { get; private set; }
+
     public Crucible(Configuration config)
     {
         this.config = config;
         Plugin.Framework.Update += OnUpdate;
         Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, OnSetup);
+        try
+        {
+            callbackHook = Plugin.GameInterop.HookFromAddress<AtkUnitBase.Delegates.FireCallback>(
+                AtkUnitBase.MemberFunctionPointers.FireCallback, OnFireCallback);
+            callbackHook.Enable();
+        }
+        catch (Exception ex) { Plugin.Log.Warning(ex, "Beastmaster Helper: couldn't hook window callbacks (clicks won't be recorded)"); }
+    }
+
+    private readonly Dalamud.Hooking.Hook<AtkUnitBase.Delegates.FireCallback>? callbackHook;
+
+    /// <summary>
+    /// Records what a click in a Crucible window sends to the game (window name and callback values), so the
+    /// board runner can send the same: moving to a space, picking a beast, Yes/No. Recording only.
+    /// </summary>
+    private bool OnFireCallback(AtkUnitBase* a, uint count, AtkValue* values, bool close)
+    {
+        try
+        {
+            if (config.RecordCrucibleUi && a != null)
+            {
+                var name = a->NameString;
+                if (InCrucible || name.StartsWith("XBM", StringComparison.Ordinal))
+                {
+                    var parts = new List<string>();
+                    for (var i = 0; i < count && i < 16; i++)
+                    {
+                        var v = &values[i];
+                        var t = v->Type.ToString();
+                        parts.Add(t.Contains("String") ? $"\"{(*(nint*)((byte*)v + 8) == 0 ? "" : MemoryHelper.ReadSeStringNullTerminated(*(nint*)((byte*)v + 8)).TextValue)}\""
+                                                       : t.Contains("Bool") ? ((byte)v->Int != 0).ToString() : v->Int.ToString());
+                    }
+                    var line = $"{DateTime.Now:HH:mm:ss} CLICK {name} [{string.Join(", ", parts)}] close={close}";
+                    Plugin.Log.Information($"Beastmaster Helper Crucible: {line}");
+                    var dir = System.IO.Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), "crucible-ui");
+                    System.IO.Directory.CreateDirectory(dir);
+                    System.IO.File.AppendAllText(System.IO.Path.Combine(dir, $"{DateTime.Now:yyyyMMdd}.txt"), line + "\n");
+                }
+            }
+        }
+        catch (Exception) { }
+        return callbackHook!.Original(a, count, values, close);
     }
 
     public void Dispose()
     {
         Plugin.Framework.Update -= OnUpdate;
         Plugin.AddonLifecycle.UnregisterListener(OnSetup);
+        callbackHook?.Dispose();
         BossMod(false);
     }
 
@@ -87,6 +133,7 @@ public sealed unsafe class Crucible : IDisposable
         {
             lastTerritory = territory;
             InCrucible = IsCrucible(territory);
+            Active = InCrucible;
             if (!InCrucible) BossMod(false);
         }
         if (!InCrucible || !config.CrucibleCombat) { Status = InCrucible ? "Crucible: fight help is off" : ""; return; }
@@ -109,26 +156,66 @@ public sealed unsafe class Crucible : IDisposable
         var onFamiliar = familiar == null ? 0 : enemies.Count(e => e.TargetObjectId == familiar.GameObjectId);
         Status = $"Crucible fight: you {myHp:0}%, familiar {(familiar == null ? "none" : $"{famHp:0}%")}, {onMe} on you / {onFamiliar} on it";
 
+        LogTargetStatuses();
+
         // A familiar running low: swap in another one before it's KO'd (a KO'd one is out for the board).
+        var swapped = false;
         if (familiar != null && famHp < config.CrucibleSwapBelow && (DateTime.UtcNow - lastSwap).TotalSeconds > 5)
         {
             var gauge = JobGaugeManager.Instance();
             var active = gauge == null ? 0 : (int)gauge->Beastmaster.ActiveBattlehorn;
-            for (var i = 0; i < HornNames.Length; i++)
+            for (var i = 0; i < HornNames.Length && !swapped; i++)
             {
                 if (i + 1 == active) continue;
-                if (Use(am, HornNames[i], 0xE0000000)) { lastSwap = DateTime.UtcNow; Note($"familiar at {famHp:0}%: swapping to {HornNames[i]}."); return; }
+                if (Use(am, HornNames[i], 0xE0000000)) { lastSwap = DateTime.UtcNow; swapped = true; Note($"familiar at {famHp:0}%: swapping to {HornNames[i]}."); }
             }
+            if (swapped) return;
+        }
+        // No familiar out (KO'd or sent away): summon one.
+        if (familiar == null && (DateTime.UtcNow - lastSwap).TotalSeconds > 3)
+        {
+            for (var i = 0; i < HornNames.Length; i++)
+                if (Use(am, HornNames[i], 0xE0000000)) { lastSwap = DateTime.UtcNow; Note($"no familiar out: summoning {HornNames[i]}."); return; }
         }
 
-        // Hits on you while the familiar is healthy: Snarl puts them on it.
-        if (familiar != null && onMe > 0 && myHp < 70 && famHp > 50 && Use(am, "Snarl", 0xE0000000)) { Note($"Snarl (you {myHp:0}%, familiar {famHp:0}%)."); return; }
-        // Hits on a familiar that's running low while you're healthy: Challenge takes them back.
-        if (familiar != null && onFamiliar > 0 && famHp < 40 && myHp > 60)
+        // The familiar tanks: Snarl keeps the enemies on it (15 s, 15 s recast), so they face it and you hit
+        // them from behind (BossMod Reborn keeps you at the rear) - that's also the answer to a frontal parry.
+        var famTanks = familiar != null && famHp >= 35;
+        Positional(famTanks ? "rear" : "any");
+        if (famTanks && enemies.Any(e => e.TargetObjectId != familiar!.GameObjectId) && Use(am, "Snarl", 0xE0000000))
+        { Note($"Snarl: the familiar takes the enemies (you {myHp:0}%, familiar {famHp:0}%)."); return; }
+        // The familiar is low and there's none healthier to swap in: take the enemies back while you can.
+        if (familiar != null && !famTanks && onFamiliar > 0 && myHp > 50)
         {
             var t = enemies.FirstOrDefault(e => e.TargetObjectId == familiar.GameObjectId);
-            if (t != null && Use(am, "Challenge", t.GameObjectId)) { Note($"Challenge (familiar {famHp:0}%, you {myHp:0}%)."); return; }
+            if (t != null && Use(am, "Challenge", t.GameObjectId)) { Note($"Challenge: you take the enemies (familiar {famHp:0}%, you {myHp:0}%)."); return; }
         }
+    }
+
+    private string positional = "";
+
+    /// <summary>BossMod Reborn's AI positional: rear while the familiar tanks, any otherwise.</summary>
+    private void Positional(string p)
+    {
+        if (!config.CrucibleUseBossMod || !bmrOn || p == positional) return;
+        positional = p;
+        try { Plugin.CommandManager.ProcessCommand($"/bmrai positional {p}"); } catch (Exception) { }
+    }
+
+    private readonly HashSet<string> seenStatuses = new();
+
+    /// <summary>Every status the enemies show (once each), to name the boss's parry for a rule of its own.</summary>
+    private void LogTargetStatuses()
+    {
+        foreach (var e in Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead))
+            foreach (var st in e.StatusList)
+            {
+                if (st.StatusId == 0) continue;
+                var key = $"{e.Name.TextValue}:{st.StatusId}";
+                if (!seenStatuses.Add(key)) continue;
+                var name = st.GameData.ValueNullable?.Name.ExtractText() ?? "?";
+                Plugin.Log.Information($"Beastmaster Helper Crucible: {e.Name} has status {st.StatusId} {name}");
+            }
     }
 
     private static double Pct(IBattleChara c) => c.MaxHp == 0 ? 100 : c.CurrentHp * 100.0 / c.MaxHp;
@@ -169,6 +256,8 @@ public sealed unsafe class Crucible : IDisposable
             }
             else
             {
+                Plugin.CommandManager.ProcessCommand("/bmrai positional any");
+                positional = "";
                 Plugin.CommandManager.ProcessCommand("/bmrai off");
                 Note("BossMod Reborn AI off.");
             }
@@ -202,7 +291,7 @@ public sealed unsafe class Crucible : IDisposable
     {
         if (a == null) return;
         recorded.TryGetValue(name, out var n);
-        if (n >= 5) return; // the first five openings of each window are enough
+        if (n >= 20) return; // the first openings of each window are enough
         recorded[name] = n + 1;
         var sb = new System.Text.StringBuilder();
         sb.AppendLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {name} (territory {Plugin.ClientState.TerritoryType}, Crucible {InCrucible}): {a->AtkValuesCount} values");

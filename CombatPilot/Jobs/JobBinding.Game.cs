@@ -492,6 +492,24 @@ public sealed partial class JobBinding
     /// - attunement: type, count and timer.
     /// [Assumption] the summon and attunement timers are in milliseconds, like Dragoon's.
     /// </summary>
+    private static uint crucibleTerritory, checkedTerritory;
+
+    /// <summary>
+    /// In a Crucible of the Unbroken board (the territory's place name says Unbroken): the familiar is the
+    /// tank there and keeps its HP between fights, so Parting Blow (which sends it away) is off (BST.json).
+    /// </summary>
+    private static bool InCrucible()
+    {
+        var t = Plugin.ClientState.TerritoryType;
+        if (t != checkedTerritory)
+        {
+            checkedTerritory = t;
+            var name = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>().GetRowOrDefault(t)?.PlaceName.ValueNullable?.Name.ExtractText() ?? "";
+            crucibleTerritory = name.Contains("Unbroken", System.StringComparison.OrdinalIgnoreCase) ? t : 0;
+        }
+        return crucibleTerritory != 0 && crucibleTerritory == t;
+    }
+
     /// <summary>Beastmaster's TP (0-250). Dalamud has no wrapper yet: FFXIVClientStructs' BeastmasterGauge.</summary>
     private static unsafe int BeastmasterTp()
     {
@@ -521,6 +539,7 @@ public sealed partial class JobBinding
             foreach (var o in Plugin.ObjectTable)
                 if (o is Dalamud.Game.ClientState.Objects.Types.IBattleNpc n && n.OwnerId == me.EntityId &&
                     n.BattleNpcKind == Dalamud.Game.ClientState.Objects.Enums.BattleNpcSubKind.Pet) { petOut = true; break; }
+        if (InCrucible()) statuses["In Crucible"] = (999, 1);
         if (petOut)
         {
             statuses["Familiar Out"] = (999, 1);
