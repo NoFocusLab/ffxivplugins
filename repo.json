@@ -3,7 +3,7 @@
     "Author": "NoFocusLab",
     "Name": "Beastmaster Helper",
     "InternalName": "BeastmasterHelper",
-    "AssemblyVersion": "0.2.1.0",
+    "AssemblyVersion": "0.2.2.0",
     "Description": "Capture runner for the Beastmaster limited job. Follows a route of beasts (the Beastmaster quests' own levelling tour), skips the ones already in your Master's Bestiary, teleports and travels there with vnavmesh, finds the beast, weakens it with Smash Axe, uses Capture at low HP and finishes it. When the next beast is above your level it grinds nearby mobs (with Combat Pilot if it's Live). Requires vnavmesh; Combat Pilot optional.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/NoFocusLab/ffxivplugins",
@@ -21,15 +21,15 @@
     "Punchline": "Levels Beastmaster: travels to each uncaught beast, weakens it, Captures it.",
     "AcceptsFeedback": true,
     "IconUrl": "https://raw.githubusercontent.com/NoFocusLab/ffxivplugins/main/BeastmasterHelper/images/icon.png",
-    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.2.1.0/BeastmasterHelper.zip",
-    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.2.1.0/BeastmasterHelper.zip",
-    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.2.1.0/BeastmasterHelper.zip"
+    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.2.2.0/BeastmasterHelper.zip",
+    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.2.2.0/BeastmasterHelper.zip",
+    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.2.2.0/BeastmasterHelper.zip"
   },
   {
     "Author": "NoFocusLab",
     "Name": "Combat Pilot",
     "InternalName": "CombatPilot",
-    "AssemblyVersion": "0.33.4.0",
+    "AssemblyVersion": "0.33.5.0",
     "Description": "A damage rotation engine that doesn't follow a fixed priority list. Each job is described as data (actions, combos, gauge, buffs; potencies read from the game's tooltips where possible), and the engine looks a few GCDs ahead, scores the possible sequences and presses the first move of the best one. It re-plans every GCD, so a missed GCD, walking out for a mechanic or being out of range just becomes the new starting point. Live mode presses the buttons (RotationSolver is turned off for that job); Listen mode lets RotationSolver fly and logs where Combat Pilot would have differed. Every fight is logged with an after-action report. Mitigation stays with Mit Planner. Warrior first.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/NoFocusLab/ffxivplugins",
@@ -48,9 +48,9 @@
     "Punchline": "Your own damage rotation: plans a few GCDs ahead from what's happening now and re-plans every GCD.",
     "AcceptsFeedback": true,
     "IconUrl": "https://raw.githubusercontent.com/NoFocusLab/ffxivplugins/main/CombatPilot/images/icon.png",
-    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatPilot-v0.33.4.0/CombatPilot.zip",
-    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatPilot-v0.33.4.0/CombatPilot.zip",
-    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatPilot-v0.33.4.0/CombatPilot.zip"
+    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatPilot-v0.33.5.0/CombatPilot.zip",
+    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatPilot-v0.33.5.0/CombatPilot.zip",
+    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatPilot-v0.33.5.0/CombatPilot.zip"
   },
   {
     "Author": "NoFocusLab",
