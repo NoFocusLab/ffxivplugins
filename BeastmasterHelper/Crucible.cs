@@ -183,8 +183,11 @@ public sealed unsafe class Crucible : IDisposable
         // them from behind (BossMod Reborn keeps you at the rear) - that's also the answer to a frontal parry.
         var famTanks = familiar != null && famHp >= 35;
         // (Rear positional while the familiar tanks: Combat Pilot feeds it to BossMod Reborn.)
-        if (famTanks && enemies.Any(e => e.TargetObjectId != familiar!.GameObjectId) && Use(am, "Snarl", 0xE0000000))
-        { Note($"Snarl: the familiar takes the enemies (you {myHp:0}%, familiar {famHp:0}%)."); return; }
+        // Snarl targets an enemy (25 y): the one that isn't on the familiar, nearest first.
+        var loose = familiar == null ? null : enemies.Where(e => e.TargetObjectId != familiar.GameObjectId)
+            .OrderBy(e => System.Numerics.Vector3.Distance(e.Position, me.Position)).FirstOrDefault();
+        if (famTanks && loose != null && (Use(am, "Snarl", loose.GameObjectId) || Use(am, "Snarl", 0xE0000000)))
+        { Note($"Snarl on {loose.Name}: the familiar takes it (you {myHp:0}%, familiar {famHp:0}%)."); return; }
         // The familiar is low and there's none healthier to swap in: take the enemies back while you can.
         if (familiar != null && !famTanks && onFamiliar > 0 && myHp > 50)
         {
@@ -221,10 +224,18 @@ public sealed unsafe class Crucible : IDisposable
 
     private static double Pct(IBattleChara c) => c.MaxHp == 0 ? 100 : c.CurrentHp * 100.0 / c.MaxHp;
 
+    private readonly HashSet<string> refusals = new();
+
     private bool Use(ActionManager* am, string name, ulong target)
     {
         var id = ActionId(name);
-        if (id == 0 || am->GetActionStatus(ActionType.Action, id, target) != 0) return false;
+        if (id == 0) return false;
+        var code = am->GetActionStatus(ActionType.Action, id, target);
+        if (code != 0)
+        {
+            if (code != 582 && refusals.Add($"{name}:{code}")) Plugin.Log.Information($"Beastmaster Helper Crucible: {name} refused (game code {code}, target {target:X}).");
+            return false;
+        }
         lastPress = DateTime.UtcNow;
         return am->UseAction(ActionType.Action, id, target);
     }
