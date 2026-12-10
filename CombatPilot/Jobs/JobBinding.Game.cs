@@ -30,7 +30,7 @@ public sealed partial class JobBinding
         foreach (var row in sheet)
         {
             if (row.IsPvP || row.ClassJobLevel == 0) continue;
-            if (!def.ClassJobs.Any(j => CategoryAllows(row.ClassJobCategory.ValueNullable, j))) continue;
+            if (!def.ClassJobs.Any(j => CategoryAllows(row.ClassJobCategory.ValueNullable, j) || OwnAction(row, j))) continue;
             var n = row.Name.ExtractText();
             if (n.Length == 0) continue;
             // Prefer the hotbar version when a name exists twice.
@@ -192,6 +192,24 @@ public sealed partial class JobBinding
     private static double Num(string s) => double.TryParse(s.Replace(",", ""), out var v) ? v : 0;
 
     private static readonly Dictionary<string, PropertyInfo?> CategoryProps = new();
+
+    private static readonly Dictionary<string, uint> JobIds = new();
+
+    /// <summary>
+    /// The action belongs to the job itself (its ClassJob column). The fallback for jobs newer than the
+    /// ClassJobCategory schema: Lumina has no BST column yet (its columns end VPR, PCT, Unknown0...), so
+    /// without this no Beastmaster action was bound and Combat Pilot held every press.
+    /// </summary>
+    private static bool OwnAction(Action row, string abbreviation)
+    {
+        if (!JobIds.TryGetValue(abbreviation, out var id))
+        {
+            id = Plugin.DataManager.GetExcelSheet<ClassJob>()
+                .FirstOrDefault(c => c.Abbreviation.ExtractText() == abbreviation).RowId;
+            JobIds[abbreviation] = id;
+        }
+        return id != 0 && row.ClassJob.RowId == id;
+    }
 
     /// <summary>ClassJobCategory has one bool column per job abbreviation (WAR, MRD, ...).</summary>
     private static bool CategoryAllows(ClassJobCategory? category, string abbreviation)
