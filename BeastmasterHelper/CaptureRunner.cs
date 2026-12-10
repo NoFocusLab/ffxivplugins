@@ -7,6 +7,8 @@ using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game;
+using FFXIVClientStructs.FFXIV.Client.Game.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
 namespace BeastmasterHelper;
 
@@ -473,6 +475,7 @@ public sealed unsafe class CaptureRunner : IDisposable
         if (me.Level >= goalLevel) { Note($"Level {me.Level}: back to capturing."); goalLevel = 0; Enter(RunState.Picking); return; }
         Status = $"Levelling to {goalLevel} (now {me.Level})";
         var t = Target();
+        if ((t == null || t.IsDead) && SummonChocobo()) return;
         if (t != null && !Plugin.Condition[ConditionFlag.InCombat] && (DateTime.UtcNow - targetSince).TotalSeconds > 20)
         {
             // Never got to it (out of reach, wrong floor, someone else's): leave it alone.
@@ -584,6 +587,35 @@ public sealed unsafe class CaptureRunner : IDisposable
     {
         if (t.CurrentHp < prevHp) lastDrop = Math.Max(lastDrop * 3 / 4, prevHp - t.CurrentHp);
         prevHp = t.CurrentHp;
+    }
+
+    private const uint GysahlGreens = 4868;
+    private DateTime lastGreens;
+    private bool warnedNoGreens;
+
+    /// <summary>
+    /// Between pulls while levelling: Gysahl Greens when your chocobo isn't out, or has under 5 minutes left
+    /// (they add time). Only out of combat, on foot and not casting. True when it used them (wait a moment).
+    /// </summary>
+    private bool SummonChocobo()
+    {
+        if (!config.ChocoboWhileLevelling || (DateTime.UtcNow - lastGreens).TotalSeconds < 5) return false;
+        if (Plugin.Condition[ConditionFlag.InCombat] || Plugin.Condition[ConditionFlag.Mounted] || Plugin.Condition[ConditionFlag.Casting]) return false;
+        var left = UIState.Instance()->Buddy.CompanionInfo.TimeLeft;
+        var isOut = Plugin.BuddyList.CompanionBuddy != null;
+        if (isOut && left > 300) return false;
+        var inv = InventoryManager.Instance();
+        if (inv == null) return false;
+        if (inv->GetInventoryItemCount(GysahlGreens) == 0)
+        {
+            if (!warnedNoGreens) { Note("No Gysahl Greens in your bags: levelling without your chocobo."); warnedNoGreens = true; }
+            return false;
+        }
+        lastGreens = DateTime.UtcNow;
+        travel.Stop();
+        AgentInventoryContext.Instance()->UseItem(GysahlGreens);
+        Status = isOut ? "Topping up your chocobo's time" : "Calling your chocobo";
+        return true;
     }
 
     private static bool HasMark(IBattleChara me, IBattleNpc t)
