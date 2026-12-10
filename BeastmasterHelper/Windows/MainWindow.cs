@@ -38,6 +38,20 @@ public sealed class MainWindow : Window
                                                     : "Combat Pilot isn't Live on this job: the helper fights with the axe combo itself.");
         ImGui.TextColored(Dim, "Stop Questionable first (both would move you).");
 
+        if (ImGui.CollapsingHeader("Quest drills (striking dummy)"))
+        {
+            var d = plugin.Drill;
+            ImGui.TextColored(Dim, "Stand near a striking dummy. Summons the familiar each step needs from your Battlehorns.");
+            foreach (var drill in DummyDrill.Drills)
+            {
+                if (d.Running || r.Running) ImGui.BeginDisabled();
+                if (ImGui.Button(drill.Name)) d.Start(drill);
+                if (d.Running || r.Running) ImGui.EndDisabled();
+            }
+            if (d.Running) { if (ImGui.Button("Stop drill")) d.Stop("stopped"); ImGui.SameLine(); }
+            if (d.Status.Length > 0) ImGui.TextUnformatted(d.Status);
+        }
+
         if (ImGui.CollapsingHeader("Settings"))
         {
             var at = c.FinishBelowPercent;

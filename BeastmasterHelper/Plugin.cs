@@ -27,6 +27,7 @@ public sealed class Plugin : IDalamudPlugin
     public PilotIpc Pilot { get; }
     public Travel Travel { get; }
     public CaptureRunner Runner { get; }
+    public DummyDrill Drill { get; }
 
     private readonly WindowSystem windows = new("BeastmasterHelper");
     private readonly MainWindow main;
@@ -38,6 +39,7 @@ public sealed class Plugin : IDalamudPlugin
         Pilot = new PilotIpc();
         Travel = new Travel(Configuration, VNav);
         Runner = new CaptureRunner(Configuration, VNav, Travel, Pilot);
+        Drill = new DummyDrill(Travel, Pilot);
 
         main = new MainWindow(this);
         windows.AddWindow(main);
@@ -58,6 +60,7 @@ public sealed class Plugin : IDalamudPlugin
         PluginInterface.UiBuilder.OpenConfigUi -= main.Toggle;
         windows.RemoveAllWindows();
         Runner.Dispose();
+        Drill.Dispose();
         Travel.Dispose();
         CommandManager.RemoveHandler(CommandName);
     }
