@@ -236,6 +236,12 @@ public sealed unsafe class BoardRunner : IDisposable
             else if ((DateTime.UtcNow - onceAt["team"]).TotalSeconds > 9) Stop("the team window is still open after picking: check it (battlehorns?)");
             return true;
         }
+        if (party != null && Crucible.Active && PromptOf(party) is { } prompt && prompt.Contains("whom", StringComparison.OrdinalIgnoreCase))
+        {
+            // Feeding or equipping (Jay: "Feed the cornbread simular to whom?" - only some beasts can take it).
+            if (Once("give", 6)) GiveTo(party, prompt);
+            return true;
+        }
         if (party != null && Crucible.Active)
         {
             if (Once("camp", 10)) Campsite(party);
@@ -448,6 +454,76 @@ public sealed unsafe class BoardRunner : IDisposable
         Dump(party, "XBMPetParty (Lauda)");
     }
 
+    /// <summary>The team window's question at its foot ("Feed the cornbread simular to whom?"), if any.</summary>
+    private static string? PromptOf(AtkUnitBase* party)
+        => Texts(party).Select(t => t.Text).FirstOrDefault(t => t.EndsWith("?") && t.Length > 12);
+
+    /// <summary>
+    /// Food or gear goes to one beast; the window greys out the ones that can't take it (Jay's cornbread:
+    /// only Diremite and Worm were lit). A row can take it when its button is enabled; when every row reads
+    /// enabled, the brightest name colour decides. Of those, the highest level (then most HP) gets it.
+    /// </summary>
+    private void GiveTo(AtkUnitBase* party, string prompt)
+    {
+        var beasts = Beasts(party);
+        var states = RowStates(party);
+        foreach (var st in states)
+            Plugin.Log.Information($"Beastmaster Helper board: give row {st.Index} {st.Name}: enabled {st.Enabled}, name colour {st.Color:X8}, alpha {st.Alpha}");
+        var ok = new HashSet<int>();
+        if (states.Any(st => st.Enabled) && states.Any(st => !st.Enabled)) ok = states.Where(st => st.Enabled).Select(st => st.Index).ToHashSet();
+        else if (states.Count > 0)
+        {
+            static int Bright(uint c) => (int)((c >> 24) & 0xFF) + (int)((c >> 16) & 0xFF) + (int)((c >> 8) & 0xFF);
+            var top = states.Max(st => Bright(st.Color) * st.Alpha);
+            var lit = states.Where(st => Bright(st.Color) * st.Alpha >= top - 30).ToList();
+            if (lit.Count < states.Count) ok = lit.Select(st => st.Index).ToHashSet();
+        }
+        var pool = ok.Count > 0 ? beasts.Where(b => ok.Contains(b.Row)).ToList() : beasts;
+        var who = pool.OrderByDescending(b => b.Level).ThenByDescending(b => b.MaxHp).FirstOrDefault();
+        if (who == null) { Act(party, "XBMPetParty", $"{Short(prompt)}: no beast can take it, closing", -1); return; }
+        Act(party, "XBMPetParty", $"{Short(prompt)} -> {who.Name} lv {who.Level} ({(ok.Count > 0 ? $"{ok.Count} could take it" : "couldn't tell who can take it")})", 1, who.Row);
+    }
+
+    private readonly record struct RowState(int Index, string Name, bool Enabled, uint Color, int Alpha);
+
+    private static List<RowState> RowStates(AtkUnitBase* a)
+    {
+        var result = new List<RowState>();
+        for (var i = 0; i < a->UldManager.NodeListCount; i++)
+        {
+            var n = a->UldManager.NodeList[i];
+            if (n == null || (int)n->Type < 1000) continue;
+            var comp = ((AtkComponentNode*)n)->Component;
+            if (comp == null || comp->GetComponentType() != ComponentType.List) continue;
+            var list = (AtkComponentList*)comp;
+            for (var r = 0; r < list->AllocatedItemRendererListLength; r++)
+            {
+                var renderer = list->ItemRendererList[r].AtkComponentListItemRenderer;
+                if (renderer == null || renderer->ListItemIndex < 0) continue;
+                var owner = ((AtkComponentBase*)renderer)->OwnerNode;
+                var enabled = ((AtkComponentButton*)renderer)->IsEnabled;
+                // The name: the longest non-number text; its colour and the row's alpha.
+                var uld = &((AtkComponentBase*)renderer)->UldManager;
+                string name = ""; uint color = 0;
+                for (var k = 0; k < uld->NodeListCount; k++)
+                {
+                    var tn = uld->NodeList[k];
+                    if (tn == null || tn->Type != NodeType.Text || !tn->IsVisible()) continue;
+                    var ptr = *(nint*)&((AtkTextNode*)tn)->NodeText;
+                    if (ptr == 0) continue;
+                    var s = MemoryHelper.ReadSeStringNullTerminated(ptr).TextValue.Trim();
+                    if (s.Length <= name.Length || Number.IsMatch(s) || HpText.IsMatch(s) || Labels.Contains(s)) continue;
+                    name = s;
+                    var c = ((AtkTextNode*)tn)->TextColor;
+                    color = ((uint)c.R << 24) | ((uint)c.G << 16) | ((uint)c.B << 8) | c.A;
+                }
+                var alpha = owner == null ? 255 : owner->AtkResNode.Color.A;
+                result.Add(new RowState(renderer->ListItemIndex, name, enabled, color, alpha));
+            }
+        }
+        return result;
+    }
+
     private void Campsite(AtkUnitBase* party)
     {
         var beasts = Beasts(party);
@@ -630,10 +706,7 @@ public sealed unsafe class BoardRunner : IDisposable
         {
             if ((DateTime.UtcNow - shopPartySince).TotalSeconds < 1.2) return; // rows fill in after a moment
             if (!Once("shopparty", 6)) return;
-            var beasts = Beasts(party);
-            var who = beasts.OrderByDescending(b => b.Level).ThenByDescending(b => b.MaxHp).FirstOrDefault();
-            if (who == null) { Act(party, "XBMPetParty", "Shop: couldn't read the beasts, closing", -1); return; }
-            Act(party, "XBMPetParty", $"Shop: the gear goes to {who.Name} lv {who.Level}", 1, who.Row);
+            GiveTo(party, PromptOf(party) ?? "gear");
             shopBought++;
             return;
         }
