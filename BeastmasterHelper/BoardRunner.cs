@@ -101,6 +101,7 @@ public sealed unsafe class BoardRunner : IDisposable
         pending.Clear();
         onceAt.Clear();
         rosterRun = -1; rosterStep = 0;
+        given.Clear(); shopBoughtNames.Clear();
         Note("Board run started.");
     }
 
@@ -195,6 +196,7 @@ public sealed unsafe class BoardRunner : IDisposable
             {
                 Act(res, "XBMResult", "Results: Leave", -1);
                 runsDone++;
+                given.Clear(); shopBoughtNames.Clear();
                 if (runsDone >= runsWanted) { Stop($"board finished ({runsDone} run{(runsDone == 1 ? "" : "s")})"); return true; }
                 Note($"Board {runsDone} of {runsWanted} done: next one.");
                 Space = -2;
@@ -479,10 +481,20 @@ public sealed unsafe class BoardRunner : IDisposable
             if (lit.Count < states.Count) ok = lit.Select(st => st.Index).ToHashSet();
         }
         var pool = ok.Count > 0 ? beasts.Where(b => ok.Contains(b.Row)).ToList() : beasts;
+        // A beast won't eat the same food twice and has only a few food slots (Jay: "Your diremite desires variety
+        // in its diet" - the runner fed it a second cornbread): not one that's had this item this board, and the
+        // same question coming back means the last one turned it down.
+        if (lastGive.Prompt == prompt && (DateTime.UtcNow - lastGive.At).TotalSeconds < 20) given.Add((lastGive.Beast, prompt));
+        pool = pool.Where(b => !given.Contains((b.Name, prompt))).ToList();
         var who = pool.OrderByDescending(b => b.Level).ThenByDescending(b => b.MaxHp).FirstOrDefault();
         if (who == null) { Act(party, "XBMPetParty", $"{Short(prompt)}: no beast can take it, closing", -1); return; }
+        given.Add((who.Name, prompt));
+        lastGive = (prompt, who.Name, DateTime.UtcNow);
         Act(party, "XBMPetParty", $"{Short(prompt)} -> {who.Name} lv {who.Level} ({(ok.Count > 0 ? $"{ok.Count} could take it" : "couldn't tell who can take it")})", 1, who.Row);
     }
+
+    private readonly HashSet<(string Beast, string Prompt)> given = new();   // this board
+    private (string Prompt, string Beast, DateTime At) lastGive;
 
     private readonly record struct RowState(int Index, string Name, bool Enabled, uint Color, int Alpha);
 
@@ -689,6 +701,7 @@ public sealed unsafe class BoardRunner : IDisposable
     // reading order [Assumption: that's the order [2, i] counts]. Every offer and buy is logged.
 
     private readonly HashSet<int> shopTried = new();
+    private readonly HashSet<string> shopBoughtNames = new();   // this board
     private int shopBought;
     private DateTime shopSince = DateTime.MinValue, shopPartySince = DateTime.MinValue, shopStart;
 
@@ -724,13 +737,16 @@ public sealed unsafe class BoardRunner : IDisposable
         if (config.BoardShop && shopBought < config.BoardShopMax)
         {
             // The best untried offer worth having (score 10+: no Feral potions, no loot-only items).
-            var next = Enumerable.Range(0, offers.Count).Where(i => !shopTried.Contains(i))
+            // Food once a board: each beast eats a kind once, and few have room (Jay, 2026-12-11: the same
+            // cornbread was bought and fed to the same diremite until it refused).
+            var next = Enumerable.Range(0, offers.Count).Where(i => !shopTried.Contains(i) && !(offers[i].Item!.Type == "Feed" && shopBoughtNames.Contains(offers[i].Item!.Name)))
                                  .Select(i => (I: i, Sc: CrucibleItems.Score(offers[i].Item!)))
                                  .Where(o => o.Sc >= 10).OrderByDescending(o => o.Sc).FirstOrDefault();
             if (next.Sc >= 10)
             {
                 shopTried.Add(next.I);
                 var it = offers[next.I].Item!;
+                shopBoughtNames.Add(it.Name);
                 if (it.Type != "Beast Gear") shopBought++;   // gear counts when its wearer is picked
                 Act(shop, "XBMContentsItemShop", $"Shop: buying {it.Name} (offer {next.I}, score {next.Sc})", 2, next.I);
                 lastAction = DateTime.UtcNow.AddSeconds(1.5);
@@ -890,7 +906,9 @@ public sealed unsafe class BoardRunner : IDisposable
             values[i].Type = AtkValueType.Int;
             values[i].Int = args[i];
         }
-        Plugin.Log.Information($"Beastmaster Helper board: {name} [{string.Join(", ", args)}]");
+        // The bestiary's hover events ([5, i], [6]) are 100 a roster: Debug only.
+        if (name == "XBMMonsterNotebook" && args.Length > 0 && args[0] is 5 or 6) Plugin.Log.Debug($"Beastmaster Helper board: {name} [{string.Join(", ", args)}]");
+        else Plugin.Log.Information($"Beastmaster Helper board: {name} [{string.Join(", ", args)}]");
         a->FireCallback((uint)args.Length, values, true);
         lastFire = DateTime.UtcNow;
     }

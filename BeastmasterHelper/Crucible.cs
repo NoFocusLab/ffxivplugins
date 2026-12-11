@@ -109,7 +109,9 @@ public sealed unsafe class Crucible : IDisposable
                                                        : t.Contains("Bool") ? ((byte)v->Int != 0).ToString() : v->Int.ToString());
                     }
                     var line = $"{DateTime.Now:HH:mm:ss} CLICK {name} [{string.Join(", ", parts)}] close={close}";
-                    Plugin.Log.Information($"Beastmaster Helper Crucible: {line}");
+                    // To the crucible-ui file only: in the Dalamud log these filled ~10 MB a day (the bestiary's hover
+                    // events alone were 20000 lines) and the log hit its size cap at 14:10 on 2026-12-11.
+                    Plugin.Log.Debug($"Beastmaster Helper Crucible: {line}");
                     var dir = System.IO.Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), "crucible-ui");
                     System.IO.Directory.CreateDirectory(dir);
                     System.IO.File.AppendAllText(System.IO.Path.Combine(dir, $"{DateTime.Now:yyyyMMdd}.txt"), line + "\n");
