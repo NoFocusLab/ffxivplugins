@@ -324,7 +324,7 @@ public sealed unsafe class BoardRunner : IDisposable
 
     private sealed record BookBeast(int Page, int Index, int No, string Name, int Rank);
 
-    private int rosterRun = -1, rosterStep, rosterPage, rosterIndex, rosterPass;
+    private int rosterRun = -1, rosterStep, rosterPage, rosterIndex, rosterPass, rosterRetry;
     private readonly List<BookBeast> book = new();
     private readonly List<(int Page, int Index, string Name, bool Add)> rosterToggles = new();
     private HashSet<string> rosterWanted = new();
@@ -343,7 +343,7 @@ public sealed unsafe class BoardRunner : IDisposable
         {
             case 0: // open the bestiary
                 Status = "Roster: opening the Master's Bestiary";
-                book.Clear(); rosterToggles.Clear(); rosterPage = 0; rosterIndex = 0; rosterLastNo = -1; rosterPass = 0;
+                book.Clear(); rosterToggles.Clear(); rosterPage = 0; rosterIndex = 0; rosterLastNo = -1; rosterPass = 0; rosterRetry = 0;
                 if (nb == null) { Act(party, "XBMPetParty", "Roster: Master's Bestiary", 5); rosterAt = DateTime.UtcNow.AddSeconds(1); }
                 rosterStep = 1;
                 return;
@@ -386,6 +386,8 @@ public sealed unsafe class BoardRunner : IDisposable
             {
                 var members = Beasts(party).Select(b => b.Name).ToHashSet();
                 var slots = RosterSlots(party);
+                // The details panel sometimes sticks on one beast (11:45: "No. 6 Dodo" for every hover): read again once.
+                if (book.Count < 3 && rosterRetry++ == 0) { Note($"Roster: only {book.Count} beasts read, reading again."); book.Clear(); rosterPage = 0; rosterLastNo = -1; rosterStep = 1; rosterAt = DateTime.UtcNow.AddSeconds(1); return; }
                 if (book.Count < 3) { Stop($"couldn't read the bestiary ({book.Count} beasts read)"); return; }
                 var weak = Math.Clamp(config.BoardWeakCount, 0, slots - 3);
                 var strong = book.OrderByDescending(b => b.Rank).ThenBy(b => b.No).Take(slots - weak).ToList();
@@ -532,29 +534,57 @@ public sealed unsafe class BoardRunner : IDisposable
 
     // ---- Treasure -------------------------------------------------------------------------------------
 
+    /// <summary>
+    /// The offers in a treasure or shop window: item icons left of its "Board Layout" panel (the panel on the
+    /// right lists what you already hold - 0.6.x read those as offers and kept picking an Astral Wristlet you
+    /// had, for 7 minutes), in reading order. Null while the icons are still loading (they read 0xFFFFFFFF at
+    /// first, and 0.4-0.6 took card 1 / left the shop with nothing on that first read).
+    /// </summary>
+    private static List<(float X, float Y, CrucibleItems.Item Item)>? Offers(AtkUnitBase* a)
+    {
+        var icons = new List<(uint Icon, float X, float Y, float W)>();
+        Crucible.Images(&a->UldManager, icons, 0);
+        var panel = Texts(a).Where(t => t.Text == "Board Layout").Select(t => t.X).DefaultIfEmpty(float.MaxValue).Min();
+        var left = icons.Where(i => i.X + i.W < panel - 10 && i.W >= 30).ToList();
+        if (left.Count == 0 || left.All(i => i.Icon == uint.MaxValue || i.Icon == 0)) return null;
+        return left.Select(i => (i.X, i.Y, Item: CrucibleItems.ByIcon(i.Icon, Array.Empty<uint>())))
+                   .Where(c => c.Item != null)
+                   .GroupBy(c => (MathF.Round(c.X / 8f), MathF.Round(c.Y / 8f))).Select(g => g.First())
+                   .OrderBy(c => MathF.Round(c.Y / 20f)).ThenBy(c => c.X)
+                   .Select(c => (c.X, c.Y, c.Item!)).ToList();
+    }
+
+    private DateTime treasureSince = DateTime.MinValue, treasureStart;
+    private readonly HashSet<int> treasureTried = new();
+    private string treasureKey = "";
+
     private void Treasure(AtkUnitBase* tr)
     {
-        // The cards are item icons with no text (0.4.1-0.4.2 logged "Close Beast Gear" ten times and took card 1):
-        // name them by icon against the item table, cards in reading order.
-        var icons = new List<(uint Icon, float X, float Y, float W)>();
-        Crucible.Images(&tr->UldManager, icons, 0);
-        var cards = icons.Select(i => (i.X, i.Y, Item: CrucibleItems.ByIcon(i.Icon, Array.Empty<uint>())))
-                         .Where(c => c.Item != null)
-                         .GroupBy(c => (MathF.Round(c.X / 8f), MathF.Round(c.Y / 8f))).Select(g => g.First())
-                         .OrderBy(c => MathF.Round(c.Y / 20f)).ThenBy(c => c.X).ToList();
+        // A new treasure window when none has been seen for 10 s.
+        if ((DateTime.UtcNow - treasureSince).TotalSeconds > 10) { treasureTried.Clear(); treasureStart = DateTime.UtcNow; }
+        treasureSince = DateTime.UtcNow;
+        var offers = Offers(tr);
+        if (offers == null && (DateTime.UtcNow - treasureStart).TotalSeconds < 4) { Status = "Treasure: waiting for the cards to load"; return; }
+        var cards = (offers ?? new()).Select(o => (o.X, o.Y, Item: (CrucibleItems.Item?)o.Item)).ToList();
+        // New cards (a second pick from a Thief's Knife deals fresh ones): forget what was tried.
+        var key = string.Join(",", cards.Select(c => c.Item!.Name));
+        if (key != treasureKey) { treasureKey = key; treasureTried.Clear(); }
+        // A pick that didn't take (the window stayed up): try the next best. All tried: close it.
+        if (cards.Count > 0 && treasureTried.Count >= cards.Count) { Act(tr, "XBMContentsTreasure", "Treasure: every card tried, closing", -1); return; }
         if (cards.Count > 0)
         {
             var pick = 0; var top = int.MinValue;
             for (var i = 0; i < cards.Count; i++)
             {
                 var sc = CrucibleItems.Score(cards[i].Item!);
-                Plugin.Log.Information($"Beastmaster Helper board: treasure card {i + 1}: {cards[i].Item!.Name}: {Flat(cards[i].Item!.Description)} (score {sc})");
-                if (sc > top) { top = sc; pick = i; }
+                if (treasureTried.Count == 0) Plugin.Log.Information($"Beastmaster Helper board: treasure card {i + 1}: {cards[i].Item!.Name}: {Flat(cards[i].Item!.Description)} (score {sc})");
+                if (!treasureTried.Contains(i) && sc > top) { top = sc; pick = i; }
             }
+            treasureTried.Add(pick);
             Act(tr, "XBMContentsTreasure", $"Treasure: card {pick + 1} ({cards[pick].Item!.Name})", 2, pick);
             return;
         }
-        Plugin.Log.Information($"Beastmaster Helper board: treasure icons {string.Join(", ", icons.Select(i => $"{i.Icon}@{i.X:0},{i.Y:0}"))} - none in the item table.");
+        Plugin.Log.Information($"Beastmaster Helper board: treasure icons none loaded or none in the item table after 4 s; reading the card labels.");
         var texts = Texts(tr);
         // Each card has one type label ("Beast Gear" / "Crucible Item"); its text is below it in its column.
         var labels = texts.Where(t => t.Text is "Beast Gear" or "Crucible Item").OrderBy(t => MathF.Round(t.Y / 10f)).ThenBy(t => t.X).ToList();
@@ -584,12 +614,12 @@ public sealed unsafe class BoardRunner : IDisposable
 
     private readonly HashSet<int> shopTried = new();
     private int shopBought;
-    private DateTime shopSince = DateTime.MinValue, shopPartySince = DateTime.MinValue;
+    private DateTime shopSince = DateTime.MinValue, shopPartySince = DateTime.MinValue, shopStart;
 
     private void Shop(AtkUnitBase* shop)
     {
         // A new visit when the shop hasn't been open for 10 s.
-        if ((DateTime.UtcNow - shopSince).TotalSeconds > 10) { shopTried.Clear(); shopBought = 0; }
+        if ((DateTime.UtcNow - shopSince).TotalSeconds > 10) { shopTried.Clear(); shopBought = 0; shopStart = DateTime.UtcNow; }
         shopSince = DateTime.UtcNow;
 
         // Gear bought: who wears it. The strongest beast (the highest level, then HP) - it fights the most.
@@ -608,12 +638,9 @@ public sealed unsafe class BoardRunner : IDisposable
             return;
         }
 
-        var icons = new List<(uint Icon, float X, float Y, float W)>();
-        Crucible.Images(&shop->UldManager, icons, 0);
-        var offers = icons.Select(i => (i.X, i.Y, Item: CrucibleItems.ByIcon(i.Icon, Array.Empty<uint>())))
-                          .Where(o => o.Item != null)
-                          .GroupBy(o => (MathF.Round(o.X / 8f), MathF.Round(o.Y / 8f))).Select(g => g.First())
-                          .OrderBy(o => MathF.Round(o.Y / 20f)).ThenBy(o => o.X).ToList();
+        var offerList = Offers(shop);
+        if (offerList == null && (DateTime.UtcNow - shopStart).TotalSeconds < 4) { Status = "Shop: waiting for the offers to load"; return; }
+        var offers = (offerList ?? new()).Select(o => (o.X, o.Y, Item: (CrucibleItems.Item?)o.Item)).ToList();
         if (Once("shoplog", 120))
         {
             for (var i = 0; i < offers.Count; i++)

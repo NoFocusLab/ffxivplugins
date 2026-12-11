@@ -306,7 +306,8 @@ public sealed unsafe class Crucible : IDisposable
         for (var k = 0; k < ordered.Count; k++)
         {
             var i = ordered[k];
-            if (i.Icon == uint.MaxValue || CrucibleItems.ByIcon(i.Icon, seen) is not { } it) continue;
+            // Only Crucible items are used from the bar: the beast gear on the HUD (Ring of Sacrifice, ...) shares it.
+            if (i.Icon == uint.MaxValue || CrucibleItems.ByIcon(i.Icon, seen) is not { } it || it.Type != "Crucible Item") continue;
             var slot = k;
             // A slot learned from your own click, nearest this icon (within half an icon), wins.
             var best = float.MaxValue;
