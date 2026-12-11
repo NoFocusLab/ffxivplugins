@@ -140,7 +140,7 @@
     "Author": "NoFocusLab",
     "Name": "Map Click Nav",
     "InternalName": "MapClickNav",
-    "AssemblyVersion": "0.2.5.0",
+    "AssemblyVersion": "0.2.6.0",
     "Description": "Hold a modifier (Ctrl by default) and left-click a spot on any zone's map. Map Click Nav places your flag there, teleports to the nearest attuned aetheryte if that's faster (always, for another zone), mounts with Mount Roulette, and has vnavmesh fly you there if flight is unlocked (or ride there if not). A Stop button appears while traveling. Requires vnavmesh.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/NoFocusLab/ffxivplugins",
@@ -158,9 +158,9 @@
     "Punchline": "Ctrl+click any map to teleport, mount, and fly there with vnavmesh.",
     "AcceptsFeedback": true,
     "IconUrl": "https://raw.githubusercontent.com/NoFocusLab/ffxivplugins/main/MapClickNav/images/icon.png",
-    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MapClickNav-v0.2.5.0/MapClickNav.zip",
-    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MapClickNav-v0.2.5.0/MapClickNav.zip",
-    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MapClickNav-v0.2.5.0/MapClickNav.zip"
+    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MapClickNav-v0.2.6.0/MapClickNav.zip",
+    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MapClickNav-v0.2.6.0/MapClickNav.zip",
+    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MapClickNav-v0.2.6.0/MapClickNav.zip"
   },
   {
     "Author": "NoFocusLab",
