@@ -37,6 +37,8 @@ public sealed unsafe class Crucible : IDisposable
     private uint lastTerritory;
     private bool bmrOn;
     private DateTime lastTick, lastPress, lastSwap;
+    private int hornOut;               // the Battlehorn (0-2) the helper last blew
+    private ulong swappedFrom;         // the familiar the last swap was away from
     private readonly Dictionary<string, int> recorded = new();
 
     private static readonly string[] HornNames = { "First Battlehorn", "Second Battlehorn", "Third Battlehorn" };
@@ -157,7 +159,7 @@ public sealed unsafe class Crucible : IDisposable
 
         var me = Plugin.ObjectTable.LocalPlayer;
         if (me == null || me.IsDead) return;
-        if (!Plugin.Condition[ConditionFlag.InCombat]) { EndParryHold(); tanninThisFight = false; Engage(me); return; }
+        if (!Plugin.Condition[ConditionFlag.InCombat]) { EndParryHold(); usedThisFight.Clear(); Engage(me); return; }
         BossMod(true);
 
         var am = ActionManager.Instance();
@@ -180,14 +182,20 @@ public sealed unsafe class Crucible : IDisposable
 
         // A familiar running low: swap in another one before it's KO'd (a KO'd one is out for the board).
         var swapped = false;
-        if (familiar != null && famHp < config.CrucibleSwapBelow && (DateTime.UtcNow - lastSwap).TotalSeconds > 5)
+        // Not the horn that's out (0.4.0 swapped to the same one three times: the gauge's slot number isn't
+        // reliable here, so the helper remembers which horn it last blew), and the next one after it first.
+        if (familiar != null && famHp < config.CrucibleSwapBelow && (DateTime.UtcNow - lastSwap).TotalSeconds > 12
+            && familiar.GameObjectId != swappedFrom)
         {
-            var gauge = JobGaugeManager.Instance();
-            var active = gauge == null ? 0 : (int)gauge->Beastmaster.ActiveBattlehorn;
-            for (var i = 0; i < HornNames.Length && !swapped; i++)
+            for (var k = 1; k <= HornNames.Length && !swapped; k++)
             {
-                if (i + 1 == active) continue;
-                if (Use(am, HornNames[i], 0xE0000000)) { lastSwap = DateTime.UtcNow; swapped = true; Note($"familiar at {famHp:0}%: swapping to {HornNames[i]}."); }
+                var i = (hornOut + k) % HornNames.Length;
+                if (i == hornOut) continue;
+                if (Use(am, HornNames[i], 0xE0000000))
+                {
+                    swappedFrom = familiar.GameObjectId; hornOut = i;
+                    lastSwap = DateTime.UtcNow; swapped = true; Note($"familiar at {famHp:0}%: swapping to {HornNames[i]}.");
+                }
             }
             if (swapped) return;
         }
@@ -195,7 +203,7 @@ public sealed unsafe class Crucible : IDisposable
         if (familiar == null && (DateTime.UtcNow - lastSwap).TotalSeconds > 3)
         {
             for (var i = 0; i < HornNames.Length; i++)
-                if (Use(am, HornNames[i], 0xE0000000)) { lastSwap = DateTime.UtcNow; Note($"no familiar out: summoning {HornNames[i]}."); return; }
+                if (Use(am, HornNames[i], 0xE0000000)) { hornOut = i; lastSwap = DateTime.UtcNow; Note($"no familiar out: summoning {HornNames[i]}."); return; }
         }
 
         // The familiar tanks: Snarl keeps the enemies on it (15 s, 15 s recast), so they face it and you hit
@@ -259,33 +267,10 @@ public sealed unsafe class Crucible : IDisposable
     //    once at the start of a big fight (an enemy with 5,000+ HP).
     //  - Soul Serum (antipoison): poison resistance for self and nearby allies: when you or it are poisoned.
 
-    private Dictionary<uint, string>? itemIcons;     // icon id -> item name
     private DateTime lastItem = DateTime.MinValue;
     private int itemStep;                             // 0 idle, 1 menu asked for
     private ulong itemTargetBack;
-    private bool tanninThisFight;
-
-    private Dictionary<uint, string> ItemIcons()
-    {
-        if (itemIcons != null) return itemIcons;
-        itemIcons = new();
-        try
-        {
-            // XBMItem (EXDSchema): Singular, Plural, Name, Description, ShortDescription, Adjective,
-            // PossessivePronoun, StartsWithVowel, Countability, Pronoun, Article, Icon, SellPrice, Type.
-            var sheet = Plugin.DataManager.GetExcelSheet<Lumina.Excel.RawRow>(name: "XBMItem");
-            foreach (var r in sheet)
-            {
-                var name = r.ReadColumn(2) is Lumina.Text.ReadOnly.ReadOnlySeString rs ? rs.ExtractText() : "";
-                uint icon = 0;
-                try { icon = Convert.ToUInt32(r.ReadColumn(11)); } catch (Exception) { }
-                if (name.Length > 0 && icon != 0) itemIcons[icon] = name;
-            }
-        }
-        catch (Exception ex) { Plugin.Log.Warning(ex, "Beastmaster Helper: XBMItem sheet"); }
-        Plugin.Log.Information($"Beastmaster Helper Crucible: {itemIcons.Count} Crucible items: {string.Join(", ", itemIcons.Take(40).Select(k => $"{k.Value}={k.Key}"))}");
-        return itemIcons;
-    }
+    private readonly HashSet<string> usedThisFight = new();
 
     /// <summary>The item bar's items: (slot 0-9, name).</summary>
     private List<(int Slot, string Name)> ItemSlots()
@@ -297,14 +282,19 @@ public sealed unsafe class Crucible : IDisposable
         Images(&hud->UldManager, icons, 0);
         // The item bar's icons are the big ones (the beast gear row's are small), five to a row, filled from slot 0.
         var items = icons.Where(i => i.W >= 30).OrderBy(i => MathF.Round(i.Y / 12f)).ThenBy(i => i.X).ToList();
-        var table = ItemIcons();
+        var seen = items.Take(10).Select(i => i.Icon).ToHashSet();
         for (var i = 0; i < items.Count && i < 10; i++)
-            if (table.TryGetValue(items[i].Icon, out var n)) result.Add((i, n));
-        if (!loggedBar && result.Count > 0) { loggedBar = true; Plugin.Log.Information($"Beastmaster Helper Crucible: item bar {string.Join(", ", result.Select(r => $"{r.Item1}:{r.Item2}"))}"); }
+            if (CrucibleItems.ByIcon(items[i].Icon, seen) is { } it) result.Add((i, it.Name));
+        var key = string.Join(",", items.Take(10).Select(i => i.Icon));
+        if (key != loggedBar)
+        {
+            loggedBar = key;
+            Plugin.Log.Information($"Beastmaster Helper Crucible: item bar {string.Join(", ", result.Select(r => $"{r.Item1}:{r.Item2}"))} (icons {key})");
+        }
         return result;
     }
 
-    private bool loggedBar;
+    private string loggedBar = "";
 
     private static void Images(AtkUldManager* uld, List<(uint, float, float, float)> list, int depth)
     {
@@ -373,23 +363,41 @@ public sealed unsafe class Crucible : IDisposable
             }
         }
 
-        // Serum: poisoned.
-        bool Poisoned(IBattleChara c) => c.StatusList.Any(st => st.StatusId != 0 && (st.GameData.ValueNullable?.Name.ExtractText() ?? "").Contains("Poison", StringComparison.OrdinalIgnoreCase));
-        if ((Poisoned(me) || (familiar != null && Poisoned(familiar))) && Find(n => n.Contains("Soul Serum")) is { } serum)
-            return UseItem(serum, me, "poisoned");
+        bool Has(IBattleChara c, string word) => c.StatusList.Any(st => st.StatusId != 0 && (st.GameData.ValueNullable?.Name.ExtractText() ?? "").Contains(word, StringComparison.OrdinalIgnoreCase));
+        bool Either(string word) => Has(me, word) || (familiar != null && Has(familiar, word));
+        IBattleChara Afflicted(string word) => familiar != null && Has(familiar, word) && !Has(me, word) ? familiar : me;
 
-        // Fang: 3+ enemies within 12 y of one of them.
+        // Cures: the item made for the ailment first, then the soul serum (which with a crimson ribbon heals).
+        foreach (var (word, cure) in new[] { ("Poison", "Antidote"), ("Blind", "Eye Drops"), ("Petrif", "Needle") })
+            if (Either(word) && (Find(n => n.Contains(cure)) ?? Find(n => n.Contains("Soul Serum") && n.Contains(word.StartsWith("Petrif") ? "Antipetrification" : "Anti" + word.ToLowerInvariant()))) is { } c)
+                return UseItem(c, Afflicted(word), $"{Afflicted(word).Name} has {word.ToLowerInvariant()}");
+
+        // Damage over an area: 3+ enemies bunched within 12 y of one of them (Celestial Sand: 18 y).
         var bunch = enemies.Select(e => (E: e, N: enemies.Count(o => System.Numerics.Vector3.Distance(o.Position, e.Position) <= 12)))
                            .OrderByDescending(x => x.N).FirstOrDefault();
-        if (bunch.E != null && bunch.N >= 3 && Find(n => n.StartsWith("Fang of")) is { } fang)
-            return UseItem(fang, bunch.E, $"{bunch.N} enemies bunched around {bunch.E.Name}");
+        bool IsDamage(string n) => n.StartsWith("Fang of") || n == "Vampiric Fang" || n == "Celestial Sand";
+        if (bunch.E != null && bunch.N >= 3 && Find(IsDamage) is { } aoe)
+            return UseItem(aoe, bunch.E, $"{bunch.N} enemies bunched around {bunch.E.Name}");
 
-        // Tannin: on the familiar, once, at the start of a big fight.
-        if (!tanninThisFight && familiar != null && enemies.Any(e => e.MaxHp >= 5000) && Find(n => n.Contains("Tannin")) is { } tannin)
-        {
-            tanninThisFight = true;
-            return UseItem(tannin, familiar, "the familiar tanks a big fight");
-        }
+        // Big fights (an enemy with 5000+ HP: the elite and the boss) get the buffs, once each per fight.
+        var big = enemies.Where(e => e.MaxHp >= 5000).OrderByDescending(e => e.MaxHp).FirstOrDefault();
+        if (big == null) return false;
+        var bossFight = enemies.All(e => e == big || e.MaxHp * 4 <= big.MaxHp) && big.MaxHp >= 10000;
+        (int Slot, string Name)? Once(string part) => Find(n => n.Contains(part) && !usedThisFight.Contains(n));
+        bool Buff((int Slot, string Name) it, IBattleChara on, string why) { usedThisFight.Add(it.Name); return UseItem(it, on, why); }
+        var tank = familiar != null && famHp >= 35 ? (IBattleChara)familiar : me;
+        if (bossFight && Once("Reraiser") is { } rr) return Buff(rr, me, "boss fight: reraise");
+        if (Once("Tannin") is { } tannin) return Buff(tannin, tank, $"{tank.Name} tanks {big.Name}");
+        if (Once("Tome of the Impervious") is { } blink) return Buff(blink, tank, $"{tank.Name} tanks {big.Name}");
+        if (Once("Tempered Constitution") is { } con) return Buff(con, tank, $"{tank.Name} tanks {big.Name}");
+        if (Once("Beast Potion Kit") is { } kit) return Buff(kit, me, $"auto-potion for {big.Name}");
+        // [Assumption] you deal most of the damage, so the damage buffs go on you.
+        if (Once("Crucible Stimulant") is { } stim) return Buff(stim, me, $"faster recasts for {big.Name}");
+        if (Once("Potion of Tempered Strength") is { } str) return Buff(str, me, $"damage for {big.Name}");
+        if (Once("Potion of Tempered Intensity") is { } crit) return Buff(crit, me, $"crits for {big.Name}");
+        if (Once("Vampiric Essence") is { } vamp) return Buff(vamp, tank, $"life siphon for {big.Name}");
+        // The boss is the last fight of the board: whatever damage items are left go into it.
+        if (bossFight && Find(IsDamage) is { } dmg) return UseItem(dmg, big, $"leftover damage item into {big.Name}");
         return false;
     }
 
@@ -473,6 +481,8 @@ public sealed unsafe class Crucible : IDisposable
 
     private static readonly HashSet<string> Defensive = new() { "Beastskin", "Vileskin", "Cloud Skim", "Scaleskin", "Scouring Ash" };
 
+    private readonly Dictionary<string, DateTime> lastBeastMode = new();
+
     private bool BeastMode(ActionManager* am, IBattleChara me, double myHp, double famHp, List<IBattleNpc> enemies)
     {
         var bm = ActionId("Beast Mode");
@@ -481,12 +491,15 @@ public sealed unsafe class Crucible : IDisposable
         if (now == bm) return false;
         var name = Plugin.DataManager.GetExcelSheet<Action>().GetRowOrDefault(now)?.Name.ExtractText() ?? "";
         ulong target;
+        // Once per 20 s each: Cloud Skim went off every 3 s in 0.4.0 (the game takes it again straight away).
+        if (lastBeastMode.TryGetValue(name, out var at) && (DateTime.UtcNow - at).TotalSeconds < 20) return false;
         if (Defensive.Contains(name) && (myHp < 70 || famHp < 50)) target = 0xE0000000;
         else if (name == "Seedsower" && enemies.Any(e => System.Numerics.Vector3.Distance(e.Position, me.Position) < 6)) target = 0xE0000000;
         else return false;
         if (am->GetActionStatus(ActionType.Action, now, target) != 0) return false;
         lastPress = DateTime.UtcNow;
         if (!am->UseAction(ActionType.Action, bm, target)) return false;
+        lastBeastMode[name] = DateTime.UtcNow;
         Note($"Beast Mode: {name} (you {myHp:0}%, familiar {famHp:0}%).");
         return true;
     }
@@ -546,7 +559,7 @@ public sealed unsafe class Crucible : IDisposable
             if (am == null || am->AnimationLock > 0 || Plugin.Condition[ConditionFlag.Casting] || (DateTime.UtcNow - lastSwap).TotalSeconds < 2) return;
             summonTries++;
             for (var i = 0; i < HornNames.Length; i++)
-                if (Use(am, HornNames[i], 0xE0000000)) { lastSwap = DateTime.UtcNow; Note($"Summoning {HornNames[i]} before going in."); return; }
+                if (Use(am, HornNames[i], 0xE0000000)) { hornOut = i; lastSwap = DateTime.UtcNow; Note($"Summoning {HornNames[i]} before going in."); return; }
             lastSwap = DateTime.UtcNow;
             return;
         }

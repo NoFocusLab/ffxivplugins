@@ -118,7 +118,7 @@ public sealed unsafe class BoardRunner : IDisposable
             nextPending = DateTime.UtcNow.AddSeconds(0.5);
             return;
         }
-        if ((DateTime.UtcNow - lastAction).TotalSeconds < 1.0) return;
+        if ((DateTime.UtcNow - lastAction).TotalSeconds < 0.5) return;
 
         if (Windows(me)) return;
         if (Plugin.Condition[ConditionFlag.InCombat] || Plugin.Condition[ConditionFlag.BetweenAreas] || Plugin.Condition[ConditionFlag.OccupiedInCutSceneEvent]) return;
@@ -192,7 +192,18 @@ public sealed unsafe class BoardRunner : IDisposable
         var tr = Get("XBMContentsTreasure");
         if (tr != null) { Treasure(tr); return true; }
         var shop = Get("XBMContentsItemShop");
-        if (shop != null) { Act(shop, "XBMContentsItemShop", "Shop: leaving (not buying yet)", 0); return true; }
+        if (shop != null)
+        {
+            // Not buying yet: log what's on offer (name -> effect) so buying can be built from it.
+            if (Once("shoplog", 30))
+            {
+                foreach (var t in Texts(shop).Select(t => t.Text).Distinct())
+                    if (CrucibleItems.InText(t) is { } it) Plugin.Log.Information($"Beastmaster Helper board: shop has {t} -> {it.Name}: {Flat(it.Description)} (score {CrucibleItems.Score(it)})");
+                Dump(shop, "XBMContentsItemShop");
+            }
+            Act(shop, "XBMContentsItemShop", "Shop: leaving (not buying yet)", 0);
+            return true;
+        }
 
         var party = Get("XBMPetParty");
         var detail = Get("XBMStageDetailList");
@@ -222,7 +233,7 @@ public sealed unsafe class BoardRunner : IDisposable
             Status = "Board selection: First Board";
             Queue("XBMStageList", 2, 1);
             Queue("XBMStageList", 1, 1);
-            lastAction = DateTime.UtcNow.AddSeconds(1.5);
+            lastAction = DateTime.UtcNow.AddSeconds(0.7);
             return true;
         }
         return false;
@@ -365,19 +376,6 @@ public sealed unsafe class BoardRunner : IDisposable
 
     // ---- Treasure -------------------------------------------------------------------------------------
 
-    /// <summary>Score of a card's text for clearing the board: staying alive first.</summary>
-    private static int Score(string text)
-    {
-        var s = 0;
-        if (Regex.IsMatch(text, @"Damage Taken\s*-")) s += 30;
-        if (text.Contains("Maximum HP")) s += 20;
-        if (text.Contains("Restores", StringComparison.OrdinalIgnoreCase)) s += 15;
-        if (text.Contains("revive", StringComparison.OrdinalIgnoreCase) || text.Contains("Sandstill")) s += 15;
-        if (text.Contains("Evasion")) s += 8;
-        if (text.Contains("Damage Dealt") || text.Contains("Critical")) s += 5;
-        return s;
-    }
-
     private void Treasure(AtkUnitBase* tr)
     {
         var texts = Texts(tr);
@@ -392,7 +390,11 @@ public sealed unsafe class BoardRunner : IDisposable
             var left = l.X <= midX;
             var below = labels.Where(o => (o.X <= midX) == left && o.Y > l.Y + 5).Select(o => o.Y).DefaultIfEmpty(float.MaxValue).Min();
             var body = string.Join(" ", texts.Where(t => t.Y >= l.Y && t.Y < below && (t.X <= midX + 60) == left).Select(t => t.Text));
-            var sc = Score(body);
+            // The card shows the item's name; its effect is in the game's item table.
+            var item = CrucibleItems.InText(body);
+            var sc = item != null ? CrucibleItems.Score(item) : CrucibleItems.Score(body);
+            var what = item == null ? "not in the item table" : $"{item.Name}: {Flat(item.Description)}";
+            Plugin.Log.Information($"Beastmaster Helper board: treasure card {i + 1}: {Short(body)} -> {what} (score {sc})");
             if (sc > bestScore) { bestScore = sc; best = i; }
         }
         Act(tr, "XBMContentsTreasure", $"Treasure: card {best + 1}", 2, best);
@@ -423,7 +425,7 @@ public sealed unsafe class BoardRunner : IDisposable
             travel.Stop();
             if (arrivedAtSpace != next) { arrivedAtSpace = next; arrivedAt = DateTime.UtcNow; }
             // Its event (window or fight) has come and gone: the space is done.
-            if ((DateTime.UtcNow - arrivedAt).TotalSeconds > 4) { Space = next; Note($"Space {next + 1}/{route.Length} done."); }
+            if ((DateTime.UtcNow - arrivedAt).TotalSeconds > 3) { Space = next; Note($"Space {next + 1}/{route.Length} done."); }
             else Status = $"On space {next + 1}/{route.Length}";
             return;
         }
@@ -514,7 +516,7 @@ public sealed unsafe class BoardRunner : IDisposable
     {
         Note(what);
         Fire(a, name, args);
-        lastAction = DateTime.UtcNow.AddSeconds(1.5);
+        lastAction = DateTime.UtcNow.AddSeconds(0.7);
     }
 
     private void Queue(string addon, params int[] args) => pending.Enqueue((addon, args));
@@ -573,6 +575,8 @@ public sealed unsafe class BoardRunner : IDisposable
         Plugin.Log.Information($"Beastmaster Helper board: {name}: {a->UldManager.NodeListCount} nodes, {Texts(a).Count} texts");
         foreach (var t in Texts(a)) Plugin.Log.Information($"Beastmaster Helper board: {name} text ({t.X:0}, {t.Y:0}) {t.Text}");
     }
+
+    private static string Flat(string s) => s.Replace('\n', ' ').Replace('\r', ' ');
 
     private static string Short(string s) => s.Length > 60 ? s[..60] + "…" : s;
 

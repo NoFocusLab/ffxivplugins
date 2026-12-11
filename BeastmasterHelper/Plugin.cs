@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
 using Dalamud.IoC;
@@ -46,6 +48,7 @@ public sealed class Plugin : IDalamudPlugin
         Runner = new CaptureRunner(Configuration, VNav, Travel, Pilot);
         Drill = new DummyDrill(Travel, Pilot);
         Crucible = new Crucible(Configuration, Travel, Pilot);
+        try { _ = CrucibleItems.All.Count; } catch (Exception ex) { Log.Warning(ex, "Beastmaster Helper: Crucible items"); }
         Board = new BoardRunner(Configuration, Travel);
 
         main = new MainWindow(this);
@@ -53,7 +56,7 @@ public sealed class Plugin : IDalamudPlugin
 
         CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = "Beastmaster Helper. /bst (window) | start | stop | board (run the First Board) | board stop",
+            HelpMessage = "Beastmaster Helper. /bst (window) | start | stop | board (run the First Board) | board stop | items (list the Crucible items)",
         });
         PluginInterface.UiBuilder.Draw += windows.Draw;
         PluginInterface.UiBuilder.OpenMainUi += main.Toggle;
@@ -82,6 +85,11 @@ public sealed class Plugin : IDalamudPlugin
             case "stop": Runner.Stop("stopped (/bst stop)"); Board.Stop("stopped (/bst stop)"); break;
             case "board": Board.Start(); break;
             case "board stop": Board.Stop("stopped (/bst board stop)"); break;
+            case "items":
+                foreach (var i in CrucibleItems.All.Where(i => i.Type == "Crucible Item"))
+                    ChatGui.Print($"[Beastmaster Helper] {i.Name}: {i.Description.Replace('\n', ' ')}");
+                ChatGui.Print($"[Beastmaster Helper] {CrucibleItems.All.Count} Crucible items (gear and feed too) written to crucible-ui/items.txt.");
+                break;
             default: main.Toggle(); break;
         }
     }
