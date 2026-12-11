@@ -6,6 +6,7 @@ using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Game.ClientState.Objects.Types;
+using Dalamud.Bindings.ImGui;
 using Dalamud.Memory;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game;
@@ -90,6 +91,10 @@ public sealed unsafe class Crucible : IDisposable
     {
         try
         {
+            // Learn the item bar from your own clicks: [6, slot, 0] with the mouse on that slot's icon.
+            if (a != null && count >= 2 && values[0].Type == AtkValueType.Int && values[0].Int == 6 && a->NameString == "XBMContentsMainHUD"
+                && (DateTime.UtcNow - lastHudFire).TotalSeconds > 0.5)
+                LearnSlot(a, values[1].Int);
             if (config.RecordCrucibleUi && a != null)
             {
                 var name = a->NameString;
@@ -272,7 +277,13 @@ public sealed unsafe class Crucible : IDisposable
     private ulong itemTargetBack;
     private readonly HashSet<string> usedThisFight = new();
 
-    /// <summary>The item bar's items: (slot 0-9, name).</summary>
+    /// <summary>
+    /// The item bar's items: (slot 0-9, name). 0.4.2-0.4.3 sorted the big icons into rows by rounding and took
+    /// the first 10: an extra icon (a buff or the cast bar) shifted the whole bar by one, so the potion read as
+    /// slot 4, 5, 7 or 8 in one board while your own clicks used 2 and 3 - and the menu of an empty slot has no
+    /// Use. Now: the slots are the bar's same-size icons laid out as a grid (rows by gaps, not rounding), and
+    /// once you've clicked an item yourself, each slot's place on the bar is learned from that click and wins.
+    /// </summary>
     private List<(int Slot, string Name)> ItemSlots()
     {
         var hud = UiAddon("XBMContentsMainHUD");
@@ -280,18 +291,53 @@ public sealed unsafe class Crucible : IDisposable
         if (hud == null) return result;
         var icons = new List<(uint Icon, float X, float Y, float W)>();
         Images(&hud->UldManager, icons, 0);
-        // The item bar's icons are the big ones (the beast gear row's are small), five to a row, filled from slot 0.
-        var items = icons.Where(i => i.W >= 30).OrderBy(i => MathF.Round(i.Y / 12f)).ThenBy(i => i.X).ToList();
-        var seen = items.Take(10).Select(i => i.Icon).Where(i => i != uint.MaxValue).ToHashSet();
-        for (var i = 0; i < items.Count && i < 10; i++)
-            if (items[i].Icon != uint.MaxValue && CrucibleItems.ByIcon(items[i].Icon, seen) is { } it) result.Add((i, it.Name));
-        var key = string.Join(",", items.Take(10).Select(i => i.Icon));
+        var big = icons.Where(i => i.W >= 30).ToList();
+        if (big.Count == 0) return result;
+        // The slots: the commonest icon size among the big ones.
+        var size = big.GroupBy(i => MathF.Round(i.W / 3f)).OrderByDescending(g => g.Count()).First().Key;
+        var slots = big.Where(i => MathF.Round(i.W / 3f) == size).OrderBy(i => i.Y).ToList();
+        var w = slots.Average(i => i.W);
+        var rows = new List<List<(uint Icon, float X, float Y, float W)>>();
+        foreach (var i in slots)
+            if (rows.Count > 0 && i.Y - rows[^1].Average(r => r.Y) < w * 0.5f) rows[^1].Add(i); else rows.Add(new() { i });
+        var ordered = rows.SelectMany(r => r.OrderBy(i => i.X)).ToList();
+
+        var seen = ordered.Select(i => i.Icon).Where(i => i != uint.MaxValue).ToHashSet();
+        for (var k = 0; k < ordered.Count; k++)
+        {
+            var i = ordered[k];
+            if (i.Icon == uint.MaxValue || CrucibleItems.ByIcon(i.Icon, seen) is not { } it) continue;
+            var slot = k;
+            // A slot learned from your own click, nearest this icon (within half an icon), wins.
+            var best = float.MaxValue;
+            foreach (var (s, off) in config.CrucibleItemSlots)
+            {
+                var d = MathF.Abs(hud->X + off[0] - (i.X + i.W / 2)) + MathF.Abs(hud->Y + off[1] - (i.Y + i.W / 2));
+                if (d < w * 0.5f && d < best) { best = d; slot = s; }
+            }
+            result.Add((slot, it.Name));
+        }
+        var key = string.Join(",", ordered.Select(i => i.Icon));
         if (key != loggedBar)
         {
             loggedBar = key;
-            Plugin.Log.Information($"Beastmaster Helper Crucible: item bar {string.Join(", ", result.Select(r => $"{r.Item1}:{r.Item2}"))} (icons {key})");
+            Plugin.Log.Information($"Beastmaster Helper Crucible: item bar {string.Join(", ", result.Select(r => $"{r.Item1}:{r.Item2}"))} ({ordered.Count} slots in {rows.Count} rows; " +
+                                   $"icons {string.Join(" ", big.Select(i => $"{(i.Icon == uint.MaxValue ? "-" : i.Icon.ToString())}@{i.X:0},{i.Y:0}/{i.W:0}"))}; learned slots {config.CrucibleItemSlots.Count})");
         }
         return result;
+    }
+
+    private DateTime lastHudFire;
+
+    /// <summary>Your click on the item bar: the mouse is on slot <paramref name="slot"/>; remember where that is.</summary>
+    private void LearnSlot(AtkUnitBase* hud, int slot)
+    {
+        var m = ImGui.GetMousePos();
+        var off = new[] { m.X - hud->X, m.Y - hud->Y };
+        if (config.CrucibleItemSlots.TryGetValue(slot, out var old) && MathF.Abs(old[0] - off[0]) < 3 && MathF.Abs(old[1] - off[1]) < 3) return;
+        config.CrucibleItemSlots[slot] = off;
+        config.Save();
+        Plugin.Log.Information($"Beastmaster Helper Crucible: learned item slot {slot} at {off[0]:0},{off[1]:0} on the bar (from your click).");
     }
 
     private string loggedBar = "";
@@ -332,6 +378,7 @@ public sealed unsafe class Crucible : IDisposable
             if ((DateTime.UtcNow - lastItem).TotalSeconds < 0.3) return true;
             var hud = UiAddon("XBMContentsMainHUD");
             if (hud == null) { itemStep = 0; return false; }
+            lastHudFire = DateTime.UtcNow;
             FireInts(hud, 6, itemSlot, 0);
             itemStep = 1; lastItem = DateTime.UtcNow; menuAt = DateTime.MinValue;
             return true;

@@ -67,16 +67,35 @@ public sealed class MainWindow : Window
                 ImGui.SetNextItemWidth(120);
                 if (ImGui.SliderInt("boards##runs", ref runs, 1, 20)) { c.BoardRuns = runs; c.Save(); }
                 ImGui.SameLine();
-                if (ImGui.Button(runs == 1 ? "Run the First Board" : $"Run the First Board x{runs}")) board.Start();
+                if (ImGui.Button(runs == 1 ? $"Run the {BoardName(c.BoardNumber)}" : $"Run the {BoardName(c.BoardNumber)} x{runs}")) board.Start();
                 if (r.Running) ImGui.EndDisabled();
                 ImGui.SameLine();
-                ImGui.TextColored(Dim, "From Lauda (or on the board): team picks, fights, loot, treasure, campsites; skips the shop.");
+                ImGui.TextColored(Dim, "From Lauda (or on the board): team picks, fights, loot, treasure, campsites, shop.");
             }
             else if (ImGui.Button("Stop the board run")) board.Stop("stopped");
             if (board.Running) ImGui.TextUnformatted(board.Progress);
             if (board.Status.Length > 0) ImGui.TextUnformatted(board.Status);
             var need = c.BoardRollNeed;
             if (ImGui.Checkbox("Roll Need on the end-of-board loot", ref need)) { c.BoardRollNeed = need; c.Save(); }
+            var bn = c.BoardNumber - 1;
+            ImGui.SetNextItemWidth(200);
+            if (ImGui.Combo("Board", ref bn, "First Board of the Unbroken\0Second Board of the Unbroken\0")) { c.BoardNumber = bn + 1; c.Save(); }
+            var lvl = c.BoardLevelBeasts;
+            if (ImGui.Checkbox("Level beasts (strongest carry, lowest levels fill the team)", ref lvl)) { c.BoardLevelBeasts = lvl; c.Save(); }
+            if (c.BoardLevelBeasts)
+            {
+                var carry = c.BoardCarryCount;
+                ImGui.SetNextItemWidth(120);
+                if (ImGui.SliderInt("carriers per team (of 3)", ref carry, 1, 2)) { c.BoardCarryCount = carry; c.Save(); }
+            }
+            var shop = c.BoardShop;
+            if (ImGui.Checkbox("Buy from the shop", ref shop)) { c.BoardShop = shop; c.Save(); }
+            if (c.BoardShop)
+            {
+                var max = c.BoardShopMax;
+                ImGui.SetNextItemWidth(120);
+                if (ImGui.SliderInt("buys per shop", ref max, 1, 4)) { c.BoardShopMax = max; c.Save(); }
+            }
         }
 
         if (ImGui.CollapsingHeader("Quest drills (striking dummy)"))
@@ -156,4 +175,6 @@ public sealed class MainWindow : Window
         if (ImGui.CollapsingHeader("Log"))
             foreach (var line in r.Log) ImGui.TextColored(Dim, line);
     }
+
+    private static string BoardName(int n) => n == 2 ? "Second Board" : "First Board";
 }

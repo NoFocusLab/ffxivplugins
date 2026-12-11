@@ -61,6 +61,16 @@ public class Configuration : IPluginConfiguration
 
     /// <summary>Roll Need on the end-of-board loot (a solo duty).</summary>
     public bool BoardRollNeed { get; set; } = true;
+    /// <summary>Which board to run: 1 First Board, 2 Second Board of the Unbroken.</summary>
+    public int BoardNumber { get; set; } = 1;
+    /// <summary>Levelling: the strongest beasts carry, the lowest-level ones fill the team.</summary>
+    public bool BoardLevelBeasts { get; set; }
+    public int BoardCarryCount { get; set; } = 2;
+    /// <summary>Buy from the board's shop: the best-scored offers, up to this many per visit.</summary>
+    public bool BoardShop { get; set; } = true;
+    /// <summary>Item bar slot -> its centre on the bar (x, y from the bar's corner), learned from your clicks.</summary>
+    public Dictionary<int, float[]> CrucibleItemSlots { get; set; } = new();
+    public int BoardShopMax { get; set; } = 3;
 
     /// <summary>Write the Crucible's windows to pluginConfigs/BeastmasterHelper/crucible-ui/.</summary>
     public bool RecordCrucibleUi { get; set; } = true;

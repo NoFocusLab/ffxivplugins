@@ -44,6 +44,14 @@ public sealed unsafe class BoardRunner : IDisposable
             new(-700f, -9f), new(-705f, -16.5f), new(-705f, -25.5f), new(-700f, -33f), new(-700f, -42f),
             new(-700f, -51f), new(-695f, -58.5f), new(-700f, -66f), new(-700f, -75f),
         },
+        // Second Board of the Unbroken (territory 1340), from Jay's run by hand (2026-12-11, the space marker
+        // EventObj 2015483 under him): enemy, shop, fork (right: enemy, campsite / left: enemy, treasure),
+        // enemy, treasure, enemy, fork (treasure either side), elite, boss. Start at (-700, 0).
+        [1340] = new Vector2[]
+        {
+            new(-700f, -9f), new(-700f, -18f), new(-695f, -25.5f), new(-695f, -34.5f), new(-700f, -42f),
+            new(-700f, -51f), new(-700f, -60f), new(-695f, -67.5f), new(-700f, -75f), new(-700f, -84f),
+        },
     };
 
     private readonly Configuration config;
@@ -196,18 +204,7 @@ public sealed unsafe class BoardRunner : IDisposable
         var tr = Get("XBMContentsTreasure");
         if (tr != null) { Treasure(tr); return true; }
         var shop = Get("XBMContentsItemShop");
-        if (shop != null)
-        {
-            // Not buying yet: log what's on offer (name -> effect) so buying can be built from it.
-            if (Once("shoplog", 30))
-            {
-                foreach (var t in Texts(shop).Select(t => t.Text).Distinct())
-                    if (CrucibleItems.InText(t) is { } it) Plugin.Log.Information($"Beastmaster Helper board: shop has {t} -> {it.Name}: {Flat(it.Description)} (score {CrucibleItems.Score(it)})");
-                Dump(shop, "XBMContentsItemShop");
-            }
-            Act(shop, "XBMContentsItemShop", "Shop: leaving (not buying yet)", 0);
-            return true;
-        }
+        if (shop != null) { Shop(shop); return true; }
 
         var party = Get("XBMPetParty");
         var detail = Get("XBMStageDetailList");
@@ -234,9 +231,11 @@ public sealed unsafe class BoardRunner : IDisposable
         if (list != null)
         {
             if (!Once("stagelist", 15)) return true;
-            Status = "Board selection: First Board";
-            Queue("XBMStageList", 2, 1);
-            Queue("XBMStageList", 1, 1);
+            // Recorded: [2, n] picks board n in the list, [1, n] opens it (Jay: [2, 2] then [1, 2] for the second).
+            var board = Math.Clamp(config.BoardNumber, 1, 2);
+            Status = $"Board selection: board {board}";
+            Queue("XBMStageList", 2, board);
+            Queue("XBMStageList", 1, board);
             lastAction = DateTime.UtcNow.AddSeconds(0.7);
             return true;
         }
@@ -273,7 +272,7 @@ public sealed unsafe class BoardRunner : IDisposable
 
     // ---- Team -----------------------------------------------------------------------------------------
 
-    private sealed record Beast(int Row, string Name, int Hp, int MaxHp, int Str, int Int)
+    private sealed record Beast(int Row, string Name, int Hp, int MaxHp, int Str, int Int, int Level)
     {
         public double HpPct => MaxHp == 0 ? 0 : Hp * 100.0 / MaxHp;
     }
@@ -284,14 +283,27 @@ public sealed unsafe class BoardRunner : IDisposable
         foreach (var (i, t) in ListRows(party))
             Plugin.Log.Information($"Beastmaster Helper board: list row {i}: {string.Join(" | ", t.Select(x => $"{x.Text}@{x.X:0},{x.Y:0}"))}");
         if (beasts.Count == 0) { Stop("couldn't read the team window (dumped to the log)"); return; }
-        foreach (var b in beasts) Plugin.Log.Information($"Beastmaster Helper board: row {b.Row} {b.Name} {b.Hp}/{b.MaxHp} STR {b.Str} INT {b.Int}");
+        foreach (var b in beasts) Plugin.Log.Information($"Beastmaster Helper board: row {b.Row} {b.Name} lv {b.Level} {b.Hp}/{b.MaxHp} STR {b.Str} INT {b.Int}");
         var (phys, mag) = Resistances(Get("XBMStageDetailList"));
         var useInt = mag < phys;
-        var pick = beasts.Where(b => b.Hp > 0)
-            .OrderByDescending(b => b.HpPct >= 25)
-            .ThenByDescending(b => (useInt ? b.Int : b.Str) * Math.Max(0.25, b.HpPct / 100))
-            .Take(3).ToList();
-        Note($"Team for this fight ({(useInt ? "INT" : "STR")}: enemies' phys. res. {phys}★, mag. res. {mag}★; a tie goes to STR): " +
+        double Power(Beast b) => (useInt ? b.Int : b.Str) * Math.Max(0.25, b.HpPct / 100);
+        var ready = beasts.Where(b => b.Hp > 0).OrderByDescending(b => b.HpPct >= 25).ThenByDescending(Power).ToList();
+        var pick = ready.Take(3).ToList();
+        var levelling = "";
+        if (config.BoardLevelBeasts && beasts.Any(b => b.Level > 0))
+        {
+            // Levelling: the strongest carry (CarryCount of them), the lowest-level beasts fill the rest of the
+            // team and take the EXP. A low one has to have some HP left to come along (35%+), or it's dead weight.
+            var carry = Math.Clamp(config.BoardCarryCount, 1, 2);
+            var carriers = ready.Where(b => b.HpPct >= 25).OrderByDescending(b => b.Level).ThenByDescending(Power).Take(carry).ToList();
+            var low = ready.Where(b => !carriers.Contains(b) && b.HpPct >= 35).OrderBy(b => b.Level).ThenByDescending(Power).Take(3 - carriers.Count).ToList();
+            if (carriers.Count > 0 && low.Count > 0)
+            {
+                pick = carriers.Concat(low).Concat(ready.Where(b => !carriers.Contains(b) && !low.Contains(b))).Take(3).ToList();
+                levelling = $" levelling: {string.Join(", ", low.Select(b => $"{b.Name} lv {b.Level}"))} carried by {string.Join(", ", carriers.Select(b => $"{b.Name} lv {b.Level}"))};";
+            }
+        }
+        Note($"Team for this fight ({(useInt ? "INT" : "STR")}: enemies' phys. res. {phys}★, mag. res. {mag}★; a tie goes to STR):{levelling} " +
              string.Join(", ", pick.Select(b => $"{b.Name} {b.Hp}/{b.MaxHp}")));
         foreach (var b in pick) Queue("XBMPetParty", 1, b.Row);
         Queue("XBMStageDetailList", 8);
@@ -325,14 +337,18 @@ public sealed unsafe class BoardRunner : IDisposable
             var hp = texts.FirstOrDefault(t => HpText.IsMatch(t.Text));
             if (hp.Text == null) continue;
             var m = HpText.Match(hp.Text);
-            var name = texts.FirstOrDefault(t => !Labels.Contains(t.Text) && !Number.IsMatch(t.Text) && !HpText.IsMatch(t.Text)).Text ?? $"row {index}";
-            var nums = texts.Where(t => Number.IsMatch(t.Text)).ToList();
+            var nameText = texts.FirstOrDefault(t => !Labels.Contains(t.Text) && !Number.IsMatch(t.Text) && !HpText.IsMatch(t.Text));
+            var name = nameText.Text ?? $"row {index}";
+            // The level is the number left of the name on its line ("5@2093,222 | Cu Sith@2131,222").
+            var lv = nameText.Text == null ? null : texts.Where(t => Number.IsMatch(t.Text) && Math.Abs(t.Y - nameText.Y) < 4 && t.X < nameText.X)
+                                                         .OrderByDescending(t => t.X).Select(t => t.Text).FirstOrDefault();
+            var nums = texts.Where(t => Number.IsMatch(t.Text) && !(nameText.Text != null && Math.Abs(t.Y - nameText.Y) < 4 && t.X < nameText.X)).ToList();
             var line1 = nums.Where(n => Math.Abs(n.Y - hp.Y) < 6).OrderBy(n => n.X).ToList();
             var line2 = nums.Where(n => n.Y - hp.Y >= 6).OrderBy(n => n.X).ToList();
             // Positions not laid out yet: fall back to node order (STR first, INT second).
             int str = line1.Count > 0 ? int.Parse(line1[0].Text) : nums.Count > 0 ? int.Parse(nums[0].Text) : 0;
             int intl = line2.Count > 0 ? int.Parse(line2[0].Text) : nums.Count > 1 ? int.Parse(nums[1].Text) : 0;
-            result.Add(new Beast(index, name, int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value), str, intl));
+            result.Add(new Beast(index, name, int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value), str, intl, lv == null ? 0 : int.Parse(lv)));
         }
         return result;
     }
@@ -423,6 +439,69 @@ public sealed unsafe class BoardRunner : IDisposable
             if (sc > bestScore) { bestScore = sc; best = i; }
         }
         Act(tr, "XBMContentsTreasure", $"Treasure: card {best + 1}", 2, best);
+    }
+
+    // ---- Shop -----------------------------------------------------------------------------------------
+    // Recorded (Jay, Second Board): [2, i] buys offer i; beast gear then opens the team window to pick who
+    // wears it ([1, row]) and a Yes/No; [0] + Yes leaves. The offers are icons: named by the item table, in
+    // reading order [Assumption: that's the order [2, i] counts]. Every offer and buy is logged.
+
+    private readonly HashSet<int> shopTried = new();
+    private int shopBought;
+    private DateTime shopSince = DateTime.MinValue, shopPartySince = DateTime.MinValue;
+
+    private void Shop(AtkUnitBase* shop)
+    {
+        // A new visit when the shop hasn't been open for 10 s.
+        if ((DateTime.UtcNow - shopSince).TotalSeconds > 10) { shopTried.Clear(); shopBought = 0; }
+        shopSince = DateTime.UtcNow;
+
+        // Gear bought: who wears it. The strongest beast (the highest level, then HP) - it fights the most.
+        var party = Get("XBMPetParty");
+        if (party == null) shopPartySince = DateTime.MinValue;
+        else if (shopPartySince == DateTime.MinValue) shopPartySince = DateTime.UtcNow;
+        if (party != null)
+        {
+            if ((DateTime.UtcNow - shopPartySince).TotalSeconds < 1.2) return; // rows fill in after a moment
+            if (!Once("shopparty", 6)) return;
+            var beasts = Beasts(party);
+            var who = beasts.OrderByDescending(b => b.Level).ThenByDescending(b => b.MaxHp).FirstOrDefault();
+            if (who == null) { Act(party, "XBMPetParty", "Shop: couldn't read the beasts, closing", -1); return; }
+            Act(party, "XBMPetParty", $"Shop: the gear goes to {who.Name} lv {who.Level}", 1, who.Row);
+            shopBought++;
+            return;
+        }
+
+        var icons = new List<(uint Icon, float X, float Y, float W)>();
+        Crucible.Images(&shop->UldManager, icons, 0);
+        var offers = icons.Select(i => (i.X, i.Y, Item: CrucibleItems.ByIcon(i.Icon, Array.Empty<uint>())))
+                          .Where(o => o.Item != null)
+                          .GroupBy(o => (MathF.Round(o.X / 8f), MathF.Round(o.Y / 8f))).Select(g => g.First())
+                          .OrderBy(o => MathF.Round(o.Y / 20f)).ThenBy(o => o.X).ToList();
+        if (Once("shoplog", 120))
+        {
+            for (var i = 0; i < offers.Count; i++)
+                Plugin.Log.Information($"Beastmaster Helper board: shop offer {i}: {offers[i].Item!.Type} {offers[i].Item!.Name}: {Flat(offers[i].Item!.Description)} (score {CrucibleItems.Score(offers[i].Item!)})");
+            if (offers.Count == 0) Dump(shop, "XBMContentsItemShop");
+        }
+
+        if (config.BoardShop && shopBought < config.BoardShopMax)
+        {
+            // The best untried offer worth having (score 10+: no Feral potions, no loot-only items).
+            var next = Enumerable.Range(0, offers.Count).Where(i => !shopTried.Contains(i))
+                                 .Select(i => (I: i, Sc: CrucibleItems.Score(offers[i].Item!)))
+                                 .Where(o => o.Sc >= 10).OrderByDescending(o => o.Sc).FirstOrDefault();
+            if (next.Sc >= 10)
+            {
+                shopTried.Add(next.I);
+                var it = offers[next.I].Item!;
+                if (it.Type != "Beast Gear") shopBought++;   // gear counts when its wearer is picked
+                Act(shop, "XBMContentsItemShop", $"Shop: buying {it.Name} (offer {next.I}, score {next.Sc})", 2, next.I);
+                lastAction = DateTime.UtcNow.AddSeconds(1.5);
+                return;
+            }
+        }
+        Act(shop, "XBMContentsItemShop", $"Shop: leaving ({shopBought} bought)", 0);
     }
 
     // ---- Walking --------------------------------------------------------------------------------------
