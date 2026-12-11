@@ -334,7 +334,7 @@ public sealed unsafe class BoardRunner : IDisposable
     }
 
     /// <summary>Each list item renderer of a window's list components: (its list index, its texts).</summary>
-    private static List<(int Index, List<UiText> Texts)> ListRows(AtkUnitBase* a)
+    internal static List<(int Index, List<UiText> Texts)> ListRows(AtkUnitBase* a)
     {
         var rows = new List<(int, List<UiText>)>();
         for (var i = 0; i < a->UldManager.NodeListCount; i++)
@@ -535,13 +535,13 @@ public sealed unsafe class BoardRunner : IDisposable
         lastFire = DateTime.UtcNow;
     }
 
-    private readonly record struct UiText(string Text, float X, float Y);
+    internal readonly record struct UiText(string Text, float X, float Y);
 
     /// <summary>
     /// Every visible text node of a window with its place on screen: the window's node list, and inside each
     /// component (list rows, buttons) its own node list. Text that's empty or on a hidden node is left out.
     /// </summary>
-    private static List<UiText> Texts(AtkUnitBase* a)
+    internal static List<UiText> Texts(AtkUnitBase* a)
     {
         var list = new List<UiText>();
         Collect(&a->UldManager, list, 0);

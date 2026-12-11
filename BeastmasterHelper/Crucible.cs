@@ -282,9 +282,9 @@ public sealed unsafe class Crucible : IDisposable
         Images(&hud->UldManager, icons, 0);
         // The item bar's icons are the big ones (the beast gear row's are small), five to a row, filled from slot 0.
         var items = icons.Where(i => i.W >= 30).OrderBy(i => MathF.Round(i.Y / 12f)).ThenBy(i => i.X).ToList();
-        var seen = items.Take(10).Select(i => i.Icon).ToHashSet();
+        var seen = items.Take(10).Select(i => i.Icon).Where(i => i != uint.MaxValue).ToHashSet();
         for (var i = 0; i < items.Count && i < 10; i++)
-            if (CrucibleItems.ByIcon(items[i].Icon, seen) is { } it) result.Add((i, it.Name));
+            if (items[i].Icon != uint.MaxValue && CrucibleItems.ByIcon(items[i].Icon, seen) is { } it) result.Add((i, it.Name));
         var key = string.Join(",", items.Take(10).Select(i => i.Icon));
         if (key != loggedBar)
         {
@@ -330,7 +330,24 @@ public sealed unsafe class Crucible : IDisposable
             var menu = UiAddon("ContextMenu");
             if (menu != null)
             {
-                FireInts(menu, 0, 0, 0, 0, 0);
+                // Pick "Use" by its place in the menu. When the item can't be used on that target the menu has
+                // no "Use", and its first entry put the item on the hotbar palette (Jay, 0.4.1) - so close it.
+                var entries = MenuEntries(menu);
+                var use = entries.FindIndex(e => e.Equals("Use", StringComparison.OrdinalIgnoreCase));
+                if (use < 0)
+                {
+                    FireInts(menu, 0, -1, 0, 0, 0);
+                    blockedItem[itemPending] = DateTime.UtcNow;
+                    Note($"{itemPending}: can't be used on that target now (menu: {string.Join(", ", entries)}); not trying it for 30 s.");
+                }
+                else
+                {
+                    FireInts(menu, 0, use, 0, 0, 0);
+                    // The same item twice in 15 s means the first didn't go off: rest it.
+                    if (lastItemName == itemPending && (DateTime.UtcNow - lastItemUsed).TotalSeconds < 15)
+                    { blockedItem[itemPending] = DateTime.UtcNow; Note($"{itemPending}: used twice in a row, resting it 30 s."); }
+                    lastItemName = itemPending; lastItemUsed = DateTime.UtcNow;
+                }
                 itemStep = 0;
                 lastItem = DateTime.UtcNow;
                 var back = enemies.FirstOrDefault(e => e.GameObjectId == itemTargetBack) ?? enemies.FirstOrDefault();
@@ -341,7 +358,7 @@ public sealed unsafe class Crucible : IDisposable
             return true;
         }
         if ((DateTime.UtcNow - lastItem).TotalSeconds < 4) return false;
-        var slots = ItemSlots();
+        var slots = ItemSlots().Where(sl => !(blockedItem.TryGetValue(sl.Name, out var t) && (DateTime.UtcNow - t).TotalSeconds < 30)).ToList();
         if (slots.Count == 0) return false;
         (int Slot, string Name)? Find(Func<string, bool> f) => slots.Where(s => f(s.Name)).Select(s => ((int, string)?)s).FirstOrDefault();
 
@@ -408,10 +425,26 @@ public sealed unsafe class Crucible : IDisposable
         itemTargetBack = Plugin.TargetManager.Target?.GameObjectId ?? 0;
         Plugin.TargetManager.Target = target;
         FireInts(hud, 6, item.Slot, 0);
+        itemPending = item.Name;
         itemStep = 1;
         lastItem = DateTime.UtcNow;
         Note($"{item.Name} (slot {item.Slot}): {why}.");
         return true;
+    }
+
+    private string itemPending = "", lastItemName = "";
+    private DateTime lastItemUsed;
+    private readonly Dictionary<string, DateTime> blockedItem = new();
+
+    /// <summary>The context menu's entries in order (list rows, or its texts top to bottom).</summary>
+    private static List<string> MenuEntries(AtkUnitBase* menu)
+    {
+        var rows = BoardRunner.ListRows(menu);
+        var entries = rows.Count > 0
+            ? rows.Select(r => r.Texts.OrderBy(t => t.X).First().Text).ToList()
+            : BoardRunner.Texts(menu).OrderBy(t => t.Y).Select(t => t.Text).ToList();
+        Plugin.Log.Information($"Beastmaster Helper Crucible: item menu [{string.Join(" | ", entries)}] ({(rows.Count > 0 ? "list rows" : "texts")})");
+        return entries;
     }
 
     private static AtkUnitBase* UiAddon(string name)

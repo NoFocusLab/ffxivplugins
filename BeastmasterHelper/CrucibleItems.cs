@@ -53,8 +53,10 @@ public static class CrucibleItems
                 var nonEmpty = texts.Where(t => t.Length > 0).ToList();
                 if (nonEmpty.Count == 0) continue;
                 var desc = nonEmpty.OrderByDescending(t => t.Length).First();
-                var name = nonEmpty.Where(t => t != desc && t.Length <= 48)
-                    .OrderByDescending(t => t.Count(char.IsUpper)).ThenBy(t => t.Length).FirstOrDefault() ?? desc;
+                // Text columns in order: singular, plural, name, short description, description (items.txt from
+                // 0.4.1: "belt of constitution | belts of constitution | Belt of Constitution | Maximum HP +20% | ...").
+                var name = texts.Count > 2 && texts[2].Length > 0 ? texts[2]
+                    : nonEmpty.Where(t => t != desc && t.Length <= 48).OrderByDescending(t => t.Count(char.IsUpper)).ThenBy(t => t.Length).FirstOrDefault() ?? desc;
                 list.Add(new Item(r.RowId, name, desc, "", nonEmpty, numbers));
             }
         }
