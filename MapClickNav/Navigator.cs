@@ -152,6 +152,17 @@ public sealed unsafe partial class Navigator : IDisposable
             mapY = precise.Y;
         }
 
+        // On a pin (Jay, 2026-12-11: ctrl-click on a quest marker put the flag well to its left): the readout
+        // is stale and the fit may be missing or rough, so snap to the pin nearest the estimate.
+        var mouse = ImGui.GetMousePos();
+        var stale = Vector2.Distance(mouse, lastChangeScreen) >= 4 && addon->MouseCoords.Equals(lastMap);
+        if (stale && NearestPin(addon, agent, new Vector2(mapX, mapY), fitted != null ? 1.2f : 2.5f) is { } pin)
+        {
+            Plugin.Log.Information($"Map click on a pin: {mapX:0.00},{mapY:0.00} -> pin at {pin.X:0.00},{pin.Y:0.00}");
+            mapX = pin.X;
+            mapY = pin.Y;
+        }
+
         // Inverse of Dalamud's MapUtil.ConvertWorldCoordXZToMapCoord:
         // map = 0.02*offset + 2048/scale + 0.02*world + 1
         float scale = agent->SelectedMapSizeFactor;
@@ -161,6 +172,39 @@ public sealed unsafe partial class Navigator : IDisposable
         territory = agent->SelectedTerritoryId;
         mapId = agent->SelectedMapId;
         return true;
+    }
+
+    /// <summary>
+    /// The map's drawn pins (quest markers, NPCs, aetherytes...) in map coordinates. The pins keep their place
+    /// on the 2048-pixel map texture; texture pixel p is map coordinate 2p/sizeFactor + 1 (from Dalamud's
+    /// ConvertWorldCoordXZToMapCoord with world = (p - 1024) * 100 / sizeFactor - offset). [Assumption] that
+    /// AreaMapMarker X/Y are texture pixels: every snap is logged with the player's own marker as a check.
+    /// </summary>
+    private static Vector2? NearestPin(AddonAreaMap* addon, AgentMap* agent, Vector2 near, float within)
+    {
+        float scale = agent->SelectedMapSizeFactor;
+        if (scale <= 0) return null;
+        Vector2 ToMap(float px, float py) => new(2f * px / scale + 1f, 2f * py / scale + 1f);
+        Vector2? best = null;
+        var bestD = within;
+        var markers = addon->AreaMap.Markers;
+        for (var i = 0; i < markers.Length; i++)
+        {
+            var m = markers[i];
+            if (m.NodeContainer == null || (m.X == 0 && m.Y == 0)) continue;
+            var p = ToMap(m.X, m.Y);
+            var d = Vector2.Distance(p, near);
+            if (d < bestD) { bestD = d; best = p; }
+        }
+        var player = Plugin.ObjectTable.LocalPlayer;
+        if (player != null && agent->SelectedTerritoryId == Plugin.ClientState.TerritoryType)
+        {
+            var me = ToMap(addon->AreaMap.PlayerMarkerX, addon->AreaMap.PlayerMarkerY);
+            var meWorld = new Vector2(0.02f * (player.Position.X + agent->SelectedOffsetX) + 2048f / scale + 1f,
+                                      0.02f * (player.Position.Z + agent->SelectedOffsetY) + 2048f / scale + 1f);
+            Plugin.Log.Information($"Map pins: {markers.Length} on the map; your marker reads {me.X:0.00},{me.Y:0.00}, you are at {meWorld.X:0.00},{meWorld.Y:0.00} (the two should match)");
+        }
+        return best;
     }
 
     // ================================================================ cursor calibration
