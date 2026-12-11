@@ -21,6 +21,7 @@ public enum TripState
     Teleporting,
     WaitingForMesh,
     Mounting,
+    Starting,
     Traveling,
 }
 
@@ -373,6 +374,7 @@ public sealed unsafe partial class Navigator : IDisposable
                 case TripState.Teleporting: TickTeleporting(); break;
                 case TripState.WaitingForMesh: TickWaitingForMesh(); break;
                 case TripState.Mounting: TickMounting(); break;
+                case TripState.Starting: BeginTravel(); break;
                 case TripState.Traveling: TickTraveling(); break;
             }
         }
@@ -506,13 +508,21 @@ public sealed unsafe partial class Navigator : IDisposable
         lastAttempt = DateTime.UtcNow;
     }
 
+    private DateTime startAsked, lastStartTry;
+
     private void BeginTravel()
     {
         // vnavmesh only flies if you're mounted; otherwise send a ground path.
         var fly = wantFly && IsMounted();
+        // vnavmesh turns a new trip down while the last one's pathfinding is still finishing (a second click
+        // before the first path is done - Jay, 2026-12-11): keep asking for a few seconds instead of giving up.
+        if (State != TripState.Starting) { State = TripState.Starting; startAsked = DateTime.UtcNow; }
+        if ((DateTime.UtcNow - lastStartTry).TotalSeconds < 0.5) return;
+        lastStartTry = DateTime.UtcNow;
         if (!vnav.MoveTo(destination, fly))
         {
-            Notify("vnavmesh refused the trip.");
+            if ((DateTime.UtcNow - startAsked).TotalSeconds < 10) { StatusText = "Waiting for vnavmesh to finish the last path..."; return; }
+            Notify("vnavmesh refused the trip (still busy after 10 s).");
             State = TripState.Idle;
             return;
         }
