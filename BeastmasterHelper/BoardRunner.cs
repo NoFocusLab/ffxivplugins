@@ -148,6 +148,14 @@ public sealed unsafe class BoardRunner : IDisposable
         {
             var text = AllText(ss);
             if (text.Contains("Skip cutscene", StringComparison.OrdinalIgnoreCase)) { Act(ss, "SelectString", "Skip the cutscene", 0); return true; }
+            // Lauda's menu: "Challenge the Crucible of the Unbroken." is the first entry (Resume progress second).
+            if (text.Contains("Challenge the Crucible", StringComparison.OrdinalIgnoreCase))
+            {
+                var entries = MenuEntries(ss);
+                var i = entries.FindIndex(e => e.StartsWith("Challenge the Crucible", StringComparison.OrdinalIgnoreCase));
+                Act(ss, "SelectString", "Lauda: Challenge the Crucible of the Unbroken", Math.Max(0, i));
+                return true;
+            }
             return false;
         }
 
@@ -396,6 +404,16 @@ public sealed unsafe class BoardRunner : IDisposable
         }
         parts.AddRange(Texts(a).Select(t => t.Text));
         return string.Join(" ", parts);
+    }
+
+    private static List<string> MenuEntries(AtkUnitBase* addon)
+    {
+        var result = new List<string>();
+        var menu = &((AddonSelectString*)addon)->PopupMenu.PopupMenu;
+        var names = (byte**)menu->EntryNames;
+        for (var i = 0; i < menu->EntryCount; i++)
+            result.Add(names[i] == null ? "" : MemoryHelper.ReadSeStringNullTerminated((nint)names[i]).TextValue);
+        return result;
     }
 
     private static AtkUnitBase* Get(string name)
