@@ -62,7 +62,13 @@ public sealed unsafe class BoardRunner : IDisposable
     /// <summary>The runner is on its way to the board's last space (the boss): the next fight is the boss.</summary>
     public static bool NextIsBoss { get; private set; }
     public static bool AnyRunning { get; private set; }
-    public string Status { get; private set; } = "";
+    private string status = "";
+    /// <summary>What the runner is doing; each change goes to the log too (to see where a run stalls).</summary>
+    public string Status
+    {
+        get => status;
+        private set { if (value != status && Running) Plugin.Log.Information($"Beastmaster Helper board status: {value}"); status = value; }
+    }
     public int Space { get; private set; } = -1; // index of the last space whose event is done
 
     private DateTime lastFire = DateTime.MinValue, lastAction = DateTime.MinValue, arrivedAt = DateTime.MinValue;
@@ -676,17 +682,29 @@ public sealed unsafe class BoardRunner : IDisposable
 
     private const uint CentralShroud = 148;
 
+    /// <summary>Lauda's spot in world X/Z from her map coordinates and the zone map's scale and offset.</summary>
+    private static Vector2 LaudaSpot()
+    {
+        float off(float m, float c, short o) => ((m - 1f) * c * 2048f / 41f - 1024f) / c - o;
+        var map = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>().GetRowOrDefault(CentralShroud)?.Map.ValueNullable;
+        var c = map == null ? 1f : map.Value.SizeFactor / 100f;
+        short ox = map?.OffsetX ?? 0, oy = map?.OffsetY ?? 0;
+        return new Vector2(off(21.9f, c, ox), off(22.8f, c, oy));
+    }
+
     private void Lauda(IBattleChara me)
     {
         var lauda = Plugin.ObjectTable.FirstOrDefault(o => o.Name.TextValue == "Lauda");
         if (lauda == null)
         {
             if (travel.Busy) { Status = $"To Lauda: {travel.Status}"; return; }
-            // [Assumption] Lauda stands by Bentbranch Meadows' aetheryte (FFXIV Wiki); map ~(22, 22).
-            Status = "Going to Lauda (Central Shroud, Bentbranch Meadows)";
+            // Lauda: Central Shroud map (21.9, 22.8), by Bentbranch Meadows' aetheryte (FFXIV Wiki). 0.3-0.6 went
+            // to world (20, 10) - about 55 yalms short - and only ever found her when the run began beside her.
+            var spot = LaudaSpot();
+            Status = $"Going to Lauda (Central Shroud {spot.X:0},{spot.Y:0}){(travel.Status.Length > 0 ? $": {travel.Status}" : "")}";
             lastAction = DateTime.UtcNow.AddSeconds(3);
-            if (Plugin.ClientState.TerritoryType != CentralShroud || Vector3.Distance(me.Position, new Vector3(20, me.Position.Y, 10)) > 60)
-                travel.Go(CentralShroud, 20f, 10f);
+            if (Plugin.ClientState.TerritoryType != CentralShroud || Vector2.Distance(new Vector2(me.Position.X, me.Position.Z), spot) > 15)
+                travel.Go(CentralShroud, spot.X, spot.Y);
             return;
         }
         if (Vector3.Distance(lauda.Position, me.Position) > 4)
