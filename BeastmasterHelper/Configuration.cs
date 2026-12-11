@@ -66,6 +66,8 @@ public class Configuration : IPluginConfiguration
     /// <summary>Levelling: the strongest beasts carry, the lowest-level ones fill the team.</summary>
     public bool BoardLevelBeasts { get; set; }
     public int BoardCarryCount { get; set; } = 2;
+    /// <summary>Levelling roster: this many lowest-rank beasts come along for the EXP.</summary>
+    public int BoardWeakCount { get; set; } = 5;
     /// <summary>Buy from the board's shop: the best-scored offers, up to this many per visit.</summary>
     public bool BoardShop { get; set; } = true;
     /// <summary>Item bar slot -> its centre on the bar (x, y from the bar's corner), learned from your clicks.</summary>

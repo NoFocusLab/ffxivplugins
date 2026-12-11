@@ -94,6 +94,7 @@ public sealed unsafe class BoardRunner : IDisposable
         resultSeen = DateTime.MinValue;
         pending.Clear();
         onceAt.Clear();
+        rosterRun = -1; rosterStep = 0;
         Note("Board run started.");
     }
 
@@ -221,6 +222,7 @@ public sealed unsafe class BoardRunner : IDisposable
                 // log what the window shows (rows, levels, and each row's icons, to find which are in the
                 // roster) so roster building for levelling can be built from it. [Next: Jay's recorded edit.]
                 if (Once("rosterlog", 300)) LogRoster(party);
+                if (config.BoardLevelBeasts && rosterRun != runsDone) { Roster(party); return true; }
                 Act(detail, "XBMStageDetailList", "Challenge This Board", 8);
                 return true;
             }
@@ -303,6 +305,127 @@ public sealed unsafe class BoardRunner : IDisposable
         foreach (var b in pick) Queue("XBMPetParty", 1, b.Row);
         Queue("XBMStageDetailList", 8);
         lastAction = DateTime.UtcNow.AddSeconds(4);
+    }
+
+    // ---- Roster for levelling ---------------------------------------------------------------------------
+    // Every beast in the roster you enter the board with gets the EXP (Jay). Levelling roster: the strongest
+    // (slots - BoardWeakCount, by rank) carry, the lowest-rank beasts fill the rest. Recorded (Jay, Lauda):
+    // the team window's "Master's Bestiary" is XBMPetParty [5]; in the bestiary (XBMMonsterNotebook, 25 beasts
+    // a page) [3, page] turns the page, [5, i] is the mouse over beast i (its details - name, No., RANK - show
+    // in XBMMonsterBookDetail), [7, i] adds or removes beast i, [0] closes it. The runner hovers every beast
+    // to read its rank, works out the roster, toggles the difference and closes. [Assumption] i counts within
+    // the page for both [5] and [7]: the team is read back after, and the run stops if it isn't what was meant.
+
+    private sealed record BookBeast(int Page, int Index, int No, string Name, int Rank);
+
+    private int rosterRun = -1, rosterStep, rosterPage, rosterIndex, rosterPass;
+    private readonly List<BookBeast> book = new();
+    private readonly List<(int Page, int Index, string Name, bool Add)> rosterToggles = new();
+    private HashSet<string> rosterWanted = new();
+    private DateTime rosterAt;
+    private int rosterLastNo = -1;
+
+    private static readonly Regex NoText = new(@"^NO\.\s*(\d+)$", RegexOptions.IgnoreCase);
+    private static readonly Regex RankText = new(@"RANK\s*(\d+)", RegexOptions.IgnoreCase);
+
+    private void Roster(AtkUnitBase* party)
+    {
+        var nb = Get("XBMMonsterNotebook");
+        if ((DateTime.UtcNow - rosterAt).TotalSeconds < 0.35) return;
+        rosterAt = DateTime.UtcNow;
+        switch (rosterStep)
+        {
+            case 0: // open the bestiary
+                Status = "Roster: opening the Master's Bestiary";
+                book.Clear(); rosterToggles.Clear(); rosterPage = 0; rosterIndex = 0; rosterLastNo = -1; rosterPass = 0;
+                if (nb == null) { Act(party, "XBMPetParty", "Roster: Master's Bestiary", 5); rosterAt = DateTime.UtcNow.AddSeconds(1); }
+                rosterStep = 1;
+                return;
+            case 1: // page
+                if (nb == null) { if (++rosterPass > 10) { Stop("the Master's Bestiary didn't open"); } return; }
+                Fire(nb, "XBMMonsterNotebook", new[] { 3, rosterPage });
+                rosterIndex = 0; rosterStep = 2; rosterAt = DateTime.UtcNow.AddSeconds(0.5);
+                return;
+            case 2: // hover the next beast
+                if (nb == null) { Stop("the Master's Bestiary closed while reading it"); return; }
+                Fire(nb, "XBMMonsterNotebook", new[] { 5, rosterIndex });
+                rosterStep = 3;
+                return;
+            case 3: // read its details
+            {
+                var det = Get("XBMMonsterBookDetail");
+                var texts = det == null ? new List<UiText>() : Texts(det);
+                var noT = texts.FirstOrDefault(t => NoText.IsMatch(t.Text));
+                var rank = texts.Select(t => RankText.Match(t.Text)).FirstOrDefault(m => m.Success);
+                var rankNum = rank != null ? int.Parse(rank.Groups[1].Value)
+                    : texts.Where(t => t.Text.Equals("RANK", StringComparison.OrdinalIgnoreCase)).Select(r => texts.Where(n => Number.IsMatch(n.Text) && Math.Abs(n.Y - r.Y) < 6 && n.X > r.X).OrderBy(n => n.X).Select(n => int.Parse(n.Text)).FirstOrDefault()).FirstOrDefault();
+                var no = noT.Text == null ? -1 : int.Parse(NoText.Match(noT.Text).Groups[1].Value);
+                var name = noT.Text == null ? "" : texts.Where(t => Math.Abs(t.Y - noT.Y) < 8 && t.X > noT.X && !Number.IsMatch(t.Text)).OrderBy(t => t.X).Select(t => t.Text).FirstOrDefault() ?? "";
+                Fire(nb, "XBMMonsterNotebook", new[] { 6 }); // mouse off
+                // An empty slot leaves the last beast's details up: the same No. again means nothing here.
+                if (no > 0 && no != rosterLastNo && book.All(b => b.No != no) && name.Length > 0)
+                {
+                    book.Add(new BookBeast(rosterPage, rosterIndex, no, name, rankNum));
+                    Plugin.Log.Information($"Beastmaster Helper board: bestiary page {rosterPage + 1} #{rosterIndex}: No. {no} {name} rank {rankNum}");
+                }
+                else if (rosterIndex == 0 && rosterPage == 0 && no <= 0) Plugin.Log.Information($"Beastmaster Helper board: bestiary details unread: {string.Join(" | ", texts.Select(t => $"{t.Text}@{t.X:0},{t.Y:0}"))}");
+                rosterLastNo = no;
+                rosterIndex++;
+                if (rosterIndex < 25) { rosterStep = 2; return; }
+                if (rosterPage == 0) { rosterPage = 1; rosterStep = 1; return; }
+                rosterStep = 4;
+                return;
+            }
+            case 4: // work out the roster
+            {
+                var members = Beasts(party).Select(b => b.Name).ToHashSet();
+                var slots = RosterSlots(party);
+                if (book.Count < 3) { Stop($"couldn't read the bestiary ({book.Count} beasts read)"); return; }
+                var weak = Math.Clamp(config.BoardWeakCount, 0, slots - 3);
+                var strong = book.OrderByDescending(b => b.Rank).ThenBy(b => b.No).Take(slots - weak).ToList();
+                var low = book.Except(strong).OrderBy(b => b.Rank).ThenBy(b => b.No).Take(weak).ToList();
+                rosterWanted = strong.Concat(low).Select(b => b.Name).ToHashSet();
+                Note($"Roster ({slots}): carrying {string.Join(", ", strong.Select(b => $"{b.Name} {b.Rank}"))}; levelling {string.Join(", ", low.Select(b => $"{b.Name} {b.Rank}"))}.");
+                // Out first (frees slots), then in.
+                foreach (var b in book.Where(b => members.Contains(b.Name) && !rosterWanted.Contains(b.Name))) rosterToggles.Add((b.Page, b.Index, b.Name, false));
+                foreach (var b in book.Where(b => !members.Contains(b.Name) && rosterWanted.Contains(b.Name))) rosterToggles.Add((b.Page, b.Index, b.Name, true));
+                rosterPage = -1;
+                rosterStep = 5;
+                return;
+            }
+            case 5: // toggle
+            {
+                if (nb == null) { Stop("the Master's Bestiary closed while changing the roster"); return; }
+                if (rosterToggles.Count == 0) { rosterStep = 6; return; }
+                var t = rosterToggles[0];
+                if (t.Page != rosterPage) { Fire(nb, "XBMMonsterNotebook", new[] { 3, t.Page }); rosterPage = t.Page; rosterAt = DateTime.UtcNow.AddSeconds(0.4); return; }
+                rosterToggles.RemoveAt(0);
+                Note($"Roster: {(t.Add ? "adding" : "removing")} {t.Name}");
+                Fire(nb, "XBMMonsterNotebook", new[] { 7, t.Index });
+                return;
+            }
+            case 6: // close and check
+                if (nb != null) { Fire(nb, "XBMMonsterNotebook", new[] { 0 }); rosterAt = DateTime.UtcNow.AddSeconds(1.2); return; }
+                var now = Beasts(party).Select(b => b.Name).ToHashSet();
+                var missing = rosterWanted.Where(n => !now.Contains(n)).ToList();
+                var extra = now.Where(n => !rosterWanted.Contains(n)).ToList();
+                if (missing.Count > 0 || extra.Count > 0)
+                { Stop($"the roster didn't come out as planned (missing {string.Join(", ", missing)}; extra {string.Join(", ", extra)}): check it"); return; }
+                Note("Roster set.");
+                rosterRun = runsDone; rosterStep = 0;
+                return;
+        }
+    }
+
+    /// <summary>The roster's size from the team window's "12/12".</summary>
+    private int RosterSlots(AtkUnitBase* party)
+    {
+        foreach (var t in Texts(party))
+        {
+            var m = HpText.Match(t.Text);
+            if (m.Success && int.Parse(m.Groups[2].Value) is >= 3 and <= 20) return int.Parse(m.Groups[2].Value);
+        }
+        return config.BoardNumber == 2 ? 12 : 10;
     }
 
     private static void LogRoster(AtkUnitBase* party)

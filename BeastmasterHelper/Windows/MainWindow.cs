@@ -80,6 +80,14 @@ public sealed class MainWindow : Window
             var bn = c.BoardNumber - 1;
             ImGui.SetNextItemWidth(200);
             if (ImGui.Combo("Board", ref bn, "First Board of the Unbroken\0Second Board of the Unbroken\0")) { c.BoardNumber = bn + 1; c.Save(); }
+            var lvl = c.BoardLevelBeasts;
+            if (ImGui.Checkbox("Level beasts: build the roster at Lauda (strongest carry, lowest ranks come along)", ref lvl)) { c.BoardLevelBeasts = lvl; c.Save(); }
+            if (c.BoardLevelBeasts)
+            {
+                var weak = c.BoardWeakCount;
+                ImGui.SetNextItemWidth(120);
+                if (ImGui.SliderInt("beasts levelling (the rest carry)", ref weak, 1, 7)) { c.BoardWeakCount = weak; c.Save(); }
+            }
             var shop = c.BoardShop;
             if (ImGui.Checkbox("Buy from the shop", ref shop)) { c.BoardShop = shop; c.Save(); }
             if (c.BoardShop)
