@@ -163,6 +163,9 @@ public sealed unsafe partial class Navigator : IDisposable
             mapY = pin.Y;
         }
 
+        Plugin.Log.Information($"Map click: readout {numbers[0].Value},{numbers[1].Value}, precise {precise.X:0.00},{precise.Y:0.00}, " +
+                               $"fitted {(fitted is { } ff ? $"{ff.X:0.00},{ff.Y:0.00}" : "none")}, stale {stale} -> {mapX:0.00},{mapY:0.00}");
+
         // Inverse of Dalamud's MapUtil.ConvertWorldCoordXZToMapCoord:
         // map = 0.02*offset + 2048/scale + 0.02*world + 1
         float scale = agent->SelectedMapSizeFactor;
@@ -176,15 +179,17 @@ public sealed unsafe partial class Navigator : IDisposable
 
     /// <summary>
     /// The map's drawn pins (quest markers, NPCs, aetherytes...) in map coordinates. The pins keep their place
-    /// on the 2048-pixel map texture; texture pixel p is map coordinate 2p/sizeFactor + 1 (from Dalamud's
-    /// ConvertWorldCoordXZToMapCoord with world = (p - 1024) * 100 / sizeFactor - offset). [Assumption] that
-    /// AreaMapMarker X/Y are texture pixels: every snap is logged with the player's own marker as a check.
+    /// on the map texture, in pixels from its centre: map coordinate (2p + 2048)/sizeFactor + 1 (checked against
+    /// the player's own marker in Jay's log, 2026-12-11). Every snap is logged with that check.
     /// </summary>
     private static Vector2? NearestPin(AddonAreaMap* addon, AgentMap* agent, Vector2 near, float within)
     {
         float scale = agent->SelectedMapSizeFactor;
         if (scale <= 0) return null;
-        Vector2 ToMap(float px, float py) => new(2f * px / scale + 1f, 2f * py / scale + 1f);
+        // Pixels from the map's centre: 0.2.3 counted them from the corner and every pin read 20.48 map units
+        // up-left (Jay's log: "your marker reads 1.54,-2.51, you are at 22.02,17.97"), so no pin was ever near
+        // the click and nothing snapped.
+        Vector2 ToMap(float px, float py) => new((2f * px + 2048f) / scale + 1f, (2f * py + 2048f) / scale + 1f);
         Vector2? best = null;
         var bestD = within;
         var markers = addon->AreaMap.Markers;
@@ -202,7 +207,7 @@ public sealed unsafe partial class Navigator : IDisposable
             var me = ToMap(addon->AreaMap.PlayerMarkerX, addon->AreaMap.PlayerMarkerY);
             var meWorld = new Vector2(0.02f * (player.Position.X + agent->SelectedOffsetX) + 2048f / scale + 1f,
                                       0.02f * (player.Position.Z + agent->SelectedOffsetY) + 2048f / scale + 1f);
-            Plugin.Log.Information($"Map pins: {markers.Length} on the map; your marker reads {me.X:0.00},{me.Y:0.00}, you are at {meWorld.X:0.00},{meWorld.Y:0.00} (the two should match)");
+            Plugin.Log.Debug($"Map pins: {markers.Length} on the map; your marker reads {me.X:0.00},{me.Y:0.00}, you are at {meWorld.X:0.00},{meWorld.Y:0.00} (the two should match)");
         }
         return best;
     }
