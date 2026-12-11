@@ -56,6 +56,12 @@ public sealed unsafe class Crucible : IDisposable
         this.config = config;
         this.travel = travel;
         this.pilot = pilot;
+        if (!config.CruciblePrioritySeeded)
+        {
+            config.CruciblePriority.Add("Bone Bishop");
+            config.CruciblePrioritySeeded = true;
+            config.Save();
+        }
         Plugin.Framework.Update += OnUpdate;
         Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, OnSetup);
         try
@@ -163,6 +169,7 @@ public sealed unsafe class Crucible : IDisposable
         Status = $"Crucible fight: you {myHp:0}%, familiar {(familiar == null ? "none" : $"{famHp:0}%")}, {onMe} on you / {onFamiliar} on it";
 
         LogTargetStatuses();
+        Prioritise(me, enemies);
         if (Parry(me)) return;
         if (Potion(me, familiar, myHp, famHp, enemies)) return;
 
@@ -432,6 +439,25 @@ public sealed unsafe class Crucible : IDisposable
         return true;
     }
 
+    private DateTime lastPriority = DateTime.MinValue;
+
+    /// <summary>Enemies named in the priority list go first (the First Board's Bone Bishop: easier killed first).</summary>
+    private void Prioritise(IBattleChara me, List<IBattleNpc> enemies)
+    {
+        if ((DateTime.UtcNow - lastPriority).TotalSeconds < 1) return;
+        lastPriority = DateTime.UtcNow;
+        var current = Plugin.TargetManager.Target as IBattleNpc;
+        if (current != null && config.CruciblePriority.Contains(current.Name.TextValue) && !current.IsDead) return;
+        var first = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && n.IsTargetable && config.CruciblePriority.Contains(n.Name.TextValue))
+            .OrderBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+        if (first != null && first.GameObjectId != current?.GameObjectId)
+        {
+            Plugin.TargetManager.Target = first;
+            Note($"Targeting {first.Name} first.");
+        }
+    }
+
     private DateTime lastEngageWalk = DateTime.MinValue;
 
     /// <summary>
@@ -443,7 +469,8 @@ public sealed unsafe class Crucible : IDisposable
         var foe = Plugin.ObjectTable.OfType<IBattleNpc>()
             .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && n.IsTargetable
                         && System.Numerics.Vector3.Distance(n.Position, me.Position) < 60)
-            .OrderBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+            .OrderByDescending(n => config.CruciblePriority.Contains(n.Name.TextValue))
+            .ThenBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
         if (foe == null) { Status = "Crucible: waiting for a fight"; return; }
         if (Plugin.TargetManager.Target?.GameObjectId != foe.GameObjectId) Plugin.TargetManager.Target = foe;
         var reach = System.Numerics.Vector3.Distance(foe.Position, me.Position) - foe.HitboxRadius - me.HitboxRadius;

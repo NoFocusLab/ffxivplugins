@@ -47,6 +47,12 @@ public class Configuration : IPluginConfiguration
 
     public int CruciblePotionBelow { get; set; } = 45;
 
+    /// <summary>Crucible enemies to kill first, by name.</summary>
+    public HashSet<string> CruciblePriority { get; set; } = new();
+
+    /// <summary>Bone Bishop has been added once (Jay: easier to kill it first on the First Board).</summary>
+    public bool CruciblePrioritySeeded { get; set; }
+
     /// <summary>Write the Crucible's windows to pluginConfigs/BeastmasterHelper/crucible-ui/.</summary>
     public bool RecordCrucibleUi { get; set; } = true;
 

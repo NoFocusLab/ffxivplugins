@@ -55,6 +55,7 @@ public sealed unsafe class BoardRunner : IDisposable
 
     private DateTime lastFire = DateTime.MinValue, lastAction = DateTime.MinValue, arrivedAt = DateTime.MinValue;
     private DateTime resultSeen = DateTime.MinValue;
+    private DateTime partySince = DateTime.MinValue;
     private int arrivedAtSpace = -1;
     private readonly Queue<(string Addon, int[] Args)> pending = new();
     private DateTime nextPending = DateTime.MinValue;
@@ -178,6 +179,10 @@ public sealed unsafe class BoardRunner : IDisposable
 
         var party = Get("XBMPetParty");
         var detail = Get("XBMStageDetailList");
+        if (party == null) partySince = DateTime.MinValue;
+        else if (partySince == DateTime.MinValue) partySince = DateTime.UtcNow;
+        // Its rows fill in a moment after it opens: read them after a second.
+        if (party != null && (DateTime.UtcNow - partySince).TotalSeconds < 1.2) { Status = "Team window: reading"; return true; }
         if (party != null && detail != null)
         {
             // Before the board (at Lauda): Challenge This Board with the saved team. On the board: pick three.
@@ -216,7 +221,8 @@ public sealed unsafe class BoardRunner : IDisposable
     private void PickTeam(AtkUnitBase* party)
     {
         var beasts = Beasts(party);
-        Dump(party, "XBMPetParty"); // every text with its place: to check the rows are read right
+        foreach (var (i, t) in ListRows(party))
+            Plugin.Log.Information($"Beastmaster Helper board: list row {i}: {string.Join(" | ", t.Select(x => $"{x.Text}@{x.X:0},{x.Y:0}"))}");
         if (beasts.Count == 0) { Stop("couldn't read the team window (dumped to the log)"); return; }
         foreach (var b in beasts) Plugin.Log.Information($"Beastmaster Helper board: row {b.Row} {b.Name} {b.Hp}/{b.MaxHp} STR {b.Str} INT {b.Int}");
         var (phys, mag) = Resistances(Get("XBMStageDetailList"));
@@ -244,32 +250,54 @@ public sealed unsafe class BoardRunner : IDisposable
 
     private static readonly Regex HpText = new(@"^(\d+)\s*/\s*(\d+)$");
     private static readonly Regex Number = new(@"^\d+$");
+    private static readonly HashSet<string> Labels = new() { "HP", "EXP", "STR", "INT", "PHY R", "MAG R", "CON" };
 
     /// <summary>
-    /// The team window's rows, top to bottom: each row's HP ("467/501"), then its numbers on the HP line
-    /// (STR, PHY R, CON) and the line below (INT, MAG R), left to right.
+    /// The team window's rows: its list's item renderers (one per beast; the window's own node list only
+    /// holds an empty row template). Each row: its list index (what [1, row] toggles), the name, HP ("574/574"),
+    /// and the numbers on the HP line (STR, PHY R, CON) and the line below (INT, MAG R), left to right.
     /// </summary>
     private static List<Beast> Beasts(AtkUnitBase* party)
     {
-        var texts = Texts(party);
-        var hps = texts.Where(t => HpText.IsMatch(t.Text)).OrderBy(t => t.Y).ToList();
         var result = new List<Beast>();
-        if (hps.Count == 0) return result;
-        var spacing = hps.Count > 1 ? (hps[^1].Y - hps[0].Y) / (hps.Count - 1) : 36f;
-        var numbers = texts.Where(t => Number.IsMatch(t.Text)).ToList();
-        var names = texts.Where(t => !HpText.IsMatch(t.Text) && !Number.IsMatch(t.Text) && t.Text.Length > 2 && t.X < hps[0].X + 40).ToList();
-        for (var i = 0; i < hps.Count; i++)
+        foreach (var (index, texts) in ListRows(party))
         {
-            var hp = hps[i];
+            var hp = texts.FirstOrDefault(t => HpText.IsMatch(t.Text));
+            if (hp.Text == null) continue;
             var m = HpText.Match(hp.Text);
-            var mine = numbers.Where(n => n.Y > hp.Y - spacing * 0.3f && n.Y < hp.Y + spacing * 0.6f && n.X > hp.X).ToList();
-            var line1 = mine.Where(n => Math.Abs(n.Y - hp.Y) < spacing * 0.2f).OrderBy(n => n.X).ToList();
-            var line2 = mine.Where(n => n.Y - hp.Y >= spacing * 0.2f).OrderBy(n => n.X).ToList();
-            var name = names.Where(n => n.Y < hp.Y + 2 && n.Y > hp.Y - spacing * 0.7f).OrderByDescending(n => n.Y).Select(n => n.Text).FirstOrDefault() ?? $"row {i}";
-            result.Add(new Beast(i, name, int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value),
-                line1.Count > 0 ? int.Parse(line1[0].Text) : 0, line2.Count > 0 ? int.Parse(line2[0].Text) : 0));
+            var name = texts.FirstOrDefault(t => !Labels.Contains(t.Text) && !Number.IsMatch(t.Text) && !HpText.IsMatch(t.Text)).Text ?? $"row {index}";
+            var nums = texts.Where(t => Number.IsMatch(t.Text)).ToList();
+            var line1 = nums.Where(n => Math.Abs(n.Y - hp.Y) < 6).OrderBy(n => n.X).ToList();
+            var line2 = nums.Where(n => n.Y - hp.Y >= 6).OrderBy(n => n.X).ToList();
+            // Positions not laid out yet: fall back to node order (STR first, INT second).
+            int str = line1.Count > 0 ? int.Parse(line1[0].Text) : nums.Count > 0 ? int.Parse(nums[0].Text) : 0;
+            int intl = line2.Count > 0 ? int.Parse(line2[0].Text) : nums.Count > 1 ? int.Parse(nums[1].Text) : 0;
+            result.Add(new Beast(index, name, int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value), str, intl));
         }
         return result;
+    }
+
+    /// <summary>Each list item renderer of a window's list components: (its list index, its texts).</summary>
+    private static List<(int Index, List<UiText> Texts)> ListRows(AtkUnitBase* a)
+    {
+        var rows = new List<(int, List<UiText>)>();
+        for (var i = 0; i < a->UldManager.NodeListCount; i++)
+        {
+            var n = a->UldManager.NodeList[i];
+            if (n == null || (int)n->Type < 1000) continue;
+            var comp = ((AtkComponentNode*)n)->Component;
+            if (comp == null || comp->GetComponentType() != ComponentType.List) continue;
+            var list = (AtkComponentList*)comp;
+            for (var r = 0; r < list->AllocatedItemRendererListLength; r++)
+            {
+                var renderer = list->ItemRendererList[r].AtkComponentListItemRenderer;
+                if (renderer == null || renderer->ListItemIndex < 0) continue;
+                var texts = new List<UiText>();
+                Collect(&((AtkComponentBase*)renderer)->UldManager, texts, 0);
+                if (texts.Count > 0) rows.Add((renderer->ListItemIndex, texts));
+            }
+        }
+        return rows.OrderBy(r => r.Item1).ToList();
     }
 
     /// <summary>
