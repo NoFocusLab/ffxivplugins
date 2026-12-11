@@ -48,10 +48,19 @@ public class Configuration : IPluginConfiguration
     public int CruciblePotionBelow { get; set; } = 45;
 
     /// <summary>Crucible enemies to kill first, by name.</summary>
-    public HashSet<string> CruciblePriority { get; set; } = new();
+    public List<string> CruciblePriority { get; set; } = new();
 
     /// <summary>Bone Bishop has been added once (Jay: easier to kill it first on the First Board).</summary>
     public bool CruciblePrioritySeeded { get; set; }
+
+    /// <summary>The First Board boss's adds have been added once (Jay: kill adds first on the last boss).</summary>
+    public bool CrucibleBossAddsSeeded { get; set; }
+
+    /// <summary>How many boards to run back to back.</summary>
+    public int BoardRuns { get; set; } = 1;
+
+    /// <summary>Roll Need on the end-of-board loot (a solo duty).</summary>
+    public bool BoardRollNeed { get; set; } = true;
 
     /// <summary>Write the Crucible's windows to pluginConfigs/BeastmasterHelper/crucible-ui/.</summary>
     public bool RecordCrucibleUi { get; set; } = true;

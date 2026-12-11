@@ -63,13 +63,20 @@ public sealed class MainWindow : Window
             if (!board.Running)
             {
                 if (r.Running) ImGui.BeginDisabled();
-                if (ImGui.Button("Run the First Board")) board.Start();
+                var runs = c.BoardRuns;
+                ImGui.SetNextItemWidth(120);
+                if (ImGui.SliderInt("boards##runs", ref runs, 1, 20)) { c.BoardRuns = runs; c.Save(); }
+                ImGui.SameLine();
+                if (ImGui.Button(runs == 1 ? "Run the First Board" : $"Run the First Board x{runs}")) board.Start();
                 if (r.Running) ImGui.EndDisabled();
                 ImGui.SameLine();
                 ImGui.TextColored(Dim, "From Lauda (or on the board): team picks, fights, loot, treasure, campsites; skips the shop.");
             }
             else if (ImGui.Button("Stop the board run")) board.Stop("stopped");
+            if (board.Running) ImGui.TextUnformatted(board.Progress);
             if (board.Status.Length > 0) ImGui.TextUnformatted(board.Status);
+            var need = c.BoardRollNeed;
+            if (ImGui.Checkbox("Roll Need on the end-of-board loot", ref need)) { c.BoardRollNeed = need; c.Save(); }
         }
 
         if (ImGui.CollapsingHeader("Quest drills (striking dummy)"))

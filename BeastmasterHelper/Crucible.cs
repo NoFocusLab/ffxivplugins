@@ -60,6 +60,11 @@ public sealed unsafe class Crucible : IDisposable
         {
             config.CruciblePriority.Add("Bone Bishop");
             config.CruciblePrioritySeeded = true;
+        }
+        if (!config.CrucibleBossAddsSeeded)
+        {
+            foreach (var n in new[] { "Succubus Mage", "Succubus Knight", "Pheromone" }) config.CruciblePriority.Add(n);
+            config.CrucibleBossAddsSeeded = true;
             config.Save();
         }
         Plugin.Framework.Update += OnUpdate;
@@ -152,7 +157,7 @@ public sealed unsafe class Crucible : IDisposable
 
         var me = Plugin.ObjectTable.LocalPlayer;
         if (me == null || me.IsDead) return;
-        if (!Plugin.Condition[ConditionFlag.InCombat]) { EndParryHold(); Engage(me); return; }
+        if (!Plugin.Condition[ConditionFlag.InCombat]) { EndParryHold(); tanninThisFight = false; Engage(me); return; }
         BossMod(true);
 
         var am = ActionManager.Instance();
@@ -240,52 +245,66 @@ public sealed unsafe class Crucible : IDisposable
             }
     }
 
-    // ---- Potions (Crucible items, only usable in fights) ---------------------------------------------
-    // G1-G3 Beast Potions restore a share of HP "to self or familiar" (G2 23%, G3 36%), on whoever is targeted.
+    // ---- Crucible items (usable in fights only) ------------------------------------------------------
     // The items sit in the Crucible HUD's item bar (XBMContentsMainHUD): a click there is callback [6, slot, 0]
-    // (slot 1-10, recorded), which opens a menu whose first entry, Use, is ContextMenu [0, 0, 0, 0, 0].
-    // Which slot holds a potion is read off the bar's icons (each icon's id against the potions' icons in the
-    // game data). The target is set first (you or the familiar) and put back on the enemy after.
+    // (slot 0-9: recorded clicks put the bar's 4th and 6th items at 3 and 5), which opens a menu whose first
+    // entry, Use, is ContextMenu [0, 0, 0, 0, 0]. Which item sits in which slot is read off the bar's icons
+    // against the XBMItem sheet (name, icon). The target is set first and put back on the enemy after.
+    // From the item descriptions (Jay's screenshots, 2026-12-10):
+    //  - G1-G3 Beast Potion: HP to self or familiar (G2 23%, G3 36%): you < 45%, familiar < 35%.
+    //  - Crucible Ash (G1 10%): HP to self and nearby allies: you and the familiar both < 60%, before a potion.
+    //  - Fang of Water / Ice / ...: 2,000 potency on the target and all enemies within 12 y: when 3+ enemies
+    //    are bunched (Jay: "it blew them all up"), on the enemy with the most others around it.
+    //  - Crucible Tannin: Tough Skin (-20% damage taken, 60 s) to self or familiar: on the familiar (the tank)
+    //    once at the start of a big fight (an enemy with 5,000+ HP).
+    //  - Soul Serum (antipoison): poison resistance for self and nearby allies: when you or it are poisoned.
 
-    private Dictionary<uint, int>? potionIcons;      // icon id -> grade
-    private DateTime lastPotion = DateTime.MinValue;
-    private int potionStep;                           // 0 idle, 1 menu asked for
-    private ulong potionTargetBack;
+    private Dictionary<uint, string>? itemIcons;     // icon id -> item name
+    private DateTime lastItem = DateTime.MinValue;
+    private int itemStep;                             // 0 idle, 1 menu asked for
+    private ulong itemTargetBack;
+    private bool tanninThisFight;
 
-    private Dictionary<uint, int> PotionIcons()
+    private Dictionary<uint, string> ItemIcons()
     {
-        if (potionIcons != null) return potionIcons;
-        potionIcons = new();
-        var grade = new System.Text.RegularExpressions.Regex(@"^G(\d) Beast Potion$");
-        foreach (var r in Plugin.DataManager.GetExcelSheet<Item>())
+        if (itemIcons != null) return itemIcons;
+        itemIcons = new();
+        try
         {
-            var m = grade.Match(r.Name.ExtractText());
-            if (m.Success && r.Icon != 0) potionIcons[r.Icon] = int.Parse(m.Groups[1].Value);
+            // XBMItem (EXDSchema): Singular, Plural, Name, Description, ShortDescription, Adjective,
+            // PossessivePronoun, StartsWithVowel, Countability, Pronoun, Article, Icon, SellPrice, Type.
+            var sheet = Plugin.DataManager.GetExcelSheet<Lumina.Excel.RawRow>(name: "XBMItem");
+            foreach (var r in sheet)
+            {
+                var name = r.ReadColumn(2) is Lumina.Text.ReadOnly.ReadOnlySeString rs ? rs.ExtractText() : "";
+                uint icon = 0;
+                try { icon = Convert.ToUInt32(r.ReadColumn(11)); } catch (Exception) { }
+                if (name.Length > 0 && icon != 0) itemIcons[icon] = name;
+            }
         }
-        foreach (var r in Plugin.DataManager.GetExcelSheet<EventItem>())
-        {
-            var m = grade.Match(r.Name.ExtractText());
-            if (m.Success && r.Icon != 0) potionIcons[r.Icon] = int.Parse(m.Groups[1].Value);
-        }
-        Plugin.Log.Information($"Beastmaster Helper Crucible: potion icons {string.Join(", ", potionIcons.Select(k => $"{k.Key}=G{k.Value}"))}");
-        return potionIcons;
+        catch (Exception ex) { Plugin.Log.Warning(ex, "Beastmaster Helper: XBMItem sheet"); }
+        Plugin.Log.Information($"Beastmaster Helper Crucible: {itemIcons.Count} Crucible items: {string.Join(", ", itemIcons.Take(40).Select(k => $"{k.Value}={k.Key}"))}");
+        return itemIcons;
     }
 
-    /// <summary>The item bar's slots that hold a potion: (slot 1-10, grade).</summary>
-    private List<(int Slot, int Grade)> PotionSlots()
+    /// <summary>The item bar's items: (slot 0-9, name).</summary>
+    private List<(int Slot, string Name)> ItemSlots()
     {
         var hud = UiAddon("XBMContentsMainHUD");
-        var result = new List<(int, int)>();
+        var result = new List<(int, string)>();
         if (hud == null) return result;
         var icons = new List<(uint Icon, float X, float Y, float W)>();
         Images(&hud->UldManager, icons, 0);
-        // The item bar's icons are the big ones (the beast gear row's are small), five to a row, filled from slot 1.
+        // The item bar's icons are the big ones (the beast gear row's are small), five to a row, filled from slot 0.
         var items = icons.Where(i => i.W >= 30).OrderBy(i => MathF.Round(i.Y / 12f)).ThenBy(i => i.X).ToList();
-        var table = PotionIcons();
+        var table = ItemIcons();
         for (var i = 0; i < items.Count && i < 10; i++)
-            if (table.TryGetValue(items[i].Icon, out var g)) result.Add((i + 1, g));
+            if (table.TryGetValue(items[i].Icon, out var n)) result.Add((i, n));
+        if (!loggedBar && result.Count > 0) { loggedBar = true; Plugin.Log.Information($"Beastmaster Helper Crucible: item bar {string.Join(", ", result.Select(r => $"{r.Item1}:{r.Item2}"))}"); }
         return result;
     }
+
+    private bool loggedBar;
 
     private static void Images(AtkUldManager* uld, List<(uint, float, float, float)> list, int depth)
     {
@@ -316,41 +335,74 @@ public sealed unsafe class Crucible : IDisposable
     {
         if (!config.CruciblePotions) return false;
         // Second half: the menu is open, choose Use, then put the target back.
-        if (potionStep == 1)
+        if (itemStep == 1)
         {
             var menu = UiAddon("ContextMenu");
             if (menu != null)
             {
                 FireInts(menu, 0, 0, 0, 0, 0);
-                potionStep = 0;
-                lastPotion = DateTime.UtcNow;
-                var back = enemies.FirstOrDefault(e => e.GameObjectId == potionTargetBack) ?? enemies.FirstOrDefault();
+                itemStep = 0;
+                lastItem = DateTime.UtcNow;
+                var back = enemies.FirstOrDefault(e => e.GameObjectId == itemTargetBack) ?? enemies.FirstOrDefault();
                 if (back != null) Plugin.TargetManager.Target = back;
                 return true;
             }
-            if ((DateTime.UtcNow - lastPotion).TotalSeconds > 2) potionStep = 0; // the menu never came: give up this one
+            if ((DateTime.UtcNow - lastItem).TotalSeconds > 2) itemStep = 0; // the menu never came: give up this one
             return true;
         }
-        if ((DateTime.UtcNow - lastPotion).TotalSeconds < 4) return false;
+        if ((DateTime.UtcNow - lastItem).TotalSeconds < 4) return false;
+        var slots = ItemSlots();
+        if (slots.Count == 0) return false;
+        (int Slot, string Name)? Find(Func<string, bool> f) => slots.Where(s => f(s.Name)).Select(s => ((int, string)?)s).FirstOrDefault();
 
-        IBattleChara? who = null;
-        double pct = 100;
+        // Ash: you and the familiar both hurt.
+        if (familiar != null && myHp < 60 && famHp < 60 && Find(n => n.Contains("Crucible Ash")) is { } ash)
+            return UseItem(ash, me, $"you {myHp:0}%, familiar {famHp:0}%");
+
+        // Beast Potion: you, then the familiar. Low: the strongest; just under the line: the weakest.
+        IBattleChara? who = null; double pct = 100;
         if (myHp < config.CruciblePotionBelow) { who = me; pct = myHp; }
         else if (familiar != null && famHp < config.CruciblePotionBelow - 10) { who = familiar; pct = famHp; }
-        if (who == null) return false;
+        if (who != null)
+        {
+            var potions = slots.Where(s => System.Text.RegularExpressions.Regex.IsMatch(s.Name, @"^G\d Beast Potion")).ToList();
+            if (potions.Count > 0)
+            {
+                var pick = pct < 25 ? potions.OrderByDescending(s => s.Name).First() : potions.OrderBy(s => s.Name).First();
+                return UseItem(pick, who, $"{(who == me ? "you" : who.Name.TextValue)} at {pct:0}%");
+            }
+        }
 
-        var slots = PotionSlots();
-        if (slots.Count == 0) return false;
-        // Low: the strongest; just under the line: the weakest that's there.
-        var pick = pct < 25 ? slots.OrderByDescending(s => s.Grade).First() : slots.OrderBy(s => s.Grade).First();
+        // Serum: poisoned.
+        bool Poisoned(IBattleChara c) => c.StatusList.Any(st => st.StatusId != 0 && (st.GameData.ValueNullable?.Name.ExtractText() ?? "").Contains("Poison", StringComparison.OrdinalIgnoreCase));
+        if ((Poisoned(me) || (familiar != null && Poisoned(familiar))) && Find(n => n.Contains("Soul Serum")) is { } serum)
+            return UseItem(serum, me, "poisoned");
+
+        // Fang: 3+ enemies within 12 y of one of them.
+        var bunch = enemies.Select(e => (E: e, N: enemies.Count(o => System.Numerics.Vector3.Distance(o.Position, e.Position) <= 12)))
+                           .OrderByDescending(x => x.N).FirstOrDefault();
+        if (bunch.E != null && bunch.N >= 3 && Find(n => n.StartsWith("Fang of")) is { } fang)
+            return UseItem(fang, bunch.E, $"{bunch.N} enemies bunched around {bunch.E.Name}");
+
+        // Tannin: on the familiar, once, at the start of a big fight.
+        if (!tanninThisFight && familiar != null && enemies.Any(e => e.MaxHp >= 5000) && Find(n => n.Contains("Tannin")) is { } tannin)
+        {
+            tanninThisFight = true;
+            return UseItem(tannin, familiar, "the familiar tanks a big fight");
+        }
+        return false;
+    }
+
+    private bool UseItem((int Slot, string Name) item, IGameObject target, string why)
+    {
         var hud = UiAddon("XBMContentsMainHUD");
         if (hud == null) return false;
-        potionTargetBack = Plugin.TargetManager.Target?.GameObjectId ?? 0;
-        Plugin.TargetManager.Target = who;
-        FireInts(hud, 6, pick.Slot, 0);
-        potionStep = 1;
-        lastPotion = DateTime.UtcNow;
-        Note($"G{pick.Grade} Beast Potion (slot {pick.Slot}) on {(who == me ? "you" : who.Name.TextValue)} at {pct:0}%.");
+        itemTargetBack = Plugin.TargetManager.Target?.GameObjectId ?? 0;
+        Plugin.TargetManager.Target = target;
+        FireInts(hud, 6, item.Slot, 0);
+        itemStep = 1;
+        lastItem = DateTime.UtcNow;
+        Note($"{item.Name} (slot {item.Slot}): {why}.");
         return true;
     }
 
@@ -441,24 +493,35 @@ public sealed unsafe class Crucible : IDisposable
 
     private DateTime lastPriority = DateTime.MinValue;
 
-    /// <summary>Enemies named in the priority list go first (the First Board's Bone Bishop: easier killed first).</summary>
+    /// <summary>
+    /// Who to hit first: enemies on the priority list (the First Board's Bone Bishop, the boss's Succubus Mage /
+    /// Knight / Pheromone, in that order), then - when one enemy has 4x+ the HP of every other one (a boss) -
+    /// its adds before it (Jay: kill adds first on the last boss), nearest first.
+    /// </summary>
     private void Prioritise(IBattleChara me, List<IBattleNpc> enemies)
     {
         if ((DateTime.UtcNow - lastPriority).TotalSeconds < 1) return;
         lastPriority = DateTime.UtcNow;
+        var alive = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && n.IsTargetable && System.Numerics.Vector3.Distance(n.Position, me.Position) < 50).ToList();
+        if (alive.Count < 2) return;
+        var order = config.CruciblePriority.ToList();
+        int Rank(IBattleNpc n) { var i = order.IndexOf(n.Name.TextValue); return i < 0 ? order.Count : i; }
+        var biggest = alive.OrderByDescending(n => n.MaxHp).First();
+        var boss = alive.Where(n => n != biggest).All(n => n.MaxHp * 4 <= biggest.MaxHp) ? biggest : null;
+        var first = alive.Where(n => n != boss)
+            .OrderBy(Rank).ThenBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+        if (first == null) return;
+        // Only switch when the current target is worse: off the list and not an add while a boss is up.
         var current = Plugin.TargetManager.Target as IBattleNpc;
-        if (current != null && config.CruciblePriority.Contains(current.Name.TextValue) && !current.IsDead) return;
-        var first = Plugin.ObjectTable.OfType<IBattleNpc>()
-            .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && n.IsTargetable && config.CruciblePriority.Contains(n.Name.TextValue))
-            .OrderBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
-        if (first != null && first.GameObjectId != current?.GameObjectId)
-        {
-            Plugin.TargetManager.Target = first;
-            Note($"Targeting {first.Name} first.");
-        }
+        if (current != null && !current.IsDead && current.CurrentHp > 0 && current != boss && Rank(current) <= Rank(first)) return;
+        if (first.GameObjectId == current?.GameObjectId) return;
+        Plugin.TargetManager.Target = first;
+        Note($"Targeting {first.Name} first{(boss != null ? $" (adds before {boss.Name})" : "")}.");
     }
 
     private DateTime lastEngageWalk = DateTime.MinValue;
+    private int summonTries;
 
     /// <summary>
     /// The arena starts with the enemies standing apart and nobody fighting: target the nearest one and walk
@@ -471,7 +534,22 @@ public sealed unsafe class Crucible : IDisposable
                         && System.Numerics.Vector3.Distance(n.Position, me.Position) < 60)
             .OrderByDescending(n => config.CruciblePriority.Contains(n.Name.TextValue))
             .ThenBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
-        if (foe == null) { Status = "Crucible: waiting for a fight"; return; }
+        if (foe == null) { Status = "Crucible: waiting for a fight"; summonTries = 0; return; }
+
+        // Familiar first (Jay: summon before running in), so it's out to take the enemies from the start.
+        var famOut = Plugin.ObjectTable.OfType<IBattleNpc>().Any(n => n.OwnerId == me.EntityId && n.BattleNpcKind == BattleNpcSubKind.Pet && !n.IsDead);
+        if (!famOut && summonTries < 6)
+        {
+            Status = "Crucible: summoning a familiar first";
+            travel.Stop();
+            var am = ActionManager.Instance();
+            if (am == null || am->AnimationLock > 0 || Plugin.Condition[ConditionFlag.Casting] || (DateTime.UtcNow - lastSwap).TotalSeconds < 2) return;
+            summonTries++;
+            for (var i = 0; i < HornNames.Length; i++)
+                if (Use(am, HornNames[i], 0xE0000000)) { lastSwap = DateTime.UtcNow; Note($"Summoning {HornNames[i]} before going in."); return; }
+            lastSwap = DateTime.UtcNow;
+            return;
+        }
         if (Plugin.TargetManager.Target?.GameObjectId != foe.GameObjectId) Plugin.TargetManager.Target = foe;
         var reach = System.Numerics.Vector3.Distance(foe.Position, me.Position) - foe.HitboxRadius - me.HitboxRadius;
         Status = $"Crucible: engaging {foe.Name} ({reach:0.0} y)";

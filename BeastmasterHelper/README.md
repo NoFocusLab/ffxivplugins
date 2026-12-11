@@ -38,6 +38,12 @@ Mobs that attack you on the way are dealt with the same way.
   Mag. Resistance stars) times HP left and presses Commence Battle; takes all loot; picks the treasure that
   does most for staying alive; rests the two beasts missing the most HP; leaves the shop for now; skips the
   boss cutscene; Continue and Leave on the results.
+- **Board runs**: set how many boards to run back to back (1-20); after Leave it goes back to Lauda for the
+  next one. End-of-board loot gets Need (a solo duty).
+- **Crucible items in fights** (read off the item bar's icons against the XBMItem sheet): Beast Potions (you
+  under 45%, the familiar under 35%), Crucible Ash (you and the familiar both under 60%), a Fang when 3+
+  enemies are bunched within 12 y, Crucible Tannin on the familiar at the start of a big fight, a Soul Serum
+  when poisoned. The familiar is summoned before walking in; a boss's adds are killed before it.
 - **Crucible of the Unbroken** (fights, first part): in a Crucible arena, BossMod Reborn's AI moves you
   (`/bmrai on`, `forbidactions on`, `followtarget on`; off when you leave), Combat Pilot fights, and the
   helper swaps a familiar below 30% HP for another Battlehorn, uses Snarl when you're being hit and the

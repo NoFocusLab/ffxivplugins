@@ -69,8 +69,13 @@ public sealed unsafe class BoardRunner : IDisposable
 
     public void Dispose() => Plugin.Framework.Update -= OnUpdate;
 
+    private int runsWanted = 1, runsDone;
+    public string Progress => Running ? $"board {runsDone + 1} of {runsWanted}" : "";
+
     public void Start()
     {
+        runsWanted = Math.Max(1, config.BoardRuns);
+        runsDone = 0;
         Running = true;
         Space = -2; // worked out from where you stand on the board
         arrivedAtSpace = -1;
@@ -164,9 +169,21 @@ public sealed unsafe class BoardRunner : IDisposable
         var res = Get("XBMResult");
         if (res != null)
         {
-            if (Get("NeedGreed") != null) { Status = "Waiting on the loot roll"; return true; }
+            var ng = Get("NeedGreed");
+            if (ng != null) { RollNeed(ng); return true; }
             if (resultSeen == DateTime.MinValue) { resultSeen = DateTime.UtcNow; Act(res, "XBMResult", "Results: Continue", 0); return true; }
-            if ((DateTime.UtcNow - resultSeen).TotalSeconds > 4) { Act(res, "XBMResult", "Results: Leave", -1); Stop("board finished"); return true; }
+            if ((DateTime.UtcNow - resultSeen).TotalSeconds > 4)
+            {
+                Act(res, "XBMResult", "Results: Leave", -1);
+                runsDone++;
+                if (runsDone >= runsWanted) { Stop($"board finished ({runsDone} run{(runsDone == 1 ? "" : "s")})"); return true; }
+                Note($"Board {runsDone} of {runsWanted} done: next one.");
+                Space = -2;
+                resultSeen = DateTime.MinValue;
+                partySince = DateTime.MinValue;
+                onceAt.Clear();
+                lastAction = DateTime.UtcNow.AddSeconds(10); // out of the duty first
+            }
             return true;
         }
 
@@ -209,6 +226,34 @@ public sealed unsafe class BoardRunner : IDisposable
             return true;
         }
         return false;
+    }
+
+    // ---- Loot roll ------------------------------------------------------------------------------------
+
+    private DateTime lastRoll = DateTime.MinValue;
+
+    /// <summary>The end-of-board loot (NeedGreed): Need on each item (a solo duty), by pressing its Need button.</summary>
+    private void RollNeed(AtkUnitBase* ng)
+    {
+        Status = "Loot roll";
+        if (!config.BoardRollNeed || (DateTime.UtcNow - lastRoll).TotalSeconds < 1.5) return;
+        lastRoll = DateTime.UtcNow;
+        for (var i = 0; i < ng->UldManager.NodeListCount; i++)
+        {
+            var n = ng->UldManager.NodeList[i];
+            if (n == null || (int)n->Type < 1000 || !n->IsVisible()) continue;
+            var comp = ((AtkComponentNode*)n)->Component;
+            if (comp == null || comp->GetComponentType() != ComponentType.Button) continue;
+            var button = (AtkComponentButton*)comp;
+            var label = button->ButtonTextNode == null ? "" : MemoryHelper.ReadSeStringNullTerminated(*(nint*)&button->ButtonTextNode->NodeText).TextValue;
+            if (label != "Need" || !button->IsEnabled) continue;
+            var res = button->AtkComponentBase.OwnerNode;
+            var evt = res == null ? null : res->AtkResNode.AtkEventManager.Event;
+            if (evt == null) continue;
+            Note("Loot: Need");
+            ng->ReceiveEvent(evt->State.EventType, (int)evt->Param, evt);
+            return;
+        }
     }
 
     // ---- Team -----------------------------------------------------------------------------------------
