@@ -449,39 +449,42 @@ public sealed unsafe class BoardRunner : IDisposable
 
     private readonly record struct UiText(string Text, float X, float Y);
 
-    /// <summary>Every visible text node of a window with its place on screen.</summary>
+    /// <summary>
+    /// Every visible text node of a window with its place on screen: the window's node list, and inside each
+    /// component (list rows, buttons) its own node list. Text that's empty or on a hidden node is left out.
+    /// </summary>
     private static List<UiText> Texts(AtkUnitBase* a)
     {
         var list = new List<UiText>();
-        Walk(a->RootNode, list, 0);
+        Collect(&a->UldManager, list, 0);
         return list;
     }
 
-    private static void Walk(AtkResNode* node, List<UiText> list, int depth)
+    private static void Collect(AtkUldManager* uld, List<UiText> list, int depth)
     {
-        for (var n = node; n != null && depth < 30; n = n->NextSiblingNode)
+        if (uld == null || depth > 8) return;
+        for (var i = 0; i < uld->NodeListCount; i++)
         {
-            if (!n->IsVisible()) continue;
+            var n = uld->NodeList[i];
+            if (n == null || !n->IsVisible()) continue;
             if (n->Type == NodeType.Text)
             {
                 var ptr = *(nint*)&((AtkTextNode*)n)->NodeText;
-                if (ptr != 0)
-                {
-                    var s = MemoryHelper.ReadSeStringNullTerminated(ptr).TextValue.Trim();
-                    if (s.Length > 0) list.Add(new UiText(s, n->ScreenX, n->ScreenY));
-                }
+                if (ptr == 0) continue;
+                var s = MemoryHelper.ReadSeStringNullTerminated(ptr).TextValue.Trim();
+                if (s.Length > 0) list.Add(new UiText(s, n->ScreenX, n->ScreenY));
             }
             else if ((int)n->Type >= 1000)
             {
                 var comp = ((AtkComponentNode*)n)->Component;
-                if (comp != null) Walk(comp->UldManager.RootNode, list, depth + 1);
+                if (comp != null) Collect(&comp->UldManager, list, depth + 1);
             }
-            if (n->ChildNode != null) Walk(n->ChildNode, list, depth + 1);
         }
     }
 
     private static void Dump(AtkUnitBase* a, string name)
     {
+        Plugin.Log.Information($"Beastmaster Helper board: {name}: {a->UldManager.NodeListCount} nodes, {Texts(a).Count} texts");
         foreach (var t in Texts(a)) Plugin.Log.Information($"Beastmaster Helper board: {name} text ({t.X:0}, {t.Y:0}) {t.Text}");
     }
 

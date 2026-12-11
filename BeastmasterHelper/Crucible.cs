@@ -271,7 +271,7 @@ public sealed unsafe class Crucible : IDisposable
         var result = new List<(int, int)>();
         if (hud == null) return result;
         var icons = new List<(uint Icon, float X, float Y, float W)>();
-        Images(hud->RootNode, icons, 0);
+        Images(&hud->UldManager, icons, 0);
         // The item bar's icons are the big ones (the beast gear row's are small), five to a row, filled from slot 1.
         var items = icons.Where(i => i.W >= 30).OrderBy(i => MathF.Round(i.Y / 12f)).ThenBy(i => i.X).ToList();
         var table = PotionIcons();
@@ -280,11 +280,13 @@ public sealed unsafe class Crucible : IDisposable
         return result;
     }
 
-    private static void Images(AtkResNode* node, List<(uint, float, float, float)> list, int depth)
+    private static void Images(AtkUldManager* uld, List<(uint, float, float, float)> list, int depth)
     {
-        for (var n = node; n != null && depth < 30; n = n->NextSiblingNode)
+        if (uld == null || depth > 8) return;
+        for (var i = 0; i < uld->NodeListCount; i++)
         {
-            if (!n->IsVisible()) continue;
+            var n = uld->NodeList[i];
+            if (n == null || !n->IsVisible()) continue;
             if (n->Type == NodeType.Image)
             {
                 var img = (AtkImageNode*)n;
@@ -298,9 +300,8 @@ public sealed unsafe class Crucible : IDisposable
             else if ((int)n->Type >= 1000)
             {
                 var comp = ((AtkComponentNode*)n)->Component;
-                if (comp != null) Images(comp->UldManager.RootNode, list, depth + 1);
+                if (comp != null) Images(&comp->UldManager, list, depth + 1);
             }
-            if (n->ChildNode != null) Images(n->ChildNode, list, depth + 1);
         }
     }
 
