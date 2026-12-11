@@ -146,7 +146,7 @@ public sealed unsafe class Crucible : IDisposable
 
         var me = Plugin.ObjectTable.LocalPlayer;
         if (me == null || me.IsDead) return;
-        if (!Plugin.Condition[ConditionFlag.InCombat]) { EndParryHold(); Status = "Crucible: waiting for a fight"; return; }
+        if (!Plugin.Condition[ConditionFlag.InCombat]) { EndParryHold(); Engage(me); return; }
         BossMod(true);
 
         var am = ActionManager.Instance();
@@ -430,6 +430,30 @@ public sealed unsafe class Crucible : IDisposable
         if (!am->UseAction(ActionType.Action, bm, target)) return false;
         Note($"Beast Mode: {name} (you {myHp:0}%, familiar {famHp:0}%).");
         return true;
+    }
+
+    private DateTime lastEngageWalk = DateTime.MinValue;
+
+    /// <summary>
+    /// The arena starts with the enemies standing apart and nobody fighting: target the nearest one and walk
+    /// in, so Combat Pilot (Engage: Any) has a target in reach and opens the fight.
+    /// </summary>
+    private void Engage(IBattleChara me)
+    {
+        var foe = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && n.IsTargetable
+                        && System.Numerics.Vector3.Distance(n.Position, me.Position) < 60)
+            .OrderBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+        if (foe == null) { Status = "Crucible: waiting for a fight"; return; }
+        if (Plugin.TargetManager.Target?.GameObjectId != foe.GameObjectId) Plugin.TargetManager.Target = foe;
+        var reach = System.Numerics.Vector3.Distance(foe.Position, me.Position) - foe.HitboxRadius - me.HitboxRadius;
+        Status = $"Crucible: engaging {foe.Name} ({reach:0.0} y)";
+        if (reach > 2.5f && (DateTime.UtcNow - lastEngageWalk).TotalSeconds > 0.5)
+        {
+            lastEngageWalk = DateTime.UtcNow;
+            travel.Walk(foe.Position);
+        }
+        else if (reach <= 2.5f) travel.Stop();
     }
 
     private static double Pct(IBattleChara c) => c.MaxHp == 0 ? 100 : c.CurrentHp * 100.0 / c.MaxHp;

@@ -216,14 +216,16 @@ public sealed unsafe class BoardRunner : IDisposable
     private void PickTeam(AtkUnitBase* party)
     {
         var beasts = Beasts(party);
-        if (beasts.Count == 0) { Stop("couldn't read the team window (dumped to the log)"); Dump(party, "XBMPetParty"); return; }
+        Dump(party, "XBMPetParty"); // every text with its place: to check the rows are read right
+        if (beasts.Count == 0) { Stop("couldn't read the team window (dumped to the log)"); return; }
+        foreach (var b in beasts) Plugin.Log.Information($"Beastmaster Helper board: row {b.Row} {b.Name} {b.Hp}/{b.MaxHp} STR {b.Str} INT {b.Int}");
         var (phys, mag) = Resistances(Get("XBMStageDetailList"));
         var useInt = mag < phys;
         var pick = beasts.Where(b => b.Hp > 0)
             .OrderByDescending(b => b.HpPct >= 25)
             .ThenByDescending(b => (useInt ? b.Int : b.Str) * Math.Max(0.25, b.HpPct / 100))
             .Take(3).ToList();
-        Note($"Team for this fight ({(useInt ? "INT" : "STR")}: enemies' phys. res. {phys}★, mag. res. {mag}★): " +
+        Note($"Team for this fight ({(useInt ? "INT" : "STR")}: enemies' phys. res. {phys}★, mag. res. {mag}★; a tie goes to STR): " +
              string.Join(", ", pick.Select(b => $"{b.Name} {b.Hp}/{b.MaxHp}")));
         foreach (var b in pick) Queue("XBMPetParty", 1, b.Row);
         Queue("XBMStageDetailList", 8);
