@@ -72,7 +72,7 @@ public sealed unsafe class BoardRunner : IDisposable
     public void Start()
     {
         Running = true;
-        Space = -1;
+        Space = -2; // worked out from where you stand on the board
         arrivedAtSpace = -1;
         resultSeen = DateTime.MinValue;
         pending.Clear();
@@ -359,9 +359,20 @@ public sealed unsafe class BoardRunner : IDisposable
     {
         var here = new Vector2(me.Position.X, me.Position.Z);
         if (here.X > -300) { Status = "Waiting to return to the board"; return; } // the arena is elsewhere in the zone
+        // Where on the board are we? The spaces go one row per move along -Z: the row nearest your Z is where
+        // you are. Started mid-board (or after a reload): every row before it is done, and the one you stand on
+        // is done once its event has come and gone (below). Never walk back to a row that's done.
+        var row = 0;
+        for (var i = 1; i < route.Length; i++) if (Math.Abs(route[i].Y - here.Y) < Math.Abs(route[row].Y - here.Y)) row = i;
+        var onStart = here.Y > route[0].Y + 4; // the start platform, before the first space
+        if (Space == -2) { Space = onStart ? -1 : row - 1; Note($"On the board at space {Space + 2}/{route.Length}."); }
+        if (!onStart && row - 1 > Space && Math.Abs(route[row].Y - here.Y) < 2) Space = row - 1; // walked on past (by hand)
         var next = Space + 1;
         if (next >= route.Length) { Status = "Board done: waiting for the results"; return; }
         var target = route[next];
+        // On a branch (x off the middle) going to another branch row: stay on your side, the sides aren't joined.
+        if (Math.Abs(here.X - route[0].X) > 2 && Math.Abs(target.X - route[0].X) > 2 && Math.Sign(here.X - route[0].X) != Math.Sign(target.X - route[0].X))
+            target = new Vector2(route[0].X - (target.X - route[0].X), target.Y);
         if (Vector2.Distance(here, target) < 1.2f)
         {
             travel.Stop();
