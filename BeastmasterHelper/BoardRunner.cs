@@ -694,7 +694,13 @@ public sealed unsafe class BoardRunner : IDisposable
 
     private void Lauda(IBattleChara me)
     {
-        var lauda = Plugin.ObjectTable.FirstOrDefault(o => o.Name.TextValue == "Lauda");
+        // The Lauda you can talk to: targetable, the nearest (Jay got "unable to execute" beside her - another
+        // object by that name, or talking while mounted).
+        if (Once("laudalog", 60))
+            foreach (var o in Plugin.ObjectTable.Where(o => o.Name.TextValue == "Lauda"))
+                Plugin.Log.Information($"Beastmaster Helper board: Lauda object {o.ObjectKind} base {o.BaseId} targetable {o.IsTargetable} at {Vector3.Distance(o.Position, me.Position):0.0} y; mounted {Travel.IsMounted()}");
+        var lauda = Plugin.ObjectTable.Where(o => o.Name.TextValue == "Lauda" && o.IsTargetable)
+                                      .OrderBy(o => Vector3.Distance(o.Position, me.Position)).FirstOrDefault();
         if (lauda == null)
         {
             if (travel.Busy) { Status = $"To Lauda: {travel.Status}"; return; }
@@ -714,7 +720,8 @@ public sealed unsafe class BoardRunner : IDisposable
             return;
         }
         travel.Stop();
-        Status = "Talking to Lauda";
+        if (Travel.IsMounted()) { Status = "Dismounting to talk to Lauda"; Travel.DoDismount(); lastAction = DateTime.UtcNow.AddSeconds(1.5); return; }
+        Status = $"Talking to Lauda ({lauda.ObjectKind}, {Vector3.Distance(lauda.Position, me.Position):0.0} y)";
         lastAction = DateTime.UtcNow.AddSeconds(2);
         Plugin.TargetManager.Target = lauda;
         TargetSystem.Instance()->InteractWithObject((GameObjectStruct*)lauda.Address, true);
