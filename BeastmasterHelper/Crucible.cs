@@ -296,7 +296,7 @@ public sealed unsafe class Crucible : IDisposable
 
     private string loggedBar = "";
 
-    private static void Images(AtkUldManager* uld, List<(uint, float, float, float)> list, int depth)
+    internal static void Images(AtkUldManager* uld, List<(uint, float, float, float)> list, int depth)
     {
         if (uld == null || depth > 8) return;
         for (var i = 0; i < uld->NodeListCount; i++)
@@ -325,9 +325,22 @@ public sealed unsafe class Crucible : IDisposable
     {
         if (!config.CruciblePotions) return false;
         // Second half: the menu is open, choose Use, then put the target back.
+        if (itemStep == 2)
+        {
+            // The target was set last tick: give the game a moment to take it before opening the menu (the menu
+            // only offers Use for a target it accepts).
+            if ((DateTime.UtcNow - lastItem).TotalSeconds < 0.3) return true;
+            var hud = UiAddon("XBMContentsMainHUD");
+            if (hud == null) { itemStep = 0; return false; }
+            FireInts(hud, 6, itemSlot, 0);
+            itemStep = 1; lastItem = DateTime.UtcNow; menuAt = DateTime.MinValue;
+            return true;
+        }
         if (itemStep == 1)
         {
             var menu = UiAddon("ContextMenu");
+            if (menu != null && menuAt == DateTime.MinValue) { menuAt = DateTime.UtcNow; return true; }
+            if (menu != null && (DateTime.UtcNow - menuAt).TotalSeconds < 0.2) return true; // let it fill in
             if (menu != null)
             {
                 // Pick "Use" by its place in the menu. When the item can't be used on that target the menu has
@@ -399,7 +412,10 @@ public sealed unsafe class Crucible : IDisposable
         // Big fights (an enemy with 5000+ HP: the elite and the boss) get the buffs, once each per fight.
         var big = enemies.Where(e => e.MaxHp >= 5000).OrderByDescending(e => e.MaxHp).FirstOrDefault();
         if (big == null) return false;
-        var bossFight = enemies.All(e => e == big || e.MaxHp * 4 <= big.MaxHp) && big.MaxHp >= 10000;
+        // With the board runner going, only the last space is the boss: 0.4.2 spent the Fangs on the elites
+        // ("Ogre Piece", "Arch Demon Piece") as "leftovers" before the boss.
+        var bossFight = enemies.All(e => e == big || e.MaxHp * 4 <= big.MaxHp) && big.MaxHp >= 10000
+                        && (!BoardRunner.AnyRunning || BoardRunner.NextIsBoss);
         (int Slot, string Name)? Once(string part) => Find(n => n.Contains(part) && !usedThisFight.Contains(n));
         bool Buff((int Slot, string Name) it, IBattleChara on, string why) { usedThisFight.Add(it.Name); return UseItem(it, on, why); }
         var tank = familiar != null && famHp >= 35 ? (IBattleChara)familiar : me;
@@ -424,26 +440,67 @@ public sealed unsafe class Crucible : IDisposable
         if (hud == null) return false;
         itemTargetBack = Plugin.TargetManager.Target?.GameObjectId ?? 0;
         Plugin.TargetManager.Target = target;
-        FireInts(hud, 6, item.Slot, 0);
+        itemSlot = item.Slot;
         itemPending = item.Name;
-        itemStep = 1;
+        itemStep = 2;
         lastItem = DateTime.UtcNow;
         Note($"{item.Name} (slot {item.Slot}): {why}.");
         return true;
     }
 
+    private int itemSlot;
+    private DateTime menuAt;
     private string itemPending = "", lastItemName = "";
     private DateTime lastItemUsed;
     private readonly Dictionary<string, DateTime> blockedItem = new();
 
-    /// <summary>The context menu's entries in order (list rows, or its texts top to bottom).</summary>
+    /// <summary>
+    /// The context menu's entries in the order its callback counts them. 0.4.2 read the list rows and got the
+    /// whole pool of inventory menu rows (Desynthesis, Cast Glamour, other plugins' entries...) with stale text,
+    /// so "Use" was found only 31 times in 252. The menu's own values hold the entries as strings from value 7
+    /// on [Assumption: Dalamud's context-menu layout]; failing that, the visible rows top to bottom.
+    /// </summary>
     private static List<string> MenuEntries(AtkUnitBase* menu)
     {
-        var rows = BoardRunner.ListRows(menu);
-        var entries = rows.Count > 0
-            ? rows.Select(r => r.Texts.OrderBy(t => t.X).First().Text).ToList()
-            : BoardRunner.Texts(menu).OrderBy(t => t.Y).Select(t => t.Text).ToList();
-        Plugin.Log.Information($"Beastmaster Helper Crucible: item menu [{string.Join(" | ", entries)}] ({(rows.Count > 0 ? "list rows" : "texts")})");
+        var values = new List<string>();
+        for (var i = 0; i < menu->AtkValuesCount && i < 64; i++)
+        {
+            var v = &menu->AtkValues[i];
+            var t = v->Type.ToString();
+            var ptr = *(nint*)((byte*)v + 8);
+            values.Add(t.Contains("String") ? (ptr == 0 ? "" : MemoryHelper.ReadSeStringNullTerminated(ptr).TextValue)
+                     : v->Type == AtkValueType.Int ? $"#{v->Int}" : v->Type == AtkValueType.UInt ? $"#{v->UInt}" : "#");
+        }
+        var fromValues = values.Skip(7).TakeWhile(t => !t.StartsWith('#')).Select(t => t.Trim()).ToList();
+        List<string> entries;
+        string how;
+        if (fromValues.Count > 0) { entries = fromValues; how = "values"; }
+        else
+        {
+            entries = new();
+            for (var i = 0; i < menu->UldManager.NodeListCount; i++)
+            {
+                var n = menu->UldManager.NodeList[i];
+                if (n == null || (int)n->Type < 1000) continue;
+                var comp = ((AtkComponentNode*)n)->Component;
+                if (comp == null || comp->GetComponentType() != ComponentType.List) continue;
+                var list = (AtkComponentList*)comp;
+                var rows = new List<(float Y, string Text)>();
+                for (var r = 0; r < list->AllocatedItemRendererListLength; r++)
+                {
+                    var renderer = list->ItemRendererList[r].AtkComponentListItemRenderer;
+                    if (renderer == null) continue;
+                    var owner = ((AtkComponentBase*)renderer)->OwnerNode;
+                    if (owner == null || !owner->AtkResNode.IsVisible()) continue;
+                    var texts = new List<BoardRunner.UiText>();
+                    BoardRunner.CollectTexts(&((AtkComponentBase*)renderer)->UldManager, texts);
+                    if (texts.Count > 0) rows.Add((owner->AtkResNode.ScreenY, texts.OrderBy(t => t.X).First().Text));
+                }
+                entries.AddRange(rows.OrderBy(r => r.Y).Select(r => r.Text));
+            }
+            how = "visible rows";
+        }
+        Plugin.Log.Information($"Beastmaster Helper Crucible: item menu [{string.Join(" | ", entries)}] ({how}; values {string.Join(" ", values.Take(16))})");
         return entries;
     }
 

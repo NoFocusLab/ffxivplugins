@@ -50,6 +50,10 @@ public sealed unsafe class BoardRunner : IDisposable
     private readonly Travel travel;
 
     public bool Running { get; private set; }
+
+    /// <summary>The runner is on its way to the board's last space (the boss): the next fight is the boss.</summary>
+    public static bool NextIsBoss { get; private set; }
+    public static bool AnyRunning { get; private set; }
     public string Status { get; private set; } = "";
     public int Space { get; private set; } = -1; // index of the last space whose event is done
 
@@ -76,7 +80,7 @@ public sealed unsafe class BoardRunner : IDisposable
     {
         runsWanted = Math.Max(1, config.BoardRuns);
         runsDone = 0;
-        Running = true;
+        Running = true; AnyRunning = true;
         Space = -2; // worked out from where you stand on the board
         arrivedAtSpace = -1;
         resultSeen = DateTime.MinValue;
@@ -88,7 +92,7 @@ public sealed unsafe class BoardRunner : IDisposable
     public void Stop(string why)
     {
         if (!Running) return;
-        Running = false;
+        Running = false; AnyRunning = false;
         pending.Clear();
         travel.Stop();
         Status = why;
@@ -378,6 +382,27 @@ public sealed unsafe class BoardRunner : IDisposable
 
     private void Treasure(AtkUnitBase* tr)
     {
+        // The cards are item icons with no text (0.4.1-0.4.2 logged "Close Beast Gear" ten times and took card 1):
+        // name them by icon against the item table, cards in reading order.
+        var icons = new List<(uint Icon, float X, float Y, float W)>();
+        Crucible.Images(&tr->UldManager, icons, 0);
+        var cards = icons.Select(i => (i.X, i.Y, Item: CrucibleItems.ByIcon(i.Icon, Array.Empty<uint>())))
+                         .Where(c => c.Item != null)
+                         .GroupBy(c => (MathF.Round(c.X / 8f), MathF.Round(c.Y / 8f))).Select(g => g.First())
+                         .OrderBy(c => MathF.Round(c.Y / 20f)).ThenBy(c => c.X).ToList();
+        if (cards.Count > 0)
+        {
+            var pick = 0; var top = int.MinValue;
+            for (var i = 0; i < cards.Count; i++)
+            {
+                var sc = CrucibleItems.Score(cards[i].Item!);
+                Plugin.Log.Information($"Beastmaster Helper board: treasure card {i + 1}: {cards[i].Item!.Name}: {Flat(cards[i].Item!.Description)} (score {sc})");
+                if (sc > top) { top = sc; pick = i; }
+            }
+            Act(tr, "XBMContentsTreasure", $"Treasure: card {pick + 1} ({cards[pick].Item!.Name})", 2, pick);
+            return;
+        }
+        Plugin.Log.Information($"Beastmaster Helper board: treasure icons {string.Join(", ", icons.Select(i => $"{i.Icon}@{i.X:0},{i.Y:0}"))} - none in the item table.");
         var texts = Texts(tr);
         // Each card has one type label ("Beast Gear" / "Crucible Item"); its text is below it in its column.
         var labels = texts.Where(t => t.Text is "Beast Gear" or "Crucible Item").OrderBy(t => MathF.Round(t.Y / 10f)).ThenBy(t => t.X).ToList();
@@ -415,6 +440,7 @@ public sealed unsafe class BoardRunner : IDisposable
         if (Space == -2) { Space = onStart ? -1 : row - 1; Note($"On the board at space {Space + 2}/{route.Length}."); }
         if (!onStart && row - 1 > Space && Math.Abs(route[row].Y - here.Y) < 2) Space = row - 1; // walked on past (by hand)
         var next = Space + 1;
+        NextIsBoss = next == route.Length - 1;
         if (next >= route.Length) { Status = "Board done: waiting for the results"; return; }
         var target = route[next];
         // On a branch (x off the middle) going to another branch row: stay on your side, the sides aren't joined.
@@ -547,6 +573,8 @@ public sealed unsafe class BoardRunner : IDisposable
         Collect(&a->UldManager, list, 0);
         return list;
     }
+
+    internal static void CollectTexts(AtkUldManager* uld, List<UiText> list) => Collect(uld, list, 0);
 
     private static void Collect(AtkUldManager* uld, List<UiText> list, int depth)
     {
