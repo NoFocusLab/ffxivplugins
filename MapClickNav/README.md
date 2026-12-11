@@ -38,5 +38,6 @@ see [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 ## Precision
 The click position comes from the map's own cursor coordinates (to 0.01, about half a yalm).
 Over a map pin (aetheryte, NPC, quest icon) the game stops updating those, so the plugin
-works the spot out from how the cursor was moving just before. In towns it picks the walkable
+works the spot out from how the cursor was moving just before, then snaps to the pin itself
+(0.2.3). In towns it picks the walkable
 ground nearest your own height, not the rooftops.
