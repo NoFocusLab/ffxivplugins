@@ -164,7 +164,13 @@ public sealed unsafe class Crucible : IDisposable
 
         var me = Plugin.ObjectTable.LocalPlayer;
         if (me == null || me.IsDead) return;
-        if (!Plugin.Condition[ConditionFlag.InCombat]) { EndParryHold(); usedThisFight.Clear(); Engage(me); return; }
+        if (!Plugin.Condition[ConditionFlag.InCombat])
+        {
+            EndParryHold(); usedThisFight.Clear();
+            if (itemStep != 0) { Potion(me, null, 100, 100, new List<IBattleNpc>()); return; } // an item use in progress
+            Engage(me);
+            return;
+        }
         BossMod(true);
 
         var am = ActionManager.Instance();
@@ -497,6 +503,7 @@ public sealed unsafe class Crucible : IDisposable
     }
 
     private int itemSlot;
+    private DateTime sandAt = DateTime.MinValue;
     private DateTime menuAt;
     private string itemPending = "", lastItemName = "";
     private DateTime lastItemUsed;
@@ -699,6 +706,17 @@ public sealed unsafe class Crucible : IDisposable
             for (var i = 0; i < HornNames.Length; i++)
                 if (Use(am, HornNames[i], 0xE0000000)) { hornOut = i; lastSwap = DateTime.UtcNow; Note($"Summoning {HornNames[i]} before going in."); return; }
             lastSwap = DateTime.UtcNow;
+            return;
+        }
+        // Temporal Sand before the boss (outside combat only): Sandstill sends you back to the start of the fight
+        // if you're KO'd. With the board runner going, the last space is the boss; on your own, a 10000+ HP foe.
+        var bossNext = BoardRunner.AnyRunning ? BoardRunner.NextIsBoss : foe.MaxHp >= 10000;
+        if (bossNext && config.CruciblePotions && (DateTime.UtcNow - sandAt).TotalMinutes > 3
+            && ItemSlots().FirstOrDefault(sl => sl.Name == "Temporal Sand") is { Name: not null } sand)
+        {
+            travel.Stop();
+            sandAt = DateTime.UtcNow;
+            UseItem(sand, me, $"Sandstill before the boss ({foe.Name})");
             return;
         }
         if (Plugin.TargetManager.Target?.GameObjectId != foe.GameObjectId) Plugin.TargetManager.Target = foe;
