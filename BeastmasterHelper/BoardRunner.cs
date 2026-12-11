@@ -215,7 +215,15 @@ public sealed unsafe class BoardRunner : IDisposable
         if (party != null && detail != null)
         {
             // Before the board (at Lauda): Challenge This Board with the saved team. On the board: pick three.
-            if (!Crucible.Active) { Act(detail, "XBMStageDetailList", "Challenge This Board", 8); return true; }
+            if (!Crucible.Active)
+            {
+                // At Lauda: the roster for the whole board (every beast in it gets the EXP). Not edited yet:
+                // log what the window shows (rows, levels, and each row's icons, to find which are in the
+                // roster) so roster building for levelling can be built from it. [Next: Jay's recorded edit.]
+                if (Once("rosterlog", 300)) LogRoster(party);
+                Act(detail, "XBMStageDetailList", "Challenge This Board", 8);
+                return true;
+            }
             if (Once("team", 10)) PickTeam(party);
             else if ((DateTime.UtcNow - onceAt["team"]).TotalSeconds > 9) Stop("the team window is still open after picking: check it (battlehorns?)");
             return true;
@@ -290,24 +298,23 @@ public sealed unsafe class BoardRunner : IDisposable
         var ready = beasts.Where(b => b.Hp > 0).OrderByDescending(b => b.HpPct >= 25).ThenByDescending(Power).ToList();
         var pick = ready.Take(3).ToList();
         var levelling = "";
-        if (config.BoardLevelBeasts && beasts.Any(b => b.Level > 0))
-        {
-            // Levelling: the strongest carry (CarryCount of them), the lowest-level beasts fill the rest of the
-            // team and take the EXP. A low one has to have some HP left to come along (35%+), or it's dead weight.
-            var carry = Math.Clamp(config.BoardCarryCount, 1, 2);
-            var carriers = ready.Where(b => b.HpPct >= 25).OrderByDescending(b => b.Level).ThenByDescending(Power).Take(carry).ToList();
-            var low = ready.Where(b => !carriers.Contains(b) && b.HpPct >= 35).OrderBy(b => b.Level).ThenByDescending(Power).Take(3 - carriers.Count).ToList();
-            if (carriers.Count > 0 && low.Count > 0)
-            {
-                pick = carriers.Concat(low).Concat(ready.Where(b => !carriers.Contains(b) && !low.Contains(b))).Take(3).ToList();
-                levelling = $" levelling: {string.Join(", ", low.Select(b => $"{b.Name} lv {b.Level}"))} carried by {string.Join(", ", carriers.Select(b => $"{b.Name} lv {b.Level}"))};";
-            }
-        }
         Note($"Team for this fight ({(useInt ? "INT" : "STR")}: enemies' phys. res. {phys}★, mag. res. {mag}★; a tie goes to STR):{levelling} " +
              string.Join(", ", pick.Select(b => $"{b.Name} {b.Hp}/{b.MaxHp}")));
         foreach (var b in pick) Queue("XBMPetParty", 1, b.Row);
         Queue("XBMStageDetailList", 8);
         lastAction = DateTime.UtcNow.AddSeconds(4);
+    }
+
+    private static void LogRoster(AtkUnitBase* party)
+    {
+        foreach (var b in Beasts(party))
+            Plugin.Log.Information($"Beastmaster Helper board: roster row {b.Row} {b.Name} lv {b.Level} {b.Hp}/{b.MaxHp} STR {b.Str} INT {b.Int}");
+        foreach (var (i, t) in ListRows(party))
+            Plugin.Log.Information($"Beastmaster Helper board: roster list row {i}: {string.Join(" | ", t.Select(x => $"{x.Text}@{x.X:0},{x.Y:0}"))}");
+        var icons = new List<(uint Icon, float X, float Y, float W)>();
+        Crucible.Images(&party->UldManager, icons, 0);
+        Plugin.Log.Information($"Beastmaster Helper board: roster window icons {string.Join(" ", icons.Select(i => $"{i.Icon}@{i.X:0},{i.Y:0}/{i.W:0}"))}");
+        Dump(party, "XBMPetParty (Lauda)");
     }
 
     private void Campsite(AtkUnitBase* party)
