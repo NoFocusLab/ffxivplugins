@@ -3,7 +3,7 @@
     "Author": "NoFocusLab",
     "Name": "Beastmaster Helper",
     "InternalName": "BeastmasterHelper",
-    "AssemblyVersion": "0.5.1.0",
+    "AssemblyVersion": "0.6.0.0",
     "Description": "Capture runner for the Beastmaster limited job. Follows a route of beasts (the Beastmaster quests' own levelling tour), skips the ones already in your Master's Bestiary, teleports and travels there with vnavmesh, finds the beast, weakens it with Smash Axe, uses Capture at low HP and finishes it. When the next beast is above your level it grinds nearby mobs (with Combat Pilot if it's Live). Requires vnavmesh; Combat Pilot optional.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/NoFocusLab/ffxivplugins",
@@ -20,10 +20,10 @@
     "LoadPriority": 0,
     "Punchline": "Levels Beastmaster: travels to each uncaught beast, weakens it, Captures it.",
     "AcceptsFeedback": true,
-    "IconUrl": "https://raw.githubusercontent.com/NoFocusLab/ffxivplugins/main/BeastmasterHelper/images/icon.png",
-    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.5.1.0/BeastmasterHelper.zip",
-    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.5.1.0/BeastmasterHelper.zip",
-    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.5.1.0/BeastmasterHelper.zip"
+    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.6.0.0/BeastmasterHelper.zip",
+    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.6.0.0/BeastmasterHelper.zip",
+    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.6.0.0/BeastmasterHelper.zip",
+    "IconUrl": "https://raw.githubusercontent.com/NoFocusLab/ffxivplugins/main/BeastmasterHelper/images/icon.png"
   },
   {
     "Author": "NoFocusLab",
@@ -140,7 +140,7 @@
     "Author": "NoFocusLab",
     "Name": "Map Click Nav",
     "InternalName": "MapClickNav",
-    "AssemblyVersion": "0.2.4.0",
+    "AssemblyVersion": "0.2.5.0",
     "Description": "Hold a modifier (Ctrl by default) and left-click a spot on any zone's map. Map Click Nav places your flag there, teleports to the nearest attuned aetheryte if that's faster (always, for another zone), mounts with Mount Roulette, and has vnavmesh fly you there if flight is unlocked (or ride there if not). A Stop button appears while traveling. Requires vnavmesh.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/NoFocusLab/ffxivplugins",
@@ -158,9 +158,9 @@
     "Punchline": "Ctrl+click any map to teleport, mount, and fly there with vnavmesh.",
     "AcceptsFeedback": true,
     "IconUrl": "https://raw.githubusercontent.com/NoFocusLab/ffxivplugins/main/MapClickNav/images/icon.png",
-    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MapClickNav-v0.2.4.0/MapClickNav.zip",
-    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MapClickNav-v0.2.4.0/MapClickNav.zip",
-    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MapClickNav-v0.2.4.0/MapClickNav.zip"
+    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MapClickNav-v0.2.5.0/MapClickNav.zip",
+    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MapClickNav-v0.2.5.0/MapClickNav.zip",
+    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MapClickNav-v0.2.5.0/MapClickNav.zip"
   },
   {
     "Author": "NoFocusLab",
