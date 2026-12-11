@@ -113,6 +113,17 @@ public sealed unsafe partial class Navigator : IDisposable
     /// cursor is over the map image. Read that and convert map coordinates to world X/Z for the
     /// map being viewed (which may be another zone).
     /// </summary>
+    /// <summary>
+    /// The cursor's map coordinates. ClientStructs' MouseCoords divides the decimal by 100, but the game keeps
+    /// tenths there: Jay's clicks logged 20.08, 21.09, 22.06 (x) and 18.03, 17.07 (y) - every decimal under
+    /// 0.10 - with the cursor at 20.5 and the like, so every click landed up to 0.9 (about 45 yalms) short.
+    /// </summary>
+    private static Vector2 Cursor(AddonAreaMap* addon)
+    {
+        static float Part(ushort whole, ushort dec) => whole + (dec < 10 ? dec / 10f : dec / 100f);
+        return new Vector2(Part(addon->MouseXInteger, addon->MouseXDecimal), Part(addon->MouseYInteger, addon->MouseYDecimal));
+    }
+
     private bool TryGetHoveredTarget(out uint territory, out uint mapId, out float worldX, out float worldZ)
     {
         territory = mapId = 0;
@@ -126,7 +137,8 @@ public sealed unsafe partial class Navigator : IDisposable
         var agent = AgentMap.Instance();
         if (agent == null || agent->SelectedTerritoryId == 0) return false; // region/world overview
 
-        var numbers = NumberRegex().Matches(addon->CursorPositionTextNode->NodeText.ToString());
+        var readout = Dalamud.Memory.MemoryHelper.ReadSeStringNullTerminated(*(nint*)&addon->CursorPositionTextNode->NodeText).TextValue;
+        var numbers = NumberRegex().Matches(readout);
         if (numbers.Count < 2) return false;
 
         var mapX = float.Parse(numbers[0].Value.Replace(',', '.'), CultureInfo.InvariantCulture);
@@ -139,14 +151,17 @@ public sealed unsafe partial class Navigator : IDisposable
 
         // The text is rounded to 0.1 (about 5 yalms). The addon also keeps the cursor position to
         // 0.01 (about half a yalm); use that when it agrees with the text.
-        var precise = addon->MouseCoords;
+        var precise = Cursor(addon);
         if (fitted is { } f)
         {
             Plugin.Log.Debug($"Map click away from the live readout (pin?): {mapX:0.00},{mapY:0.00} -> fitted {f.X:0.00},{f.Y:0.00}");
             mapX = f.X;
             mapY = f.Y;
         }
-        else if (precise.X > 0 && precise.Y > 0 && Math.Abs(precise.X - mapX) < 0.15f && Math.Abs(precise.Y - mapY) < 0.15f)
+        // The readout read as whole numbers in Jay's log ("20,18" at 20.5): then the precise value only has to
+        // share its whole part.
+        var tol = numbers[0].Value.Contains('.') || numbers[0].Value.Contains(',') ? 0.15f : 1.0f;
+        if (fitted == null && precise.X > 0 && precise.Y > 0 && Math.Abs(precise.X - mapX) < tol && Math.Abs(precise.Y - mapY) < tol)
         {
             mapX = precise.X;
             mapY = precise.Y;
@@ -155,15 +170,15 @@ public sealed unsafe partial class Navigator : IDisposable
         // On a pin (Jay, 2026-12-11: ctrl-click on a quest marker put the flag well to its left): the readout
         // is stale and the fit may be missing or rough, so snap to the pin nearest the estimate.
         var mouse = ImGui.GetMousePos();
-        var stale = Vector2.Distance(mouse, lastChangeScreen) >= 4 && addon->MouseCoords.Equals(lastMap);
-        if (stale && NearestPin(addon, agent, new Vector2(mapX, mapY), fitted != null ? 1.2f : 2.5f) is { } pin)
+        var stale = Vector2.Distance(mouse, lastChangeScreen) >= 8 && Cursor(addon).Equals(lastMap);
+        if (stale && NearestPin(addon, agent, new Vector2(mapX, mapY), fitted != null ? 0.5f : 0.6f) is { } pin)
         {
             Plugin.Log.Information($"Map click on a pin: {mapX:0.00},{mapY:0.00} -> pin at {pin.X:0.00},{pin.Y:0.00}");
             mapX = pin.X;
             mapY = pin.Y;
         }
 
-        Plugin.Log.Information($"Map click: readout {numbers[0].Value},{numbers[1].Value}, precise {precise.X:0.00},{precise.Y:0.00}, " +
+        Plugin.Log.Information($"Map click: readout \"{readout}\" ({numbers[0].Value},{numbers[1].Value}), raw {addon->MouseXInteger}.{addon->MouseXDecimal},{addon->MouseYInteger}.{addon->MouseYDecimal}, precise {precise.X:0.00},{precise.Y:0.00}, " +
                                $"fitted {(fitted is { } ff ? $"{ff.X:0.00},{ff.Y:0.00}" : "none")}, stale {stale} -> {mapX:0.00},{mapY:0.00}");
 
         // Inverse of Dalamud's MapUtil.ConvertWorldCoordXZToMapCoord:
@@ -232,7 +247,7 @@ public sealed unsafe partial class Navigator : IDisposable
         if (addon == null || !addon->AtkUnitBase.IsVisible || agent == null) { samples.Clear(); return; }
         if (agent->SelectedMapId != sampleMapId) { samples.Clear(); sampleMapId = agent->SelectedMapId; }
 
-        var map = addon->MouseCoords;
+        var map = Cursor(addon);
         if (map.X <= 0 || map.Y <= 0 || map.Equals(lastMap)) return;
         var screen = ImGui.GetMousePos();
         lastMap = map;
@@ -247,7 +262,7 @@ public sealed unsafe partial class Navigator : IDisposable
     private Vector2? ExtrapolateFromSamples(AddonAreaMap* addon)
     {
         var mouse = ImGui.GetMousePos();
-        if (Vector2.Distance(mouse, lastChangeScreen) < 4 || !addon->MouseCoords.Equals(lastMap)) return null; // readout is live
+        if (Vector2.Distance(mouse, lastChangeScreen) < 4 || !Cursor(addon).Equals(lastMap)) return null; // readout is live
         if (!Fit(out var fx, out var fy)) return null;
         return new Vector2(fx.A * mouse.X + fx.B, fy.A * mouse.Y + fy.B);
     }
