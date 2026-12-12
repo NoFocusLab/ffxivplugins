@@ -33,6 +33,7 @@ public sealed class Plugin : IDalamudPlugin
     public Travel Travel { get; }
     public CaptureRunner Runner { get; }
     public DummyDrill Drill { get; }
+    public InfinitiveDrill Infinitive { get; }
     public Crucible Crucible { get; }
     public BoardRunner Board { get; }
 
@@ -47,6 +48,7 @@ public sealed class Plugin : IDalamudPlugin
         Travel = new Travel(Configuration, VNav);
         Runner = new CaptureRunner(Configuration, VNav, Travel, Pilot);
         Drill = new DummyDrill(Travel, Pilot);
+        Infinitive = new InfinitiveDrill(Travel, Pilot);
         Crucible = new Crucible(Configuration, Travel, Pilot);
         try { _ = CrucibleItems.All.Count; } catch (Exception ex) { Log.Warning(ex, "Beastmaster Helper: Crucible items"); }
         Board = new BoardRunner(Configuration, Travel);
@@ -71,6 +73,7 @@ public sealed class Plugin : IDalamudPlugin
         windows.RemoveAllWindows();
         Runner.Dispose();
         Drill.Dispose();
+        Infinitive.Dispose();
         Crucible.Dispose();
         Board.Dispose();
         Travel.Dispose();

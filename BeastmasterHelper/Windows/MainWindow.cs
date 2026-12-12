@@ -110,6 +110,12 @@ public sealed class MainWindow : Window
             }
             if (d.Running) { if (ImGui.Button("Stop drill")) d.Stop("stopped"); ImGui.SameLine(); }
             if (d.Status.Length > 0) ImGui.TextUnformatted(d.Status);
+            var inf = plugin.Infinitive;
+            if (d.Running || r.Running || inf.Running) ImGui.BeginDisabled();
+            if (ImGui.Button(InfinitiveDrill.Name)) inf.Start();
+            if (d.Running || r.Running || inf.Running) ImGui.EndDisabled();
+            if (inf.Running) { ImGui.SameLine(); if (ImGui.Button("Stop##inf")) inf.Stop("stopped"); }
+            if (inf.Status.Length > 0) ImGui.TextUnformatted(inf.Status);
         }
 
         if (ImGui.CollapsingHeader("Settings"))
