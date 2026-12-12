@@ -32,7 +32,13 @@ public sealed unsafe class InfinitiveDrill : IDisposable
     private string lastAxe = "";
 
     public bool Running { get; private set; }
-    public string Status { get; private set; } = "";
+    private string status = "";
+    /// <summary>Every change is logged (0.7.1 sat 7 minutes on a step that only showed in the window).</summary>
+    public string Status
+    {
+        get => status;
+        private set { if (value != status) Plugin.Log.Information($"Beastmaster Helper infinitive status: {value}"); status = value; }
+    }
     public const string Name = "Perform an Infinitive Combo (Cu Sith)";
 
     public InfinitiveDrill(Travel travel, PilotIpc pilot)
@@ -87,14 +93,16 @@ public sealed unsafe class InfinitiveDrill : IDisposable
         { Stop("done: Universality. Check the quest log; run it again if it didn't count."); return; }
 
         var dummy = Plugin.ObjectTable.OfType<IBattleNpc>()
-            .Where(n => n.Name.TextValue == "Striking Dummy")
+            .Where(n => n.Name.TextValue.Contains("Dummy", StringComparison.OrdinalIgnoreCase))
             .OrderBy(n => Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
         if (dummy == null || Vector3.Distance(dummy.Position, me.Position) > 40) { Status = "Stand near a striking dummy"; return; }
         Plugin.TargetManager.Target = dummy;
         if ((DateTime.UtcNow - lastTry).TotalSeconds < 0.5 || am->AnimationLock > 0 || Plugin.Condition[ConditionFlag.Casting]) return;
 
         // Cu Sith out (the quest asks for it): blow the horns in turn until the familiar is a Cu Sith.
-        var fam = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => n.OwnerId == me.EntityId && n.BattleNpcKind == BattleNpcSubKind.Pet && !n.IsDead);
+        // The familiar: anything of yours that's alive (its sub-kind isn't reliable for BST familiars).
+        var mine = Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => n.OwnerId == me.EntityId && !n.IsDead && n.BattleNpcKind != BattleNpcSubKind.Buddy).ToList();
+        var fam = mine.FirstOrDefault(n => n.Name.TextValue.Contains("Cu Sith", StringComparison.OrdinalIgnoreCase)) ?? mine.FirstOrDefault();
         if (fam == null || !fam.Name.TextValue.Contains("Cu Sith", StringComparison.OrdinalIgnoreCase))
         {
             pilot.Pause();   // Combat Pilot summons familiars of its own
@@ -102,7 +110,12 @@ public sealed unsafe class InfinitiveDrill : IDisposable
             var horn = HornNames[hornTry % HornNames.Length];
             lastTry = DateTime.UtcNow.AddSeconds(2);
             if (Ready(am, horn) && Use(am, horn, 0xE0000000)) { hornTry++; Note($"summoning: {horn} (looking for Cu Sith)"); }
-            else if (am->GetActionStatus(ActionType.Action, Id(horn)) is not 0 and not 582) hornTry++;   // empty horn: next
+            else
+            {
+                var code = am->GetActionStatus(ActionType.Action, Id(horn));
+                Status = $"looking for Cu Sith: {horn} not usable (game code {code}); familiar out: {fam?.Name.TextValue ?? "none"}";
+                if (code is not 0 and not 582) hornTry++;   // empty horn: next
+            }
             return;
         }
 
@@ -171,6 +184,7 @@ public sealed unsafe class InfinitiveDrill : IDisposable
         if (!Plugin.Condition[ConditionFlag.InCombat])
         {
             if (Ready(am, "Smash Axe", dummy) && Use(am, "Smash Axe", dummy.GameObjectId)) { Note("step 1: pulling the dummy"); lastTry = DateTime.UtcNow.AddSeconds(1); }
+            else Status = $"step 1: can't pull the dummy yet (Smash Axe {Id("Smash Axe")}, game code {am->GetActionStatus(ActionType.Action, Id("Smash Axe"), dummy.GameObjectId)})";
             return;
         }
         pilot.Resume();
