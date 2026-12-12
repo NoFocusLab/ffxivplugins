@@ -14,9 +14,9 @@ namespace BeastmasterHelper;
 /// <summary>
 /// The job quest step "Perform an Infinitive Combo" on the striking dummy, from the game's own help (Jay's
 /// screenshots, 2026-12-11), with your Cu Sith out:
-///   1. Three stacks of Mastered Instinct (instinctual/intentional combos): Combat Pilot's rotation builds them;
-///      the drill pauses it at the third.
-///   2. A Moonstalker intentional combo: the familiar's Trick, then Mistral Axe (gives Moonstalker, 7 s).
+///   1+2. Cu Sith's Trick (Rampant, red) then Mistral Axe (Durant, blue) within 7 s: a combo finished by your own
+///      skill (+1 Mastered Instinct) that runs clockwise on the Inner Compass (a Moonstalker intentional combo).
+///      Repeated until the third stack; the basic combo builds the 100 TP each Mistral Axe takes meanwhile.
 ///   3. Rally: spends the three stacks for 250 gauge, which turns the axes into their 250 skills.
 ///   4. Within those 7 s, a Sunstrider skill: Brutal Rage (on Avalanche Axe) or Risen Fall (on Spinning Axe).
 /// Combat Pilot is paused while it runs.
@@ -85,9 +85,7 @@ public sealed unsafe class InfinitiveDrill : IDisposable
         if (me == null || am == null) return;
         if (me.ClassJob.RowId != CaptureRunner.BeastmasterJob) { Stop("switch to Beastmaster first"); return; }
         if ((DateTime.UtcNow - started).TotalMinutes > 8) { Stop($"no luck in 8 minutes ({Status}), stopped."); return; }
-        var stacksNow = Stacks(me, "Mastered Instinct");
-        // Step 1 is Combat Pilot's (it knows how the axes chain into instinctual combos); everything after is ours.
-        if (stacksNow >= 3 || rallyAt != DateTime.MinValue) pilot.Pause();
+        pilot.Pause();
 
         if (HasStatus(me, "Universality") || (rallyAt != DateTime.MinValue && Stacks(me, "Mastered Instinct") == 0 && lastAxe is "Brutal Rage" or "Risen Fall"))
         { Stop("done: Universality. Check the quest log; run it again if it didn't count."); return; }
@@ -143,52 +141,40 @@ public sealed unsafe class InfinitiveDrill : IDisposable
         if (moon && stacks >= 3 && (DateTime.UtcNow - moonAt).TotalSeconds < 6)
         {
             if (Ready(am, "Rally") && Use(am, "Rally", 0xE0000000)) { rallyAt = DateTime.UtcNow; Note("step 3: Rally (three stacks -> 250 gauge)"); lastTry = DateTime.UtcNow.AddSeconds(0.8); }
-            else Status = "step 3: waiting for Rally";
+            else Status = $"step 3: waiting for Rally (game code {am->GetActionStatus(ActionType.Action, Id("Rally"))})";
             return;
         }
 
-        // 2. Three stacks: Trick, then Mistral Axe for Moonstalker.
-        if (stacks >= 3)
+        // The combos (the Inner Compass, clockwise Rampant red > Durant blue > Eldritch yellow > Volant green): two
+        // instinctual skills within 7 s make a combo; one finished by your own skill gives a Mastered Instinct stack;
+        // red then blue is a Moonstalker intentional combo. Cu Sith's Trick is red and Mistral Axe blue, so every
+        // Trick -> Mistral Axe is both. 0.7.1 left this to Combat Pilot, which built none in 80 s.
+        // 2. The Trick went off: Mistral Axe inside the 7 s.
+        if ((DateTime.UtcNow - trickAt).TotalSeconds < 6)
         {
-            // Mistral Axe needs 100 gauge: the basic combo builds it (Smash Axe, Axeblade Bite +13, Shieldsplitter +15)
-            // before the Trick, so the Trick isn't wasted.
-            if (!Ready(am, "Mistral Axe", dummy) && (DateTime.UtcNow - trickAt).TotalSeconds > 6)
-            {
-                var combo = am->Combo.Action;
-                var next = combo == Id("Axeblade Bite") ? "Shieldsplitter" : combo == Id("Smash Axe") ? "Axeblade Bite" : "Smash Axe";
-                if (Ready(am, next, dummy) && Use(am, next, dummy.GameObjectId)) { Note($"step 2: {next} (gauge for Mistral Axe)"); lastTry = DateTime.UtcNow.AddSeconds(0.8); }
-                else Status = "step 2: building gauge for Mistral Axe";
-                return;
-            }
-            if ((DateTime.UtcNow - trickAt).TotalSeconds > 6)
-            {
-                if (Ready(am, "Trick", dummy) && Use(am, "Trick", dummy.GameObjectId)) { trickAt = DateTime.UtcNow; Note("step 2: Cu Sith's Trick"); lastTry = DateTime.UtcNow.AddSeconds(0.8); return; }
-                // Trick needs the familiar's TP: Rallying Cheer gives some.
-                if (Ready(am, "Rallying Cheer") && Use(am, "Rallying Cheer", 0xE0000000)) { Note("step 2: Rallying Cheer (TP for the Trick)"); return; }
-                Status = "step 2: waiting for Trick (the familiar's TP)";
-                return;
-            }
             if (Ready(am, "Mistral Axe", dummy) && Use(am, "Mistral Axe", dummy.GameObjectId))
             {
-                moonAt = DateTime.UtcNow; lastAxe = "Mistral Axe"; attempts++;
-                Note("step 2: Mistral Axe after the Trick (Moonstalker)");
+                moonAt = DateTime.UtcNow; lastAxe = "Mistral Axe"; trickAt = DateTime.MinValue;
+                Note($"Trick -> Mistral Axe: Moonstalker combo (Mastered Instinct was {stacks}/3)");
                 lastTry = DateTime.UtcNow.AddSeconds(1);
             }
-            else Status = "step 2: waiting for Mistral Axe";
+            else Status = "waiting to follow the Trick with Mistral Axe";
             return;
         }
-
-        // 1. Three stacks. The axes take 100 gauge each and use all of it, so the drill can't chain them itself from
-        //    an empty gauge (0.7.0 sat "waiting for an axe" for 4 minutes): Combat Pilot plays its rotation on the
-        //    dummy until the third stack, then the drill takes over (CP is paused the moment it reads 3).
-        if (!Plugin.Condition[ConditionFlag.InCombat])
+        // 1. Both ready (your TP 100+ for Mistral Axe, Cu Sith's 100+ for its Trick): Trick first.
+        var axeReady = Ready(am, "Mistral Axe", dummy);
+        if (axeReady && Ready(am, "Trick", dummy))
         {
-            if (Ready(am, "Smash Axe", dummy) && Use(am, "Smash Axe", dummy.GameObjectId)) { Note("step 1: pulling the dummy"); lastTry = DateTime.UtcNow.AddSeconds(1); }
-            else Status = $"step 1: can't pull the dummy yet (Smash Axe {Id("Smash Axe")}, game code {am->GetActionStatus(ActionType.Action, Id("Smash Axe"), dummy.GameObjectId)})";
+            if (Use(am, "Trick", dummy.GameObjectId)) { trickAt = DateTime.UtcNow; Note($"Cu Sith's Trick (red) - Mistral Axe next (Mastered Instinct {stacks}/3)"); lastTry = DateTime.UtcNow.AddSeconds(0.6); }
             return;
         }
-        pilot.Resume();
-        Status = $"step 1: Combat Pilot building Mastered Instinct ({stacks}/3)";
+        // Cu Sith short of TP: Rallying Cheer gives it some.
+        if (axeReady && Ready(am, "Rallying Cheer") && Use(am, "Rallying Cheer", 0xE0000000)) { Note("Rallying Cheer (TP for Cu Sith's Trick)"); return; }
+        // Otherwise the basic combo builds your TP (Axeblade Bite +13, Shieldsplitter +15) while Cu Sith's builds.
+        var combo = am->Combo.Action;
+        var next = combo == Id("Axeblade Bite") ? "Shieldsplitter" : combo == Id("Smash Axe") ? "Axeblade Bite" : "Smash Axe";
+        if (Ready(am, next, dummy) && Use(am, next, dummy.GameObjectId)) { Note($"{next} (TP; Mistral Axe {(axeReady ? "ready" : "not ready")}, Trick not ready; Mastered Instinct {stacks}/3)"); lastTry = DateTime.UtcNow.AddSeconds(0.8); }
+        else Status = $"building TP (Mastered Instinct {stacks}/3)";
     }
 
     private static bool Ready(ActionManager* am, string name, IGameObject? target = null)
