@@ -87,7 +87,7 @@ public sealed unsafe class InfinitiveDrill : IDisposable
         if ((DateTime.UtcNow - started).TotalMinutes > 8) { Stop($"no luck in 8 minutes ({Status}), stopped."); return; }
         pilot.Pause();
 
-        if (HasStatus(me, "Universality") || (rallyAt != DateTime.MinValue && Stacks(me, "Mastered Instinct") == 0 && lastAxe is "Brutal Rage" or "Risen Fall"))
+        if (HasStatus(me, "Universality"))
         { Stop("done: Universality. Check the quest log; run it again if it didn't count."); return; }
 
         var dummy = Plugin.ObjectTable.OfType<IBattleNpc>()
@@ -122,8 +122,10 @@ public sealed unsafe class InfinitiveDrill : IDisposable
         if (reach > 2.5f) { Status = "walking to the dummy"; travel.Walk(dummy.Position); return; }
         travel.Stop();
 
-        var stacks = Stacks(me, "Mastered Instinct");
-        var moon = HasStatus(me, "Moonstalker");
+        // Mastered Instinct and the affinity live in the job gauge, not in your statuses (0.7.3 read 0/3 through
+        // five Moonstalker combos and never went on to Rally): BeastmasterGauge.InstinctState bits 2-3 (byte 0x10).
+        var stacks = MasteredInstinct();
+        var moon = HasStatus(me, "Moonstalker") || (DateTime.UtcNow - moonAt).TotalSeconds < 6;
 
         // 4. After Rally: a Sunstrider skill (Brutal Rage on Avalanche Axe, Risen Fall on Spinning Axe), within 7 s.
         if (rallyAt != DateTime.MinValue && (DateTime.UtcNow - rallyAt).TotalSeconds < 8)
@@ -140,7 +142,7 @@ public sealed unsafe class InfinitiveDrill : IDisposable
         // 3. Moonstalker up and three stacks: Rally (250 gauge).
         if (moon && stacks >= 3 && (DateTime.UtcNow - moonAt).TotalSeconds < 6)
         {
-            if (Ready(am, "Rally") && Use(am, "Rally", 0xE0000000)) { rallyAt = DateTime.UtcNow; Note("step 3: Rally (three stacks -> 250 gauge)"); lastTry = DateTime.UtcNow.AddSeconds(0.8); }
+            if (Ready(am, "Rally") && Use(am, "Rally", 0xE0000000)) { rallyAt = DateTime.UtcNow; Note($"step 3: Rally (three stacks -> 250 gauge; gauge {GaugeBytes()})"); lastTry = DateTime.UtcNow.AddSeconds(0.8); }
             else Status = $"step 3: waiting for Rally (game code {am->GetActionStatus(ActionType.Action, Id("Rally"))})";
             return;
         }
@@ -155,7 +157,7 @@ public sealed unsafe class InfinitiveDrill : IDisposable
             if (Ready(am, "Mistral Axe", dummy) && Use(am, "Mistral Axe", dummy.GameObjectId))
             {
                 moonAt = DateTime.UtcNow; lastAxe = "Mistral Axe"; trickAt = DateTime.MinValue;
-                Note($"Trick -> Mistral Axe: Moonstalker combo (Mastered Instinct was {stacks}/3)");
+                Note($"Trick -> Mistral Axe: Moonstalker combo (Mastered Instinct was {stacks}/3; gauge {GaugeBytes()})");
                 lastTry = DateTime.UtcNow.AddSeconds(1);
             }
             else Status = "waiting to follow the Trick with Mistral Axe";
@@ -187,6 +189,23 @@ public sealed unsafe class InfinitiveDrill : IDisposable
     {
         var id = Id(name);
         return id != 0 && am->UseAction(ActionType.Action, id, target);
+    }
+
+    private static int MasteredInstinct()
+    {
+        var m = JobGaugeManager.Instance();
+        if (m == null) return 0;
+        var raw = (byte*)&m->Beastmaster;
+        return (raw[0x10] >> 2) & 3;
+    }
+
+    /// <summary>The gauge's bytes 0x08-0x10 (TP, pet TP, ..., combo state, affinity, chain, kinship, instincts) for the log.</summary>
+    private static string GaugeBytes()
+    {
+        var m = JobGaugeManager.Instance();
+        if (m == null) return "-";
+        var raw = (byte*)&m->Beastmaster;
+        return string.Join(" ", Enumerable.Range(0x08, 9).Select(i => raw[i].ToString("X2")));
     }
 
     private static bool HasStatus(IBattleChara c, string name) =>
