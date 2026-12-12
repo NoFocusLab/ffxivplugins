@@ -14,8 +14,8 @@ namespace BeastmasterHelper;
 /// <summary>
 /// The job quest step "Perform an Infinitive Combo" on the striking dummy, from the game's own help (Jay's
 /// screenshots, 2026-12-11), with your Cu Sith out:
-///   1. Three stacks of Mastered Instinct: chain the axes (an axe while the last one's Heart is up is an
-///      instinctual combo, +1 stack); the familiar has to have attacked first.
+///   1. Three stacks of Mastered Instinct (instinctual/intentional combos): Combat Pilot's rotation builds them;
+///      the drill pauses it at the third.
 ///   2. A Moonstalker intentional combo: the familiar's Trick, then Mistral Axe (gives Moonstalker, 7 s).
 ///   3. Rally: spends the three stacks for 250 gauge, which turns the axes into their 250 skills.
 ///   4. Within those 7 s, a Sunstrider skill: Brutal Rage (on Avalanche Axe) or Risen Fall (on Spinning Axe).
@@ -24,7 +24,6 @@ namespace BeastmasterHelper;
 public sealed unsafe class InfinitiveDrill : IDisposable
 {
     private static readonly string[] HornNames = { "First Battlehorn", "Second Battlehorn", "Third Battlehorn" };
-    private static readonly string[] Axes = { "Avalanche Axe", "Spinning Axe", "Gale Axe", "Mistral Axe" };
 
     private readonly Travel travel;
     private readonly PilotIpc pilot;
@@ -79,8 +78,10 @@ public sealed unsafe class InfinitiveDrill : IDisposable
         var am = ActionManager.Instance();
         if (me == null || am == null) return;
         if (me.ClassJob.RowId != CaptureRunner.BeastmasterJob) { Stop("switch to Beastmaster first"); return; }
-        if ((DateTime.UtcNow - started).TotalMinutes > 4) { Stop($"no luck in 4 minutes ({Status}), stopped."); return; }
-        pilot.Pause();
+        if ((DateTime.UtcNow - started).TotalMinutes > 8) { Stop($"no luck in 8 minutes ({Status}), stopped."); return; }
+        var stacksNow = Stacks(me, "Mastered Instinct");
+        // Step 1 is Combat Pilot's (it knows how the axes chain into instinctual combos); everything after is ours.
+        if (stacksNow >= 3 || rallyAt != DateTime.MinValue) pilot.Pause();
 
         if (HasStatus(me, "Universality") || (rallyAt != DateTime.MinValue && Stacks(me, "Mastered Instinct") == 0 && lastAxe is "Brutal Rage" or "Risen Fall"))
         { Stop("done: Universality. Check the quest log; run it again if it didn't count."); return; }
@@ -96,6 +97,7 @@ public sealed unsafe class InfinitiveDrill : IDisposable
         var fam = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => n.OwnerId == me.EntityId && n.BattleNpcKind == BattleNpcSubKind.Pet && !n.IsDead);
         if (fam == null || !fam.Name.TextValue.Contains("Cu Sith", StringComparison.OrdinalIgnoreCase))
         {
+            pilot.Pause();   // Combat Pilot summons familiars of its own
             if (hornTry >= HornNames.Length * 2) { Stop("couldn't get Cu Sith out: put it on one of your Battlehorns in the Master's Bestiary, then run it again."); return; }
             var horn = HornNames[hornTry % HornNames.Length];
             lastTry = DateTime.UtcNow.AddSeconds(2);
@@ -135,6 +137,16 @@ public sealed unsafe class InfinitiveDrill : IDisposable
         // 2. Three stacks: Trick, then Mistral Axe for Moonstalker.
         if (stacks >= 3)
         {
+            // Mistral Axe needs 100 gauge: the basic combo builds it (Smash Axe, Axeblade Bite +13, Shieldsplitter +15)
+            // before the Trick, so the Trick isn't wasted.
+            if (!Ready(am, "Mistral Axe", dummy) && (DateTime.UtcNow - trickAt).TotalSeconds > 6)
+            {
+                var combo = am->Combo.Action;
+                var next = combo == Id("Axeblade Bite") ? "Shieldsplitter" : combo == Id("Smash Axe") ? "Axeblade Bite" : "Smash Axe";
+                if (Ready(am, next, dummy) && Use(am, next, dummy.GameObjectId)) { Note($"step 2: {next} (gauge for Mistral Axe)"); lastTry = DateTime.UtcNow.AddSeconds(0.8); }
+                else Status = "step 2: building gauge for Mistral Axe";
+                return;
+            }
             if ((DateTime.UtcNow - trickAt).TotalSeconds > 6)
             {
                 if (Ready(am, "Trick", dummy) && Use(am, "Trick", dummy.GameObjectId)) { trickAt = DateTime.UtcNow; Note("step 2: Cu Sith's Trick"); lastTry = DateTime.UtcNow.AddSeconds(0.8); return; }
@@ -153,16 +165,16 @@ public sealed unsafe class InfinitiveDrill : IDisposable
             return;
         }
 
-        // 1. Build three stacks: chain the axes (each one while the last one's Heart is up adds a stack). The familiar
-        //    attacks first: give it a moment at the start.
-        if ((DateTime.UtcNow - started).TotalSeconds < 3) { Status = "step 1: letting Cu Sith attack first"; return; }
-        foreach (var axe in Axes.Where(a => a != lastAxe).Concat(new[] { lastAxe }))
+        // 1. Three stacks. The axes take 100 gauge each and use all of it, so the drill can't chain them itself from
+        //    an empty gauge (0.7.0 sat "waiting for an axe" for 4 minutes): Combat Pilot plays its rotation on the
+        //    dummy until the third stack, then the drill takes over (CP is paused the moment it reads 3).
+        if (!Plugin.Condition[ConditionFlag.InCombat])
         {
-            if (axe.Length == 0 || !Ready(am, axe, dummy)) continue;
-            if (Use(am, axe, dummy.GameObjectId)) { lastAxe = axe; Note($"step 1: {axe} (Mastered Instinct {stacks}/3)"); lastTry = DateTime.UtcNow.AddSeconds(0.8); }
+            if (Ready(am, "Smash Axe", dummy) && Use(am, "Smash Axe", dummy.GameObjectId)) { Note("step 1: pulling the dummy"); lastTry = DateTime.UtcNow.AddSeconds(1); }
             return;
         }
-        Status = $"step 1: waiting for an axe (Mastered Instinct {stacks}/3)";
+        pilot.Resume();
+        Status = $"step 1: Combat Pilot building Mastered Instinct ({stacks}/3)";
     }
 
     private static bool Ready(ActionManager* am, string name, IGameObject? target = null)
