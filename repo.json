@@ -3,7 +3,7 @@
     "Author": "NoFocusLab",
     "Name": "Beastmaster Helper",
     "InternalName": "BeastmasterHelper",
-    "AssemblyVersion": "0.7.2.0",
+    "AssemblyVersion": "0.7.3.0",
     "Description": "Capture runner for the Beastmaster limited job. Follows a route of beasts (the Beastmaster quests' own levelling tour), skips the ones already in your Master's Bestiary, teleports and travels there with vnavmesh, finds the beast, weakens it with Smash Axe, uses Capture at low HP and finishes it. When the next beast is above your level it grinds nearby mobs (with Combat Pilot if it's Live). Requires vnavmesh; Combat Pilot optional.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/NoFocusLab/ffxivplugins",
@@ -21,9 +21,9 @@
     "Punchline": "Levels Beastmaster: travels to each uncaught beast, weakens it, Captures it.",
     "AcceptsFeedback": true,
     "IconUrl": "https://raw.githubusercontent.com/NoFocusLab/ffxivplugins/main/BeastmasterHelper/images/icon.png",
-    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.7.2.0/BeastmasterHelper.zip",
-    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.7.2.0/BeastmasterHelper.zip",
-    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.7.2.0/BeastmasterHelper.zip"
+    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.7.3.0/BeastmasterHelper.zip",
+    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.7.3.0/BeastmasterHelper.zip",
+    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/BeastmasterHelper-v0.7.3.0/BeastmasterHelper.zip"
   },
   {
     "Author": "NoFocusLab",
