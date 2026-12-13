@@ -105,6 +105,47 @@ public sealed unsafe class BoardRunner : IDisposable
         Note("Board run started.");
     }
 
+    // ---- Route learning -------------------------------------------------------------------------------
+    // A board without a built-in route is learned by walking it once by hand (runner off): each space you stand
+    // on (the marker EventObj 2015483 under you) is saved, and the runner then walks those spaces in order. A
+    // board's route has one point per row, so walk it the way you want it run (Jay: right at every fork).
+
+    private DateTime lastLearn;
+    private Vector2 lastLearned = new(float.NaN, float.NaN);
+
+    private void Learn()
+    {
+        if ((DateTime.UtcNow - lastLearn).TotalSeconds < 1) return;
+        lastLearn = DateTime.UtcNow;
+        if (!Crucible.Active) return;
+        var territory = Plugin.ClientState.TerritoryType;
+        if (Routes.ContainsKey(territory)) return;
+        var me = Plugin.ObjectTable.LocalPlayer;
+        if (me == null || me.Position.X > -300) return; // the arena, not the board
+        var mark = Plugin.ObjectTable.Where(o => o.BaseId == 2015483)
+                                     .OrderBy(o => Vector3.Distance(o.Position, me.Position)).FirstOrDefault();
+        if (mark == null || Vector3.Distance(mark.Position, me.Position) > 3) return;
+        var p = new Vector2(MathF.Round(mark.Position.X * 2) / 2, MathF.Round(mark.Position.Z * 2) / 2);
+        if (p == lastLearned || MathF.Abs(p.Y) < 2) return; // the start platform isn't a space
+        lastLearned = p;
+        var key = territory.ToString();
+        if (!config.LearnedRoutes.TryGetValue(key, out var list)) config.LearnedRoutes[key] = list = new();
+        // One point per row: a space in a row already learned replaces it (you took the other side this time).
+        list.RemoveAll(q => MathF.Abs(q[1] - p.Y) < 3);
+        list.Add(new[] { p.X, p.Y });
+        list.Sort((a, b) => b[1].CompareTo(a[1]));
+        config.Save();
+        Plugin.Log.Information($"Beastmaster Helper board: learned space {list.Count} of territory {territory} at ({p.X}, {p.Y}).");
+    }
+
+    private bool TryLearned(uint territory, out Vector2[] route)
+    {
+        route = Array.Empty<Vector2>();
+        if (!config.LearnedRoutes.TryGetValue(territory.ToString(), out var list) || list.Count < 3) return false;
+        route = list.OrderByDescending(q => q[1]).Select(q => new Vector2(q[0], q[1])).ToArray();
+        return true;
+    }
+
     public void Stop(string why)
     {
         if (!Running) return;
@@ -117,7 +158,7 @@ public sealed unsafe class BoardRunner : IDisposable
 
     private void OnUpdate(IFramework _)
     {
-        if (!Running) return;
+        if (!Running) { try { Learn(); } catch (Exception ex) { Plugin.Log.Warning(ex, "Beastmaster Helper: route learning"); } return; }
         try { Tick(); }
         catch (Exception ex) { Plugin.Log.Error(ex, "Beastmaster Helper: board runner"); Stop("error (see /xllog)"); }
     }
@@ -144,7 +185,7 @@ public sealed unsafe class BoardRunner : IDisposable
         if (Plugin.Condition[ConditionFlag.InCombat] || Plugin.Condition[ConditionFlag.BetweenAreas] || Plugin.Condition[ConditionFlag.OccupiedInCutSceneEvent]) return;
 
         var territory = Plugin.ClientState.TerritoryType;
-        if (Routes.TryGetValue(territory, out var route)) { Walk(me, route); return; }
+        if (Routes.TryGetValue(territory, out var route) || TryLearned(territory, out route)) { Walk(me, route); return; }
         if (Crucible.Active) { Status = "In a Crucible duty this runner has no route for"; return; }
         Lauda(me);
     }
@@ -256,7 +297,7 @@ public sealed unsafe class BoardRunner : IDisposable
         {
             if (!Once("stagelist", 15)) return true;
             // Recorded: [2, n] picks board n in the list, [1, n] opens it (Jay: [2, 2] then [1, 2] for the second).
-            var board = Math.Clamp(config.BoardNumber, 1, 2);
+            var board = Math.Clamp(config.BoardNumber, 1, 3);
             Status = $"Board selection: board {board}";
             Queue("XBMStageList", 2, board);
             Queue("XBMStageList", 1, board);
@@ -441,7 +482,7 @@ public sealed unsafe class BoardRunner : IDisposable
             var m = HpText.Match(t.Text);
             if (m.Success && int.Parse(m.Groups[2].Value) is >= 3 and <= 20) return int.Parse(m.Groups[2].Value);
         }
-        return config.BoardNumber == 2 ? 12 : 10;
+        return config.BoardNumber switch { 3 => 14, 2 => 12, _ => 10 };
     }
 
     private static void LogRoster(AtkUnitBase* party)

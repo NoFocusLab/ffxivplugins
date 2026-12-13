@@ -63,6 +63,8 @@ public class Configuration : IPluginConfiguration
     public bool BoardRollNeed { get; set; } = true;
     /// <summary>Which board to run: 1 First Board, 2 Second Board of the Unbroken.</summary>
     public int BoardNumber { get; set; } = 1;
+    /// <summary>Board routes learned by walking a board by hand: territory -> spaces (x, z), start first.</summary>
+    public Dictionary<string, List<float[]>> LearnedRoutes { get; set; } = new();
     /// <summary>Levelling: the strongest beasts carry, the lowest-level ones fill the team.</summary>
     public bool BoardLevelBeasts { get; set; }
     public int BoardCarryCount { get; set; } = 2;
