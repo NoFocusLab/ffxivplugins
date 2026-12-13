@@ -418,7 +418,9 @@ public sealed unsafe class BoardRunner : IDisposable
                 var name = noT.Text == null ? "" : texts.Where(t => Math.Abs(t.Y - noT.Y) < 8 && t.X > noT.X && !Number.IsMatch(t.Text)).OrderBy(t => t.X).Select(t => t.Text).FirstOrDefault() ?? "";
                 Fire(nb, "XBMMonsterNotebook", new[] { 6 }); // mouse off
                 // An empty slot leaves the last beast's details up: the same No. again means nothing here.
-                if (no > 0 && no != rosterLastNo && book.All(b => b.No != no) && name.Length > 0)
+                // "???" is a beast not captured yet (its details show the last beast's rank): not a roster pick.
+                // 0.8.0 counted 6 of them among the strongest on the Third Board and filled only 10 of 14.
+                if (no > 0 && no != rosterLastNo && book.All(b => b.No != no) && name.Length > 0 && !name.Contains("???"))
                 {
                     book.Add(new BookBeast(rosterPage, rosterIndex, no, name, rankNum));
                     Plugin.Log.Information($"Beastmaster Helper board: bestiary page {rosterPage + 1} #{rosterIndex}: No. {no} {name} rank {rankNum}");
