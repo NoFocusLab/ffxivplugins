@@ -58,6 +58,7 @@ public class Configuration : IPluginConfiguration
 
     /// <summary>Bone Bishop has been added once (Jay: easier to kill it first on the First Board).</summary>
     public bool CruciblePrioritySeeded { get; set; }
+    public bool CrucibleGolemSeeded { get; set; }
 
     /// <summary>The First Board boss's adds have been added once (Jay: kill adds first on the last boss).</summary>
     public bool CrucibleBossAddsSeeded { get; set; }

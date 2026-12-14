@@ -70,6 +70,14 @@ public sealed unsafe class Crucible : IDisposable
             config.CrucibleBossAddsSeeded = true;
             config.Save();
         }
+        // The Lakhamu's Golem Pieces (Jay, 2026-12-14: left alive they do a lot of needless damage to you):
+        // killed before going back to the Lakhamu. On the list, they're also exempt from the respawning-adds rule.
+        if (!config.CrucibleGolemSeeded)
+        {
+            if (!config.CruciblePriority.Contains("Golem Piece")) config.CruciblePriority.Add("Golem Piece");
+            config.CrucibleGolemSeeded = true;
+            config.Save();
+        }
         Plugin.Framework.Update += OnUpdate;
         Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, OnSetup);
         try
