@@ -184,7 +184,7 @@ public sealed unsafe class Crucible : IDisposable
         if (me == null || me.IsDead) return;
         if (!Plugin.Condition[ConditionFlag.InCombat])
         {
-            EndParryHold(); EndDodge(); EndTsunami(); usedThisFight.Clear(); exposed.Clear(); hornRefused.Clear(); kinshipWanted = ""; killed.Clear(); kills.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
+            EndParryHold(); EndDodge(); EndTsunami(); usedThisFight.Clear(); exposed.Clear(); hornRefused.Clear(); hornBlownAt.Clear(); hornFails.Clear(); kinshipWanted = ""; killed.Clear(); kills.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
             if (itemStep != 0) { Potion(me, null, 100, 100, new List<IBattleNpc>()); return; } // an item use in progress
             Engage(me);
             return;
@@ -210,8 +210,11 @@ public sealed unsafe class Crucible : IDisposable
         var am = ActionManager.Instance();
         if (am == null || am->AnimationLock > 0 || (DateTime.UtcNow - lastPress).TotalSeconds < 0.6) return;
 
+        // Right after a swap the outgoing familiar lingers a moment beside the new one: the newest is the one out
+        // (09:36:00 the helper read the old Buffalo, blew Coblyn's horn again and took the refusal for a KO).
         var familiar = Plugin.ObjectTable.OfType<IBattleNpc>()
-            .FirstOrDefault(n => n.OwnerId == me.EntityId && n.BattleNpcKind == BattleNpcSubKind.Pet && !n.IsDead && n.CurrentHp > 0);
+            .Where(n => n.OwnerId == me.EntityId && n.BattleNpcKind == BattleNpcSubKind.Pet && !n.IsDead && n.CurrentHp > 0)
+            .OrderByDescending(n => n.EntityId).FirstOrDefault();
         var myHp = Pct(me);
         var famHp = familiar == null ? 0 : Pct(familiar);
         var enemies = Plugin.ObjectTable.OfType<IBattleNpc>()
@@ -228,6 +231,8 @@ public sealed unsafe class Crucible : IDisposable
         if (bmrScript == true) EndDodge();
         else if (Dodge(me)) return;
         if (Parry(me)) return;
+        // An interruptible cast going (Dreadwash: 8 s, then Hysteria): Soul Crush before anything else.
+        if (enemies.Any(e => e.IsCasting && e.IsCastInterruptible) && BeastMode(am, me, myHp, famHp, enemies)) return;
         if (Potion(me, familiar, myHp, famHp, enemies)) return;
         if (Kinship(am, me, familiar, enemies)) return;
 
@@ -291,6 +296,8 @@ public sealed unsafe class Crucible : IDisposable
     private DateTime lastKinship = DateTime.MinValue, lastRebound = DateTime.MinValue;
     private readonly Dictionary<int, DateTime> hornRefused = new();
     private string kinshipWanted = "";
+    private readonly Dictionary<int, DateTime> hornBlownAt = new();
+    private readonly Dictionary<int, int> hornFails = new();
 
     private static string KinshipStatus(string cls) => cls.Replace("kin", "") + " Kinship"; // Soulkin -> Soul Kinship
 
@@ -344,9 +351,11 @@ public sealed unsafe class Crucible : IDisposable
         for (var i = 0; i < HornNames.Length; i++)
         {
             if (!HornOk(i) || HornClass(i) != want) continue;
+            // Blown in the last 15 s: it's out (or coming) - wait for it, don't blow it again.
+            if (hornBlownAt.TryGetValue(i, out var blown) && (DateTime.UtcNow - blown).TotalSeconds < 15) { lastKinship = DateTime.UtcNow; return false; }
             if (Use(am, HornNames[i], 0xE0000000))
             {
-                hornOut = i; lastSwap = DateTime.UtcNow;
+                hornOut = i; lastSwap = DateTime.UtcNow; hornBlownAt[i] = DateTime.UtcNow;
                 lastKinship = DateTime.UtcNow.AddSeconds(2); // the familiar takes a moment to appear
                 Note($"Kinship: {HornNames[i]} ({HornBeast(i)}) out to Borrow {KinshipStatus(want)}.");
                 return true;
@@ -355,7 +364,12 @@ public sealed unsafe class Crucible : IDisposable
             // KO'd and went for Vile instead - Soul Crush wasn't up for the first Dreadwash (2026-12-14 08:11:58).
             var gauge = JobGaugeManager.Instance();
             if (gauge != null && gauge->Beastmaster.ActiveBattlehorn == i + 1) { lastKinship = DateTime.UtcNow; return false; }
-            hornRefused[i] = DateTime.UtcNow; // KO'd or not ready: try the next, and this one again in a minute
+            // Refused for a reason other than "already out": KO'd or not ready. The first wanted kinship is the
+            // interrupt (Soul against Dreadwash) - only a horn refused three times running is given up on.
+            hornFails[i] = hornFails.GetValueOrDefault(i) + 1;
+            if (hornFails[i] >= 3) { hornRefused[i] = DateTime.UtcNow; hornFails[i] = 0; }
+            lastKinship = DateTime.UtcNow;
+            return false;
         }
         lastKinship = DateTime.UtcNow;
         return false;
