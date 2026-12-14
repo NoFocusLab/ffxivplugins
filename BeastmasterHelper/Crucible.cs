@@ -168,7 +168,7 @@ public sealed unsafe class Crucible : IDisposable
         if (me == null || me.IsDead) return;
         if (!Plugin.Condition[ConditionFlag.InCombat])
         {
-            EndParryHold(); EndDodge(); usedThisFight.Clear(); killed.Clear(); kills.Clear(); casts.Clear(); fightStart = DateTime.UtcNow;
+            EndParryHold(); EndDodge(); usedThisFight.Clear(); killed.Clear(); kills.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
             if (itemStep != 0) { Potion(me, null, 100, 100, new List<IBattleNpc>()); return; } // an item use in progress
             Engage(me);
             return;
@@ -192,6 +192,7 @@ public sealed unsafe class Crucible : IDisposable
 
         LogTargetStatuses();
         LogCasts(me);
+        KinshipCallout();
         Prioritise(me, enemies);
         if (Tsunami(me)) return;
         if (!config.CrucibleManualMovement && Dodge(me)) return;
@@ -278,6 +279,7 @@ public sealed unsafe class Crucible : IDisposable
             var target = Plugin.ObjectTable.SearchById(n.CastTargetObjectId)?.Name.TextValue ?? $"{n.CastTargetObjectId:X}";
             var fam = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(f => f.OwnerId == me.EntityId && (byte)f.BattleNpcKind == 2);
             if ((byte)n.BattleNpcKind == 5 && Tips.TryGetValue(plain, out var tip)) Callout($"{n.Name}: {plain} - {tip}");
+            else if ((byte)n.BattleNpcKind == 5 && IdTips.TryGetValue(id, out var idTip)) Callout($"{n.Name}: {idTip}");
             Plugin.Log.Information($"Beastmaster Helper Crucible cast: {((byte)n.BattleNpcKind == 11 ? "(hidden) " : "")}{n.Name} ({n.CurrentHp}/{n.MaxHp}) casts {id} {name} {n.TotalCastTime:0.0}s at {target}, aimed at ({loc.X:0.0},{loc.Y:0.0}) rot {rot:0.00}; " +
                                    $"it at ({n.Position.X:0.0},{n.Position.Z:0.0}) facing {n.Rotation:0.00}, you ({me.Position.X:0.0},{me.Position.Z:0.0}) {me.CurrentHp}/{me.MaxHp}" +
                                    (fam != null ? $", {fam.Name} ({fam.Position.X:0.0},{fam.Position.Z:0.0}) {fam.CurrentHp}/{fam.MaxHp}" : ""));
@@ -307,7 +309,7 @@ public sealed unsafe class Crucible : IDisposable
         ["Menace"] = "huge circle on each copy: get out of every circle.",
         ["Valfodr"] = "lines across the arena from the copies: step out of their lanes.",
         ["Soul Douse"] = "a Bishop is about to self-destruct: kill it now.",
-        ["Paralyzing Spikes"] = "don't hit the Sahagin while it has spikes: hit the Ymir.",
+        ["Paralyzing Spikes"] = "don't hit the Sahagin while it has spikes: break the Ymir's shell (the Ymir itself takes little while shelled).",
         ["Tsunami"] = "knockback from a wall across ~90% of the arena: stand against the wall it comes from.",
         ["Dreadwash"] = "interrupt it (Soul Crush) or you get Hysteria.",
         ["Blanket Thunder"] = "raidwide: interruptible with Buffalo's War Cry.",
@@ -317,6 +319,22 @@ public sealed unsafe class Crucible : IDisposable
         ["Inviting Verse"] = "forced march: run back toward the centre the way the debuff shows.",
         ["Molten Metal"] = "drop it in a far cubby, then go to the opposite side.",
         ["Thunderbolt"] = "paralysis: use a paralysis cure / soul serum.",
+    };
+
+    /// <summary>Tips by action id where the in-game name isn't certain (the Tablitaurs' ids from BossMod Reborn's script).</summary>
+    private static readonly Dictionary<uint, string> IdTips = new()
+    {
+        [48208] = "Endless Swipes: 13 cones of 60 degrees, turning 30 degrees every 1.5 s - get behind the sweep and follow it round.",
+        [48209] = "Endless Swipes: 13 cones of 60 degrees, turning 30 degrees every 1.5 s - get behind the sweep and follow it round.",
+        [48205] = "Endless Swing: it spins after you (8 y around it) - stay well away while it lasts.",
+        [48189] = "Tonze Swipe: half the arena - get to its back half.",
+        [48191] = "Tonze Swipe: half the arena - get to its back half.",
+        [48193] = "Tonze Swing: 23 y circle around it - get far away.",
+        [48195] = "Tonze Swing: 23 y circle around it - get far away.",
+        [48197] = "Tonze Stomp: knockback from where it lands - stand close to it with your back to the centre.",
+        [48200] = "Tonze Stomp: knockback from where it lands - stand close to it with your back to the centre.",
+        [48203] = "Rallying Cheer: interrupt it (Soul Crush) or the Elder gets a Damage Up.",
+        [48204] = "Tonze Slash: line tank buster at you - point it away from your familiar.",
     };
 
     private void LogTargetStatuses()
@@ -666,8 +684,24 @@ public sealed unsafe class Crucible : IDisposable
     // file name ("...fan120..."), placed at the cast's target location with the cast's rotation.
     private readonly record struct Zone(int Shape, System.Numerics.Vector2 Origin, float Facing, float Range, float Width, float Angle, System.Numerics.Vector2 End, string What);
 
-    /// <summary>[Estimate] how far from the arena's centre is safe ground: the Third Board's fights spread to ~22 y.</summary>
-    private const float ArenaRadius = 17f;
+    /// <summary>
+    /// The fight's arena, from BossMod Reborn's Crucible scripts (Modules/Global/CrucibleOfTheUnbroken, read
+    /// 2026-12-13): every fight of the first three boards is either a 40 y square centred on (120, 0) or a
+    /// 20 y-radius circle centred on (120, -420). The edge is the arena's killing damage, so keep an inset.
+    /// </summary>
+    private static (System.Numerics.Vector2 Centre, bool Square, float Half) Arena(System.Numerics.Vector2 here)
+    {
+        var far = new System.Numerics.Vector2(120, -420);
+        return System.Numerics.Vector2.Distance(here, far) < 40 ? (far, false, 20f) : (new System.Numerics.Vector2(120, 0), true, 20f);
+    }
+
+    private static bool InArena(System.Numerics.Vector2 p, System.Numerics.Vector2 here, float inset = 1.5f)
+    {
+        var (c, square, half) = Arena(here);
+        if (System.Numerics.Vector2.Distance(here, c) > 40) return true; // not one of the known arenas: don't guess
+        var d = p - c;
+        return square ? MathF.Abs(d.X) <= half - inset && MathF.Abs(d.Y) <= half - inset : d.Length() <= half - inset;
+    }
 
     private bool dodging;
     private DateTime lastDodgeWalk;
@@ -769,17 +803,61 @@ public sealed unsafe class Crucible : IDisposable
     }
 
     // ---- Tsunami (Third Board, Sahagin Piece) ----------------------------------------------------------
-    // A knockback from one wall that carries ~90% across (Icy Veins). During each one a hidden helper sat at the
-    // arena's edge (x 142 at 21:52 and 21:53), and from the east wall you landed at x ~102 - still inside. So:
-    // when Tsunami starts, walk to just inside the wall where a helper stands.
+    // BossMod Reborn's Ymir script: the arena is a 40 y square on (120, 0), Tsunami is a hidden caster's 60 y wide
+    // wall that pushes you 35 y straight across. So the only ground that survives it is the strip 15-20 y from the
+    // centre on the wave's side; 0.12.0 stood at 15.5 y and would have landed 0.5 y from the far edge - the same
+    // foot-in-the-edge BossMod gets, because its safe zone has no margin. Now: 18.5 y out (1.5 y from the near
+    // edge), landing 3.5 y inside the far one. With Vileskin up (Vile kinship) you're not pushed at all: stay put.
+    private const float TsunamiPush = 35f, TsunamiStand = 18.5f;
     private DateTime tsunamiUntil;
     private System.Numerics.Vector2 tsunamiSpot;
+
+    private void EndTsunami()
+    {
+        pilot.Resume();
+        try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement off"); } catch (Exception) { }
+    }
+
+    private static bool HasStatus(IBattleChara c, string name) =>
+        c.StatusList.Any(st => st.StatusId != 0 && string.Equals(st.GameData.ValueNullable?.Name.ExtractText(), name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Knockbacks on the first three boards (BossMod Reborn's scripts) that Vileskin nullifies.</summary>
+    private static readonly HashSet<string> Knockbacks = new(StringComparer.OrdinalIgnoreCase)
+        { "Tsunami", "Shockwave", "Crushing Blade", "Landslip", "Typhoon", "Beastly Aura" };
+
+    // ---- What each fight wants you to borrow (BossMod Reborn's [PreferredKinship] per script) ----------
+    private static readonly Dictionary<string, string> Kinships = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Bone Bishop"] = "Soul (interrupt Bone Knight's Ossify), Wave (remove its Damage Up), Ash (cleanse Windburn)",
+        ["Banemite Piece"] = "Ash (cleanse Poison)",
+        ["Pas de Seul"] = "Soul (interrupt Fanaticism), Wave (remove its Damage Up), Ash (cleanse Poison)",
+        ["Piscodemon Piece"] = "Wave (remove Clear Mind's Damage Up)",
+        ["Aetheric Charge Piece"] = "Soul (interrupt Void Paralyze), Ash (cleanse Paralysis)",
+        ["Loosefrox Inkyjots"] = "Wave (remove Popoto Skin), Ash (cleanse Blind)",
+        ["Wyvern Piece"] = "Vile (ignore Typhoon's knockback)",
+        ["Younger Tablitaur Piece"] = "Soul (interrupt Rallying Cheer), Wave (remove its Damage Up), Vile (ignore Shockwave). Kill both together: one dying early enrages the other",
+        ["Cavalier Piece"] = "Vile (ignore Crushing Blade's knockback)",
+        ["Guttler the Gutter"] = "Vile (ignore Beastly Aura's knockbacks), Ash (cleanse Poison)",
+        ["Lakhamu Piece"] = "Vile (ignore Landslip's knockback)",
+        ["Ymir Piece"] = "Soul (interrupt Dreadwash), Vile (ignore Tsunami's knockback). Break the Ymir's shell before hitting it",
+        ["Zu Piece"] = "Soul (interrupt Pullet Piece's Caustic Vomit)",
+    };
+
+    private readonly HashSet<string> kinshipSaid = new();
+
+    private void KinshipCallout()
+    {
+        foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead))
+            if (Kinships.TryGetValue(n.Name.TextValue, out var k) && kinshipSaid.Add(n.Name.TextValue))
+                Callout($"{n.Name}: borrow {k}.");
+    }
 
     private bool Tsunami(IBattleChara me)
     {
         if (!config.CrucibleTsunami) return false;
-        var centre = new System.Numerics.Vector2(120, 0);
         var here = new System.Numerics.Vector2(me.Position.X, me.Position.Z);
+        var centre = Arena(here).Centre;
+        if (HasStatus(me, "Vileskin")) { if (DateTime.UtcNow < tsunamiUntil) { tsunamiUntil = DateTime.MinValue; EndTsunami(); } return false; }
         if (DateTime.UtcNow > tsunamiUntil)
         {
             var cast = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => n.IsCasting && (byte)n.BattleNpcKind is 5 or 11
@@ -792,8 +870,8 @@ public sealed unsafe class Crucible : IDisposable
             if (System.Numerics.Vector2.Distance(wall, centre) < 15) { Callout("Tsunami: couldn't tell which wall - stand against the wall it comes from."); tsunamiUntil = DateTime.UtcNow.AddSeconds(9); tsunamiSpot = here; return false; }
             var dir = System.Numerics.Vector2.Normalize(wall - centre);
             var side = new System.Numerics.Vector2(dir.Y, -dir.X);
-            var lateral = Math.Clamp(System.Numerics.Vector2.Dot(here - centre, side), -8f, 8f);
-            tsunamiSpot = centre + dir * 15.5f + side * lateral;
+            var lateral = Math.Clamp(System.Numerics.Vector2.Dot(here - centre, side), -15f, 15f);
+            tsunamiSpot = centre + dir * TsunamiStand + side * lateral; // lands at TsunamiStand - TsunamiPush (-16.5 y)
             tsunamiUntil = DateTime.UtcNow.AddSeconds(cast.TotalCastTime - cast.CurrentCastTime + 1);
             Callout($"Tsunami from the {(MathF.Abs(dir.X) > MathF.Abs(dir.Y) ? (dir.X > 0 ? "east" : "west") : (dir.Y > 0 ? "south" : "north"))} wall: going to stand against it.");
             pilot.Pause();
@@ -801,7 +879,7 @@ public sealed unsafe class Crucible : IDisposable
         }
         if (DateTime.UtcNow > tsunamiUntil.AddSeconds(-0.3) || System.Numerics.Vector2.Distance(here, tsunamiSpot) < 1)
         {
-            if (DateTime.UtcNow > tsunamiUntil) { pilot.Resume(); try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement off"); } catch (Exception) { } return false; }
+            if (DateTime.UtcNow > tsunamiUntil) { EndTsunami(); return false; }
             travel.Stop();
             return true; // stay put for the push
         }
@@ -821,15 +899,13 @@ public sealed unsafe class Crucible : IDisposable
         // The nearest safe spot inside the arena: rings 2-20 y around you, 24 directions each. The Crucible's
         // arenas are centred on (120, 0) (every Third Board cast centre and copy sat within ~22 y of it); 0.9.1
         // walked 16 y out of a Dreadwash at the centre and over the edge into the arena's killing damage.
-        var centre = new System.Numerics.Vector2(120, 0);
-        bool InArena(System.Numerics.Vector2 p) => System.Numerics.Vector2.Distance(here, centre) > 40 || System.Numerics.Vector2.Distance(p, centre) <= ArenaRadius;
         System.Numerics.Vector2? safe = null;
         for (var r = 2f; r <= 20f && safe == null; r += 2f)
             for (var k = 0; k < 24 && safe == null; k++)
             {
                 var ang = k * MathF.PI * 2 / 24;
                 var p = here + new System.Numerics.Vector2(MathF.Sin(ang), MathF.Cos(ang)) * r;
-                if (InArena(p) && !zones.Any(z => Inside(z, p))) safe = p;
+                if (InArena(p, here) && !zones.Any(z => Inside(z, p))) safe = p;
             }
         if (safe == null) { Status = $"Dodge: no safe spot from {string.Join(", ", hits.Select(h => h.What))}"; return false; }
 
@@ -930,6 +1006,14 @@ public sealed unsafe class Crucible : IDisposable
             if (caster == null) return false;
             target = caster.GameObjectId;
         }
+        // Vileskin nullifies knockbacks for 15 s (90 s recast): save it for a knockback cast about to land.
+        else if (name == "Vileskin")
+        {
+            var kb = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => n.IsCasting && (byte)n.BattleNpcKind is 5 or 11 && n.TotalCastTime - n.CurrentCastTime < 4
+                && Knockbacks.Contains(Plugin.DataManager.GetExcelSheet<Action>().GetRowOrDefault(n.CastActionId)?.Name.ExtractText() ?? ""));
+            if (kb == null && !(myHp < 40)) return false;
+            target = 0xE0000000;
+        }
         else if (Defensive.Contains(name) && (myHp < 70 || famHp < 50)) target = 0xE0000000;
         else if (name == "Seedsower" && enemies.Any(e => System.Numerics.Vector3.Distance(e.Position, me.Position) < 6)) target = 0xE0000000;
         else return false;
@@ -966,6 +1050,34 @@ public sealed unsafe class Crucible : IDisposable
         }
         alive = alive.Where(n => !Spiked(n)).ToList();
         if (alive.Count == 0) return;
+        // Vulnerability Down (status 2198): the Ymir inside its shell takes almost nothing (BossMod's script marks
+        // it forbidden) - break the shell instead. Only when something else is there to hit.
+        static bool Shielded(IBattleNpc n) => n.StatusList.Any(st => st.StatusId == 2198);
+        if (alive.Any(n => !Shielded(n)))
+        {
+            if (Plugin.TargetManager.Target is IBattleNpc sh && Shielded(sh) && alive.Where(n => !Shielded(n)).OrderBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault() is { } open)
+            {
+                Plugin.TargetManager.Target = open;
+                Note($"{sh.Name} is shielded (Vulnerability Down): hitting {open.Name} instead.");
+                return;
+            }
+            alive = alive.Where(n => !Shielded(n)).ToList();
+        }
+        // The Second Board's Tablitaurs: one dying long before the other enrages the survivor (Endless Slashes,
+        // 8 raidwides). Keep their HP within ~20%: hit whichever is healthier.
+        var young = alive.FirstOrDefault(n => n.Name.TextValue == "Younger Tablitaur Piece");
+        var elder = alive.FirstOrDefault(n => n.Name.TextValue == "Elder Tablitaur Piece");
+        if (young != null && elder != null)
+        {
+            var gap = Pct(young) - Pct(elder);
+            var want = gap > 20 ? young : gap < -20 ? elder : null;
+            if (want != null && Plugin.TargetManager.Target?.GameObjectId != want.GameObjectId)
+            {
+                Plugin.TargetManager.Target = want;
+                Note($"Tablitaurs {Pct(young):0}% / {Pct(elder):0}%: evening them out on {want.Name} (kill both together).");
+            }
+            if (want != null) return;
+        }
         var order = config.CruciblePriority.ToList();
         int Rank(IBattleNpc n) { var i = order.IndexOf(n.Name.TextValue); return i < 0 ? order.Count : i; }
         var biggest = alive.OrderByDescending(n => n.MaxHp).First();
