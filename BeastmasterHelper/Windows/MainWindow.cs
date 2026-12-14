@@ -41,19 +41,14 @@ public sealed class MainWindow : Window
         if (ImGui.CollapsingHeader("Crucible of the Unbroken"))
         {
             var cr = plugin.Crucible;
-            ImGui.TextColored(Dim, "In fights: Combat Pilot fights, BossMod Reborn dodges, this swaps familiars, Snarl / Challenge, parries.");
+            ImGui.TextColored(Dim, "In fights: Combat Pilot fights, BossMod Reborn or the helper dodges, this swaps familiars, Snarl / Challenge, parries.");
             var on = c.CrucibleCombat;
             if (ImGui.Checkbox("Help in Crucible fights", ref on)) { c.CrucibleCombat = on; c.Save(); }
             var bmr = c.CrucibleUseBossMod;
             if (ImGui.Checkbox("Turn on BossMod Reborn's AI for dodging (/bmrai)", ref bmr)) { c.CrucibleUseBossMod = bmr; c.Save(); }
             var swap = c.CrucibleSwapBelow;
             if (ImGui.SliderInt("Swap the familiar out below HP %", ref swap, 10, 60)) { c.CrucibleSwapBelow = swap; c.Save(); }
-            var manual = c.CrucibleManualMovement;
-            if (ImGui.Checkbox("I move in fights (callouts in chat; no BossMod AI, no auto-dodge)", ref manual)) { c.CrucibleManualMovement = manual; c.Save(); }
-            var tsu = c.CrucibleTsunami;
-            if (ImGui.Checkbox("Tsunami: walk me to the wall it comes from", ref tsu)) { c.CrucibleTsunami = tsu; c.Save(); }
-            var dodge = c.CrucibleDodge;
-            if (ImGui.Checkbox("Dodge enemy area attacks (BossMod has no Crucible modules)", ref dodge)) { c.CrucibleDodge = dodge; c.Save(); }
+            ImGui.TextColored(Dim, "Movement: BossMod Reborn's script where it has one for the fight, the helper's dodge where it hasn't; Tsunami and parries always the helper's.");
             var pot = c.CruciblePotions;
             if (ImGui.Checkbox("Use Beast Potions in fights", ref pot)) { c.CruciblePotions = pot; c.Save(); }
             if (pot)

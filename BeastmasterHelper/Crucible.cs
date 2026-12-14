@@ -159,7 +159,7 @@ public sealed unsafe class Crucible : IDisposable
             lastTerritory = territory;
             InCrucible = IsCrucible(territory);
             Active = InCrucible;
-            if (!InCrucible) BossMod(false);
+            if (!InCrucible) { BossMod(false); bmrScript = null; }
         }
         if (InCrucible && config.RecordCrucibleUi) RecordObjects();
         if (!InCrucible || !config.CrucibleCombat) { Status = InCrucible ? "Crucible: fight help is off" : ""; return; }
@@ -173,9 +173,23 @@ public sealed unsafe class Crucible : IDisposable
             Engage(me);
             return;
         }
-        // You move in fights (Jay, 2026-12-13, until the Third Board's fights are scripted): BossMod's AI would
-        // follow the target and pull you about, so it stays off; the helper doesn't dodge or walk for parries.
-        BossMod(!config.CrucibleManualMovement);
+        // One driver at a time, decided here every fight - nothing to switch by hand (Jay, 2026-12-14: the
+        // plugins automate; no per-run toggles). BossMod Reborn's AI is on in every fight. When it has a script
+        // for this fight (it has one for every Crucible fight up to the Fifth Board) the script moves you; when
+        // it hasn't, the helper's own dodge (hidden casters, arena edge) steps in. Tsunami and parries are the
+        // helper's either way (it holds BossMod still while it walks).
+        BossMod(true);
+        var scripted = BmrScripted();
+        if (scripted != bmrScript)
+        {
+            bmrScript = scripted;
+            Note(scripted switch
+            {
+                true => $"BossMod Reborn has a script for this fight ({BmrModuleName()}): it does the dodging.",
+                false => "BossMod Reborn has no script for this fight: the helper dodges from the casts it sees.",
+                null => "Can't ask BossMod Reborn whether it has a script (older version?): the helper dodges too.",
+            });
+        }
 
         var am = ActionManager.Instance();
         if (am == null || am->AnimationLock > 0 || (DateTime.UtcNow - lastPress).TotalSeconds < 0.6) return;
@@ -195,7 +209,8 @@ public sealed unsafe class Crucible : IDisposable
         KinshipCallout();
         Prioritise(me, enemies);
         if (Tsunami(me)) return;
-        if (!config.CrucibleManualMovement && Dodge(me)) return;
+        if (bmrScript == true) EndDodge();
+        else if (Dodge(me)) return;
         if (Parry(me)) return;
         if (Potion(me, familiar, myHp, famHp, enemies)) return;
 
@@ -854,7 +869,6 @@ public sealed unsafe class Crucible : IDisposable
 
     private bool Tsunami(IBattleChara me)
     {
-        if (!config.CrucibleTsunami) return false;
         var here = new System.Numerics.Vector2(me.Position.X, me.Position.Z);
         var centre = Arena(here).Centre;
         if (HasStatus(me, "Vileskin")) { if (DateTime.UtcNow < tsunamiUntil) { tsunamiUntil = DateTime.MinValue; EndTsunami(); } return false; }
@@ -890,7 +904,6 @@ public sealed unsafe class Crucible : IDisposable
 
     private bool Dodge(IBattleChara me)
     {
-        if (!config.CrucibleDodge) return false;
         var zones = Zones(me);
         var here = new System.Numerics.Vector2(me.Position.X, me.Position.Z);
         var hits = zones.Where(z => Inside(z, here)).ToList();
@@ -955,12 +968,6 @@ public sealed unsafe class Crucible : IDisposable
         if ((blocked & mySide) == 0) { EndParryHold(); return false; }
 
         var open = dirs.FirstOrDefault(d => (blocked & d.Side) == 0);
-        if (config.CrucibleManualMovement)
-        {
-            var call = $"{target.Name} parries from the {string.Join("/", dirs.Where(d => (blocked & d.Side) != 0).Select(d => d.Name))}: move to its {open.Name}.";
-            if (call != lastCall) { lastCall = call; Callout(call); }
-            return false;
-        }
         var r = target.HitboxRadius + 1.5f;
         var spot = new System.Numerics.Vector3(target.Position.X + open.Dir.X * r, me.Position.Y, target.Position.Z + open.Dir.Y * r);
         if (!parryHold)
@@ -1197,6 +1204,39 @@ public sealed unsafe class Crucible : IDisposable
         return id;
     }
 
+    private bool? bmrScript;
+    private readonly Dalamud.Plugin.Ipc.ICallGateSubscriber<List<string>, List<string>> setTransient =
+        Plugin.PluginInterface.GetIpcSubscriber<List<string>, List<string>>("BossMod.Configuration.SetTransient");
+    private readonly Dalamud.Plugin.Ipc.ICallGateSubscriber<int> clearTransient =
+        Plugin.PluginInterface.GetIpcSubscriber<int>("BossMod.Configuration.ClearTransient");
+    private readonly Dalamud.Plugin.Ipc.ICallGateSubscriber<bool> hasActiveModule =
+        Plugin.PluginInterface.GetIpcSubscriber<bool>("BossMod.HasActiveModule");
+    private readonly Dalamud.Plugin.Ipc.ICallGateSubscriber<string?> activeModuleName =
+        Plugin.PluginInterface.GetIpcSubscriber<string?>("BossMod.ActiveModuleName");
+
+    /// <summary>An AIConfig setting for this session only; false when BossMod can't (older version) or refused.</summary>
+    private bool Transient(string field, string value)
+    {
+        try
+        {
+            var errors = setTransient.InvokeFunc(new List<string> { "AIConfig", field, value });
+            if (errors is { Count: > 0 }) { Plugin.Log.Warning($"Beastmaster Helper: BossMod {field}={value}: {string.Join("; ", errors)}"); return false; }
+            return true;
+        }
+        catch (Exception) { return false; }
+    }
+
+    /// <summary>Whether BossMod Reborn is running a script for the current fight; null when it can't say.</summary>
+    private bool? BmrScripted()
+    {
+        try { return hasActiveModule.InvokeFunc(); } catch (Exception) { return null; }
+    }
+
+    private string BmrModuleName()
+    {
+        try { return activeModuleName.InvokeFunc() ?? "?"; } catch (Exception) { return "?"; }
+    }
+
     /// <summary>BossMod Reborn's AI: on for Crucible fights (movement only), off when you leave.</summary>
     private void BossMod(bool on)
     {
@@ -1207,16 +1247,26 @@ public sealed unsafe class Crucible : IDisposable
             if (on)
             {
                 Plugin.CommandManager.ProcessCommand("/bmrai on");
-                Plugin.CommandManager.ProcessCommand("/bmrai forbidactions on");
-                Plugin.CommandManager.ProcessCommand("/bmrai followtarget on");
-                Note("BossMod Reborn AI on (dodging; it doesn't press actions).");
+                // Its settings for the Crucible, for this session only: BossMod's SetTransient never saves them and
+                // ClearTransient puts your own back (BossMod Reborn 2026-12-13+). Older versions: the commands,
+                // which do save - put back the way 0.11 left them.
+                if (!Transient("AllowActions", "false") || !Transient("FollowTarget", "true"))
+                {
+                    Plugin.CommandManager.ProcessCommand("/bmrai forbidactions on");
+                    Plugin.CommandManager.ProcessCommand("/bmrai followtarget on");
+                }
+                // A margin from every danger zone: its knockback safe zones have none, so Tsunami left you with a foot
+                // in the arena's edge. [Estimate] 1.5 y.
+                var margin = Transient("PreferredDistance", "1.5");
+                Note($"BossMod Reborn AI on (dodging; it doesn't press actions){(margin ? ", 1.5 y from danger zones" : "")}.");
             }
             else
             {
                 Plugin.CommandManager.ProcessCommand("/bmrai positional any");
                 positional = "";
                 Plugin.CommandManager.ProcessCommand("/bmrai off");
-                Note("BossMod Reborn AI off.");
+                try { clearTransient.InvokeFunc(); } catch (Exception) { }
+                Note("BossMod Reborn AI off; its own settings back.");
             }
         }
         catch (Exception ex) { Plugin.Log.Warning(ex, "Beastmaster Helper: /bmrai"); }
