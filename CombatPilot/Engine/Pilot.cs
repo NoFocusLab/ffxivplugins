@@ -568,7 +568,8 @@ public sealed unsafe class Pilot : IDisposable
         foreach (var o in Plugin.ObjectTable)
         {
             if (o is not Dalamud.Game.ClientState.Objects.Types.IBattleNpc n || n.IsDead || !n.IsCasting) continue;
-            if ((n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) == 0) continue;
+            // Hidden casters (sub-kind 11: invisible copies of the boss that cast most area attacks) count too.
+            if ((n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) == 0 && (byte)n.BattleNpcKind != 11) continue;
             if (sheet.GetRowOrDefault(n.CastActionId) is not { } row) continue;
             if (row.CastType != 2 || row.Range != 0 || row.EffectRange < 30) continue;
             var left = Math.Max(0, n.TotalCastTime - n.CurrentCastTime);

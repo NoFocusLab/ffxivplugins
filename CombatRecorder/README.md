@@ -12,7 +12,9 @@ One file per duty (and per zone visit in the open world if enabled), in
 
 - **Every action** you, your party and nearby enemies use, with damage/heal amounts per target
   (crit / direct hit flags), misses, blocks and parries.
-- **Casts** (who, what, at whom, cast time).
+- **Casts** (who, what, at whom, cast time), with each attack's area: shape, size, cone angle, where it's
+  aimed and which way it points. Includes the fight's hidden casters - the invisible copies of the boss that
+  cast most area attacks.
 - **Buffs and debuffs** gained and lost on you, your party and enemies in the fight (stacks,
   duration, who applied it).
 - **Snapshots** every 0.5 s in combat: your HP/MP/shield, position, facing, cast and target (target HP,

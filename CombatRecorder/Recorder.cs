@@ -35,7 +35,8 @@ namespace CombatRecorder;
 ///         "self": true = lands on the caster, e.g. Bloodwhetting heals riding on weaponskill hits).
 ///         For you/party/NPC-party targets also "hp"/"mhp" just before the effect applies, so overheal
 ///         = max(0, heal - (mhp - hp)) [Assumption: HP updates arrive after the effect packet].
-///   cast  someone started a cast: who, action, target, cast time
+///   cast  someone started a cast: who, action, target, cast time, and its area: shape/range/width/angle/omen,
+///         aim point (ax, az), rotation, caster position; "hidden": true for the fight's invisible casters
 ///   st    status gained (+) or lost (-) on you, your party, or enemies you're fighting
 ///   snap  every 0.5 s in combat: your HP/MP/position/cast/target/shield; each party member's (and Trust NPC's)
 ///         HP/MP/position/shield %/target; each enemy's HP/position/target/cast; enemies within 5 / 8 / 10 y
@@ -302,19 +303,59 @@ public sealed unsafe class Recorder : IDisposable
                 yield return n;
     }
 
+    /// <summary>
+    /// The fight's hidden casters: invisible, untargetable copies of the boss (BattleNpc sub-kind 11, usually
+    /// level 1 with a few dozen HP) that cast most of the real area attacks. They carry no in-combat flag, so
+    /// Enemies() never saw them (0.4.12). BossMod watches them for the same reason.
+    /// </summary>
+    private static IEnumerable<IBattleNpc> Hidden(IBattleChara me)
+    {
+        foreach (var o in Plugin.ObjectTable)
+            if (o is IBattleNpc n && (byte)n.BattleNpcKind == 11 && n.IsCasting && Vector3.Distance(n.Position, me.Position) < 80)
+                yield return n;
+    }
+
     private void PollCasts()
     {
-        foreach (var c in Watched())
+        var me = Plugin.ObjectTable.LocalPlayer;
+        var seen = new HashSet<uint>();
+        foreach (var c in me == null ? Watched() : Watched().Concat(Hidden(me)))
         {
             var id = c.EntityId;
+            if (!seen.Add(id)) continue;
             if (!c.IsCasting) { casting.Remove(id); continue; }
             if (casting.TryGetValue(id, out var a) && a == c.CastActionId) continue;
             casting[id] = c.CastActionId;
             Entity(c);
             DefAction(c.CastActionId);
             var tgt = Plugin.ObjectTable.SearchById(c.CastTargetObjectId);
-            Write($"\"e\":\"cast\",\"who\":{Q(Who(id))},\"act\":{c.CastActionId},\"tgt\":{Q(tgt != null ? Who(tgt.EntityId) : "")},\"time\":{F(c.TotalCastTime)}");
+            Write($"\"e\":\"cast\",\"who\":{Q(Who(id))},\"act\":{c.CastActionId},\"tgt\":{Q(tgt != null ? Who(tgt.EntityId) : "")},\"time\":{F(c.TotalCastTime)}{Shape(c)}");
         }
+    }
+
+    /// <summary>
+    /// Where and what shape a cast's area is, as BossMod guesses it for fights it has no script for: CastType
+    /// (1 single target, 2/5 circle, 3/13 cone, 4/12 line, 8 charge, 10 donut, 11 cross), EffectRange, XAxisModifier
+    /// (line width), the cone's angle from its ground marker's file name ("fan120"), the spot the cast is aimed at
+    /// and its rotation (radians, game convention), and whether the caster is a hidden one.
+    /// </summary>
+    private static string Shape(IBattleChara c)
+    {
+        var bc = (BattleChara*)c.Address;
+        var ci = bc->GetCastInfo();
+        var sb = new StringBuilder();
+        if (Plugin.DataManager.GetExcelSheet<Action>().GetRowOrDefault(c.CastActionId) is { } row)
+        {
+            sb.Append($",\"shape\":{row.CastType},\"range\":{row.EffectRange},\"width\":{row.XAxisModifier}");
+            var omen = row.Omen.ValueNullable?.Path.ExtractText() ?? "";
+            var i = omen.IndexOf("fan", StringComparison.Ordinal);
+            if (i >= 0 && i + 6 <= omen.Length && int.TryParse(omen.AsSpan(i + 3, 3), out var deg)) sb.Append($",\"angle\":{deg}");
+            if (omen.Length > 0) sb.Append($",\"omen\":{Q(omen)}");
+        }
+        if (ci != null) sb.Append($",\"ax\":{F(ci->TargetLocation.X)},\"az\":{F(ci->TargetLocation.Z)}");
+        sb.Append($",\"rot\":{F(bc->CastRotation)},\"x\":{F(c.Position.X)},\"z\":{F(c.Position.Z)}");
+        if (c is IBattleNpc n && (byte)n.BattleNpcKind == 11) sb.Append(",\"hidden\":true");
+        return sb.ToString();
     }
 
     private void ScanStatuses()
