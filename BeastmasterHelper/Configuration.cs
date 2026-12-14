@@ -44,6 +44,8 @@ public class Configuration : IPluginConfiguration
 
     /// <summary>Crucible fights: Beast Potions from the item bar (you below this HP %, the familiar 10 below it).</summary>
     public bool CruciblePotions { get; set; } = true;
+    /// <summary>Walk out of enemy area attacks in the Crucible (BossMod has no modules there).</summary>
+    public bool CrucibleDodge { get; set; } = true;
 
     public int CruciblePotionBelow { get; set; } = 45;
 

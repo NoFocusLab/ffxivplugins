@@ -168,7 +168,7 @@ public sealed unsafe class Crucible : IDisposable
         if (me == null || me.IsDead) return;
         if (!Plugin.Condition[ConditionFlag.InCombat])
         {
-            EndParryHold(); usedThisFight.Clear(); killed.Clear(); kills.Clear(); casts.Clear();
+            EndParryHold(); EndDodge(); usedThisFight.Clear(); killed.Clear(); kills.Clear(); casts.Clear(); fightStart = DateTime.UtcNow;
             if (itemStep != 0) { Potion(me, null, 100, 100, new List<IBattleNpc>()); return; } // an item use in progress
             Engage(me);
             return;
@@ -191,6 +191,7 @@ public sealed unsafe class Crucible : IDisposable
         LogTargetStatuses();
         LogCasts(me);
         Prioritise(me, enemies);
+        if (Dodge(me)) return;
         if (Parry(me)) return;
         if (Potion(me, familiar, myHp, famHp, enemies)) return;
 
@@ -463,7 +464,10 @@ public sealed unsafe class Crucible : IDisposable
 
         // Beast Potion: you, then the familiar. Low: the strongest; just under the line: the weakest.
         IBattleChara? who = null; double pct = 100;
-        if (myHp < config.CruciblePotionBelow) { who = me; pct = myHp; }
+        // You start each fight with the HP you ended the last on (no regen between fights): heal up early in a
+        // fight below 70%, not just below the 45% line.
+        var early = (DateTime.UtcNow - fightStart).TotalSeconds < 20;
+        if (myHp < config.CruciblePotionBelow || (early && myHp < 70)) { who = me; pct = myHp; }
         else if (familiar != null && famHp < config.CruciblePotionBelow - 10) { who = familiar; pct = famHp; }
         if (who != null)
         {
@@ -609,6 +613,110 @@ public sealed unsafe class Crucible : IDisposable
     // paused while you walk round to an open side (back first), then both carry on.
 
     private const uint DirectionalParry = 680;
+    // ---- Dodging ---------------------------------------------------------------------------------------
+    // BossMod Reborn has no modules for the Crucible, so its AI never dodged anything there (the Third Board's
+    // Cavalier Piece: Steelripper, a 120-degree frontal cone, 7 s cast; Feinted Cavalier copies: Menace, a very
+    // large circle; Valfodr lines - guides, 2026-12-13). Every enemy cast's shape comes from the game's own action
+    // data (CastType: 2 circle, 3/13 cone, 4/12 line, 10 donut; EffectRange; XAxisModifier = line width); when you
+    // stand in one, walk to the nearest spot within 20 y that's outside all of them.
+
+    private readonly record struct Zone(int Shape, System.Numerics.Vector2 Origin, float Facing, float Range, float Width, string What);
+
+    private bool dodging;
+    private DateTime lastDodgeWalk;
+    private string lastDodge = "";
+
+    private static bool Inside(Zone z, System.Numerics.Vector2 p)
+    {
+        var d = p - z.Origin;
+        var dist = d.Length();
+        switch (z.Shape)
+        {
+            case 2: case 10: return dist <= z.Range;                                   // circle; donut treated as a circle
+            case 3: case 13:                                                            // cone, 120 degrees [Assumption]
+                if (dist > z.Range) return false;
+                if (dist < 0.5f) return true;
+                var f = new System.Numerics.Vector2(MathF.Sin(z.Facing), MathF.Cos(z.Facing));
+                return System.Numerics.Vector2.Dot(System.Numerics.Vector2.Normalize(d), f) >= MathF.Cos(MathF.PI / 3);
+            case 4: case 12:                                                            // line (rectangle ahead)
+            {
+                var f2 = new System.Numerics.Vector2(MathF.Sin(z.Facing), MathF.Cos(z.Facing));
+                var along = System.Numerics.Vector2.Dot(d, f2);
+                var across = MathF.Abs(d.X * f2.Y - d.Y * f2.X);
+                return along >= -1 && along <= z.Range && across <= z.Width / 2;
+            }
+            default: return false;
+        }
+    }
+
+    private List<Zone> Zones(IBattleChara me)
+    {
+        var zones = new List<Zone>();
+        var sheet = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>();
+        foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => (byte)n.BattleNpcKind == 5 && n.IsCasting))
+        {
+            var a = sheet.GetRowOrDefault(n.CastActionId);
+            if (a == null) continue;
+            int shape = a.Value.CastType;
+            if (shape is not (2 or 3 or 4 or 10 or 12 or 13)) continue;
+            var range = (float)a.Value.EffectRange;
+            if (range <= 0) continue;
+            var origin = new System.Numerics.Vector2(n.Position.X, n.Position.Z);
+            // A circle cast at someone lands on them (EffectRange around the target); cones and lines start at the caster.
+            if (shape is 2 or 10 && n.CastTargetObjectId != n.GameObjectId && Plugin.ObjectTable.SearchById(n.CastTargetObjectId) is { } t && t.GameObjectId != 0)
+                origin = new System.Numerics.Vector2(t.Position.X, t.Position.Z);
+            else if (shape is 3 or 4 or 12 or 13) range += n.HitboxRadius;
+            var width = a.Value.XAxisModifier > 0 ? a.Value.XAxisModifier : 4;
+            zones.Add(new Zone(shape, origin, n.Rotation, range + 1f, width + 1f, $"{n.Name}'s {a.Value.Name.ExtractText()}"));
+        }
+        return zones;
+    }
+
+    private bool Dodge(IBattleChara me)
+    {
+        if (!config.CrucibleDodge) return false;
+        var zones = Zones(me);
+        var here = new System.Numerics.Vector2(me.Position.X, me.Position.Z);
+        var hits = zones.Where(z => Inside(z, here)).ToList();
+        if (hits.Count == 0) { EndDodge(); return false; }
+
+        // The nearest safe spot: rings 3-20 y around you, 24 directions each.
+        System.Numerics.Vector2? safe = null;
+        for (var r = 3f; r <= 20f && safe == null; r += 2.5f)
+            for (var k = 0; k < 24 && safe == null; k++)
+            {
+                var ang = k * MathF.PI * 2 / 24;
+                var p = here + new System.Numerics.Vector2(MathF.Sin(ang), MathF.Cos(ang)) * r;
+                if (!zones.Any(z => Inside(z, p))) safe = p;
+            }
+        if (safe == null) { Status = $"Dodge: no safe spot from {string.Join(", ", hits.Select(h => h.What))}"; return false; }
+
+        if (!dodging)
+        {
+            dodging = true;
+            pilot.Pause();
+            try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement on"); } catch (Exception) { }
+        }
+        var what = string.Join(", ", hits.Select(h => h.What));
+        if (what != lastDodge) { lastDodge = what; Note($"Dodging {what}: moving {System.Numerics.Vector2.Distance(here, safe.Value):0} y."); }
+        Status = $"Dodging {what}";
+        if ((DateTime.UtcNow - lastDodgeWalk).TotalSeconds > 0.4)
+        {
+            lastDodgeWalk = DateTime.UtcNow;
+            travel.Walk(new System.Numerics.Vector3(safe.Value.X, me.Position.Y, safe.Value.Y));
+        }
+        return true;
+    }
+
+    private void EndDodge()
+    {
+        if (!dodging) return;
+        dodging = false; lastDodge = "";
+        travel.Stop();
+        try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement off"); } catch (Exception) { }
+        pilot.Resume();
+    }
+
     private bool parryHold;
     private DateTime lastParryWalk;
 
@@ -701,7 +809,9 @@ public sealed unsafe class Crucible : IDisposable
         // a boss is up is no longer an add to clear first: the boss is.
         foreach (var n in alive.Concat(Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => (byte)n.BattleNpcKind == 5 && (n.IsDead || n.CurrentHp == 0))))
             if ((n.IsDead || n.CurrentHp == 0) && killed.Add(n.GameObjectId)) kills[n.Name.TextValue] = kills.GetValueOrDefault(n.Name.TextValue) + 1;
-        bool Respawning(IBattleNpc n) => boss != null && kills.GetValueOrDefault(n.Name.TextValue) >= 2;
+        // Not for adds on the priority list: the Cavalier's Bone Bishops self-destruct (Soul Douse) if left alive,
+        // so the guides kill them every time (each leaves an orb the Cavalier copies itself with - dodged above).
+        bool Respawning(IBattleNpc n) => boss != null && kills.GetValueOrDefault(n.Name.TextValue) >= 2 && !order.Contains(n.Name.TextValue);
         var first = alive.Where(n => n != boss && !Respawning(n))
             .OrderBy(Rank).ThenBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
         if (first == null && boss != null && alive.Any(Respawning))
@@ -722,6 +832,7 @@ public sealed unsafe class Crucible : IDisposable
         Note($"Targeting {first.Name} first{(boss != null ? $" (adds before {boss.Name})" : "")}.");
     }
 
+    private DateTime fightStart = DateTime.MinValue;   // reset out of combat, so "now" while in combat counts from the pull
     private readonly HashSet<ulong> killed = new();
     private readonly Dictionary<string, int> kills = new();
 
