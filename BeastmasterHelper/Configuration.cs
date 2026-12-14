@@ -48,6 +48,8 @@ public class Configuration : IPluginConfiguration
     public bool CrucibleDodge { get; set; } = true;
     /// <summary>You move in Crucible fights: no BossMod AI, no dodging or parry walking; callouts in chat instead.</summary>
     public bool CrucibleManualMovement { get; set; } = true;
+    /// <summary>Walk to the wall the Third Board's Tsunami comes from (even when you move yourself).</summary>
+    public bool CrucibleTsunami { get; set; } = true;
 
     public int CruciblePotionBelow { get; set; } = 45;
 

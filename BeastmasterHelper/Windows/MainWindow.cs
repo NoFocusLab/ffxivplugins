@@ -50,6 +50,8 @@ public sealed class MainWindow : Window
             if (ImGui.SliderInt("Swap the familiar out below HP %", ref swap, 10, 60)) { c.CrucibleSwapBelow = swap; c.Save(); }
             var manual = c.CrucibleManualMovement;
             if (ImGui.Checkbox("I move in fights (callouts in chat; no BossMod AI, no auto-dodge)", ref manual)) { c.CrucibleManualMovement = manual; c.Save(); }
+            var tsu = c.CrucibleTsunami;
+            if (ImGui.Checkbox("Tsunami: walk me to the wall it comes from", ref tsu)) { c.CrucibleTsunami = tsu; c.Save(); }
             var dodge = c.CrucibleDodge;
             if (ImGui.Checkbox("Dodge enemy area attacks (BossMod has no Crucible modules)", ref dodge)) { c.CrucibleDodge = dodge; c.Save(); }
             var pot = c.CruciblePotions;

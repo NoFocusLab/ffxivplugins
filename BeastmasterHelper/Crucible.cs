@@ -193,6 +193,7 @@ public sealed unsafe class Crucible : IDisposable
         LogTargetStatuses();
         LogCasts(me);
         Prioritise(me, enemies);
+        if (Tsunami(me)) return;
         if (!config.CrucibleManualMovement && Dodge(me)) return;
         if (Parry(me)) return;
         if (Potion(me, familiar, myHp, famHp, enemies)) return;
@@ -267,16 +268,17 @@ public sealed unsafe class Crucible : IDisposable
     private void LogCasts(IBattleChara me)
     {
         var now = new HashSet<(ulong, uint)>();
-        foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => (byte)n.BattleNpcKind == 5 && n.IsCasting))
+        foreach (var (n, id, loc, rot) in Casters())
         {
-            now.Add((n.GameObjectId, n.CastActionId));
-            if (casts.Contains((n.GameObjectId, n.CastActionId))) continue;
-            var row = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>().GetRowOrDefault(n.CastActionId);
-            var name = row == null ? "" : $"{row.Value.Name.ExtractText()} [shape {row.Value.CastType}, range {row.Value.EffectRange}, width {row.Value.XAxisModifier}]";
+            now.Add((n.GameObjectId, id));
+            if (casts.Contains((n.GameObjectId, id))) continue;
+            var row = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>().GetRowOrDefault(id);
+            var plain = row?.Name.ExtractText() ?? "";
+            var name = row == null ? "" : $"{plain} [shape {row.Value.CastType}, range {row.Value.EffectRange}, width {row.Value.XAxisModifier}, omen {row.Value.Omen.ValueNullable?.Path.ExtractText()}]";
             var target = Plugin.ObjectTable.SearchById(n.CastTargetObjectId)?.Name.TextValue ?? $"{n.CastTargetObjectId:X}";
             var fam = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(f => f.OwnerId == me.EntityId && (byte)f.BattleNpcKind == 2);
-            if (Tips.TryGetValue(name.Split(" [")[0], out var tip)) Callout($"{n.Name}: {name.Split(" [")[0]} - {tip}");
-            Plugin.Log.Information($"Beastmaster Helper Crucible cast: {n.Name} ({n.CurrentHp}/{n.MaxHp}) casts {n.CastActionId} {name} {n.TotalCastTime:0.0}s at {target}; " +
+            if ((byte)n.BattleNpcKind == 5 && Tips.TryGetValue(plain, out var tip)) Callout($"{n.Name}: {plain} - {tip}");
+            Plugin.Log.Information($"Beastmaster Helper Crucible cast: {((byte)n.BattleNpcKind == 11 ? "(hidden) " : "")}{n.Name} ({n.CurrentHp}/{n.MaxHp}) casts {id} {name} {n.TotalCastTime:0.0}s at {target}, aimed at ({loc.X:0.0},{loc.Y:0.0}) rot {rot:0.00}; " +
                                    $"it at ({n.Position.X:0.0},{n.Position.Z:0.0}) facing {n.Rotation:0.00}, you ({me.Position.X:0.0},{me.Position.Z:0.0}) {me.CurrentHp}/{me.MaxHp}" +
                                    (fam != null ? $", {fam.Name} ({fam.Position.X:0.0},{fam.Position.Z:0.0}) {fam.CurrentHp}/{fam.MaxHp}" : ""));
         }
@@ -657,7 +659,12 @@ public sealed unsafe class Crucible : IDisposable
     // data (CastType: 2 circle, 3/13 cone, 4/12 line, 10 donut; EffectRange; XAxisModifier = line width); when you
     // stand in one, walk to the nearest spot within 20 y that's outside all of them.
 
-    private readonly record struct Zone(int Shape, System.Numerics.Vector2 Origin, float Facing, float Range, float Width, string What);
+    // Shapes after BossMod Reborn's own guesswork for fights it has no module for (AIHintsBuilder.GuessShape,
+    // read 2026-12-13): it watches the hidden helper actors (BattleNpc sub-kind 11 - the real casters of most
+    // area attacks; 0.9.x only watched the visible enemies, whose casts carry no shape) as well as enemies;
+    // shape from the action's CastType, size from EffectRange / XAxisModifier, a cone's angle from its omen's
+    // file name ("...fan120..."), placed at the cast's target location with the cast's rotation.
+    private readonly record struct Zone(int Shape, System.Numerics.Vector2 Origin, float Facing, float Range, float Width, float Angle, System.Numerics.Vector2 End, string What);
 
     /// <summary>[Estimate] how far from the arena's centre is safe ground: the Third Board's fights spread to ~22 y.</summary>
     private const float ArenaRadius = 17f;
@@ -670,47 +677,137 @@ public sealed unsafe class Crucible : IDisposable
     {
         var d = p - z.Origin;
         var dist = d.Length();
+        var f = new System.Numerics.Vector2(MathF.Sin(z.Facing), MathF.Cos(z.Facing));
         switch (z.Shape)
         {
-            case 2: case 10: return dist <= z.Range;                                   // circle; donut treated as a circle
-            case 3: case 13:                                                            // cone, 120 degrees [Assumption]
+            case 2: case 5: return dist <= z.Range;                                     // circle
+            case 10: return dist <= z.Range && dist >= 3;                               // donut (inner 3, as BMR)
+            case 3: case 13:                                                            // cone
                 if (dist > z.Range) return false;
                 if (dist < 0.5f) return true;
-                var f = new System.Numerics.Vector2(MathF.Sin(z.Facing), MathF.Cos(z.Facing));
-                return System.Numerics.Vector2.Dot(System.Numerics.Vector2.Normalize(d), f) >= MathF.Cos(MathF.PI / 3);
-            case 4: case 12:                                                            // line (rectangle ahead)
+                return System.Numerics.Vector2.Dot(System.Numerics.Vector2.Normalize(d), f) >= MathF.Cos(z.Angle / 2);
+            case 4: case 12:                                                            // rectangle ahead
             {
-                var f2 = new System.Numerics.Vector2(MathF.Sin(z.Facing), MathF.Cos(z.Facing));
-                var along = System.Numerics.Vector2.Dot(d, f2);
-                var across = MathF.Abs(d.X * f2.Y - d.Y * f2.X);
-                return along >= -1 && along <= z.Range && across <= z.Width / 2;
+                var along = System.Numerics.Vector2.Dot(d, f);
+                var across = MathF.Abs(d.X * f.Y - d.Y * f.X);
+                return along >= 0 && along <= z.Range && across <= z.Width / 2;
+            }
+            case 11:                                                                    // cross
+            {
+                var along = System.Numerics.Vector2.Dot(d, f);
+                var across = d.X * f.Y - d.Y * f.X;
+                return (MathF.Abs(along) <= z.Range && MathF.Abs(across) <= z.Width / 2) || (MathF.Abs(across) <= z.Range && MathF.Abs(along) <= z.Width / 2);
+            }
+            case 8:                                                                     // charge: caster to target spot
+            {
+                var seg = z.End - z.Origin;
+                var len = seg.Length();
+                if (len < 0.1f) return dist <= z.Width / 2;
+                var u = seg / len;
+                var along = System.Numerics.Vector2.Dot(d, u);
+                var across = MathF.Abs(d.X * u.Y - d.Y * u.X);
+                return along >= 0 && along <= len && across <= z.Width / 2;
             }
             default: return false;
         }
+    }
+
+    /// <summary>The enemies and hidden helpers casting right now, with where and which way the cast points.</summary>
+    private static List<(IBattleNpc Npc, uint Action, System.Numerics.Vector2 Loc, float Rot)> Casters()
+    {
+        var list = new List<(IBattleNpc, uint, System.Numerics.Vector2, float)>();
+        foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => (byte)n.BattleNpcKind is 5 or 11 && n.IsCasting))
+        {
+            var bc = (FFXIVClientStructs.FFXIV.Client.Game.Character.BattleChara*)n.Address;
+            var ci = bc->GetCastInfo();
+            var loc = ci == null ? new System.Numerics.Vector2(n.Position.X, n.Position.Z) : new System.Numerics.Vector2(ci->TargetLocation.X, ci->TargetLocation.Z);
+            if (loc == System.Numerics.Vector2.Zero) loc = new System.Numerics.Vector2(n.Position.X, n.Position.Z);
+            list.Add((n, n.CastActionId, loc, bc->CastRotation));
+        }
+        return list;
+    }
+
+    private static float ConeAngle(Lumina.Excel.Sheets.Action a)
+    {
+        var path = a.Omen.ValueNullable?.Path.ExtractText() ?? "";
+        var i = path.IndexOf("fan", StringComparison.Ordinal);
+        return i >= 0 && i + 6 <= path.Length && int.TryParse(path.AsSpan(i + 3, 3), out var deg) ? deg * MathF.PI / 180 : MathF.PI; // unknown: 180
     }
 
     private List<Zone> Zones(IBattleChara me)
     {
         var zones = new List<Zone>();
         var sheet = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>();
-        foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => (byte)n.BattleNpcKind == 5 && n.IsCasting))
+        foreach (var (n, id, loc, rot) in Casters())
         {
-            var a = sheet.GetRowOrDefault(n.CastActionId);
-            if (a == null) continue;
-            int shape = a.Value.CastType;
-            if (shape is not (2 or 3 or 4 or 10 or 12 or 13)) continue;
-            var range = (float)a.Value.EffectRange;
-            // Nothing to dodge: 30 y+ covers the arena (Dreadwash, Blanket Thunder are raidwides).
-            if (range <= 0 || range >= 30) continue;
-            var origin = new System.Numerics.Vector2(n.Position.X, n.Position.Z);
-            // A circle cast at someone lands on them (EffectRange around the target); cones and lines start at the caster.
-            if (shape is 2 or 10 && n.CastTargetObjectId != n.GameObjectId && Plugin.ObjectTable.SearchById(n.CastTargetObjectId) is { } t && t.GameObjectId != 0)
-                origin = new System.Numerics.Vector2(t.Position.X, t.Position.Z);
-            else if (shape is 3 or 4 or 12 or 13) range += n.HitboxRadius;
-            var width = a.Value.XAxisModifier > 0 ? a.Value.XAxisModifier : 4;
-            zones.Add(new Zone(shape, origin, n.Rotation, range + 1f, width + 1f, $"{n.Name}'s {a.Value.Name.ExtractText()} (shape {shape}, {range:0} y{(shape is 4 or 12 ? $" x {width}" : "")}, at {origin.X:0},{origin.Y:0})"));
+            if (sheet.GetRowOrDefault(id) is not { } a) continue;
+            int shape = a.CastType;
+            var range = (float)a.EffectRange;
+            var width = (float)a.XAxisModifier;
+            if (shape == 1) continue;                                  // single target
+            if (shape is 2 or 5 && range >= 30) continue;              // raidwide: nothing to dodge
+            var hb = n.HitboxRadius;
+            var me2 = new System.Numerics.Vector2(n.Position.X, n.Position.Z);
+            var z = shape switch
+            {
+                2 => new Zone(2, loc, rot, range, 0, 0, default, ""),
+                5 => new Zone(5, loc, rot, range + hb, 0, 0, default, ""),
+                3 => new Zone(3, loc, rot, range + hb, 0, ConeAngle(a), default, ""),
+                13 => new Zone(13, loc, rot, range, 0, ConeAngle(a), default, ""),
+                4 => new Zone(4, loc, rot, range + hb, width, 0, default, ""),
+                12 => new Zone(12, loc, rot, range, width, 0, default, ""),
+                10 => new Zone(10, loc, rot, range, 0, 0, default, ""),
+                11 => new Zone(11, loc, rot, range, width, 0, default, ""),
+                8 => new Zone(8, me2, rot, 0, width, 0, loc, ""),
+                _ => (Zone?)null,
+            };
+            if (z is not { } zz) continue;
+            zones.Add(zz with { Range = zz.Range + 0.5f, Width = zz.Width + 1f,
+                                What = $"{(n.MaxHp <= 100 ? "hidden " : "")}{n.Name}'s {a.Name.ExtractText()} (shape {shape}, {range:0} y{(width > 0 ? $" x {width:0}" : "")}{(shape is 3 or 13 ? $", {zz.Angle * 180 / MathF.PI:0} deg" : "")}, at {loc.X:0},{loc.Y:0})" });
         }
         return zones;
+    }
+
+    // ---- Tsunami (Third Board, Sahagin Piece) ----------------------------------------------------------
+    // A knockback from one wall that carries ~90% across (Icy Veins). During each one a hidden helper sat at the
+    // arena's edge (x 142 at 21:52 and 21:53), and from the east wall you landed at x ~102 - still inside. So:
+    // when Tsunami starts, walk to just inside the wall where a helper stands.
+    private DateTime tsunamiUntil;
+    private System.Numerics.Vector2 tsunamiSpot;
+
+    private bool Tsunami(IBattleChara me)
+    {
+        if (!config.CrucibleTsunami) return false;
+        var centre = new System.Numerics.Vector2(120, 0);
+        var here = new System.Numerics.Vector2(me.Position.X, me.Position.Z);
+        if (DateTime.UtcNow > tsunamiUntil)
+        {
+            var cast = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => n.IsCasting && (byte)n.BattleNpcKind is 5 or 11
+                && (Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>().GetRowOrDefault(n.CastActionId)?.Name.ExtractText() ?? "") == "Tsunami");
+            if (cast == null) return false;
+            // The wall: the hidden helper farthest from the centre (it sits on the edge the wave comes from).
+            var wall = Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => (byte)n.BattleNpcKind == 11)
+                .Select(n => new System.Numerics.Vector2(n.Position.X, n.Position.Z))
+                .OrderByDescending(p => System.Numerics.Vector2.Distance(p, centre)).FirstOrDefault();
+            if (System.Numerics.Vector2.Distance(wall, centre) < 15) { Callout("Tsunami: couldn't tell which wall - stand against the wall it comes from."); tsunamiUntil = DateTime.UtcNow.AddSeconds(9); tsunamiSpot = here; return false; }
+            var dir = System.Numerics.Vector2.Normalize(wall - centre);
+            var side = new System.Numerics.Vector2(dir.Y, -dir.X);
+            var lateral = Math.Clamp(System.Numerics.Vector2.Dot(here - centre, side), -8f, 8f);
+            tsunamiSpot = centre + dir * 15.5f + side * lateral;
+            tsunamiUntil = DateTime.UtcNow.AddSeconds(cast.TotalCastTime - cast.CurrentCastTime + 1);
+            Callout($"Tsunami from the {(MathF.Abs(dir.X) > MathF.Abs(dir.Y) ? (dir.X > 0 ? "east" : "west") : (dir.Y > 0 ? "south" : "north"))} wall: going to stand against it.");
+            pilot.Pause();
+            try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement on"); } catch (Exception) { }
+        }
+        if (DateTime.UtcNow > tsunamiUntil.AddSeconds(-0.3) || System.Numerics.Vector2.Distance(here, tsunamiSpot) < 1)
+        {
+            if (DateTime.UtcNow > tsunamiUntil) { pilot.Resume(); try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement off"); } catch (Exception) { } return false; }
+            travel.Stop();
+            return true; // stay put for the push
+        }
+        Status = "Tsunami: moving to the wall";
+        if ((DateTime.UtcNow - lastDodgeWalk).TotalSeconds > 0.4) { lastDodgeWalk = DateTime.UtcNow; travel.Walk(new System.Numerics.Vector3(tsunamiSpot.X, me.Position.Y, tsunamiSpot.Y)); }
+        return true;
     }
 
     private bool Dodge(IBattleChara me)
