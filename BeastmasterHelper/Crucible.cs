@@ -1216,7 +1216,9 @@ public sealed unsafe class Crucible : IDisposable
         pilot.Resume();
     }
 
-    private static readonly HashSet<string> Defensive = new() { "Beastskin", "Vileskin", "Cloud Skim", "Scaleskin", "Scouring Ash" };
+    // Not Cloud Skim: it's a 10 y dash the way you face (FFXIV Wiki: "Move quickly in the selected direction"),
+    // not a defence - 2026-12-14 12:43:42 it took you to the Catoblepas arena's wall at 17% HP.
+    private static readonly HashSet<string> Defensive = new() { "Beastskin", "Vileskin", "Scaleskin", "Scouring Ash" };
 
     private readonly Dictionary<string, DateTime> lastBeastMode = new();
 
