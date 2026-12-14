@@ -123,13 +123,7 @@ public sealed unsafe class BoardRunner : IDisposable
         if (Routes.ContainsKey(territory)) return;
         // The board's end (the result screen) completes a learned route: only a whole one is walked.
         // A KO also ends on the result screen: only a cleared board (you alive, 8+ spaces) completes it.
-        var me0 = Plugin.ObjectTable.LocalPlayer;
-        if (Get("XBMResult") != null && me0 != null && !me0.IsDead && config.LearnedRoutes.TryGetValue(territory.ToString(), out var sofar)
-            && sofar.Count >= 8 && config.LearnedComplete.Add(territory.ToString()))
-        {
-            config.Save();
-            Plugin.Log.Information($"Beastmaster Helper board: route for territory {territory} learned ({config.LearnedRoutes[territory.ToString()].Count} spaces); the runner walks it from now on.");
-        }
+        CompleteRoute();
         var me = Plugin.ObjectTable.LocalPlayer;
         if (me == null || me.Position.X > -300) return; // the arena, not the board
         var mark = Plugin.ObjectTable.Where(o => o.BaseId == 2015483)
@@ -146,6 +140,23 @@ public sealed unsafe class BoardRunner : IDisposable
         list.Sort((a, b) => b[1].CompareTo(a[1]));
         config.Save();
         Plugin.Log.Information($"Beastmaster Helper board: learned space {list.Count} of territory {territory} at ({p.X}, {p.Y}).");
+    }
+
+    private void CompleteRoute()
+    {
+        if (!Crucible.Active || Get("XBMResult") == null) return;
+        var territory = Plugin.ClientState.TerritoryType;
+        if (Routes.ContainsKey(territory)) return;
+        var me0 = Plugin.ObjectTable.LocalPlayer;
+        // A KO also ends on the result screen: only a cleared board (you standing, and as many spaces as the
+        // board has moves, 8 at least) completes it.
+        var moves = Elements.Boards.TryGetValue(territory, out var b) ? b.Keys.Max() : 8;
+        if (me0 != null && !me0.IsDead && config.LearnedRoutes.TryGetValue(territory.ToString(), out var sofar)
+            && sofar.Count >= Math.Max(8, moves) && config.LearnedComplete.Add(territory.ToString()))
+        {
+            config.Save();
+            Note($"Route for this board learned ({sofar.Count} spaces): the runner walks all of it from now on.");
+        }
     }
 
     private bool TryLearned(uint territory, out Vector2[] route)
@@ -192,6 +203,9 @@ public sealed unsafe class BoardRunner : IDisposable
         }
         if ((DateTime.UtcNow - lastAction).TotalSeconds < 0.5) return;
 
+        // A cleared board completes its learned route - checked here too: with the runner going, the results
+        // screen is handled in Windows() and Learn() never saw it (2026-12-14 09:13: a full clear, not recorded).
+        CompleteRoute();
         if (Windows(me)) return;
         if (Plugin.Condition[ConditionFlag.InCombat] || Plugin.Condition[ConditionFlag.BetweenAreas] || Plugin.Condition[ConditionFlag.OccupiedInCutSceneEvent]) return;
 
@@ -237,6 +251,19 @@ public sealed unsafe class BoardRunner : IDisposable
         {
             var text = AllText(yn);
             if (text.Contains("battlehorn", StringComparison.OrdinalIgnoreCase)) { Act(yn, "SelectYesno", "Not all battlehorns assigned: No", 1); return true; }
+            // A treasure pick: is it the card we meant? The question names it ("Choose the pair of mystic boots?").
+            if (treasurePending is { } tp && text.Contains("Choose the", StringComparison.OrdinalIgnoreCase) && CrucibleItems.Named(text) is { } got)
+            {
+                treasurePending = null;
+                treasureMap[got.Name] = tp.Index;
+                if (got.Name != tp.Want)
+                {
+                    treasureMisses.Add(tp.Index);
+                    Act(yn, "SelectYesno", $"Treasure: number {tp.Index + 1} is {got.Name}, not {tp.Want}: No", 1);
+                    return true;
+                }
+                treasureTried.Add(tp.Card);
+            }
             if ((DateTime.UtcNow - lastFire).TotalSeconds < 6) { Act(yn, "SelectYesno", $"Yes ({Short(text)})", 0); return true; }
             Status = $"Waiting: a Yes/No I didn't ask for ({Short(text)})";
             return true;
@@ -782,6 +809,9 @@ public sealed unsafe class BoardRunner : IDisposable
 
     private DateTime treasureSince = DateTime.MinValue, treasureStart;
     private readonly HashSet<int> treasureTried = new();
+    private readonly Dictionary<string, int> treasureMap = new();   // card -> the number the game knows it by
+    private readonly HashSet<int> treasureMisses = new();
+    private (string Want, int Index, int Card)? treasurePending;
     private string treasureKey = "";
 
     private void Treasure(AtkUnitBase* tr)
@@ -794,7 +824,7 @@ public sealed unsafe class BoardRunner : IDisposable
         var cards = (offers ?? new()).Select(o => (o.X, o.Y, Item: (CrucibleItems.Item?)o.Item)).ToList();
         // New cards (a second pick from a Thief's Knife deals fresh ones): forget what was tried.
         var key = string.Join(",", cards.Select(c => c.Item!.Name));
-        if (key != treasureKey) { treasureKey = key; treasureTried.Clear(); }
+        if (key != treasureKey) { treasureKey = key; treasureTried.Clear(); treasureMap.Clear(); treasureMisses.Clear(); }
         // A pick that didn't take (the window stayed up): try the next best. All tried: close it.
         if (cards.Count > 0 && treasureTried.Count >= cards.Count) { Act(tr, "XBMContentsTreasure", "Treasure: every card tried, closing", -1); return; }
         if (cards.Count > 0)
@@ -807,8 +837,19 @@ public sealed unsafe class BoardRunner : IDisposable
                 if (treasureTried.Count == 0) Plugin.Log.Information($"Beastmaster Helper board: treasure card {i + 1}: {cards[i].Item!.Name}: {Flat(cards[i].Item!.Description)} (score {sc})");
                 if (!treasureTried.Contains(i) && sc > top) { top = sc; pick = i; }
             }
-            treasureTried.Add(pick);
-            Act(tr, "XBMContentsTreasure", $"Treasure: card {pick + 1} ({cards[pick].Item!.Name})", 2, pick);
+            // The game's card numbers don't follow reading order (09:05: card 2 brought up Mystic Boots, card 3
+            // the Power Armlet - down the columns, not along the rows). Which number is which card is learned from
+            // the "Choose the ...?" it asks (wrong card: No), so the wanted card is picked within a try or two.
+            var want = cards[pick].Item!.Name;
+            int idx;
+            if (treasureMap.TryGetValue(want, out var known)) idx = known;
+            else
+            {
+                var free = Enumerable.Range(0, cards.Count).Where(i => !treasureMap.ContainsValue(i)).ToList();
+                idx = free.Contains(pick) && !treasureMisses.Contains(pick) ? pick : free.FirstOrDefault(i => !treasureMisses.Contains(i));
+            }
+            treasurePending = (want, idx, pick);
+            Act(tr, "XBMContentsTreasure", $"Treasure: {want} (card {pick + 1}, asking for number {idx + 1})", 2, idx);
             return;
         }
         Plugin.Log.Information($"Beastmaster Helper board: treasure icons none loaded or none in the item table after 4 s; reading the card labels.");

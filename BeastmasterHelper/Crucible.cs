@@ -632,7 +632,9 @@ public sealed unsafe class Crucible : IDisposable
         // You start each fight with the HP you ended the last on (no regen between fights): heal up early in a
         // fight below 70%, not just below the 45% line.
         var early = (DateTime.UtcNow - fightStart).TotalSeconds < 20;
-        if (myHp < config.CruciblePotionBelow || (early && myHp < 70)) { who = me; pct = myHp; }
+        // The board's boss is the last fight: nothing is worth keeping, so heal at 70%.
+        var atBoss = IsBossFight(enemies);
+        if (myHp < config.CruciblePotionBelow || ((early || atBoss) && myHp < 70)) { who = me; pct = myHp; }
         // The familiar only from a spare: your HP carries over to the next fight and the familiars can be swapped
         // (2026-12-14 06:57 the run's one potion went on the Raptor at 33%; you ended the fight KO'd).
         else if (familiar != null && famHp < config.CruciblePotionBelow - 10
@@ -656,6 +658,10 @@ public sealed unsafe class Crucible : IDisposable
             if (Either(word) && (Find(n => n.Contains(cure)) ?? Find(n => n.Contains("Soul Serum") && n.Contains(word.StartsWith("Petrif") ? "Antipetrification" : "Anti" + word.ToLowerInvariant()))) is { } c)
                 return UseItem(c, Afflicted(word), $"{Afflicted(word).Name} has {word.ToLowerInvariant()}");
 
+        // Reraise when you're low in any fight (a KO without it ends the run): not only at the boss.
+        if (myHp < 40 && !HasStatus(me, "Reraise") && Find(n => n.Contains("Reraiser")) is { } rr0)
+            return UseItem(rr0, me, $"you at {myHp:0}%: reraise");
+
         // Damage over an area: 3+ enemies bunched within 12 y of one of them (Celestial Sand: 18 y).
         var bunch = enemies.Select(e => (E: e, N: enemies.Count(o => System.Numerics.Vector3.Distance(o.Position, e.Position) <= 12)))
                            .OrderByDescending(x => x.N).FirstOrDefault();
@@ -668,8 +674,8 @@ public sealed unsafe class Crucible : IDisposable
         if (big == null) return false;
         // With the board runner going, only the last space is the boss: 0.4.2 spent the Fangs on the elites
         // ("Ogre Piece", "Arch Demon Piece") as "leftovers" before the boss.
-        var bossFight = enemies.All(e => e == big || e.MaxHp * 4 <= big.MaxHp) && big.MaxHp >= 10000
-                        && (!BoardRunner.AnyRunning || BoardRunner.NextIsBoss);
+        var bossFight = atBoss || (enemies.All(e => e == big || e.MaxHp * 4 <= big.MaxHp) && big.MaxHp >= 10000
+                        && (!BoardRunner.AnyRunning || BoardRunner.NextIsBoss));
         (int Slot, string Name)? Once(string part) => Find(n => n.Contains(part) && !usedThisFight.Contains(n));
         bool Buff((int Slot, string Name) it, IBattleChara on, string why) { usedThisFight.Add(it.Name); return UseItem(it, on, why); }
         var tank = familiar != null && famHp >= 35 ? (IBattleChara)familiar : me;
@@ -683,10 +689,22 @@ public sealed unsafe class Crucible : IDisposable
         if (Once("Potion of Tempered Strength") is { } str) return Buff(str, me, $"damage for {big.Name}");
         if (Once("Potion of Tempered Intensity") is { } crit) return Buff(crit, me, $"crits for {big.Name}");
         if (Once("Vampiric Essence") is { } vamp) return Buff(vamp, tank, $"life siphon for {big.Name}");
-        // The boss is the last fight of the board: whatever damage items are left go into it.
-        if (bossFight && Find(IsDamage) is { } dmg) return UseItem(dmg, big, $"leftover damage item into {big.Name}");
+        // The boss is the last fight of the board: everything left goes into it (Jay, 2026-12-14: "make sure
+        // we're using all of our items, especially at the boss" - the Guttler went down with a Reraiser and a
+        // Merchant's Eye still on the bar, because the helper didn't know it was the boss).
+        if (bossFight)
+        {
+            if (Find(IsDamage) is { } dmg) return UseItem(dmg, big, $"leftover damage item into {big.Name}");
+            foreach (var part in new[] { "Potion of Tempered Magic", "Potion of Tempered Evasion", "Tome of Reflection" })
+                if (Once(part) is { } extra) return Buff(extra, part.Contains("Reflection") ? tank : me, $"leftover for {big.Name}");
+        }
         return false;
     }
+
+    /// <summary>The board's boss is in this fight (by name - its HP doesn't always dwarf its adds').</summary>
+    private static bool IsBossFight(List<IBattleNpc> enemies) =>
+        enemies.Any(e => Elements.Bosses.Contains(e.Name.TextValue))
+        || Plugin.ObjectTable.OfType<IBattleNpc>().Any(n => (byte)n.BattleNpcKind == 5 && Elements.Bosses.Contains(n.Name.TextValue));
 
     private bool UseItem((int Slot, string Name) item, IGameObject target, string why)
     {
@@ -1140,6 +1158,7 @@ public sealed unsafe class Crucible : IDisposable
     }
 
     private DateTime lastPriority = DateTime.MinValue;
+    private DateTime eyeAt = DateTime.MinValue;
     private readonly HashSet<ulong> exposed = new(); // enemies whose shell the helper has been breaking
 
     /// <summary>
@@ -1289,7 +1308,17 @@ public sealed unsafe class Crucible : IDisposable
         }
         // Temporal Sand before the boss (outside combat only): Sandstill sends you back to the start of the fight
         // if you're KO'd. With the board runner going, the last space is the boss; on your own, a 10000+ HP foe.
-        var bossNext = BoardRunner.AnyRunning ? BoardRunner.NextIsBoss : foe.MaxHp >= 10000;
+        var bossNext = BoardRunner.AnyRunning ? BoardRunner.NextIsBoss || Elements.Bosses.Contains(foe.Name.TextValue) : foe.MaxHp >= 10000;
+        // Thief's Eye (3x loot) and Merchant's Eye (2x tokens) work on the next enemy space cleared: use them
+        // before a fight, not hold them to the end (09:13 you clicked the Merchant's Eye after the boss).
+        if ((DateTime.UtcNow - eyeAt).TotalSeconds > 20
+            && ItemSlots().FirstOrDefault(sl => sl.Name is "Thief's Eye" or "Merchant's Eye") is { Name: not null } eye)
+        {
+            travel.Stop();
+            eyeAt = DateTime.UtcNow;
+            UseItem(eye, me, $"{eye.Name} before {foe.Name}");
+            return;
+        }
         if (bossNext && config.CruciblePotions && (DateTime.UtcNow - sandAt).TotalMinutes > 3
             && ItemSlots().FirstOrDefault(sl => sl.Name == "Temporal Sand") is { Name: not null } sand)
         {

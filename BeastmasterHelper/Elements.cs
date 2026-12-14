@@ -69,7 +69,7 @@ public static class Elements
             [8] = new Foe[] { new("", "Siren Piece", "Piercing"), new("", "Shambling Piece", "Fire"), new("", "Crawling Piece", "Fire") },
             [10] = new Foe[] { new("L", "Campeador Piece", "Lightning"), new("L", "Sabotender Piece", "Lightning"), new("L", "Flowertender Piece", "Lightning"),
                                new("L", "Soldado Piece", "Lightning"), new("L", "Guardia Piece", "Ice") },
-            [12] = new Foe[] { new("", "Thanatos Piece", "Lightning") },   // Guttler the Gutter: no weakness
+            [12] = new Foe[] { new("", "Guttler the Gutter", "None"), new("", "Thanatos Piece", "Lightning") },
         },
     };
 
@@ -141,6 +141,9 @@ public static class Elements
     /// <summary>Every kinship a board's fights want (for the roster).</summary>
     public static IEnumerable<string> BoardKinships(uint territory) =>
         Kinships.Where(kv => kv.Key.Item1 == territory).SelectMany(kv => kv.Value).Distinct();
+
+    /// <summary>Each board's boss (its last move): the fight that gets every item left.</summary>
+    public static readonly HashSet<string> Bosses = new(StringComparer.OrdinalIgnoreCase) { "Pas de Seul", "Loosefrox Inkyjots", "Guttler the Gutter" };
 
     /// <summary>Master's Bestiary numbers in order (Beasts is listed No. 1 onward): the game's Battlehorn slots hold these.</summary>
     public static readonly string[] ByNumber = Beasts.Keys.ToArray();
