@@ -168,7 +168,7 @@ public sealed unsafe class Crucible : IDisposable
         if (me == null || me.IsDead) return;
         if (!Plugin.Condition[ConditionFlag.InCombat])
         {
-            EndParryHold(); EndDodge(); EndTsunami(); usedThisFight.Clear(); hornRefused.Clear(); kinshipWanted = ""; killed.Clear(); kills.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
+            EndParryHold(); EndDodge(); EndTsunami(); usedThisFight.Clear(); exposed.Clear(); hornRefused.Clear(); kinshipWanted = ""; killed.Clear(); kills.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
             if (itemStep != 0) { Potion(me, null, 100, 100, new List<IBattleNpc>()); return; } // an item use in progress
             Engage(me);
             return;
@@ -329,10 +329,15 @@ public sealed unsafe class Crucible : IDisposable
             if (!HornOk(i) || HornClass(i) != want) continue;
             if (Use(am, HornNames[i], 0xE0000000))
             {
-                hornOut = i; lastSwap = lastKinship = DateTime.UtcNow;
+                hornOut = i; lastSwap = DateTime.UtcNow;
+                lastKinship = DateTime.UtcNow.AddSeconds(2); // the familiar takes a moment to appear
                 Note($"Kinship: {HornNames[i]} ({HornBeast(i)}) out to Borrow {KinshipStatus(want)}.");
                 return true;
             }
+            // Refused because it's the one already out (it hasn't shown yet): wait for it. 0.14.0 counted that as
+            // KO'd and went for Vile instead - Soul Crush wasn't up for the first Dreadwash (2026-12-14 08:11:58).
+            var gauge = JobGaugeManager.Instance();
+            if (gauge != null && gauge->Beastmaster.ActiveBattlehorn == i + 1) { lastKinship = DateTime.UtcNow; return false; }
             hornRefused[i] = DateTime.UtcNow; // KO'd or not ready: try the next, and this one again in a minute
         }
         lastKinship = DateTime.UtcNow;
@@ -1126,6 +1131,7 @@ public sealed unsafe class Crucible : IDisposable
     }
 
     private DateTime lastPriority = DateTime.MinValue;
+    private readonly HashSet<ulong> exposed = new(); // enemies whose shell the helper has been breaking
 
     /// <summary>
     /// Who to hit first: enemies on the priority list (the First Board's Bone Bishop, the boss's Succubus Mage /
@@ -1138,7 +1144,8 @@ public sealed unsafe class Crucible : IDisposable
         lastPriority = DateTime.UtcNow;
         var alive = Plugin.ObjectTable.OfType<IBattleNpc>()
             .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && n.IsTargetable && System.Numerics.Vector3.Distance(n.Position, me.Position) < 50).ToList();
-        if (alive.Count < 2) return;
+        // (One enemy left can still be in its shell: the shell's a target of its own, below.)
+        if (alive.Count < 2 && !(alive.Count == 1 && alive[0].StatusList.Any(st => st.StatusId == 2198)) && exposed.Count == 0) return;
         // Spikes (the Third Board's Sahagin Piece: Paralyzing Spikes) punish whoever hits it: hit something else
         // while they're up (2026-12-13: the Sahagin lost 1% while the team wore itself down).
         static bool Spiked(IBattleNpc n) => n.StatusList.Any(st => st.StatusId != 0 && (st.GameData.ValueNullable?.Name.ExtractText() ?? "").Contains("Spikes", StringComparison.OrdinalIgnoreCase));
@@ -1153,6 +1160,32 @@ public sealed unsafe class Crucible : IDisposable
         // Vulnerability Down (status 2198): the Ymir inside its shell takes almost nothing (BossMod's script marks
         // it forbidden) - break the shell instead. Only when something else is there to hit.
         static bool Shielded(IBattleNpc n) => n.StatusList.Any(st => st.StatusId == 2198);
+        // The shell is its own target: "Ymir Shell", a body part (BattleNpc sub-kind 1), not a combatant, so the
+        // lists above never had it. Jay, 2026-12-14 08:14: the shell (10,485 HP) broke in 9 s once targeted, the
+        // Vulnerability Down went with it, and the Ymir fell from 10,166 to 163 HP in 14 s - against ~8,000 in the
+        // three and a half minutes before. A shielded enemy with a part up: the part first, before anything else.
+        var parts = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => (byte)n.BattleNpcKind == 1 && n.IsTargetable && !n.IsDead && n.CurrentHp > 0 && System.Numerics.Vector3.Distance(n.Position, me.Position) < 50).ToList();
+        if (alive.Any(Shielded) && parts.OrderBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault() is { } shell)
+        {
+            if (Plugin.TargetManager.Target?.GameObjectId != shell.GameObjectId)
+            {
+                Plugin.TargetManager.Target = shell;
+                Note($"Breaking {shell.Name} ({shell.CurrentHp}/{shell.MaxHp}): {string.Join(", ", alive.Where(Shielded).Select(n => n.Name))} takes almost nothing until it's gone.");
+            }
+            exposed.UnionWith(alive.Where(Shielded).Select(n => n.GameObjectId));
+            return;
+        }
+        // Shell just broken: the enemy it covered is open - all in on it (until it's shielded again).
+        if (alive.FirstOrDefault(n => exposed.Contains(n.GameObjectId) && !Shielded(n)) is { } open2)
+        {
+            if (Plugin.TargetManager.Target?.GameObjectId != open2.GameObjectId)
+            {
+                Plugin.TargetManager.Target = open2;
+                Note($"{open2.Name}'s shell is down: all in on it.");
+            }
+            return;
+        }
         if (alive.Any(n => !Shielded(n)))
         {
             if (Plugin.TargetManager.Target is IBattleNpc sh && Shielded(sh) && alive.Where(n => !Shielded(n)).OrderBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault() is { } open)
