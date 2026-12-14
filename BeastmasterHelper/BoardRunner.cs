@@ -9,6 +9,7 @@ using Dalamud.Memory;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using GameObjectStruct = FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject;
 
@@ -1007,8 +1008,37 @@ public sealed unsafe class BoardRunner : IDisposable
         return new Vector2(off(21.9f, c, ox), off(22.8f, c, oy));
     }
 
+    // ---- Job ----------------------------------------------------------------------------------------
+    // Jay, 2026-12-14: "I just tried to queue as a carpenter." Before anything at Lauda the runner puts on
+    // your Beastmaster gearset (the first one in your list). Not the game's "Equip Recommended": it picks by
+    // item level and would swap out the Beastmaster job gear, which carries Crucible bonuses (FFXIV Wiki, A
+    // Beastmaster's Path: wear it inside "even if they have IL 130 gear"), and the Crucible syncs item level.
+    private int jobTries;
+    private DateTime jobAt = DateTime.MinValue;
+
+    private bool EnsureBeastmaster(IBattleChara me)
+    {
+        if (me.ClassJob.RowId == CaptureRunner.BeastmasterJob) { jobTries = 0; return false; }
+        if ((DateTime.UtcNow - jobAt).TotalSeconds < 3 || Plugin.Condition[ConditionFlag.InCombat] || Plugin.Condition[ConditionFlag.Casting]) return true;
+        var gs = RaptureGearsetModule.Instance();
+        if (gs == null) return true;
+        var set = -1;
+        for (var i = 0; i < 100 && set < 0; i++)
+        {
+            var e = gs->GetGearset(i);
+            if (e != null && e->Flags.HasFlag(RaptureGearsetModule.GearsetFlag.Exists) && e->ClassJob == CaptureRunner.BeastmasterJob) set = i;
+        }
+        if (set < 0) { Stop("there's no Beastmaster gearset to switch to: save one (Character > Gear Set), then start again"); return true; }
+        if (++jobTries > 3) { Stop($"gearset {set + 1} (Beastmaster) didn't equip after 3 tries: is its gear in your inventory?"); return true; }
+        jobAt = DateTime.UtcNow;
+        gs->EquipGearset(set);
+        Note($"Switching to Beastmaster: gearset {set + 1}.");
+        return true;
+    }
+
     private void Lauda(IBattleChara me)
     {
+        if (EnsureBeastmaster(me)) { Status = "Switching to Beastmaster"; return; }
         // The Lauda you can talk to: targetable, the nearest (Jay got "unable to execute" beside her - another
         // object by that name, or talking while mounted).
         if (Once("laudalog", 60))
