@@ -168,7 +168,7 @@ public sealed unsafe class Crucible : IDisposable
         if (me == null || me.IsDead) return;
         if (!Plugin.Condition[ConditionFlag.InCombat])
         {
-            EndParryHold(); usedThisFight.Clear();
+            EndParryHold(); usedThisFight.Clear(); killed.Clear(); kills.Clear(); casts.Clear();
             if (itemStep != 0) { Potion(me, null, 100, 100, new List<IBattleNpc>()); return; } // an item use in progress
             Engage(me);
             return;
@@ -189,6 +189,7 @@ public sealed unsafe class Crucible : IDisposable
         Status = $"Crucible fight: you {myHp:0}%, familiar {(familiar == null ? "none" : $"{famHp:0}%")}, {onMe} on you / {onFamiliar} on it";
 
         LogTargetStatuses();
+        LogCasts(me);
         Prioritise(me, enemies);
         if (Parry(me)) return;
         if (Potion(me, familiar, myHp, famHp, enemies)) return;
@@ -253,6 +254,31 @@ public sealed unsafe class Crucible : IDisposable
     private readonly HashSet<string> seenStatuses = new();
 
     /// <summary>Every status the enemies show (once each), to name the boss's parry for a rule of its own.</summary>
+    private readonly HashSet<(ulong, uint)> casts = new();
+
+    /// <summary>
+    /// Every enemy cast, once: who, what, how long, at whom, and where everyone stands. BossMod Reborn has no
+    /// modules for the Crucible, so these are what the fights' own responses (dodges, interrupts, defensives)
+    /// get built from.
+    /// </summary>
+    private void LogCasts(IBattleChara me)
+    {
+        var now = new HashSet<(ulong, uint)>();
+        foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => (byte)n.BattleNpcKind == 5 && n.IsCasting))
+        {
+            now.Add((n.GameObjectId, n.CastActionId));
+            if (casts.Contains((n.GameObjectId, n.CastActionId))) continue;
+            var name = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>().GetRowOrDefault(n.CastActionId)?.Name.ExtractText() ?? "";
+            var target = Plugin.ObjectTable.SearchById(n.CastTargetObjectId)?.Name.TextValue ?? $"{n.CastTargetObjectId:X}";
+            var fam = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(f => f.OwnerId == me.EntityId && (byte)f.BattleNpcKind == 2);
+            Plugin.Log.Information($"Beastmaster Helper Crucible cast: {n.Name} ({n.CurrentHp}/{n.MaxHp}) casts {n.CastActionId} {name} {n.TotalCastTime:0.0}s at {target}; " +
+                                   $"it at ({n.Position.X:0.0},{n.Position.Z:0.0}) facing {n.Rotation:0.00}, you ({me.Position.X:0.0},{me.Position.Z:0.0}) {me.CurrentHp}/{me.MaxHp}" +
+                                   (fam != null ? $", {fam.Name} ({fam.Position.X:0.0},{fam.Position.Z:0.0}) {fam.CurrentHp}/{fam.MaxHp}" : ""));
+        }
+        // Casts still going stay known; a finished one logs again next time it's cast.
+        casts.Clear(); casts.UnionWith(now);
+    }
+
     private void LogTargetStatuses()
     {
         foreach (var e in Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead))
@@ -669,8 +695,24 @@ public sealed unsafe class Crucible : IDisposable
         int Rank(IBattleNpc n) { var i = order.IndexOf(n.Name.TextValue); return i < 0 ? order.Count : i; }
         var biggest = alive.OrderByDescending(n => n.MaxHp).First();
         var boss = alive.Where(n => n != biggest).All(n => n.MaxHp * 4 <= biggest.MaxHp) ? biggest : null;
-        var first = alive.Where(n => n != boss)
+        // Adds that keep coming back: the Third Board's Cavalier Piece (46602 HP) summons Bone Bishops without
+        // end; 2026-12-13 20:16-20:19 the helper killed six of them (Bone Bishop first, from the First Board)
+        // while the Cavalier lost 4% and the team was worn down. A name that has died twice in this fight while
+        // a boss is up is no longer an add to clear first: the boss is.
+        foreach (var n in alive.Concat(Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => (byte)n.BattleNpcKind == 5 && (n.IsDead || n.CurrentHp == 0))))
+            if ((n.IsDead || n.CurrentHp == 0) && killed.Add(n.GameObjectId)) kills[n.Name.TextValue] = kills.GetValueOrDefault(n.Name.TextValue) + 1;
+        bool Respawning(IBattleNpc n) => boss != null && kills.GetValueOrDefault(n.Name.TextValue) >= 2;
+        var first = alive.Where(n => n != boss && !Respawning(n))
             .OrderBy(Rank).ThenBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
+        if (first == null && boss != null && alive.Any(Respawning))
+        {
+            if (Plugin.TargetManager.Target?.GameObjectId != boss.GameObjectId)
+            {
+                Plugin.TargetManager.Target = boss;
+                Note($"Targeting {boss.Name}: its adds keep coming back ({string.Join(", ", kills.Where(k => k.Value >= 2).Select(k => $"{k.Key} x{k.Value}"))}).");
+            }
+            return;
+        }
         if (first == null) return;
         // Only switch when the current target is worse: off the list and not an add while a boss is up.
         var current = Plugin.TargetManager.Target as IBattleNpc;
@@ -679,6 +721,9 @@ public sealed unsafe class Crucible : IDisposable
         Plugin.TargetManager.Target = first;
         Note($"Targeting {first.Name} first{(boss != null ? $" (adds before {boss.Name})" : "")}.");
     }
+
+    private readonly HashSet<ulong> killed = new();
+    private readonly Dictionary<string, int> kills = new();
 
     private DateTime lastEngageWalk = DateTime.MinValue;
     private int summonTries;

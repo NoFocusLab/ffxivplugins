@@ -110,6 +110,7 @@ public sealed unsafe class BoardRunner : IDisposable
     // on (the marker EventObj 2015483 under you) is saved, and the runner then walks those spaces in order. A
     // board's route has one point per row, so walk it the way you want it run (Jay: right at every fork).
 
+    private bool koNoted;
     private DateTime lastLearn;
     private Vector2 lastLearned = new(float.NaN, float.NaN);
 
@@ -120,6 +121,15 @@ public sealed unsafe class BoardRunner : IDisposable
         if (!Crucible.Active) return;
         var territory = Plugin.ClientState.TerritoryType;
         if (Routes.ContainsKey(territory)) return;
+        // The board's end (the result screen) completes a learned route: only a whole one is walked.
+        // A KO also ends on the result screen: only a cleared board (you alive, 8+ spaces) completes it.
+        var me0 = Plugin.ObjectTable.LocalPlayer;
+        if (Get("XBMResult") != null && me0 != null && !me0.IsDead && config.LearnedRoutes.TryGetValue(territory.ToString(), out var sofar)
+            && sofar.Count >= 8 && config.LearnedComplete.Add(territory.ToString()))
+        {
+            config.Save();
+            Plugin.Log.Information($"Beastmaster Helper board: route for territory {territory} learned ({config.LearnedRoutes[territory.ToString()].Count} spaces); the runner walks it from now on.");
+        }
         var me = Plugin.ObjectTable.LocalPlayer;
         if (me == null || me.Position.X > -300) return; // the arena, not the board
         var mark = Plugin.ObjectTable.Where(o => o.BaseId == 2015483)
@@ -141,7 +151,7 @@ public sealed unsafe class BoardRunner : IDisposable
     private bool TryLearned(uint territory, out Vector2[] route)
     {
         route = Array.Empty<Vector2>();
-        if (!config.LearnedRoutes.TryGetValue(territory.ToString(), out var list) || list.Count < 3) return false;
+        if (!config.LearnedRoutes.TryGetValue(territory.ToString(), out var list) || list.Count < 3 || !config.LearnedComplete.Contains(territory.ToString())) return false;
         route = list.OrderByDescending(q => q[1]).Select(q => new Vector2(q[0], q[1])).ToArray();
         return true;
     }
@@ -167,7 +177,8 @@ public sealed unsafe class BoardRunner : IDisposable
     {
         var me = Plugin.ObjectTable.LocalPlayer;
         if (me == null) return;
-        if (me.IsDead) { Status = "KO'd: waiting for the result screen"; }
+        if (me.IsDead && !koNoted) { koNoted = true; Note("KO'd: waiting for the result screen."); }
+        if (!me.IsDead) koNoted = false;
 
         // Queued clicks go out one at a time, a moment apart (the window reacts between them).
         if (pending.Count > 0)
@@ -186,7 +197,14 @@ public sealed unsafe class BoardRunner : IDisposable
 
         var territory = Plugin.ClientState.TerritoryType;
         if (Routes.TryGetValue(territory, out var route) || TryLearned(territory, out route)) { Walk(me, route); return; }
-        if (Crucible.Active) { Status = "In a Crucible duty this runner has no route for"; return; }
+        if (Crucible.Active)
+        {
+            // No route yet: learn it while you walk this board by hand (the runner still does the windows,
+            // fights and roster). 0.8.0 only learned with the runner off.
+            Learn();
+            Status = $"New board: walk it by hand once (right at the forks) - learning the route ({(config.LearnedRoutes.TryGetValue(territory.ToString(), out var l) ? l.Count : 0)} spaces so far)";
+            return;
+        }
         Lauda(me);
     }
 

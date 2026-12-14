@@ -65,6 +65,8 @@ public class Configuration : IPluginConfiguration
     public int BoardNumber { get; set; } = 1;
     /// <summary>Board routes learned by walking a board by hand: territory -> spaces (x, z), start first.</summary>
     public Dictionary<string, List<float[]>> LearnedRoutes { get; set; } = new();
+    /// <summary>Learned routes walked to the board's end (only these are used).</summary>
+    public HashSet<string> LearnedComplete { get; set; } = new();
     /// <summary>Levelling: the strongest beasts carry, the lowest-level ones fill the team.</summary>
     public bool BoardLevelBeasts { get; set; }
     public int BoardCarryCount { get; set; } = 2;
