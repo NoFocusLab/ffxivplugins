@@ -357,7 +357,7 @@ public sealed unsafe class BoardRunner : IDisposable
         {
             if (!Once("stagelist", 15)) return true;
             // Recorded: [2, n] picks board n in the list, [1, n] opens it (Jay: [2, 2] then [1, 2] for the second).
-            var board = Math.Clamp(config.BoardNumber, 1, 3);
+            var board = Math.Clamp(config.BoardNumber, 1, 5); // [Assumption] the Master's Boards are 4 and 5 in the list
             Status = $"Board selection: board {board}";
             Queue("XBMStageList", 2, board);
             Queue("XBMStageList", 1, board);
@@ -582,7 +582,7 @@ public sealed unsafe class BoardRunner : IDisposable
             var m = HpText.Match(t.Text);
             if (m.Success && int.Parse(m.Groups[2].Value) is >= 3 and <= 20) return int.Parse(m.Groups[2].Value);
         }
-        return config.BoardNumber switch { 3 => 14, 2 => 12, _ => 10 };
+        return config.BoardNumber switch { 5 => 15, 4 => 12, 3 => 14, 2 => 12, _ => 10 };
     }
 
     private static void LogRoster(AtkUnitBase* party)
@@ -643,6 +643,20 @@ public sealed unsafe class BoardRunner : IDisposable
         given.Add((who.Name, prompt));
         lastGive = (prompt, who.Name, DateTime.UtcNow);
         Act(party, "XBMPetParty", $"{Short(prompt)} -> {who.Name} lv {who.Level} ({(ok.Count > 0 ? $"{ok.Count} could take it" : "couldn't tell who can take it")})", 1, who.Row);
+    }
+
+    /// <summary>
+    /// An item's worth on this board: the general score, plus what the board's own fights reward. First
+    /// Master's Board (Icy Veins): poison resistance makes the boss (Borgny the Venomous) much easier - an
+    /// Angel Robe "trivializes" it.
+    /// </summary>
+    private static int BoardScore(CrucibleItems.Item it) => BoardScore(it.Name + " " + it.Description);
+
+    private static int BoardScore(string text)
+    {
+        var s = CrucibleItems.Score(text);
+        if (Plugin.ClientState.TerritoryType == 1342 && text.Contains("Poison Resistance", StringComparison.OrdinalIgnoreCase)) s += 40;
+        return s;
     }
 
     private readonly HashSet<(string Beast, string Prompt)> given = new();   // this board
@@ -833,7 +847,7 @@ public sealed unsafe class BoardRunner : IDisposable
             for (var i = 0; i < cards.Count; i++)
             {
                 // Food nobody in the roster can eat sinks below everything else.
-                var sc = CrucibleItems.Score(cards[i].Item!) - (Edible(cards[i].Item!) ? 0 : 1000);
+                var sc = BoardScore(cards[i].Item!) - (Edible(cards[i].Item!) ? 0 : 1000);
                 if (treasureTried.Count == 0) Plugin.Log.Information($"Beastmaster Helper board: treasure card {i + 1}: {cards[i].Item!.Name}: {Flat(cards[i].Item!.Description)} (score {sc})");
                 if (!treasureTried.Contains(i) && sc > top) { top = sc; pick = i; }
             }
@@ -867,7 +881,7 @@ public sealed unsafe class BoardRunner : IDisposable
             var body = string.Join(" ", texts.Where(t => t.Y >= l.Y && t.Y < below && (t.X <= midX + 60) == left).Select(t => t.Text));
             // The card shows the item's name; its effect is in the game's item table.
             var item = CrucibleItems.InText(body);
-            var sc = item != null ? CrucibleItems.Score(item) : CrucibleItems.Score(body);
+            var sc = item != null ? BoardScore(item) : BoardScore(body);
             var what = item == null ? "not in the item table" : $"{item.Name}: {Flat(item.Description)}";
             Plugin.Log.Information($"Beastmaster Helper board: treasure card {i + 1}: {Short(body)} -> {what} (score {sc})");
             if (sc > bestScore) { bestScore = sc; best = i; }
@@ -913,7 +927,7 @@ public sealed unsafe class BoardRunner : IDisposable
         if (Once("shoplog", 120))
         {
             for (var i = 0; i < offers.Count; i++)
-                Plugin.Log.Information($"Beastmaster Helper board: shop offer {i}: {offers[i].Item!.Type} {offers[i].Item!.Name}: {Flat(offers[i].Item!.Description)} (score {CrucibleItems.Score(offers[i].Item!)})");
+                Plugin.Log.Information($"Beastmaster Helper board: shop offer {i}: {offers[i].Item!.Type} {offers[i].Item!.Name}: {Flat(offers[i].Item!.Description)} (score {BoardScore(offers[i].Item!)})");
             if (offers.Count == 0) Dump(shop, "XBMContentsItemShop");
         }
 
@@ -924,7 +938,7 @@ public sealed unsafe class BoardRunner : IDisposable
             // cornbread was bought and fed to the same diremite until it refused).
             // And only food someone in the roster can eat ("[Suitable for ...]"); the next best offer otherwise.
             var next = Enumerable.Range(0, offers.Count).Where(i => !shopTried.Contains(i) && !(offers[i].Item!.Type == "Feed" && shopBoughtNames.Contains(offers[i].Item!.Name)) && Edible(offers[i].Item!))
-                                 .Select(i => (I: i, Sc: CrucibleItems.Score(offers[i].Item!)))
+                                 .Select(i => (I: i, Sc: BoardScore(offers[i].Item!)))
                                  .Where(o => o.Sc >= 10).OrderByDescending(o => o.Sc).FirstOrDefault();
             if (next.Sc >= 10)
             {

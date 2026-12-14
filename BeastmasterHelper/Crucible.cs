@@ -72,6 +72,14 @@ public sealed unsafe class Crucible : IDisposable
         }
         // The Lakhamu's Golem Pieces (Jay, 2026-12-14: left alive they do a lot of needless damage to you):
         // killed before going back to the Lakhamu. On the list, they're also exempt from the respawning-adds rule.
+        // First Master's Board (Icy Veins): the Administrator's adds as they come, the Bug first; the
+        // Progenitrix's Grenade before it reaches 16 stacks (it's immune while they build).
+        if (!config.CrucibleMaster1Seeded)
+        {
+            foreach (var n in new[] { "Bug Piece", "Grenade Piece" }) if (!config.CruciblePriority.Contains(n)) config.CruciblePriority.Add(n);
+            config.CrucibleMaster1Seeded = true;
+            config.Save();
+        }
         if (!config.CrucibleGolemSeeded)
         {
             if (!config.CruciblePriority.Contains("Golem Piece")) config.CruciblePriority.Add("Golem Piece");

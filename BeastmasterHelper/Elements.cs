@@ -71,6 +71,22 @@ public static class Elements
                                new("L", "Soldado Piece", "Lightning"), new("L", "Guardia Piece", "Ice") },
             [12] = new Foe[] { new("", "Guttler the Gutter", "None"), new("", "Thanatos Piece", "Lightning") },
         },
+        // First Master's Board (FFXIV Wiki, 2026-12-14; 9 moves). [Assumption] territory 1342: BossMod's group ids
+        // run 1088-1092 for the five boards as the territories run from 1339 - checked when you first enter.
+        [1342] = new()
+        {
+            [1] = new Foe[] { new("", "Strix Piece", "Piercing") },
+            [2] = new Foe[] { new("L", "Morbol Piece", "Slashing"), new("L", "Seedling Piece", "Slashing"), new("L", "Ochu Piece", "Slashing"), new("L", "Carrion Broth", "Ice"),
+                              new("R", "Corpse Flower Piece", "Wind"), new("R", "Queen Hawk Piece", "Blunt") },
+            [4] = new Foe[] { new("R", "Ice Dragon Piece", "Fire"), new("R", "Ice Sprite", "Fire") },
+            [5] = new Foe[] { new("", "Gargoyle Piece", "None") },
+            [6] = new Foe[] { new("L", "Administrator Piece", "Lightning"), new("L", "Bug Piece", "Lightning"), new("L", "Footman Piece", "Lightning"),
+                              new("L", "Dreadnaught Piece", "Lightning"), new("L", "Drone Piece", "Lightning"), new("L", "Cobra Piece", "Piercing") },
+            [7] = new Foe[] { new("L", "Golem Piece", "Water"),
+                              new("R", "Treant Piece", "Blunt"), new("R", "Slug Piece", "Blunt"), new("R", "Sapling Piece", "Blunt"), new("R", "Diremite Piece", "Ice"), new("R", "Biloko Piece", "Ice") },
+            [8] = new Foe[] { new("L", "Progenitrix Piece", "Wind"), new("L", "Grenade Piece", "Wind"), new("L", "Bomb Piece", "Wind"), new("L", "Snoll Piece", "Fire"), new("L", "Pyrobolus Piece", "Water") },
+            [9] = new Foe[] { new("", "Borgny the Venomous", "Earth"), new("", "Toxic Mass", "Water") },
+        },
     };
 
     /// <summary>
@@ -89,6 +105,18 @@ public static class Elements
         [(1341, 8, "")] = new[] { "Behemoth", "Colibri", "Cu Sith" },           // Siren
         [(1341, 10, "L")] = new[] { "Behemoth", "Buffalo", "Adamantoise" },     // Cactuar pieces
         [(1341, 12, "")] = new[] { "Adamantoise", "Colibri", "Cu Sith" },       // Guttler
+        // First Master's Board (Icy Veins' loadouts, 2026-12-14). Route: right, left, right (skips a fight - the
+        // right of move 2 is often loot - takes the camp, one normal enemy before the boss, a sure shop).
+        [(1342, 1, "")] = new[] { "Mantis", "Damselfly", "Wespe" },             // Strix: burst it
+        [(1342, 2, "L")] = new[] { "Behemoth", "Worm", "Geshunpest" },          // Morbol: Geshunpest's Scouring Ash, then Behemoth
+        [(1342, 2, "R")] = new[] { "Mantis", "Damselfly", "Wespe" },            // Corpse Flower
+        [(1342, 4, "R")] = new[] { "Mantis", "Damselfly", "Geshunpest" },       // Ice Dragon (Ash for Frostbite)
+        [(1342, 5, "")] = new[] { "Coblyn", "Behemoth", "Geshunpest" },         // Gargoyle (elite)
+        [(1342, 6, "L")] = new[] { "Spriggan", "Adamantoise", "Geshunpest" },   // Administrator: Soul Crush its Confound
+        [(1342, 7, "L")] = new[] { "Gigantoad", "Mantis", "Damselfly" },        // Golem (elite): both golems, then the heart
+        [(1342, 7, "R")] = new[] { "Spriggan", "Behemoth", "Worm" },            // Treant: Soul Crush, then Behemoth
+        [(1342, 8, "L")] = new[] { "Mantis", "Damselfly", "Spriggan" },         // Progenitrix: kill the Grenade early
+        [(1342, 9, "")] = new[] { "Coblyn", "Diremite", "Drake" },              // Borgny (boss)
     };
 
     public static string[] GuideFor(uint territory, int move, string path) =>
@@ -122,6 +150,15 @@ public static class Elements
         [(1341, 4, "L")] = new[] { "Soulkin" },                       // Zu: Pullet's Caustic Vomit
         [(1341, 6, "")] = new[] { "Vilekin" },                        // Lakhamu's Landslip
         [(1341, 12, "")] = new[] { "Vilekin", "Ashkin" },             // Guttler: Beastly Aura, poison
+        [(1342, 1, "")] = new[] { "Wavekin", "Vilekin" },             // Strix: Ultimate Focus' Magic Damage Up, Aero III
+        [(1342, 2, "L")] = new[] { "Vilekin", "Ashkin" },             // Morbol: Tremblor, Carrion Broth's paralysis
+        [(1342, 4, "R")] = new[] { "Vilekin" },                       // Ice Dragon: Cauterize
+        [(1342, 5, "")] = new[] { "Vilekin" },                        // Gargoyle: Fivefold Fallout
+        [(1342, 6, "L")] = new[] { "Soulkin", "Ashkin" },             // Administrator: Confound; Cobra's poison
+        [(1342, 7, "L")] = new[] { "Vilekin" },                       // Golem: Obliterate
+        [(1342, 7, "R")] = new[] { "Soulkin" },                       // Treant: Biloko's Natural Nurture (Icy Veins)
+        [(1342, 8, "L")] = new[] { "Wavekin", "Vilekin", "Ashkin" },  // Progenitrix: Ice Spikes, Meltdown/Fiery Fury, Slow
+        [(1342, 9, "")] = new[] { "Vilekin" },                        // Borgny: Touchdown
     };
 
     public static string[] KinshipsFor(uint territory, int move, string path) =>
@@ -143,7 +180,7 @@ public static class Elements
         Kinships.Where(kv => kv.Key.Item1 == territory).SelectMany(kv => kv.Value).Distinct();
 
     /// <summary>Each board's boss (its last move): the fight that gets every item left.</summary>
-    public static readonly HashSet<string> Bosses = new(StringComparer.OrdinalIgnoreCase) { "Pas de Seul", "Loosefrox Inkyjots", "Guttler the Gutter" };
+    public static readonly HashSet<string> Bosses = new(StringComparer.OrdinalIgnoreCase) { "Pas de Seul", "Loosefrox Inkyjots", "Guttler the Gutter", "Borgny the Venomous", "Lauda the Spellcleaver" };
 
     /// <summary>Master's Bestiary numbers in order (Beasts is listed No. 1 onward): the game's Battlehorn slots hold these.</summary>
     public static readonly string[] ByNumber = Beasts.Keys.ToArray();

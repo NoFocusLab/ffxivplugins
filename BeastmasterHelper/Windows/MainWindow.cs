@@ -80,7 +80,7 @@ public sealed class MainWindow : Window
             if (ImGui.Checkbox("Roll Need on the end-of-board loot", ref need)) { c.BoardRollNeed = need; c.Save(); }
             var bn = c.BoardNumber - 1;
             ImGui.SetNextItemWidth(200);
-            if (ImGui.Combo("Board", ref bn, "First Board of the Unbroken\0Second Board of the Unbroken\0Third Board of the Unbroken\0")) { c.BoardNumber = bn + 1; c.Save(); }
+            if (ImGui.Combo("Board", ref bn, "First Board of the Unbroken\0Second Board of the Unbroken\0Third Board of the Unbroken\0First Master's Board\0Second Master's Board\0")) { c.BoardNumber = bn + 1; c.Save(); }
             var lvl = c.BoardLevelBeasts;
             if (ImGui.Checkbox("Level beasts: build the roster at Lauda (strongest carry, lowest ranks come along)", ref lvl)) { c.BoardLevelBeasts = lvl; c.Save(); }
             if (c.BoardLevelBeasts)
@@ -207,5 +207,5 @@ public sealed class MainWindow : Window
         (50, "Behemoth", "King Behemoth, The Labyrinth of the Ancients (third boss)"),
     };
 
-    private static string BoardName(int n) => n switch { 3 => "Third Board", 2 => "Second Board", _ => "First Board" };
+    private static string BoardName(int n) => n switch { 5 => "Second Master's Board", 4 => "First Master's Board", 3 => "Third Board", 2 => "Second Board", _ => "First Board" };
 }
