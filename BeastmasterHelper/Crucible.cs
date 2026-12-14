@@ -258,8 +258,9 @@ public sealed unsafe class Crucible : IDisposable
         // Seedsower (damage over time around you) whenever enemies are near. Combat Pilot plans the damage ones.
         if (BeastMode(am, me, myHp, famHp, enemies)) return;
 
-        // The familiar is low and there's none healthier to swap in: take the enemies back while you can.
-        if (familiar != null && !famTanks && onFamiliar > 0 && myHp > 50 && (DateTime.UtcNow - noSwapAt).TotalSeconds < 5)
+        // The familiar is low and there's none healthier to swap in: take the enemies back - only with HP to spare,
+        // since yours carries to the next fight (2026-12-14 08:24: 67% -> into the Siren at 33%, KO'd there).
+        if (familiar != null && !famTanks && onFamiliar > 0 && myHp > 80 && (DateTime.UtcNow - noSwapAt).TotalSeconds < 5)
         {
             var t = enemies.FirstOrDefault(e => e.TargetObjectId == familiar.GameObjectId);
             if (t != null && Use(am, "Challenge", t.GameObjectId)) { Note($"Challenge: you take the enemies (familiar {famHp:0}%, you {myHp:0}%)."); return; }

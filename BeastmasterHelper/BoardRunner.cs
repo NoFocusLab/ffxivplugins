@@ -197,6 +197,21 @@ public sealed unsafe class BoardRunner : IDisposable
 
         var territory = Plugin.ClientState.TerritoryType;
         if (Routes.TryGetValue(territory, out var route) || TryLearned(territory, out route)) { Walk(me, route); return; }
+        // A route learned part of the way (Jay, 2026-12-14: "do the moves up to where I died"): walk the spaces
+        // it knows, then hand over at the first one it doesn't - and keep learning from there.
+        if (Crucible.Active && config.LearnedRoutes.TryGetValue(territory.ToString(), out var part) && part.Count > 0)
+        {
+            Learn();
+            var known = part.OrderByDescending(q => q[1]).Select(q => new Vector2(q[0], q[1])).ToArray();
+            var at = new Vector2(me.Position.X, me.Position.Z);
+            if (at.X <= -300 && !(Space + 1 >= known.Length || at.Y < known[^1].Y + 1))
+            {
+                Walk(me, known, partial: true);
+                return;
+            }
+            if (at.X <= -300) Status = $"Past the {known.Length} learned spaces: walk on by hand (right at the forks) - learning as you go";
+            return;
+        }
         if (Crucible.Active)
         {
             // No route yet: learn it while you walk this board by hand (the runner still does the windows,
@@ -887,7 +902,7 @@ public sealed unsafe class BoardRunner : IDisposable
 
     // ---- Walking --------------------------------------------------------------------------------------
 
-    private void Walk(IBattleChara me, Vector2[] route)
+    private void Walk(IBattleChara me, Vector2[] route, bool partial = false)
     {
         var here = new Vector2(me.Position.X, me.Position.Z);
         if (here.X > -300) { Status = "Waiting to return to the board"; return; } // the arena is elsewhere in the zone
@@ -900,7 +915,7 @@ public sealed unsafe class BoardRunner : IDisposable
         if (Space == -2) { Space = onStart ? -1 : row - 1; Note($"On the board at space {Space + 2}/{route.Length}."); }
         if (!onStart && row - 1 > Space && Math.Abs(route[row].Y - here.Y) < 2) Space = row - 1; // walked on past (by hand)
         var next = Space + 1;
-        NextIsBoss = next == route.Length - 1;
+        NextIsBoss = !partial && next == route.Length - 1;
         if (next >= route.Length) { Status = "Board done: waiting for the results"; return; }
         var target = route[next];
         // On a branch (x off the middle) going to another branch row: stay on your side, the sides aren't joined.
