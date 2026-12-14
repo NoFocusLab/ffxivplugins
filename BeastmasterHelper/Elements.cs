@@ -74,6 +74,31 @@ public static class Elements
     };
 
     /// <summary>
+    /// The guide's beasts for each fight (Icy Veins' Crucible guide, Third Board, 2026-12-13), best first. They
+    /// go into the team ahead of anything else, when you own them and they're in the roster; beasts you can't
+    /// have yet (Behemoth, Ice Golem, Colibri, Damselfly - Kornago Gourd duty beasts or uncaught) are skipped.
+    /// Key: territory, move, path ("" = either).
+    /// </summary>
+    public static readonly Dictionary<(uint, int, string), string[]> Guide = new()
+    {
+        [(1341, 1, "")] = new[] { "Raptor", "Squirrel", "Behemoth" },           // Cavalier Piece
+        [(1341, 2, "")] = new[] { "Buffalo", "Diremite", "Ice Golem" },         // Ymir + Sahagin
+        [(1341, 4, "R")] = new[] { "Colibri", "Damselfly", "Wespe" },           // Catoblepas
+        [(1341, 4, "L")] = new[] { "Ice Golem", "Damselfly", "Wespe" },         // Zu
+        [(1341, 6, "")] = new[] { "Buffalo", "Crab", "Behemoth" },              // Lakhamu + Golem
+        [(1341, 8, "")] = new[] { "Behemoth", "Colibri", "Cu Sith" },           // Siren
+        [(1341, 10, "L")] = new[] { "Behemoth", "Buffalo", "Adamantoise" },     // Cactuar pieces
+        [(1341, 12, "")] = new[] { "Adamantoise", "Colibri", "Cu Sith" },       // Guttler
+    };
+
+    public static string[] GuideFor(uint territory, int move, string path) =>
+        Guide.TryGetValue((territory, move, path), out var g) ? g : Guide.TryGetValue((territory, move, ""), out var g2) ? g2 : Array.Empty<string>();
+
+    /// <summary>Every guide beast for a board (for the roster).</summary>
+    public static IEnumerable<string> GuideBeasts(uint territory) =>
+        Guide.Where(kv => kv.Key.Item1 == territory).SelectMany(kv => kv.Value).Distinct();
+
+    /// <summary>
     /// Fights whose enemy casts something worth interrupting (Soul Crush comes from a Soulkin familiar via Borrow):
     /// the Third Board's Sahagin Piece (Dreadwash, Icy Veins).
     /// </summary>

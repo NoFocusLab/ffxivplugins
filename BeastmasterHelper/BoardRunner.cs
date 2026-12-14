@@ -289,7 +289,7 @@ public sealed unsafe class BoardRunner : IDisposable
                 // log what the window shows (rows, levels, and each row's icons, to find which are in the
                 // roster) so roster building for levelling can be built from it. [Next: Jay's recorded edit.]
                 if (Once("rosterlog", 300)) LogRoster(party);
-                if (config.BoardLevelBeasts && rosterRun != runsDone) { Roster(party); return true; }
+                if ((config.BoardLevelBeasts || config.BoardGuideRoster) && rosterRun != runsDone) { Roster(party); return true; }
                 Act(detail, "XBMStageDetailList", "Challenge This Board", 8);
                 return true;
             }
@@ -381,7 +381,11 @@ public sealed unsafe class BoardRunner : IDisposable
         var weak = fight.Item3.Select(f => f.Weak).ToHashSet(StringComparer.OrdinalIgnoreCase);
         bool Hits(Beast b) => Elements.Beasts.TryGetValue(b.Name, out var bi) && weak.Contains(bi.Attack);
         double Power(Beast b) => (useInt ? b.Int : b.Str) * Math.Max(0.25, b.HpPct / 100) * (Hits(b) ? 1.6 : 1.0);
-        var ready = beasts.Where(b => b.Hp > 0).OrderByDescending(b => b.HpPct >= 25).ThenByDescending(Power).ToList();
+        // The guide's beasts for this fight first (in the guide's order), then the rest. 0.10.0's 1.6x weakness
+        // weight lost to raw Strength every time (Cu Sith, Diremite, Spriggan against Ice/Blunt).
+        var guide = Elements.GuideFor(territory, fight.Item1, fight.Item2).ToList();
+        int GuideRank(Beast b) { var i = guide.FindIndex(g => g.Equals(b.Name, StringComparison.OrdinalIgnoreCase)); return i < 0 ? 99 : i; }
+        var ready = beasts.Where(b => b.Hp > 0).OrderByDescending(b => b.HpPct >= 25).ThenBy(GuideRank).ThenByDescending(b => Hits(b)).ThenByDescending(Power).ToList();
         var pick = ready.Take(3).ToList();
         // A fight with something to interrupt: one Soulkin (Borrow -> Soul Crush) in the three.
         if (Elements.NeedsInterrupt.Contains((territory, fight.Item1)) && !pick.Any(IsSoulkin)
@@ -477,8 +481,10 @@ public sealed unsafe class BoardRunner : IDisposable
                 // The details panel sometimes sticks on one beast (11:45: "No. 6 Dodo" for every hover): read again once.
                 if (book.Count < 3 && rosterRetry++ == 0) { Note($"Roster: only {book.Count} beasts read, reading again."); book.Clear(); rosterPage = 0; rosterLastNo = -1; rosterStep = 1; rosterAt = DateTime.UtcNow.AddSeconds(1); return; }
                 if (book.Count < 3) { Stop($"couldn't read the bestiary ({book.Count} beasts read)"); return; }
-                var weak = Math.Clamp(config.BoardWeakCount, 0, slots - 3);
-                var strong = book.OrderByDescending(b => b.Rank).ThenBy(b => b.No).Take(slots - weak).ToList();
+                var weak = config.BoardLevelBeasts ? Math.Clamp(config.BoardWeakCount, 0, slots - 3) : 0;
+                // The guide's beasts for this board come first (you own them): they're the ones the fights want.
+                var guideNames = config.BoardGuideRoster ? Elements.GuideBeasts((uint)(1338 + config.BoardNumber)).ToHashSet(StringComparer.OrdinalIgnoreCase) : new HashSet<string>();
+                var strong = book.OrderByDescending(b => guideNames.Contains(b.Name)).ThenByDescending(b => b.Rank).ThenBy(b => b.No).Take(slots - weak).ToList();
                 var low = book.Except(strong).OrderBy(b => b.Rank).ThenBy(b => b.No).Take(weak).ToList();
                 rosterWanted = strong.Concat(low).Select(b => b.Name).ToHashSet();
                 Note($"Roster ({slots}): carrying {string.Join(", ", strong.Select(b => $"{b.Name} {b.Rank}"))}; levelling {string.Join(", ", low.Select(b => $"{b.Name} {b.Rank}"))}.");
