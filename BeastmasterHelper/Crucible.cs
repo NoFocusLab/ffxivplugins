@@ -168,7 +168,7 @@ public sealed unsafe class Crucible : IDisposable
         if (me == null || me.IsDead) return;
         if (!Plugin.Condition[ConditionFlag.InCombat])
         {
-            EndParryHold(); EndDodge(); usedThisFight.Clear(); killed.Clear(); kills.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
+            EndParryHold(); EndDodge(); EndTsunami(); usedThisFight.Clear(); killed.Clear(); kills.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
             if (itemStep != 0) { Potion(me, null, 100, 100, new List<IBattleNpc>()); return; } // an item use in progress
             Engage(me);
             return;
@@ -218,7 +218,10 @@ public sealed unsafe class Crucible : IDisposable
         var swapped = false;
         // Not the horn that's out (0.4.0 swapped to the same one three times: the gauge's slot number isn't
         // reliable here, so the helper remembers which horn it last blew), and the next one after it first.
-        if (familiar != null && famHp < config.CrucibleSwapBelow && (DateTime.UtcNow - lastSwap).TotalSeconds > 12
+        // The same line as the familiar tanking (35%): between the two, 0.13.0 pulled the boss onto you with
+        // Challenge while the familiar - no longer hit - never dropped to the swap line (2026-12-14 06:57-06:59:
+        // you tanked the Cavalier from 100% to a KO). A fresh familiar tanks instead; your HP carries over.
+        if (familiar != null && famHp < Math.Max(config.CrucibleSwapBelow, 35) && (DateTime.UtcNow - lastSwap).TotalSeconds > 12
             && familiar.GameObjectId != swappedFrom)
         {
             for (var k = 1; k <= HornNames.Length && !swapped; k++)
@@ -232,6 +235,7 @@ public sealed unsafe class Crucible : IDisposable
                 }
             }
             if (swapped) return;
+            noSwapAt = DateTime.UtcNow; // every other horn refused (KO'd or not ready)
         }
         // No familiar out (KO'd or sent away): summon one.
         if (familiar == null && (DateTime.UtcNow - lastSwap).TotalSeconds > 3)
@@ -254,7 +258,7 @@ public sealed unsafe class Crucible : IDisposable
         if (BeastMode(am, me, myHp, famHp, enemies)) return;
 
         // The familiar is low and there's none healthier to swap in: take the enemies back while you can.
-        if (familiar != null && !famTanks && onFamiliar > 0 && myHp > 50)
+        if (familiar != null && !famTanks && onFamiliar > 0 && myHp > 50 && (DateTime.UtcNow - noSwapAt).TotalSeconds < 5)
         {
             var t = enemies.FirstOrDefault(e => e.TargetObjectId == familiar.GameObjectId);
             if (t != null && Use(am, "Challenge", t.GameObjectId)) { Note($"Challenge: you take the enemies (familiar {famHp:0}%, you {myHp:0}%)."); return; }
@@ -262,6 +266,7 @@ public sealed unsafe class Crucible : IDisposable
     }
 
     private string positional = "";
+    private DateTime noSwapAt = DateTime.MinValue;
 
     /// <summary>BossMod Reborn's AI positional: rear while the familiar tanks, any otherwise.</summary>
     private void Positional(string p)
@@ -318,7 +323,7 @@ public sealed unsafe class Crucible : IDisposable
     /// </summary>
     private static readonly Dictionary<string, string> Tips = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["Steelripper"] = "120-degree frontal cone: get behind or beside the Cavalier.",
+        ["Steelripper"] = "130-degree frontal cone: get behind or beside the Cavalier.",
         ["Crushing Blade"] = "tank buster + knockback on you: stand with your back to the arena centre, not the edge.",
         ["Doubling"] = "copies are coming: head for a safe corner.",
         ["Menace"] = "huge circle on each copy: get out of every circle.",
@@ -540,7 +545,10 @@ public sealed unsafe class Crucible : IDisposable
         // fight below 70%, not just below the 45% line.
         var early = (DateTime.UtcNow - fightStart).TotalSeconds < 20;
         if (myHp < config.CruciblePotionBelow || (early && myHp < 70)) { who = me; pct = myHp; }
-        else if (familiar != null && famHp < config.CruciblePotionBelow - 10) { who = familiar; pct = famHp; }
+        // The familiar only from a spare: your HP carries over to the next fight and the familiars can be swapped
+        // (2026-12-14 06:57 the run's one potion went on the Raptor at 33%; you ended the fight KO'd).
+        else if (familiar != null && famHp < config.CruciblePotionBelow - 10
+                 && slots.Count(s => System.Text.RegularExpressions.Regex.IsMatch(s.Name, @"^G\d Beast Potion")) > 1) { who = familiar; pct = famHp; }
         if (who != null)
         {
             var potions = slots.Where(s => System.Text.RegularExpressions.Regex.IsMatch(s.Name, @"^G\d Beast Potion")).ToList();
@@ -827,8 +835,15 @@ public sealed unsafe class Crucible : IDisposable
     private DateTime tsunamiUntil;
     private System.Numerics.Vector2 tsunamiSpot;
 
+    private bool tsunamiHold;
+
     private void EndTsunami()
     {
+        // 0.12.0-0.13.0 only let go in the last 0.3 s of the cast; a tick that missed that window (a KO, the
+        // Ring of Sacrifice revive) left BossMod forbidden to move and Combat Pilot paused for the rest of the
+        // fight - 2026-12-14 07:00:45-07:01:34 you stood at one spot under every Water II.
+        if (!tsunamiHold) return;
+        tsunamiHold = false;
         pilot.Resume();
         try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement off"); } catch (Exception) { }
     }
@@ -871,7 +886,8 @@ public sealed unsafe class Crucible : IDisposable
     {
         var here = new System.Numerics.Vector2(me.Position.X, me.Position.Z);
         var centre = Arena(here).Centre;
-        if (HasStatus(me, "Vileskin")) { if (DateTime.UtcNow < tsunamiUntil) { tsunamiUntil = DateTime.MinValue; EndTsunami(); } return false; }
+        if (tsunamiHold && DateTime.UtcNow > tsunamiUntil) EndTsunami();
+        if (HasStatus(me, "Vileskin")) { tsunamiUntil = DateTime.MinValue; EndTsunami(); return false; }
         if (DateTime.UtcNow > tsunamiUntil)
         {
             var cast = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => n.IsCasting && (byte)n.BattleNpcKind is 5 or 11
@@ -888,6 +904,7 @@ public sealed unsafe class Crucible : IDisposable
             tsunamiSpot = centre + dir * TsunamiStand + side * lateral; // lands at TsunamiStand - TsunamiPush (-16.5 y)
             tsunamiUntil = DateTime.UtcNow.AddSeconds(cast.TotalCastTime - cast.CurrentCastTime + 1);
             Callout($"Tsunami from the {(MathF.Abs(dir.X) > MathF.Abs(dir.Y) ? (dir.X > 0 ? "east" : "west") : (dir.Y > 0 ? "south" : "north"))} wall: going to stand against it.");
+            tsunamiHold = true;
             pilot.Pause();
             try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement on"); } catch (Exception) { }
         }
