@@ -180,9 +180,33 @@ public sealed class MainWindow : Window
             ImGui.EndTable();
         }
 
+        // Beasts 43-50 come only from duties, with a Kornago Gourd, after "A Beastmaster's Path" (which needs the
+        // Third Board cleared) - FFXIV Wiki, Master's Bestiary. Not on the capture route; listed with their status.
+        if (ImGui.CollapsingHeader("Duty-only beasts (Kornago Gourd)"))
+        {
+            ImGui.TextColored(Dim, "Need the Kornago Gourd from \"A Beastmaster's Path\" (after the Third Board), used on these duty enemies.");
+            foreach (var (no, name, where) in DutyBeasts)
+            {
+                var caught = Bestiary.IsCaught(no);
+                ImGui.TextColored(caught == true ? Dim : new Vector4(1, 1, 1, 1), $"#{no} {name}: {where}{(caught == true ? " (caught)" : "")}");
+            }
+        }
+
         if (ImGui.CollapsingHeader("Log"))
             foreach (var line in r.Log) ImGui.TextColored(Dim, line);
     }
+
+    private static readonly (uint No, string Name, string Where)[] DutyBeasts =
+    {
+        (43, "Hydra", "The Hydra (A Relic Reborn trial boss)"),
+        (44, "Damselfly", "Gadfly, The Lost City of Amdapor (second section)"),
+        (45, "Rotting Goobbue", "Decaying Gourmand, The Lost City of Amdapor (first boss)"),
+        (46, "Zu", "Zu, Pharos Sirius (second boss)"),
+        (47, "Ice Golem", "Wandil, Snowcloak (first boss)"),
+        (48, "Karlabos", "Karlabos, Sastasha (Hard) (first boss)"),
+        (49, "Rafflesia", "Rafflesia, The Second Coil of Bahamut - Turn 1 (final boss)"),
+        (50, "Behemoth", "King Behemoth, The Labyrinth of the Ancients (third boss)"),
+    };
 
     private static string BoardName(int n) => n switch { 3 => "Third Board", 2 => "Second Board", _ => "First Board" };
 }

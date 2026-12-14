@@ -369,9 +369,28 @@ public sealed unsafe class BoardRunner : IDisposable
         foreach (var b in beasts) Plugin.Log.Information($"Beastmaster Helper board: row {b.Row} {b.Name} lv {b.Level} {b.Hp}/{b.MaxHp} STR {b.Str} INT {b.Int}");
         var (phys, mag) = Resistances(Get("XBMStageDetailList"));
         var useInt = mag < phys;
-        double Power(Beast b) => (useInt ? b.Int : b.Str) * Math.Max(0.25, b.HpPct / 100);
+        // The coming fight (from where you stand on the board) and its weaknesses: a beast whose attack hits one
+        // counts 1.6x [Estimate] (Jay, 2026-12-13: the Ymir/Sahagin fight - Ice, Blunt - went to Diremite,
+        // Spriggan and Goobbue on Strength alone).
+        var territory = Plugin.ClientState.TerritoryType;
+        var me = Plugin.ObjectTable.LocalPlayer;
+        var route = Routes.TryGetValue(territory, out var r0) ? r0
+            : config.LearnedRoutes.TryGetValue(territory.ToString(), out var l0) ? l0.OrderByDescending(q => q[1]).Select(q => new Vector2(q[0], q[1])).ToArray()
+            : Array.Empty<Vector2>();
+        var fight = me == null ? (0, "", new List<Elements.Foe>()) : Elements.Fight(territory, route, me.Position);
+        var weak = fight.Item3.Select(f => f.Weak).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        bool Hits(Beast b) => Elements.Beasts.TryGetValue(b.Name, out var bi) && weak.Contains(bi.Attack);
+        double Power(Beast b) => (useInt ? b.Int : b.Str) * Math.Max(0.25, b.HpPct / 100) * (Hits(b) ? 1.6 : 1.0);
         var ready = beasts.Where(b => b.Hp > 0).OrderByDescending(b => b.HpPct >= 25).ThenByDescending(Power).ToList();
         var pick = ready.Take(3).ToList();
+        // A fight with something to interrupt: one Soulkin (Borrow -> Soul Crush) in the three.
+        if (Elements.NeedsInterrupt.Contains((territory, fight.Item1)) && !pick.Any(IsSoulkin)
+            && ready.Where(b => b.HpPct >= 25).FirstOrDefault(IsSoulkin) is { } soul)
+            pick = pick.Take(2).Append(soul).ToList();
+        static bool IsSoulkin(Beast b) => Elements.Beasts.TryGetValue(b.Name, out var bi) && bi.Class == "Soulkin";
+        if (fight.Item1 > 0)
+            Note($"Move {fight.Item1}{(fight.Item2.Length > 0 ? $" ({fight.Item2})" : "")}: {(fight.Item3.Count == 0 ? "enemies not in the table" : string.Join(", ", fight.Item3.Select(f => $"{f.Name} weak to {f.Weak}")))}; " +
+                 $"hitting a weakness: {string.Join(", ", ready.Where(Hits).Select(b => b.Name).DefaultIfEmpty("none"))}.");
         var levelling = "";
         Note($"Team for this fight ({(useInt ? "INT" : "STR")}: enemies' phys. res. {phys}★, mag. res. {mag}★; a tie goes to STR):{levelling} " +
              string.Join(", ", pick.Select(b => $"{b.Name} {b.Hp}/{b.MaxHp}")));
