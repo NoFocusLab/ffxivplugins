@@ -25,6 +25,29 @@ public static class CrucibleItems
 
     public static IReadOnlyList<Item> All => items ??= Load();
 
+    /// <summary>
+    /// Which beast classes can eat a feed: its description ends "[Suitable for beastkin, vilekin, ... and ashkin.]"
+    /// (the game's own text, XBMItem). Null when the item names none (not a feed, or anyone).
+    /// </summary>
+    public static HashSet<string>? FoodClasses(Item it)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(it.Description, @"Suitable for ([^\]]+?)\.?\]");
+        if (!m.Success) return null;
+        return System.Text.RegularExpressions.Regex.Split(m.Groups[1].Value, @",\s*and\s+|,\s*|\s+and\s+")
+            .Select(x => x.Trim()).Where(x => x.Length > 0)
+            .Select(x => char.ToUpperInvariant(x[0]) + x[1..].ToLowerInvariant())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The item a window line names ("Feed the yellow egg simular to whom?" -> Yellow Egg Simular).</summary>
+    public static Item? Named(string text)
+    {
+        var t = text.ToLowerInvariant();
+        return All.Where(i => i.Texts.Concat(new[] { i.Name }).Any(x => x.Length > 3 && t.Contains(x.ToLowerInvariant())))
+                  .OrderByDescending(i => i.Texts.Concat(new[] { i.Name }).Where(x => t.Contains(x.ToLowerInvariant())).Max(x => x.Length))
+                  .FirstOrDefault();
+    }
+
     private static List<Item> Load()
     {
         var list = new List<Item>();

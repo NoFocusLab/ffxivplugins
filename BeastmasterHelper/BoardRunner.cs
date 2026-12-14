@@ -101,7 +101,7 @@ public sealed unsafe class BoardRunner : IDisposable
         pending.Clear();
         onceAt.Clear();
         rosterRun = -1; rosterStep = 0;
-        given.Clear(); shopBoughtNames.Clear();
+        given.Clear(); shopBoughtNames.Clear(); uneatable.Clear(); uneatable.Clear();
         Note("Board run started.");
     }
 
@@ -363,6 +363,7 @@ public sealed unsafe class BoardRunner : IDisposable
     private void PickTeam(AtkUnitBase* party)
     {
         var beasts = Beasts(party);
+        if (beasts.Count > 0) knownRoster = beasts;
         foreach (var (i, t) in ListRows(party))
             Plugin.Log.Information($"Beastmaster Helper board: list row {i}: {string.Join(" | ", t.Select(x => $"{x.Text}@{x.X:0},{x.Y:0}"))}");
         if (beasts.Count == 0) { Stop("couldn't read the team window (dumped to the log)"); return; }
@@ -579,19 +580,43 @@ public sealed unsafe class BoardRunner : IDisposable
             if (lit.Count < states.Count) ok = lit.Select(st => st.Index).ToHashSet();
         }
         var pool = ok.Count > 0 ? beasts.Where(b => ok.Contains(b.Row)).ToList() : beasts;
+        if (beasts.Count > 0) knownRoster = beasts;
+        // A feed says which classes eat it ("[Suitable for seedkin.]"): only those. The window greys out every
+        // row the same, so 0.14 offered a Yellow Egg Simular (seedkin only) to all 14 beasts in turn.
+        var food = CrucibleItems.Named(prompt);
+        var classes = food == null ? null : CrucibleItems.FoodClasses(food);
+        if (classes != null) pool = pool.Where(b => Elements.Beasts.TryGetValue(b.Name, out var bi) && classes.Contains(bi.Class)).ToList();
         // A beast won't eat the same food twice and has only a few food slots (Jay: "Your diremite desires variety
         // in its diet" - the runner fed it a second cornbread): not one that's had this item this board, and the
         // same question coming back means the last one turned it down.
         if (lastGive.Prompt == prompt && (DateTime.UtcNow - lastGive.At).TotalSeconds < 20) given.Add((lastGive.Beast, prompt));
         pool = pool.Where(b => !given.Contains((b.Name, prompt))).ToList();
         var who = pool.OrderByDescending(b => b.Level).ThenByDescending(b => b.MaxHp).FirstOrDefault();
-        if (who == null) { Act(party, "XBMPetParty", $"{Short(prompt)}: no beast can take it, closing", -1); return; }
+        if (who == null)
+        {
+            if (food != null) uneatable.Add(food.Name); // not again this board: the shop moves on to the next offer
+            Act(party, "XBMPetParty", $"{Short(prompt)}: no beast can take it{(classes != null ? $" (it's for {string.Join(", ", classes)})" : "")}, closing", -1);
+            return;
+        }
         given.Add((who.Name, prompt));
         lastGive = (prompt, who.Name, DateTime.UtcNow);
         Act(party, "XBMPetParty", $"{Short(prompt)} -> {who.Name} lv {who.Level} ({(ok.Count > 0 ? $"{ok.Count} could take it" : "couldn't tell who can take it")})", 1, who.Row);
     }
 
     private readonly HashSet<(string Beast, string Prompt)> given = new();   // this board
+    private readonly HashSet<string> uneatable = new();                     // feeds no beast here could take, this board
+    private List<Beast> knownRoster = new();                                // the board's beasts, last read
+
+    /// <summary>Whether someone in the roster can still eat this feed (its classes, and hasn't had it this board).</summary>
+    private bool Edible(CrucibleItems.Item it)
+    {
+        if (it.Type != "Feed") return true;
+        if (uneatable.Contains(it.Name)) return false;
+        var classes = CrucibleItems.FoodClasses(it);
+        if (classes == null || knownRoster.Count == 0) return true;
+        return knownRoster.Any(b => b.Hp > 0 && Elements.Beasts.TryGetValue(b.Name, out var bi) && classes.Contains(bi.Class)
+                                     && !given.Any(g => g.Beast == b.Name && CrucibleItems.Named(g.Prompt)?.Name == it.Name));
+    }
     private (string Prompt, string Beast, DateTime At) lastGive;
 
     private readonly record struct RowState(int Index, string Name, bool Enabled, uint Color, int Alpha);
@@ -762,7 +787,8 @@ public sealed unsafe class BoardRunner : IDisposable
             var pick = 0; var top = int.MinValue;
             for (var i = 0; i < cards.Count; i++)
             {
-                var sc = CrucibleItems.Score(cards[i].Item!);
+                // Food nobody in the roster can eat sinks below everything else.
+                var sc = CrucibleItems.Score(cards[i].Item!) - (Edible(cards[i].Item!) ? 0 : 1000);
                 if (treasureTried.Count == 0) Plugin.Log.Information($"Beastmaster Helper board: treasure card {i + 1}: {cards[i].Item!.Name}: {Flat(cards[i].Item!.Description)} (score {sc})");
                 if (!treasureTried.Contains(i) && sc > top) { top = sc; pick = i; }
             }
@@ -801,6 +827,7 @@ public sealed unsafe class BoardRunner : IDisposable
     private readonly HashSet<int> shopTried = new();
     private readonly HashSet<string> shopBoughtNames = new();   // this board
     private int shopBought;
+    private bool shopGearPending;
     private DateTime shopSince = DateTime.MinValue, shopPartySince = DateTime.MinValue, shopStart;
 
     private void Shop(AtkUnitBase* shop)
@@ -817,8 +844,10 @@ public sealed unsafe class BoardRunner : IDisposable
         {
             if ((DateTime.UtcNow - shopPartySince).TotalSeconds < 1.2) return; // rows fill in after a moment
             if (!Once("shopparty", 6)) return;
+            // Gear counts once, when its wearer is picked; food counted when bought. 0.14 counted every give
+            // attempt (Jay: "28 foods bought" - one food tried on beast after beast).
+            if (shopGearPending) { shopBought++; shopGearPending = false; }
             GiveTo(party, PromptOf(party) ?? "gear");
-            shopBought++;
             return;
         }
 
@@ -837,7 +866,8 @@ public sealed unsafe class BoardRunner : IDisposable
             // The best untried offer worth having (score 10+: no Feral potions, no loot-only items).
             // Food once a board: each beast eats a kind once, and few have room (Jay, 2026-12-11: the same
             // cornbread was bought and fed to the same diremite until it refused).
-            var next = Enumerable.Range(0, offers.Count).Where(i => !shopTried.Contains(i) && !(offers[i].Item!.Type == "Feed" && shopBoughtNames.Contains(offers[i].Item!.Name)))
+            // And only food someone in the roster can eat ("[Suitable for ...]"); the next best offer otherwise.
+            var next = Enumerable.Range(0, offers.Count).Where(i => !shopTried.Contains(i) && !(offers[i].Item!.Type == "Feed" && shopBoughtNames.Contains(offers[i].Item!.Name)) && Edible(offers[i].Item!))
                                  .Select(i => (I: i, Sc: CrucibleItems.Score(offers[i].Item!)))
                                  .Where(o => o.Sc >= 10).OrderByDescending(o => o.Sc).FirstOrDefault();
             if (next.Sc >= 10)
@@ -846,6 +876,7 @@ public sealed unsafe class BoardRunner : IDisposable
                 var it = offers[next.I].Item!;
                 shopBoughtNames.Add(it.Name);
                 if (it.Type != "Beast Gear") shopBought++;   // gear counts when its wearer is picked
+                else shopGearPending = true;
                 Act(shop, "XBMContentsItemShop", $"Shop: buying {it.Name} (offer {next.I}, score {next.Sc})", 2, next.I);
                 lastAction = DateTime.UtcNow.AddSeconds(1.5);
                 return;
