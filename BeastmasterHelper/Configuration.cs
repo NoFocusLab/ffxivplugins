@@ -46,6 +46,8 @@ public class Configuration : IPluginConfiguration
     public bool CruciblePotions { get; set; } = true;
     /// <summary>Walk out of enemy area attacks in the Crucible (BossMod has no modules there).</summary>
     public bool CrucibleDodge { get; set; } = true;
+    /// <summary>You move in Crucible fights: no BossMod AI, no dodging or parry walking; callouts in chat instead.</summary>
+    public bool CrucibleManualMovement { get; set; } = true;
 
     public int CruciblePotionBelow { get; set; } = 45;
 

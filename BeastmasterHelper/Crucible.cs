@@ -173,7 +173,9 @@ public sealed unsafe class Crucible : IDisposable
             Engage(me);
             return;
         }
-        BossMod(true);
+        // You move in fights (Jay, 2026-12-13, until the Third Board's fights are scripted): BossMod's AI would
+        // follow the target and pull you about, so it stays off; the helper doesn't dodge or walk for parries.
+        BossMod(!config.CrucibleManualMovement);
 
         var am = ActionManager.Instance();
         if (am == null || am->AnimationLock > 0 || (DateTime.UtcNow - lastPress).TotalSeconds < 0.6) return;
@@ -191,7 +193,7 @@ public sealed unsafe class Crucible : IDisposable
         LogTargetStatuses();
         LogCasts(me);
         Prioritise(me, enemies);
-        if (Dodge(me)) return;
+        if (!config.CrucibleManualMovement && Dodge(me)) return;
         if (Parry(me)) return;
         if (Potion(me, familiar, myHp, famHp, enemies)) return;
 
@@ -273,6 +275,7 @@ public sealed unsafe class Crucible : IDisposable
             var name = row == null ? "" : $"{row.Value.Name.ExtractText()} [shape {row.Value.CastType}, range {row.Value.EffectRange}, width {row.Value.XAxisModifier}]";
             var target = Plugin.ObjectTable.SearchById(n.CastTargetObjectId)?.Name.TextValue ?? $"{n.CastTargetObjectId:X}";
             var fam = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(f => f.OwnerId == me.EntityId && (byte)f.BattleNpcKind == 2);
+            if (Tips.TryGetValue(name.Split(" [")[0], out var tip)) Callout($"{n.Name}: {name.Split(" [")[0]} - {tip}");
             Plugin.Log.Information($"Beastmaster Helper Crucible cast: {n.Name} ({n.CurrentHp}/{n.MaxHp}) casts {n.CastActionId} {name} {n.TotalCastTime:0.0}s at {target}; " +
                                    $"it at ({n.Position.X:0.0},{n.Position.Z:0.0}) facing {n.Rotation:0.00}, you ({me.Position.X:0.0},{me.Position.Z:0.0}) {me.CurrentHp}/{me.MaxHp}" +
                                    (fam != null ? $", {fam.Name} ({fam.Position.X:0.0},{fam.Position.Z:0.0}) {fam.CurrentHp}/{fam.MaxHp}" : ""));
@@ -280,6 +283,39 @@ public sealed unsafe class Crucible : IDisposable
         // Casts still going stay known; a finished one logs again next time it's cast.
         casts.Clear(); casts.UnionWith(now);
     }
+
+    private string lastCall = "";
+
+    /// <summary>What to do, in chat and on screen, when a fight's known cast starts (from the Third Board playbook).</summary>
+    private static void Callout(string text)
+    {
+        Plugin.ChatGui.Print($"[Beastmaster Helper] {text}");
+        try { Plugin.ToastGui.ShowQuest(text); } catch (Exception) { }
+        Plugin.Log.Information($"Beastmaster Helper callout: {text}");
+    }
+
+    /// <summary>
+    /// The Third Board's casts and what to do (Icy Veins / community ability table, see claude/third-board-playbook.md).
+    /// </summary>
+    private static readonly Dictionary<string, string> Tips = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Steelripper"] = "120-degree frontal cone: get behind or beside the Cavalier.",
+        ["Crushing Blade"] = "tank buster + knockback on you: stand with your back to the arena centre, not the edge.",
+        ["Doubling"] = "copies are coming: head for a safe corner.",
+        ["Menace"] = "huge circle on each copy: get out of every circle.",
+        ["Valfodr"] = "lines across the arena from the copies: step out of their lanes.",
+        ["Soul Douse"] = "a Bishop is about to self-destruct: kill it now.",
+        ["Paralyzing Spikes"] = "don't hit the Sahagin while it has spikes: hit the Ymir.",
+        ["Tsunami"] = "knockback from a wall across ~90% of the arena: stand against the wall it comes from.",
+        ["Dreadwash"] = "interrupt it (Soul Crush) or you get Hysteria.",
+        ["Blanket Thunder"] = "raidwide: interruptible with Buffalo's War Cry.",
+        ["Water II"] = "baited circles: keep moving out of them.",
+        ["Song of Torment"] = "tank buster: defensive up.",
+        ["Unmooring Melody"] = "run to the Siren's side.",
+        ["Inviting Verse"] = "forced march: run back toward the centre the way the debuff shows.",
+        ["Molten Metal"] = "drop it in a far cubby, then go to the opposite side.",
+        ["Thunderbolt"] = "paralysis: use a paralysis cure / soul serum.",
+    };
 
     private void LogTargetStatuses()
     {
@@ -746,6 +782,12 @@ public sealed unsafe class Crucible : IDisposable
         if ((blocked & mySide) == 0) { EndParryHold(); return false; }
 
         var open = dirs.FirstOrDefault(d => (blocked & d.Side) == 0);
+        if (config.CrucibleManualMovement)
+        {
+            var call = $"{target.Name} parries from the {string.Join("/", dirs.Where(d => (blocked & d.Side) != 0).Select(d => d.Name))}: move to its {open.Name}.";
+            if (call != lastCall) { lastCall = call; Callout(call); }
+            return false;
+        }
         var r = target.HitboxRadius + 1.5f;
         var spot = new System.Numerics.Vector3(target.Position.X + open.Dir.X * r, me.Position.Y, target.Position.Z + open.Dir.Y * r);
         if (!parryHold)

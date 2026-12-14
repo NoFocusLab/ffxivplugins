@@ -48,6 +48,8 @@ public sealed class MainWindow : Window
             if (ImGui.Checkbox("Turn on BossMod Reborn's AI for dodging (/bmrai)", ref bmr)) { c.CrucibleUseBossMod = bmr; c.Save(); }
             var swap = c.CrucibleSwapBelow;
             if (ImGui.SliderInt("Swap the familiar out below HP %", ref swap, 10, 60)) { c.CrucibleSwapBelow = swap; c.Save(); }
+            var manual = c.CrucibleManualMovement;
+            if (ImGui.Checkbox("I move in fights (callouts in chat; no BossMod AI, no auto-dodge)", ref manual)) { c.CrucibleManualMovement = manual; c.Save(); }
             var dodge = c.CrucibleDodge;
             if (ImGui.Checkbox("Dodge enemy area attacks (BossMod has no Crucible modules)", ref dodge)) { c.CrucibleDodge = dodge; c.Save(); }
             var pot = c.CruciblePotions;
