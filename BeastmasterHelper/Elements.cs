@@ -102,7 +102,50 @@ public static class Elements
     /// Fights whose enemy casts something worth interrupting (Soul Crush comes from a Soulkin familiar via Borrow):
     /// the Third Board's Sahagin Piece (Dreadwash, Icy Veins).
     /// </summary>
-    public static readonly HashSet<(uint, int)> NeedsInterrupt = new() { (1341, 2) };
+    /// <summary>
+    /// The kinships each fight wants, most important first (BossMod Reborn's [PreferredKinship] on its Crucible
+    /// scripts, read 2026-12-14). Soul (Soul Crush) interrupts, Vile (Vileskin) ignores knockbacks, Wave (Quelling
+    /// Wave) removes enemy buffs, Ash cleanses. Interrupts lead: knockbacks the helper also positions for.
+    /// Key: territory, move, path ("" = either).
+    /// </summary>
+    public static readonly Dictionary<(uint, int, string), string[]> Kinships = new()
+    {
+        [(1339, 1, "")] = new[] { "Soulkin", "Wavekin", "Ashkin" },   // Bone Knight's Ossify, Damage Up, Windburn
+        [(1339, 2, "R")] = new[] { "Wavekin" },                       // Piscodemon's Clear Mind
+        [(1339, 4, "")] = new[] { "Ashkin" },                         // Banemite poison
+        [(1339, 9, "")] = new[] { "Soulkin", "Wavekin", "Ashkin" },   // Pas de Seul: Fanaticism
+        [(1340, 3, "R")] = new[] { "Vilekin" },                       // Wyvern's Typhoon
+        [(1340, 7, "")] = new[] { "Soulkin", "Vilekin", "Wavekin" },  // Tablitaurs: Rallying Cheer, Shockwave
+        [(1340, 10, "")] = new[] { "Wavekin", "Ashkin" },             // Loosefrox: Popoto Skin, Blind
+        [(1341, 1, "")] = new[] { "Vilekin" },                        // Cavalier's Crushing Blade
+        [(1341, 2, "")] = new[] { "Soulkin", "Vilekin" },             // Ymir/Sahagin: Dreadwash, Tsunami
+        [(1341, 4, "L")] = new[] { "Soulkin" },                       // Zu: Pullet's Caustic Vomit
+        [(1341, 6, "")] = new[] { "Vilekin" },                        // Lakhamu's Landslip
+        [(1341, 12, "")] = new[] { "Vilekin", "Ashkin" },             // Guttler: Beastly Aura, poison
+    };
+
+    public static string[] KinshipsFor(uint territory, int move, string path) =>
+        Kinships.TryGetValue((territory, move, path), out var k) ? k : Kinships.TryGetValue((territory, move, ""), out var k2) ? k2 : Array.Empty<string>();
+
+    /// <summary>In a fight: the kinships wanted, from the enemies in sight (the arena has no board position).</summary>
+    public static string[] KinshipsForEnemies(uint territory, IEnumerable<string> names)
+    {
+        if (!Boards.TryGetValue(territory, out var moves)) return Array.Empty<string>();
+        var set = names.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var (move, foes) in moves)
+            foreach (var f in foes)
+                if (set.Contains(f.Name)) return KinshipsFor(territory, move, f.Path);
+        return Array.Empty<string>();
+    }
+
+    /// <summary>Every kinship a board's fights want (for the roster).</summary>
+    public static IEnumerable<string> BoardKinships(uint territory) =>
+        Kinships.Where(kv => kv.Key.Item1 == territory).SelectMany(kv => kv.Value).Distinct();
+
+    /// <summary>Master's Bestiary numbers in order (Beasts is listed No. 1 onward): the game's Battlehorn slots hold these.</summary>
+    public static readonly string[] ByNumber = Beasts.Keys.ToArray();
+
+    public static string? ClassOfNumber(int no) => no >= 1 && no <= ByNumber.Length ? Beasts[ByNumber[no - 1]].Class : null;
 
     /// <summary>The coming fight's enemies from where you stand: the route row nearest you is the move.</summary>
     public static (int Move, string Path, List<Foe> Foes) Fight(uint territory, Vector2[] route, Vector3 me)

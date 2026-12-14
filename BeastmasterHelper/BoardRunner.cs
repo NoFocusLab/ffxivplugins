@@ -387,11 +387,19 @@ public sealed unsafe class BoardRunner : IDisposable
         int GuideRank(Beast b) { var i = guide.FindIndex(g => g.Equals(b.Name, StringComparison.OrdinalIgnoreCase)); return i < 0 ? 99 : i; }
         var ready = beasts.Where(b => b.Hp > 0).OrderByDescending(b => b.HpPct >= 25).ThenBy(GuideRank).ThenByDescending(b => Hits(b)).ThenByDescending(Power).ToList();
         var pick = ready.Take(3).ToList();
-        // A fight with something to interrupt: one Soulkin (Borrow -> Soul Crush) in the three.
-        if (Elements.NeedsInterrupt.Contains((territory, fight.Item1)) && !pick.Any(IsSoulkin)
-            && ready.Where(b => b.HpPct >= 25).FirstOrDefault(IsSoulkin) is { } soul)
-            pick = pick.Take(2).Append(soul).ToList();
-        static bool IsSoulkin(Beast b) => Elements.Beasts.TryGetValue(b.Name, out var bi) && bi.Class == "Soulkin";
+        // The fight's kinships (Soul to interrupt, Vile against knockbacks...): a beast of each of the first two
+        // in the three, so the helper can Borrow them in the fight. Each replaces the weakest pick that brings
+        // none of them.
+        var kins = Elements.KinshipsFor(territory, fight.Item1, fight.Item2).Take(2).ToList();
+        static string Kin(Beast b) => Elements.Beasts.TryGetValue(b.Name, out var bi) ? bi.Class : "";
+        foreach (var k in kins)
+        {
+            if (pick.Any(b => Kin(b) == k)) continue;
+            if (ready.Where(b => b.HpPct >= 25 && !pick.Contains(b)).FirstOrDefault(b => Kin(b) == k) is not { } add) continue;
+            var drop = pick.LastOrDefault(b => !kins.Contains(Kin(b)));
+            if (drop == null) continue;
+            pick[pick.IndexOf(drop)] = add;
+        }
         if (fight.Item1 > 0)
             Note($"Move {fight.Item1}{(fight.Item2.Length > 0 ? $" ({fight.Item2})" : "")}: {(fight.Item3.Count == 0 ? "enemies not in the table" : string.Join(", ", fight.Item3.Select(f => $"{f.Name} weak to {f.Weak}")))}; " +
                  $"hitting a weakness: {string.Join(", ", ready.Where(Hits).Select(b => b.Name).DefaultIfEmpty("none"))}.");
@@ -484,6 +492,10 @@ public sealed unsafe class BoardRunner : IDisposable
                 var weak = config.BoardLevelBeasts ? Math.Clamp(config.BoardWeakCount, 0, slots - 3) : 0;
                 // The guide's beasts for this board come first (you own them): they're the ones the fights want.
                 var guideNames = config.BoardGuideRoster ? Elements.GuideBeasts((uint)(1338 + config.BoardNumber)).ToHashSet(StringComparer.OrdinalIgnoreCase) : new HashSet<string>();
+                // And the best-ranked beast of each kinship the board's fights want (a Soulkin for Soul Crush...).
+                foreach (var k in Elements.BoardKinships((uint)(1338 + config.BoardNumber)))
+                    if (book.Where(b => Elements.Beasts.TryGetValue(b.Name, out var bi) && bi.Class == k).OrderByDescending(b => b.Rank).FirstOrDefault() is { } kb)
+                        guideNames.Add(kb.Name);
                 var strong = book.OrderByDescending(b => guideNames.Contains(b.Name)).ThenByDescending(b => b.Rank).ThenBy(b => b.No).Take(slots - weak).ToList();
                 var low = book.Except(strong).OrderBy(b => b.Rank).ThenBy(b => b.No).Take(weak).ToList();
                 rosterWanted = strong.Concat(low).Select(b => b.Name).ToHashSet();

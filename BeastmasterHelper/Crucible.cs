@@ -168,7 +168,7 @@ public sealed unsafe class Crucible : IDisposable
         if (me == null || me.IsDead) return;
         if (!Plugin.Condition[ConditionFlag.InCombat])
         {
-            EndParryHold(); EndDodge(); EndTsunami(); usedThisFight.Clear(); killed.Clear(); kills.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
+            EndParryHold(); EndDodge(); EndTsunami(); usedThisFight.Clear(); hornRefused.Clear(); kinshipWanted = ""; killed.Clear(); kills.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
             if (itemStep != 0) { Potion(me, null, 100, 100, new List<IBattleNpc>()); return; } // an item use in progress
             Engage(me);
             return;
@@ -213,6 +213,7 @@ public sealed unsafe class Crucible : IDisposable
         else if (Dodge(me)) return;
         if (Parry(me)) return;
         if (Potion(me, familiar, myHp, famHp, enemies)) return;
+        if (Kinship(am, me, familiar, enemies)) return;
 
         // A familiar running low: swap in another one before it's KO'd (a KO'd one is out for the board).
         var swapped = false;
@@ -263,6 +264,79 @@ public sealed unsafe class Crucible : IDisposable
             var t = enemies.FirstOrDefault(e => e.TargetObjectId == familiar.GameObjectId);
             if (t != null && Use(am, "Challenge", t.GameObjectId)) { Note($"Challenge: you take the enemies (familiar {famHp:0}%, you {myHp:0}%)."); return; }
         }
+    }
+
+    // ---- Kinship: the helper owns Borrow in the Crucible (Combat Pilot leaves it, and Soul Crush, alone there) --
+    // Per fight it wants the kinships BossMod's scripts name (Elements.Kinships), first one first: summon the
+    // Battlehorn whose beast is of that class (the summon gives One with Nature), Borrow (30 s recast, uses up One
+    // with Nature), and keep it: the kinship lasts 90 s and its timer stops while a familiar is out, so it holds
+    // through later swaps. Fights that want none: Borrow from whatever is out (Tempered Release waits for a kinship).
+    private DateTime lastKinship = DateTime.MinValue, lastRebound = DateTime.MinValue;
+    private readonly Dictionary<int, DateTime> hornRefused = new();
+    private string kinshipWanted = "";
+
+    private static string KinshipStatus(string cls) => cls.Replace("kin", "") + " Kinship"; // Soulkin -> Soul Kinship
+
+    private string[] FightKinships(List<IBattleNpc> enemies) =>
+        Elements.KinshipsForEnemies(Plugin.ClientState.TerritoryType,
+            enemies.Select(e => e.Name.TextValue).Concat(Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => (byte)n.BattleNpcKind == 5).Select(n => n.Name.TextValue)));
+
+    private bool Kinship(ActionManager* am, IBattleChara me, IBattleNpc? familiar, List<IBattleNpc> enemies)
+    {
+        if ((DateTime.UtcNow - lastKinship).TotalSeconds < 2.5 || familiar == null) return false;
+        var borrow = ActionId("Borrow");
+        if (borrow == 0) return false;
+        // Not until Borrow is ready: no familiar swaps for a Borrow that can't happen yet.
+        if (am->GetRecastTime(ActionType.Action, borrow) - am->GetRecastTimeElapsed(ActionType.Action, borrow) > 0.3f) return false;
+
+        var pets = am->BeastmasterPets.ToArray(); // a copy: the lambdas below can't hold the game's span
+        string? HornClass(int i) => i < pets.Length ? Elements.ClassOfNumber(pets[i]) : null;
+        string HornBeast(int i) => i < pets.Length && pets[i] >= 1 && pets[i] <= Elements.ByNumber.Length ? Elements.ByNumber[pets[i] - 1] : "?";
+        bool HornOk(int i) => HornClass(i) != null && !(hornRefused.TryGetValue(i, out var t) && (DateTime.UtcNow - t).TotalSeconds < 60);
+        var outClass = Elements.Beasts.TryGetValue(familiar.Name.TextValue, out var bi) ? bi.Class : null;
+
+        // The first wanted kinship a Battlehorn can give; none wanted (or none on a horn): the familiar's own.
+        var wants = FightKinships(enemies);
+        var want = wants.FirstOrDefault(k => Enumerable.Range(0, HornNames.Length).Any(i => HornOk(i) && HornClass(i) == k)) ?? (wants.Length == 0 ? outClass : null);
+        if (want == null) return false;
+        if (want != kinshipWanted) { kinshipWanted = want; Note($"Kinship for this fight: {KinshipStatus(want)} (wanted: {string.Join(", ", wants.Select(KinshipStatus).DefaultIfEmpty("none"))})."); }
+        if (HasStatus(me, KinshipStatus(want))) return false;
+
+        if (outClass == want)
+        {
+            if (HasStatus(me, "One with Nature"))
+            {
+                if (am->GetActionStatus(ActionType.Action, borrow) != 0) return false;
+                lastKinship = lastPress = DateTime.UtcNow;
+                if (am->UseAction(ActionType.Action, borrow)) { Note($"Borrow: {KinshipStatus(want)} from {familiar.Name}."); return true; }
+                return false;
+            }
+            // One with Nature used up (an earlier Borrow or Tempered Release): blow another horn, then this one again.
+            if ((DateTime.UtcNow - lastRebound).TotalSeconds < 30 || wants.Length == 0) return false;
+            for (var i = 0; i < HornNames.Length; i++)
+                if (HornOk(i) && HornClass(i) != want && Use(am, HornNames[i], 0xE0000000))
+                {
+                    hornOut = i; lastSwap = lastKinship = lastRebound = DateTime.UtcNow;
+                    Note($"Kinship: {familiar.Name} has no One with Nature left - {HornNames[i]} ({HornBeast(i)}) out, then back for {KinshipStatus(want)}.");
+                    return true;
+                }
+            return false;
+        }
+
+        // Summon the horn whose beast gives it.
+        for (var i = 0; i < HornNames.Length; i++)
+        {
+            if (!HornOk(i) || HornClass(i) != want) continue;
+            if (Use(am, HornNames[i], 0xE0000000))
+            {
+                hornOut = i; lastSwap = lastKinship = DateTime.UtcNow;
+                Note($"Kinship: {HornNames[i]} ({HornBeast(i)}) out to Borrow {KinshipStatus(want)}.");
+                return true;
+            }
+            hornRefused[i] = DateTime.UtcNow; // KO'd or not ready: try the next, and this one again in a minute
+        }
+        lastKinship = DateTime.UtcNow;
+        return false;
     }
 
     private string positional = "";
@@ -1027,6 +1101,8 @@ public sealed unsafe class Crucible : IDisposable
         if (name == "Soul Crush")
         {
             var caster = enemies.FirstOrDefault(e => e.IsCasting && e.IsCastInterruptible);
+            // A fight with nothing to interrupt: it's 300 potency (Combat Pilot leaves it to the helper in the Crucible).
+            if (caster == null && !FightKinships(enemies).Contains("Soulkin") && Plugin.TargetManager.Target is IBattleNpc t && enemies.Contains(t)) caster = t;
             if (caster == null) return false;
             target = caster.GameObjectId;
         }
