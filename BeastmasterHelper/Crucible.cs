@@ -273,7 +273,11 @@ public sealed unsafe class Crucible : IDisposable
         // Snarl targets an enemy (25 y): the one that isn't on the familiar, nearest first.
         var loose = familiar == null ? null : enemies.Where(e => e.TargetObjectId != familiar.GameObjectId)
             .OrderBy(e => System.Numerics.Vector3.Distance(e.Position, me.Position)).FirstOrDefault();
-        if (famTanks && loose != null && (Use(am, "Snarl", loose.GameObjectId) || Use(am, "Snarl", 0xE0000000)))
+        // Fights whose mechanics send you far from the boss (Jay, 2026-12-14: the Catoblepas' bursts kept you
+        // across the arena while the familiar fought it alone): take the boss so it follows you, then give it
+        // back. Only with HP to spare - yours carries to the next fight.
+        if (Kite(am, me, myHp, familiar, enemies)) return;
+        if (famTanks && loose != null && DateTime.UtcNow > kiteUntil && (Use(am, "Snarl", loose.GameObjectId) || Use(am, "Snarl", 0xE0000000)))
         { Note($"Snarl on {loose.Name}: the familiar takes it (you {myHp:0}%, familiar {famHp:0}%)."); return; }
         // Beast Mode (after Borrow it's the kinship's action): defensive ones when you or the familiar are hurt,
         // Seedsower (damage over time around you) whenever enemies are near. Combat Pilot plans the damage ones.
@@ -376,6 +380,23 @@ public sealed unsafe class Crucible : IDisposable
     }
 
     private string positional = "";
+    private DateTime kiteUntil = DateTime.MinValue, farSince = DateTime.MinValue;
+    private static readonly HashSet<string> KiteFights = new(StringComparer.OrdinalIgnoreCase) { "Catoblepas Piece" };
+
+    private bool Kite(ActionManager* am, IBattleChara me, double myHp, IBattleNpc? familiar, List<IBattleNpc> enemies)
+    {
+        var boss = enemies.FirstOrDefault(e => KiteFights.Contains(e.Name.TextValue));
+        if (boss == null || familiar == null || boss.TargetObjectId == me.GameObjectId) { farSince = DateTime.MinValue; return false; }
+        var reach = System.Numerics.Vector3.Distance(boss.Position, me.Position) - boss.HitboxRadius - me.HitboxRadius;
+        if (reach < 6) { farSince = DateTime.MinValue; return false; }
+        if (farSince == DateTime.MinValue) { farSince = DateTime.UtcNow; return false; }
+        if ((DateTime.UtcNow - farSince).TotalSeconds < 3 || myHp < 50 || DateTime.UtcNow < kiteUntil) return false;
+        if (!Use(am, "Challenge", boss.GameObjectId)) return false;
+        kiteUntil = DateTime.UtcNow.AddSeconds(15);
+        farSince = DateTime.MinValue;
+        Note($"{boss.Name} is {reach:0} y away and the mechanics keep you there: Challenge - it follows you for ~15 s (you {myHp:0}%).");
+        return true;
+    }
     private DateTime noSwapAt = DateTime.MinValue;
 
     /// <summary>BossMod Reborn's AI positional: rear while the familiar tanks, any otherwise.</summary>
@@ -1401,11 +1422,13 @@ public sealed unsafe class Crucible : IDisposable
         Plugin.PluginInterface.GetIpcSubscriber<string?>("BossMod.ActiveModuleName");
 
     /// <summary>An AIConfig setting for this session only; false when BossMod can't (older version) or refused.</summary>
-    private bool Transient(string field, string value)
+    private bool Transient(string field, string value) => Transient("AIConfig", field, value);
+
+    private bool Transient(string node, string field, string value)
     {
         try
         {
-            var errors = setTransient.InvokeFunc(new List<string> { "AIConfig", field, value });
+            var errors = setTransient.InvokeFunc(new List<string> { node, field, value });
             if (errors is { Count: > 0 }) { Plugin.Log.Warning($"Beastmaster Helper: BossMod {field}={value}: {string.Join("; ", errors)}"); return false; }
             return true;
         }
@@ -1444,6 +1467,10 @@ public sealed unsafe class Crucible : IDisposable
                 // A margin from every danger zone: its knockback safe zones have none, so Tsunami left you with a foot
                 // in the arena's edge. [Estimate] 1.5 y.
                 var margin = Transient("PreferredDistance", "1.5");
+                // The Third Board's Catoblepas: Nearburst (25 y circle) and Farburst (a ring with a 5 y hole at a
+                // point on the far wall) together leave only a sliver against the arena edge - 2026-12-14 10:08 two
+                // KOs there. BossMod's script can pop the ring's orb early by running into it instead.
+                Transient("CatoblepasPieceConfig", "PopDonut", "true");
                 Note($"BossMod Reborn AI on (dodging; it doesn't press actions){(margin ? ", 1.5 y from danger zones" : "")}.");
             }
             else
