@@ -184,7 +184,7 @@ public sealed unsafe class Crucible : IDisposable
         if (me == null || me.IsDead) return;
         if (!Plugin.Condition[ConditionFlag.InCombat])
         {
-            EndParryHold(); EndDodge(); EndTsunami(); EndInterruptRun(); usedThisFight.Clear(); exposed.Clear(); hornRefused.Clear(); hornBlownAt.Clear(); hornFails.Clear(); kinshipWanted = ""; killed.Clear(); kills.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
+            EndParryHold(); EndDodge(); EndTsunami(); EndInterruptRun(); usedThisFight.Clear(); famSeen.Clear(); exposed.Clear(); hornRefused.Clear(); hornBlownAt.Clear(); hornFails.Clear(); kinshipWanted = ""; killed.Clear(); kills.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
             if (itemStep != 0) { Potion(me, null, 100, 100, new List<IBattleNpc>()); return; } // an item use in progress
             Engage(me);
             return;
@@ -217,6 +217,7 @@ public sealed unsafe class Crucible : IDisposable
             .OrderByDescending(n => n.EntityId).FirstOrDefault();
         var myHp = Pct(me);
         var famHp = familiar == null ? 0 : Pct(familiar);
+        if (familiar != null) famSeen[familiar.Name.TextValue] = famHp;
         var enemies = Plugin.ObjectTable.OfType<IBattleNpc>()
             .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && (n.StatusFlags & StatusFlags.InCombat) != 0).ToList();
         var onMe = enemies.Count(e => e.TargetObjectId == me.GameObjectId);
@@ -235,6 +236,7 @@ public sealed unsafe class Crucible : IDisposable
         if (InterruptRun(am, me, enemies)) return;
         // An interruptible cast going (Dreadwash: 8 s, then Hysteria): Soul Crush before anything else.
         if (enemies.Any(e => e.IsCasting && e.IsCastInterruptible) && BeastMode(am, me, myHp, famHp, enemies)) return;
+        if (StunCast(am, me, familiar, enemies)) return;
         if (Potion(me, familiar, myHp, famHp, enemies)) return;
         if (Kinship(am, me, familiar, enemies)) return;
 
@@ -248,14 +250,21 @@ public sealed unsafe class Crucible : IDisposable
         if (familiar != null && famHp < Math.Max(config.CrucibleSwapBelow, 35) && (DateTime.UtcNow - lastSwap).TotalSeconds > 12
             && familiar.GameObjectId != swappedFrom)
         {
-            for (var k = 1; k <= HornNames.Length && !swapped; k++)
+            // The healthiest other familiar, by the HP each was last seen at (out in this fight, or in the team
+            // window before it). Never a weaker one: 0.16 blew the next horn whatever it held, and a nearly-dead
+            // familiar swapped in is KO'd - and a KO'd one is out for the rest of the board (2026-12-14: Buffalo
+            // and Ice Golem at 0 by the Catoblepas).
+            var pets = am->BeastmasterPets.ToArray();
+            var order = Enumerable.Range(0, HornNames.Length).Where(i => i != hornOut && i < pets.Length && pets[i] >= 1 && pets[i] <= Elements.ByNumber.Length)
+                .Select(i => (I: i, Name: Elements.ByNumber[pets[i] - 1], Hp: FamiliarHp(Elements.ByNumber[pets[i] - 1])))
+                .Where(c => c.Hp >= Math.Max(40, famHp + 15)).OrderByDescending(c => c.Hp).ToList();
+            foreach (var c in order)
             {
-                var i = (hornOut + k) % HornNames.Length;
-                if (i == hornOut) continue;
-                if (Use(am, HornNames[i], 0xE0000000))
+                if (swapped) break;
+                if (Use(am, HornNames[c.I], 0xE0000000))
                 {
-                    swappedFrom = familiar.GameObjectId; hornOut = i;
-                    lastSwap = DateTime.UtcNow; swapped = true; Note($"familiar at {famHp:0}%: swapping to {HornNames[i]}.");
+                    swappedFrom = familiar.GameObjectId; hornOut = c.I; hornBlownAt[c.I] = DateTime.UtcNow;
+                    lastSwap = DateTime.UtcNow; swapped = true; Note($"familiar at {famHp:0}%: swapping to {c.Name} ({c.Hp:0}%, {HornNames[c.I]}).");
                 }
             }
             if (swapped) return;
@@ -264,8 +273,11 @@ public sealed unsafe class Crucible : IDisposable
         // No familiar out (KO'd or sent away): summon one.
         if (familiar == null && (DateTime.UtcNow - lastSwap).TotalSeconds > 3)
         {
-            for (var i = 0; i < HornNames.Length; i++)
-                if (Use(am, HornNames[i], 0xE0000000)) { hornOut = i; lastSwap = DateTime.UtcNow; Note($"no familiar out: summoning {HornNames[i]}."); return; }
+            // The healthiest first (by the HP each was last seen at).
+            var pets0 = am->BeastmasterPets.ToArray();
+            string Beast0(int i) => i < pets0.Length && pets0[i] >= 1 && pets0[i] <= Elements.ByNumber.Length ? Elements.ByNumber[pets0[i] - 1] : "";
+            foreach (var i in Enumerable.Range(0, HornNames.Length).OrderByDescending(i => Beast0(i) == "" ? -1 : FamiliarHp(Beast0(i))))
+                if (Use(am, HornNames[i], 0xE0000000)) { hornOut = i; lastSwap = DateTime.UtcNow; Note($"no familiar out: summoning {Beast0(i)} ({HornNames[i]}, {FamiliarHp(Beast0(i)):0}%)."); return; }
         }
 
         // The familiar tanks: Snarl keeps the enemies on it (15 s, 15 s recast), so they face it and you hit
@@ -382,6 +394,57 @@ public sealed unsafe class Crucible : IDisposable
     }
 
     private string positional = "";
+
+    // ---- Familiar HP, for swaps ------------------------------------------------------------------------
+    private readonly Dictionary<string, double> famSeen = new(StringComparer.OrdinalIgnoreCase);
+
+    private double FamiliarHp(string beast) =>
+        famSeen.TryGetValue(beast, out var p) ? p : BoardRunner.RosterHp.TryGetValue(beast, out var r) ? r : 100;
+
+    // ---- Stuns for raidwides -----------------------------------------------------------------------------
+    // Blanket Thunder (the Third Board's Ymir: raidwide, 4.7 s cast, every ~63 s) four times unmitigated cost
+    // you ~600 HP each (2026-12-14 12:38-12:42). The guide: Buffalo's War Cry (its Tempered Release: 15 s stun on
+    // everything within 15 y, FFXIV Wiki) stops it. On the cast: Buffalo out with One with Nature unused ->
+    // Tempered Release; not out -> blow its horn (the summon gives One with Nature) and release next.
+    private static readonly Dictionary<string, string> StunWith = new(StringComparer.OrdinalIgnoreCase) { ["Blanket Thunder"] = "Buffalo" };
+    private DateTime lastStun = DateTime.MinValue;
+
+    private bool StunCast(ActionManager* am, IBattleChara me, IBattleNpc? familiar, List<IBattleNpc> enemies)
+    {
+        if ((DateTime.UtcNow - lastStun).TotalSeconds < 1) return false;
+        var sheet = Plugin.DataManager.GetExcelSheet<Action>();
+        IBattleNpc? caster = null; string beast = "";
+        foreach (var e in enemies)
+        {
+            if (!e.IsCasting || e.TotalCastTime - e.CurrentCastTime < 0.8f) continue;
+            if (StunWith.TryGetValue(sheet.GetRowOrDefault(e.CastActionId)?.Name.ExtractText() ?? "", out var b)) { caster = e; beast = b; break; }
+        }
+        if (caster == null) return false;
+        if (familiar != null && string.Equals(familiar.Name.TextValue, beast, StringComparison.OrdinalIgnoreCase))
+        {
+            if (!HasStatus(me, "One with Nature")) return false;
+            lastStun = DateTime.UtcNow;
+            if (Use(am, "Tempered Release", caster.GameObjectId) || Use(am, "Tempered Release", 0xE0000000))
+            {
+                Note($"{beast}'s Tempered Release stuns {caster.Name} out of its cast.");
+                return true;
+            }
+            return false;
+        }
+        var pets = am->BeastmasterPets.ToArray();
+        for (var i = 0; i < HornNames.Length && i < pets.Length; i++)
+        {
+            if (pets[i] < 1 || pets[i] > Elements.ByNumber.Length || !string.Equals(Elements.ByNumber[pets[i] - 1], beast, StringComparison.OrdinalIgnoreCase)) continue;
+            if (FamiliarHp(beast) < 10) return false; // KO'd or nearly: leave it be
+            if (hornBlownAt.TryGetValue(i, out var blown) && (DateTime.UtcNow - blown).TotalSeconds < 3) return false;
+            lastStun = DateTime.UtcNow;
+            if (!Use(am, HornNames[i], 0xE0000000)) return false;
+            hornOut = i; hornBlownAt[i] = DateTime.UtcNow; lastSwap = DateTime.UtcNow;
+            Note($"{caster.Name} casts {sheet.GetRowOrDefault(caster.CastActionId)?.Name.ExtractText()}: {beast} out to stun it ({HornNames[i]}).");
+            return true;
+        }
+        return false;
+    }
     private bool interruptRunning;
     private DateTime interruptWalk = DateTime.MinValue;
 

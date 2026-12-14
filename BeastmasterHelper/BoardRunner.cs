@@ -406,7 +406,7 @@ public sealed unsafe class BoardRunner : IDisposable
     private void PickTeam(AtkUnitBase* party)
     {
         var beasts = Beasts(party);
-        if (beasts.Count > 0) knownRoster = beasts;
+        if (beasts.Count > 0) { knownRoster = beasts; NoteRosterHp(beasts); }
         foreach (var (i, t) in ListRows(party))
             Plugin.Log.Information($"Beastmaster Helper board: list row {i}: {string.Join(" | ", t.Select(x => $"{x.Text}@{x.X:0},{x.Y:0}"))}");
         if (beasts.Count == 0) { Stop("couldn't read the team window (dumped to the log)"); return; }
@@ -623,7 +623,7 @@ public sealed unsafe class BoardRunner : IDisposable
             if (lit.Count < states.Count) ok = lit.Select(st => st.Index).ToHashSet();
         }
         var pool = ok.Count > 0 ? beasts.Where(b => ok.Contains(b.Row)).ToList() : beasts;
-        if (beasts.Count > 0) knownRoster = beasts;
+        if (beasts.Count > 0) { knownRoster = beasts; NoteRosterHp(beasts); }
         // A feed says which classes eat it ("[Suitable for seedkin.]"): only those. The window greys out every
         // row the same, so 0.14 offered a Yellow Egg Simular (seedkin only) to all 14 beasts in turn.
         var food = CrucibleItems.Named(prompt);
@@ -663,6 +663,14 @@ public sealed unsafe class BoardRunner : IDisposable
     private readonly HashSet<(string Beast, string Prompt)> given = new();   // this board
     private readonly HashSet<string> uneatable = new();                     // feeds no beast here could take, this board
     private List<Beast> knownRoster = new();                                // the board's beasts, last read
+
+    /// <summary>Each roster beast's HP % as the team window last showed it (the fight helper reads it to pick swaps).</summary>
+    public static readonly Dictionary<string, double> RosterHp = new(StringComparer.OrdinalIgnoreCase);
+
+    private static void NoteRosterHp(List<Beast> beasts)
+    {
+        foreach (var b in beasts) RosterHp[b.Name] = b.MaxHp == 0 ? 0 : b.Hp * 100.0 / b.MaxHp;
+    }
 
     /// <summary>Whether someone in the roster can still eat this feed (its classes, and hasn't had it this board).</summary>
     private bool Edible(CrucibleItems.Item it)
