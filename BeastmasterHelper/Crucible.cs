@@ -269,7 +269,8 @@ public sealed unsafe class Crucible : IDisposable
         {
             now.Add((n.GameObjectId, n.CastActionId));
             if (casts.Contains((n.GameObjectId, n.CastActionId))) continue;
-            var name = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>().GetRowOrDefault(n.CastActionId)?.Name.ExtractText() ?? "";
+            var row = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>().GetRowOrDefault(n.CastActionId);
+            var name = row == null ? "" : $"{row.Value.Name.ExtractText()} [shape {row.Value.CastType}, range {row.Value.EffectRange}, width {row.Value.XAxisModifier}]";
             var target = Plugin.ObjectTable.SearchById(n.CastTargetObjectId)?.Name.TextValue ?? $"{n.CastTargetObjectId:X}";
             var fam = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(f => f.OwnerId == me.EntityId && (byte)f.BattleNpcKind == 2);
             Plugin.Log.Information($"Beastmaster Helper Crucible cast: {n.Name} ({n.CurrentHp}/{n.MaxHp}) casts {n.CastActionId} {name} {n.TotalCastTime:0.0}s at {target}; " +
@@ -622,6 +623,9 @@ public sealed unsafe class Crucible : IDisposable
 
     private readonly record struct Zone(int Shape, System.Numerics.Vector2 Origin, float Facing, float Range, float Width, string What);
 
+    /// <summary>[Estimate] how far from the arena's centre is safe ground: the Third Board's fights spread to ~22 y.</summary>
+    private const float ArenaRadius = 17f;
+
     private bool dodging;
     private DateTime lastDodgeWalk;
     private string lastDodge = "";
@@ -660,14 +664,15 @@ public sealed unsafe class Crucible : IDisposable
             int shape = a.Value.CastType;
             if (shape is not (2 or 3 or 4 or 10 or 12 or 13)) continue;
             var range = (float)a.Value.EffectRange;
-            if (range <= 0) continue;
+            // Nothing to dodge: 30 y+ covers the arena (Dreadwash, Blanket Thunder are raidwides).
+            if (range <= 0 || range >= 30) continue;
             var origin = new System.Numerics.Vector2(n.Position.X, n.Position.Z);
             // A circle cast at someone lands on them (EffectRange around the target); cones and lines start at the caster.
             if (shape is 2 or 10 && n.CastTargetObjectId != n.GameObjectId && Plugin.ObjectTable.SearchById(n.CastTargetObjectId) is { } t && t.GameObjectId != 0)
                 origin = new System.Numerics.Vector2(t.Position.X, t.Position.Z);
             else if (shape is 3 or 4 or 12 or 13) range += n.HitboxRadius;
             var width = a.Value.XAxisModifier > 0 ? a.Value.XAxisModifier : 4;
-            zones.Add(new Zone(shape, origin, n.Rotation, range + 1f, width + 1f, $"{n.Name}'s {a.Value.Name.ExtractText()}"));
+            zones.Add(new Zone(shape, origin, n.Rotation, range + 1f, width + 1f, $"{n.Name}'s {a.Value.Name.ExtractText()} (shape {shape}, {range:0} y{(shape is 4 or 12 ? $" x {width}" : "")}, at {origin.X:0},{origin.Y:0})"));
         }
         return zones;
     }
@@ -680,14 +685,18 @@ public sealed unsafe class Crucible : IDisposable
         var hits = zones.Where(z => Inside(z, here)).ToList();
         if (hits.Count == 0) { EndDodge(); return false; }
 
-        // The nearest safe spot: rings 3-20 y around you, 24 directions each.
+        // The nearest safe spot inside the arena: rings 2-20 y around you, 24 directions each. The Crucible's
+        // arenas are centred on (120, 0) (every Third Board cast centre and copy sat within ~22 y of it); 0.9.1
+        // walked 16 y out of a Dreadwash at the centre and over the edge into the arena's killing damage.
+        var centre = new System.Numerics.Vector2(120, 0);
+        bool InArena(System.Numerics.Vector2 p) => System.Numerics.Vector2.Distance(here, centre) > 40 || System.Numerics.Vector2.Distance(p, centre) <= ArenaRadius;
         System.Numerics.Vector2? safe = null;
-        for (var r = 3f; r <= 20f && safe == null; r += 2.5f)
+        for (var r = 2f; r <= 20f && safe == null; r += 2f)
             for (var k = 0; k < 24 && safe == null; k++)
             {
                 var ang = k * MathF.PI * 2 / 24;
                 var p = here + new System.Numerics.Vector2(MathF.Sin(ang), MathF.Cos(ang)) * r;
-                if (!zones.Any(z => Inside(z, p))) safe = p;
+                if (InArena(p) && !zones.Any(z => Inside(z, p))) safe = p;
             }
         if (safe == null) { Status = $"Dodge: no safe spot from {string.Join(", ", hits.Select(h => h.What))}"; return false; }
 
@@ -774,14 +783,22 @@ public sealed unsafe class Crucible : IDisposable
         ulong target;
         // Once per 20 s each: Cloud Skim went off every 3 s in 0.4.0 (the game takes it again straight away).
         if (lastBeastMode.TryGetValue(name, out var at) && (DateTime.UtcNow - at).TotalSeconds < 20) return false;
-        if (Defensive.Contains(name) && (myHp < 70 || famHp < 50)) target = 0xE0000000;
+        // Soul Crush interrupts (FFXIV Wiki): saved for an interruptible cast - the Third Board's Sahagin Piece
+        // casts Dreadwash (8 s, everyone gets Hysteria and runs about - 2026-12-13 that ran you off the arena).
+        if (name == "Soul Crush")
+        {
+            var caster = enemies.FirstOrDefault(e => e.IsCasting && e.IsCastInterruptible);
+            if (caster == null) return false;
+            target = caster.GameObjectId;
+        }
+        else if (Defensive.Contains(name) && (myHp < 70 || famHp < 50)) target = 0xE0000000;
         else if (name == "Seedsower" && enemies.Any(e => System.Numerics.Vector3.Distance(e.Position, me.Position) < 6)) target = 0xE0000000;
         else return false;
         if (am->GetActionStatus(ActionType.Action, now, target) != 0) return false;
         lastPress = DateTime.UtcNow;
         if (!am->UseAction(ActionType.Action, bm, target)) return false;
         lastBeastMode[name] = DateTime.UtcNow;
-        Note($"Beast Mode: {name} (you {myHp:0}%, familiar {famHp:0}%).");
+        Note(name == "Soul Crush" ? $"Beast Mode: Soul Crush interrupts {Plugin.ObjectTable.SearchById(target)?.Name}." : $"Beast Mode: {name} (you {myHp:0}%, familiar {famHp:0}%).");
         return true;
     }
 
@@ -799,6 +816,17 @@ public sealed unsafe class Crucible : IDisposable
         var alive = Plugin.ObjectTable.OfType<IBattleNpc>()
             .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && n.IsTargetable && System.Numerics.Vector3.Distance(n.Position, me.Position) < 50).ToList();
         if (alive.Count < 2) return;
+        // Spikes (the Third Board's Sahagin Piece: Paralyzing Spikes) punish whoever hits it: hit something else
+        // while they're up (2026-12-13: the Sahagin lost 1% while the team wore itself down).
+        static bool Spiked(IBattleNpc n) => n.StatusList.Any(st => st.StatusId != 0 && (st.GameData.ValueNullable?.Name.ExtractText() ?? "").Contains("Spikes", StringComparison.OrdinalIgnoreCase));
+        if (Plugin.TargetManager.Target is IBattleNpc cur && Spiked(cur) && alive.Where(n => !Spiked(n)).OrderBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault() is { } clean)
+        {
+            Plugin.TargetManager.Target = clean;
+            Note($"{cur.Name} has spikes up: hitting {clean.Name} instead.");
+            return;
+        }
+        alive = alive.Where(n => !Spiked(n)).ToList();
+        if (alive.Count == 0) return;
         var order = config.CruciblePriority.ToList();
         int Rank(IBattleNpc n) { var i = order.IndexOf(n.Name.TextValue); return i < 0 ? order.Count : i; }
         var biggest = alive.OrderByDescending(n => n.MaxHp).First();
