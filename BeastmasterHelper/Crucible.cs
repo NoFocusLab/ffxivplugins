@@ -184,7 +184,7 @@ public sealed unsafe class Crucible : IDisposable
         if (me == null || me.IsDead) return;
         if (!Plugin.Condition[ConditionFlag.InCombat])
         {
-            EndParryHold(); EndDodge(); EndTsunami(); usedThisFight.Clear(); exposed.Clear(); hornRefused.Clear(); hornBlownAt.Clear(); hornFails.Clear(); kinshipWanted = ""; killed.Clear(); kills.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
+            EndParryHold(); EndDodge(); EndTsunami(); EndInterruptRun(); usedThisFight.Clear(); exposed.Clear(); hornRefused.Clear(); hornBlownAt.Clear(); hornFails.Clear(); kinshipWanted = ""; killed.Clear(); kills.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
             if (itemStep != 0) { Potion(me, null, 100, 100, new List<IBattleNpc>()); return; } // an item use in progress
             Engage(me);
             return;
@@ -231,6 +231,8 @@ public sealed unsafe class Crucible : IDisposable
         if (bmrScript == true) EndDodge();
         else if (Dodge(me)) return;
         if (Parry(me)) return;
+        // An interruptible cast going (Dreadwash: 8 s, then Hysteria): run to it and Soul Crush - it's melee.
+        if (InterruptRun(am, me, enemies)) return;
         // An interruptible cast going (Dreadwash: 8 s, then Hysteria): Soul Crush before anything else.
         if (enemies.Any(e => e.IsCasting && e.IsCastInterruptible) && BeastMode(am, me, myHp, famHp, enemies)) return;
         if (Potion(me, familiar, myHp, famHp, enemies)) return;
@@ -380,6 +382,63 @@ public sealed unsafe class Crucible : IDisposable
     }
 
     private string positional = "";
+    private bool interruptRunning;
+    private DateTime interruptWalk = DateTime.MinValue;
+
+    /// <summary>
+    /// Soul Crush is a melee hit, and the Sahagin casts Dreadwash from across the arena while you break the
+    /// Ymir's shell: 2026-12-14 09:59-10:45, 10 Dreadwashes, you 5-23 y away, none interrupted (each one
+    /// Hysteria). With Soul Crush up and an interruptible cast going, the helper holds BossMod and Combat Pilot,
+    /// walks to the caster and interrupts, then lets go.
+    /// </summary>
+    private bool InterruptRun(ActionManager* am, IBattleChara me, List<IBattleNpc> enemies)
+    {
+        var bm = ActionId("Beast Mode");
+        var caster = enemies.Where(e => e.IsCasting && e.IsCastInterruptible && e.TotalCastTime - e.CurrentCastTime > 0.5f)
+                            .OrderBy(e => System.Numerics.Vector3.Distance(e.Position, me.Position)).FirstOrDefault();
+        var name = bm == 0 ? "" : Plugin.DataManager.GetExcelSheet<Action>().GetRowOrDefault(am->GetAdjustedActionId(bm))?.Name.ExtractText() ?? "";
+        if (caster == null || name != "Soul Crush")
+        {
+            if (interruptRunning) EndInterruptRun();
+            return false;
+        }
+        // Not ready before the cast ends (recast): no point running.
+        var recast = am->GetRecastTime(ActionType.Action, bm) - am->GetRecastTimeElapsed(ActionType.Action, bm);
+        if (recast > caster.TotalCastTime - caster.CurrentCastTime) { if (interruptRunning) EndInterruptRun(); return false; }
+        if (Plugin.TargetManager.Target?.GameObjectId != caster.GameObjectId) Plugin.TargetManager.Target = caster;
+        if (am->GetActionStatus(ActionType.Action, bm, caster.GameObjectId) == 0)
+        {
+            travel.Stop();
+            lastPress = DateTime.UtcNow;
+            if (am->UseAction(ActionType.Action, bm, caster.GameObjectId))
+            {
+                lastBeastMode["Soul Crush"] = DateTime.UtcNow;
+                Note($"Soul Crush interrupts {caster.Name}.");
+                EndInterruptRun();
+                return true;
+            }
+            return true;
+        }
+        if (!interruptRunning)
+        {
+            interruptRunning = true;
+            pilot.Pause();
+            try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement on"); } catch (Exception) { }
+            Note($"{caster.Name} is casting something interruptible {System.Numerics.Vector3.Distance(caster.Position, me.Position):0} y away: running in to Soul Crush it.");
+        }
+        Status = $"Running to interrupt {caster.Name}";
+        if ((DateTime.UtcNow - interruptWalk).TotalSeconds > 0.4) { interruptWalk = DateTime.UtcNow; travel.Walk(caster.Position); }
+        return true;
+    }
+
+    private void EndInterruptRun()
+    {
+        if (!interruptRunning) return;
+        interruptRunning = false;
+        travel.Stop();
+        pilot.Resume();
+        try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement off"); } catch (Exception) { }
+    }
     private DateTime kiteUntil = DateTime.MinValue, farSince = DateTime.MinValue;
     private static readonly HashSet<string> KiteFights = new(StringComparer.OrdinalIgnoreCase) { "Catoblepas Piece" };
 
