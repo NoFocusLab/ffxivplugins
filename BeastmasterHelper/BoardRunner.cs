@@ -273,6 +273,12 @@ public sealed unsafe class BoardRunner : IDisposable
             return true;
         }
 
+        // The true-rank scan (Lauda's "View the Master's Bestiary"): the notebook up without the team window.
+        if (scanRun != runsDone && scanStarted != DateTime.MinValue && Get("XBMPetParty") == null)
+        {
+            if (TrueScan()) return true;
+        }
+
         // "Skip cutscene?"
         var ss = Get("SelectString");
         if (ss != null)
@@ -283,6 +289,15 @@ public sealed unsafe class BoardRunner : IDisposable
             if (text.Contains("Challenge the Crucible", StringComparison.OrdinalIgnoreCase))
             {
                 var entries = MenuEntries(ss);
+                // Before choosing a roster: "View the Master's Bestiary." from Lauda's menu shows the true ranks
+                // (the one from the team window shows them synced to the board). Once per run.
+                var view = entries.FindIndex(e => e.StartsWith("View the Master", StringComparison.OrdinalIgnoreCase));
+                if (view >= 0 && (config.BoardLevelBeasts || config.BoardGuideRoster) && scanRun != runsDone)
+                {
+                    scanStep = 0; scanAt = DateTime.UtcNow.AddSeconds(1); scanStarted = DateTime.UtcNow;
+                    Act(ss, "SelectString", "Lauda: View the Master's Bestiary (true ranks)", view);
+                    return true;
+                }
                 var i = entries.FindIndex(e => e.StartsWith("Challenge the Crucible", StringComparison.OrdinalIgnoreCase));
                 Act(ss, "SelectString", "Lauda: Challenge the Crucible of the Unbroken", Math.Max(0, i));
                 return true;
@@ -478,6 +493,72 @@ public sealed unsafe class BoardRunner : IDisposable
 
     private static readonly Regex NoText = new(@"^NO\.\s*(\d+)$", RegexOptions.IgnoreCase);
     private static readonly Regex RankText = new(@"RANK\s*(\d+)", RegexOptions.IgnoreCase);
+
+    // ---- True ranks ---------------------------------------------------------------------------------
+    // Jay, 2026-12-15: before running, Lauda's option 3 ("View the Master's Bestiary.") shows the real ranks;
+    // keep the last scan as the source. Same window as the team's bestiary ([3, page] page, [5, i] hover, [6]
+    // mouse off, [0] close), but its RANK isn't synced to a board. Every beast read goes into BeastRanks as is.
+    private int scanRun = -1, scanStep, scanPage, scanIndex, scanLastNo = -1, scanRead;
+    private DateTime scanAt, scanStarted = DateTime.MinValue;
+
+    private bool TrueScan()
+    {
+        var nb = Get("XBMMonsterNotebook");
+        if (nb == null)
+        {
+            // Not open (yet): give it 8 s, then go on without it.
+            if (scanStep == 0 && (DateTime.UtcNow - scanStarted).TotalSeconds < 8) return true;
+            if (scanStep > 0 || (DateTime.UtcNow - scanStarted).TotalSeconds >= 8)
+            {
+                if (scanStep < 4) Note(scanRead > 0 ? $"True ranks: {scanRead} read (bestiary closed early)." : "True ranks: the Master's Bestiary didn't open - going on with the ranks kept.");
+                scanRun = runsDone; scanStarted = DateTime.MinValue; config.Save();
+            }
+            return false;
+        }
+        if (DateTime.UtcNow < scanAt) return true;
+        scanAt = DateTime.UtcNow.AddSeconds(0.35);
+        switch (scanStep)
+        {
+            case 0: scanPage = 0; scanRead = 0; scanStep = 1; return true;
+            case 1: Fire(nb, "XBMMonsterNotebook", new[] { 3, scanPage }); scanIndex = 0; scanLastNo = -1; scanStep = 2; scanAt = DateTime.UtcNow.AddSeconds(0.5); return true;
+            case 2: Status = $"True ranks: reading page {scanPage + 1}"; Fire(nb, "XBMMonsterNotebook", new[] { 5, scanIndex }); scanStep = 3; return true;
+            case 3:
+            {
+                var (no, name, rank) = ReadBookDetail();
+                Fire(nb, "XBMMonsterNotebook", new[] { 6 });
+                if (no > 0 && no != scanLastNo && name.Length > 0 && !name.Contains("???") && rank > 0)
+                {
+                    config.BeastRanks[name] = rank;
+                    scanRead++;
+                }
+                scanLastNo = no;
+                if (++scanIndex < 25) { scanStep = 2; return true; }
+                if (scanPage == 0) { scanPage = 1; scanStep = 1; return true; }
+                scanStep = 4;
+                return true;
+            }
+            default:
+                Note($"True ranks from the Master's Bestiary: {scanRead} beasts ({string.Join(", ", config.BeastRanks.OrderByDescending(kv => kv.Value).Take(8).Select(kv => $"{kv.Key} {kv.Value}"))}...).");
+                config.Save();
+                scanRun = runsDone; scanStarted = DateTime.MinValue;
+                Fire(nb, "XBMMonsterNotebook", new[] { 0 });
+                return true;
+        }
+    }
+
+    /// <summary>The bestiary's details panel: No., name and RANK of the beast under the mouse.</summary>
+    private (int No, string Name, int Rank) ReadBookDetail()
+    {
+        var det = Get("XBMMonsterBookDetail");
+        var texts = det == null ? new List<UiText>() : Texts(det);
+        var noT = texts.FirstOrDefault(t => NoText.IsMatch(t.Text));
+        var rank = texts.Select(t => RankText.Match(t.Text)).FirstOrDefault(m => m.Success);
+        var rankNum = rank != null ? int.Parse(rank.Groups[1].Value)
+            : texts.Where(t => t.Text.Equals("RANK", StringComparison.OrdinalIgnoreCase)).Select(r => texts.Where(n => Number.IsMatch(n.Text) && Math.Abs(n.Y - r.Y) < 6 && n.X > r.X).OrderBy(n => n.X).Select(n => int.Parse(n.Text)).FirstOrDefault()).FirstOrDefault();
+        var no = noT.Text == null ? -1 : int.Parse(NoText.Match(noT.Text).Groups[1].Value);
+        var name = noT.Text == null ? "" : texts.Where(t => Math.Abs(t.Y - noT.Y) < 8 && t.X > noT.X && !Number.IsMatch(t.Text)).OrderBy(t => t.X).Select(t => t.Text).FirstOrDefault() ?? "";
+        return (no, name, rankNum);
+    }
 
     private void Roster(AtkUnitBase* party)
     {
