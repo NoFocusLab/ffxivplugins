@@ -555,17 +555,30 @@ public sealed unsafe class BoardRunner : IDisposable
                 var cap = Math.Clamp(config.BoardNumber, 1, 5) * 5;
                 var below = book.Where(b => b.Rank < cap).ToList();
                 var weak = config.BoardLevelBeasts ? Math.Clamp(Math.Max(config.BoardWeakCount, slots - 5), 0, slots - 3) : 0;
+                // Max rank is 25 (Jay, 2026-12-15). Levelling: a beast at 25 earns nothing, so it isn't carried - unless
+                // the board needs its kinship and no beast below 25 has it (a Soulkin for an interrupt...). The
+                // carriers are the strongest still below 25, so they earn too.
+                const int MaxRank = 25;
+                bool Maxed(BookBeast b) => config.BoardLevelBeasts && b.Rank >= MaxRank;
                 // The guide's beasts for this board come first (you own them): they're the ones the fights want.
                 var guideNames = config.BoardGuideRoster ? Elements.GuideBeasts((uint)(1338 + config.BoardNumber)).ToHashSet(StringComparer.OrdinalIgnoreCase) : new HashSet<string>();
-                // And the best-ranked beast of each kinship the board's fights want (a Soulkin for Soul Crush...).
+                // And a beast of each kinship the board's fights want: the best-ranked, but below 25 when levelling.
+                var mechanic = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var k in Elements.BoardKinships((uint)(1338 + config.BoardNumber)))
-                    if (book.Where(b => Elements.Beasts.TryGetValue(b.Name, out var bi) && bi.Class == k).OrderByDescending(b => b.Rank).FirstOrDefault() is { } kb)
-                        guideNames.Add(kb.Name);
-                var strong = book.OrderByDescending(b => guideNames.Contains(b.Name)).ThenByDescending(b => b.Rank).ThenBy(b => b.No).Take(slots - weak).ToList();
-                var low = book.Except(strong).OrderBy(b => b.Rank).ThenBy(b => b.No).Take(weak).ToList();
+                    if (book.Where(b => Elements.Beasts.TryGetValue(b.Name, out var bi) && bi.Class == k)
+                            .OrderBy(b => Maxed(b)).ThenByDescending(b => b.Rank).FirstOrDefault() is { } kb)
+                        mechanic.Add(kb.Name);
+                guideNames.UnionWith(mechanic);
+                var strong = book.Where(b => !Maxed(b) || mechanic.Contains(b.Name))
+                    .OrderByDescending(b => guideNames.Contains(b.Name)).ThenByDescending(b => b.Rank).ThenBy(b => b.No).Take(slots - weak).ToList();
+                var low = book.Except(strong).Where(b => !Maxed(b)).OrderBy(b => b.Rank).ThenBy(b => b.No).Take(weak).ToList();
+                // Too few below 25 to fill the roster: max-rank beasts fill what's left (they still fight).
+                if (strong.Count + low.Count < slots) strong.AddRange(book.Except(strong).Except(low).OrderByDescending(b => b.Rank).Take(slots - strong.Count - low.Count));
+                var maxedOut = book.Count(b => Maxed(b) && !strong.Contains(b));
                 rosterWanted = strong.Concat(low).Select(b => b.Name).ToHashSet();
                 Note($"Roster ({slots}, rank cap {cap}): carrying {string.Join(", ", strong.Select(b => $"{b.Name} {b.Rank}"))}; levelling {string.Join(", ", low.Select(b => $"{b.Name} {b.Rank}"))}" +
-                     $" ({below.Count} below this board's sync{(low.Any(b => b.Rank > cap) ? $"; some are above it and earn less EXP here - the next board levels them faster" : "")}).");
+                     $" ({below.Count} below this board's sync{(low.Any(b => b.Rank > cap) ? $"; some are above it and earn less EXP here - the next board levels them faster" : "")}" +
+                     $"{(maxedOut > 0 ? $"; {maxedOut} at rank 25 left out" : "")}).");
                 // Out first (frees slots), then in.
                 foreach (var b in book.Where(b => members.Contains(b.Name) && !rosterWanted.Contains(b.Name))) rosterToggles.Add((b.Page, b.Index, b.Name, false));
                 foreach (var b in book.Where(b => !members.Contains(b.Name) && rosterWanted.Contains(b.Name))) rosterToggles.Add((b.Page, b.Index, b.Name, true));
