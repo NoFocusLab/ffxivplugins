@@ -60,6 +60,15 @@ public class Configuration : IPluginConfiguration
     public bool CruciblePrioritySeeded { get; set; }
     public bool CrucibleGolemSeeded { get; set; }
     public bool CrucibleMaster1Seeded { get; set; }
+    /// <summary>Each beast's highest true rank seen (the bestiary at Lauda shows ranks synced to the chosen board).</summary>
+    public Dictionary<string, int> BeastRanks { get; set; } = new()
+    {
+        // Seeded from the roster reads of 2026-12-13..15 (Third Board readings under 15 and Second Board readings
+        // under 10 are exact; at the cap, at least that). Updated by every read from here on.
+        ["Cu Sith"] = 15, ["Pugil"] = 15, ["Opo-opo"] = 15, ["Coblyn"] = 15, ["Diremite"] = 15,
+        ["Megalocrab"] = 14, ["Vulture"] = 14, ["Geshunpest"] = 14,
+        ["Squirrel"] = 13, ["Wespe"] = 13, ["Crab"] = 13, ["Adamantoise"] = 13, ["Buffalo"] = 13, ["Raptor"] = 11,
+    };
 
     /// <summary>The First Board boss's adds have been added once (Jay: kill adds first on the last boss).</summary>
     public bool CrucibleBossAddsSeeded { get; set; }

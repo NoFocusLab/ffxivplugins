@@ -515,6 +515,13 @@ public sealed unsafe class BoardRunner : IDisposable
                 // 0.8.0 counted 6 of them among the strongest on the Third Board and filled only 10 of 14.
                 if (no > 0 && no != rosterLastNo && book.All(b => b.No != no) && name.Length > 0 && !name.Contains("???"))
                 {
+                    // The bestiary shows ranks synced to the chosen board (Second Board: 10 for anything 10 or more).
+                    // Below the cap a reading is the true rank; at the cap the beast is that or more, so the highest
+                    // rank ever read stands (the Third Board read Cu Sith 15 where the Second shows 10).
+                    var capNow = Math.Clamp(config.BoardNumber, 1, 5) * 5;
+                    var known = config.BeastRanks.GetValueOrDefault(name);
+                    config.BeastRanks[name] = rankNum < capNow ? rankNum : Math.Max(known, rankNum);
+                    rankNum = config.BeastRanks[name];
                     book.Add(new BookBeast(rosterPage, rosterIndex, no, name, rankNum));
                     Plugin.Log.Information($"Beastmaster Helper board: bestiary page {rosterPage + 1} #{rosterIndex}: No. {no} {name} rank {rankNum}");
                 }
@@ -537,16 +544,14 @@ public sealed unsafe class BoardRunner : IDisposable
                 // (guides: "Second Board ... Rank 6-10, Third ... Rank 11-15"). The bestiary at Lauda shows ranks
                 // synced to the chosen board, so a beast at the cap may be higher - either way it gains nothing here.
                 // 0.17 didn't know: ~25 Second Board runs (2026-12-14 14:00 on) "levelled" beasts already at 10.
+                // Ranks here are the true ones as far as known (see the read above). Above the board's sync a beast
+                // still earns EXP, but less the further above it is (Icy Veins; Jay was right - 0.17.1 wrongly
+                // treated the sync as a hard cap). So levelling takes the lowest true ranks, as many as fit beside
+                // 5 carriers (Jay: 3-5 carry).
+                config.Save();
                 var cap = Math.Clamp(config.BoardNumber, 1, 5) * 5;
                 var below = book.Where(b => b.Rank < cap).ToList();
-                if (config.BoardLevelBeasts && below.Count == 0)
-                {
-                    var next = config.BoardNumber switch { 1 => "the Second Board (cap 10)", 2 => "the Third Board (cap 15)", 3 => "the First Master's Board (cap 20)", 4 => "the Second Master's Board (cap 25)", _ => "" };
-                    Stop($"every beast is at this board's rank cap ({cap}): nothing left to level here{(next.Length > 0 ? $" - {next} levels them further" : "")}");
-                    return;
-                }
-                // Levelling: as many below the cap as fit, keeping 5 strong to carry the fights (Jay: 3-5 carry).
-                var weak = config.BoardLevelBeasts ? Math.Clamp(Math.Max(config.BoardWeakCount, slots - 5), 0, Math.Min(below.Count, slots - 3)) : 0;
+                var weak = config.BoardLevelBeasts ? Math.Clamp(Math.Max(config.BoardWeakCount, slots - 5), 0, slots - 3) : 0;
                 // The guide's beasts for this board come first (you own them): they're the ones the fights want.
                 var guideNames = config.BoardGuideRoster ? Elements.GuideBeasts((uint)(1338 + config.BoardNumber)).ToHashSet(StringComparer.OrdinalIgnoreCase) : new HashSet<string>();
                 // And the best-ranked beast of each kinship the board's fights want (a Soulkin for Soul Crush...).
@@ -554,12 +559,10 @@ public sealed unsafe class BoardRunner : IDisposable
                     if (book.Where(b => Elements.Beasts.TryGetValue(b.Name, out var bi) && bi.Class == k).OrderByDescending(b => b.Rank).FirstOrDefault() is { } kb)
                         guideNames.Add(kb.Name);
                 var strong = book.OrderByDescending(b => guideNames.Contains(b.Name)).ThenByDescending(b => b.Rank).ThenBy(b => b.No).Take(slots - weak).ToList();
-                var low = book.Except(strong).Where(b => b.Rank < cap).OrderBy(b => b.Rank).ThenBy(b => b.No).Take(weak).ToList();
-                // Room left (fewer below the cap than levelling slots): the next strongest fill it.
-                if (strong.Count + low.Count < slots) strong.AddRange(book.Except(strong).Except(low).OrderByDescending(b => b.Rank).Take(slots - strong.Count - low.Count));
+                var low = book.Except(strong).OrderBy(b => b.Rank).ThenBy(b => b.No).Take(weak).ToList();
                 rosterWanted = strong.Concat(low).Select(b => b.Name).ToHashSet();
                 Note($"Roster ({slots}, rank cap {cap}): carrying {string.Join(", ", strong.Select(b => $"{b.Name} {b.Rank}"))}; levelling {string.Join(", ", low.Select(b => $"{b.Name} {b.Rank}"))}" +
-                     $" ({below.Count} beasts below the cap{(below.Count > low.Count ? $", {below.Count - low.Count} wait for later runs" : "")}).");
+                     $" ({below.Count} below this board's sync{(low.Any(b => b.Rank > cap) ? $"; some are above it and earn less EXP here - the next board levels them faster" : "")}).");
                 // Out first (frees slots), then in.
                 foreach (var b in book.Where(b => members.Contains(b.Name) && !rosterWanted.Contains(b.Name))) rosterToggles.Add((b.Page, b.Index, b.Name, false));
                 foreach (var b in book.Where(b => !members.Contains(b.Name) && rosterWanted.Contains(b.Name))) rosterToggles.Add((b.Page, b.Index, b.Name, true));
