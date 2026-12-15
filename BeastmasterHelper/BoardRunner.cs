@@ -252,6 +252,9 @@ public sealed unsafe class BoardRunner : IDisposable
         {
             var text = AllText(yn);
             if (text.Contains("battlehorn", StringComparison.OrdinalIgnoreCase)) { Act(yn, "SelectYesno", "Not all battlehorns assigned: No", 1); return true; }
+            // Our own repair ("Repair all equipped items?" / Dark Matter).
+            if (repairAsked && (text.Contains("repair", StringComparison.OrdinalIgnoreCase) || text.Contains("Dark Matter", StringComparison.OrdinalIgnoreCase)))
+            { Act(yn, "SelectYesno", $"Yes ({Short(text)})", 0); return true; }
             // A treasure pick: is it the card we meant? The question names it ("Choose the pair of mystic boots?").
             if (treasurePending is { } tp && text.Contains("Choose the", StringComparison.OrdinalIgnoreCase) && CrucibleItems.Named(text) is { } got)
             {
@@ -1063,9 +1066,55 @@ public sealed unsafe class BoardRunner : IDisposable
         return true;
     }
 
+    // ---- Repair -------------------------------------------------------------------------------------
+    // Jay, 2026-12-15: repair checks. Before each run at Lauda: any equipped piece under CrucibleRepairBelow
+    // (50%) is self-repaired - the game's "repair all equipped" (Dark Matter, and a crafter high enough for the
+    // gear, as in the Repair window). Checked after: still low after 3 tries, the run stops at 0% (broken gear
+    // gives nothing) and otherwise goes on with a warning.
+    private bool repairAsked;
+    private int repairTries;
+    private DateTime repairAt = DateTime.MinValue;
+
+    private static int LowestCondition(out string which)
+    {
+        which = "";
+        var im = FFXIVClientStructs.FFXIV.Client.Game.InventoryManager.Instance();
+        if (im == null) return 100;
+        var lowest = 100;
+        for (var i = 0; i < 14; i++)
+        {
+            var it = im->GetInventorySlot(FFXIVClientStructs.FFXIV.Client.Game.InventoryType.EquippedItems, i);
+            if (it == null || it->ItemId == 0 || i == 13) continue; // 13: soul crystal
+            var pct = it->Condition / 300;
+            if (pct < lowest) { lowest = pct; which = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Item>().GetRowOrDefault(it->ItemId)?.Name.ExtractText() ?? $"#{it->ItemId}"; }
+        }
+        return lowest;
+    }
+
+    private bool EnsureRepaired()
+    {
+        var low = LowestCondition(out var which);
+        if (low >= config.CrucibleRepairBelow) { repairTries = 0; repairAsked = false; return false; }
+        if ((DateTime.UtcNow - repairAt).TotalSeconds < 4 || Plugin.Condition[ConditionFlag.InCombat] || Plugin.Condition[ConditionFlag.Casting]) return true;
+        if (repairTries >= 3)
+        {
+            repairAsked = false;
+            if (low == 0) { Stop($"{which} is broken (0%) and self-repair didn't work: Dark Matter, or a crafter high enough for it? Repair it, then start again"); return true; }
+            if (repairTries == 3) { Note($"Couldn't self-repair ({which} at {low}%): Dark Matter, or a crafter high enough? Going on - repair soon."); repairTries++; }
+            return false;
+        }
+        repairTries++;
+        repairAt = DateTime.UtcNow;
+        repairAsked = true;
+        FFXIVClientStructs.FFXIV.Client.Game.RepairManager.Instance()->RepairEquipped(false);
+        Note($"Repairing: {which} at {low}% (self-repair, try {repairTries}).");
+        return true;
+    }
+
     private void Lauda(IBattleChara me)
     {
         if (EnsureBeastmaster(me)) { Status = "Switching to Beastmaster"; return; }
+        if (EnsureRepaired()) { Status = "Repairing gear"; return; }
         // The Lauda you can talk to: targetable, the nearest (Jay got "unable to execute" beside her - another
         // object by that name, or talking while mounted).
         if (Once("laudalog", 60))
