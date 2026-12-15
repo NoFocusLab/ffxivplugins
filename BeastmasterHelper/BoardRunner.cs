@@ -95,6 +95,7 @@ public sealed unsafe class BoardRunner : IDisposable
     {
         runsWanted = Math.Max(1, config.BoardRuns);
         runsDone = 0;
+        session++; // the true-rank scan runs once per session (Jay: "once per run session")
         Running = true; AnyRunning = true;
         Space = -2; // worked out from where you stand on the board
         arrivedAtSpace = -1;
@@ -274,7 +275,7 @@ public sealed unsafe class BoardRunner : IDisposable
         }
 
         // The true-rank scan (Lauda's "View the Master's Bestiary"): the notebook up without the team window.
-        if (scanRun != runsDone && scanStarted != DateTime.MinValue && Get("XBMPetParty") == null)
+        if (scanRun != session && scanStarted != DateTime.MinValue && Get("XBMPetParty") == null)
         {
             if (TrueScan()) return true;
         }
@@ -290,9 +291,9 @@ public sealed unsafe class BoardRunner : IDisposable
             {
                 var entries = MenuEntries(ss);
                 // Before choosing a roster: "View the Master's Bestiary." from Lauda's menu shows the true ranks
-                // (the one from the team window shows them synced to the board). Once per run.
+                // (the one from the team window shows them synced to the board). Once per session.
                 var view = entries.FindIndex(e => e.StartsWith("View the Master", StringComparison.OrdinalIgnoreCase));
-                if (view >= 0 && (config.BoardLevelBeasts || config.BoardGuideRoster) && scanRun != runsDone)
+                if (view >= 0 && (config.BoardLevelBeasts || config.BoardGuideRoster) && scanRun != session)
                 {
                     scanStep = 0; scanAt = DateTime.UtcNow.AddSeconds(1); scanStarted = DateTime.UtcNow;
                     Act(ss, "SelectString", "Lauda: View the Master's Bestiary (true ranks)", view);
@@ -311,9 +312,16 @@ public sealed unsafe class BoardRunner : IDisposable
         {
             var ng = Get("NeedGreed");
             if (ng != null) { RollNeed(ng); return true; }
-            if (resultSeen == DateTime.MinValue) { resultSeen = DateTime.UtcNow; Act(res, "XBMResult", "Results: Continue", 0); return true; }
+            if (resultSeen == DateTime.MinValue)
+            {
+                // Jay: track the experience each beast gets from the results. The screen's layout isn't known yet:
+                // its text goes to the log in full, once per run, to build the reading from.
+                Plugin.Log.Information($"Beastmaster Helper board: results screen: {string.Join(" | ", Texts(res).OrderBy(t => t.Y).ThenBy(t => t.X).Select(t => $"{t.Text}@{t.X:0},{t.Y:0}"))}");
+                resultSeen = DateTime.UtcNow; Act(res, "XBMResult", "Results: Continue", 0); return true;
+            }
             if ((DateTime.UtcNow - resultSeen).TotalSeconds > 4)
             {
+                Plugin.Log.Information($"Beastmaster Helper board: results screen (after Continue): {string.Join(" | ", Texts(res).OrderBy(t => t.Y).ThenBy(t => t.X).Select(t => $"{t.Text}@{t.X:0},{t.Y:0}"))}");
                 Act(res, "XBMResult", "Results: Leave", -1);
                 runsDone++;
                 given.Clear(); shopBoughtNames.Clear();
@@ -498,7 +506,7 @@ public sealed unsafe class BoardRunner : IDisposable
     // Jay, 2026-12-15: before running, Lauda's option 3 ("View the Master's Bestiary.") shows the real ranks;
     // keep the last scan as the source. Same window as the team's bestiary ([3, page] page, [5, i] hover, [6]
     // mouse off, [0] close), but its RANK isn't synced to a board. Every beast read goes into BeastRanks as is.
-    private int scanRun = -1, scanStep, scanPage, scanIndex, scanLastNo = -1, scanRead;
+    private int session, scanRun = -1, scanStep, scanPage, scanIndex, scanLastNo = -1, scanRead;
     private DateTime scanAt, scanStarted = DateTime.MinValue;
 
     private bool TrueScan()
@@ -511,7 +519,7 @@ public sealed unsafe class BoardRunner : IDisposable
             if (scanStep > 0 || (DateTime.UtcNow - scanStarted).TotalSeconds >= 8)
             {
                 if (scanStep < 4) Note(scanRead > 0 ? $"True ranks: {scanRead} read (bestiary closed early)." : "True ranks: the Master's Bestiary didn't open - going on with the ranks kept.");
-                scanRun = runsDone; scanStarted = DateTime.MinValue; config.Save();
+                scanRun = session; scanStarted = DateTime.MinValue; config.Save();
             }
             return false;
         }
@@ -540,7 +548,7 @@ public sealed unsafe class BoardRunner : IDisposable
             default:
                 Note($"True ranks from the Master's Bestiary: {scanRead} beasts ({string.Join(", ", config.BeastRanks.OrderByDescending(kv => kv.Value).Take(8).Select(kv => $"{kv.Key} {kv.Value}"))}...).");
                 config.Save();
-                scanRun = runsDone; scanStarted = DateTime.MinValue;
+                scanRun = session; scanStarted = DateTime.MinValue;
                 Fire(nb, "XBMMonsterNotebook", new[] { 0 });
                 return true;
         }
