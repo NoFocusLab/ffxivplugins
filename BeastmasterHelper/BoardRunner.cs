@@ -455,7 +455,10 @@ public sealed unsafe class BoardRunner : IDisposable
         // weight lost to raw Strength every time (Cu Sith, Diremite, Spriggan against Ice/Blunt).
         var guide = Elements.GuideFor(territory, fight.Item1, fight.Item2).ToList();
         int GuideRank(Beast b) { var i = guide.FindIndex(g => g.Equals(b.Name, StringComparison.OrdinalIgnoreCase)); return i < 0 ? 99 : i; }
-        var ready = beasts.Where(b => b.Hp > 0).OrderByDescending(b => b.HpPct >= 25).ThenBy(GuideRank).ThenByDescending(b => Hits(b)).ThenByDescending(Power).ToList();
+        // Health first, in bands: 2026-12-15 20:22 the Siren got Squirrel at 54% and Wespe at 40% (the top ranks)
+        // while Bat, Ziz, Slime and Flying Trap sat at full HP - both died in seconds and you tanked to a KO.
+        static int Band(Beast b) => b.HpPct >= 70 ? 0 : b.HpPct >= 45 ? 1 : b.HpPct >= 25 ? 2 : 3;
+        var ready = beasts.Where(b => b.Hp > 0).OrderBy(Band).ThenBy(GuideRank).ThenByDescending(b => Hits(b)).ThenByDescending(Power).ToList();
         var pick = ready.Take(3).ToList();
         // The fight's kinships (Soul to interrupt, Vile against knockbacks...): a beast of each of the first two
         // in the three, so the helper can Borrow them in the fight. Each replaces the weakest pick that brings
@@ -465,7 +468,7 @@ public sealed unsafe class BoardRunner : IDisposable
         foreach (var k in kins)
         {
             if (pick.Any(b => Kin(b) == k)) continue;
-            if (ready.Where(b => b.HpPct >= 25 && !pick.Contains(b)).FirstOrDefault(b => Kin(b) == k) is not { } add) continue;
+            if (ready.Where(b => b.HpPct >= 45 && !pick.Contains(b)).FirstOrDefault(b => Kin(b) == k) is not { } add) continue;
             var drop = pick.LastOrDefault(b => !kins.Contains(Kin(b)));
             if (drop == null) continue;
             pick[pick.IndexOf(drop)] = add;
@@ -658,7 +661,9 @@ public sealed unsafe class BoardRunner : IDisposable
                             .OrderBy(b => Maxed(b)).ThenByDescending(b => b.Rank).FirstOrDefault() is { } kb)
                         mechanic.Add(kb.Name);
                 guideNames.UnionWith(mechanic);
-                var strong = book.Where(b => !Maxed(b) || mechanic.Contains(b.Name))
+                // A rank-25 guide beast stays too: it's the fight's counter (Cu Sith for the Siren's piercing weakness
+                // was left out 2026-12-15, and four runs ended at the Siren). A clear also scores - and earns - far more.
+                var strong = book.Where(b => !Maxed(b) || guideNames.Contains(b.Name))
                     .OrderByDescending(b => guideNames.Contains(b.Name)).ThenByDescending(b => b.Rank).ThenBy(b => b.No).Take(slots - weak).ToList();
                 var low = book.Except(strong).Where(b => !Maxed(b)).OrderBy(b => b.Rank).ThenBy(b => b.No).Take(weak).ToList();
                 // Too few below 25 to fill the roster: max-rank beasts fill what's left (they still fight).
