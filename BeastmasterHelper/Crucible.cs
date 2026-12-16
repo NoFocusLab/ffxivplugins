@@ -247,6 +247,7 @@ public sealed unsafe class Crucible : IDisposable
         if (StunCast(am, me, familiar, enemies)) return;
         if (Potion(me, familiar, myHp, famHp, enemies)) return;
         if (Kinship(am, me, familiar, enemies)) return;
+        if (Shelter(am, me, familiar, famHp)) return;
 
         // A familiar running low: swap in another one before it's KO'd (a KO'd one is out for the board).
         var swapped = false;
@@ -402,6 +403,32 @@ public sealed unsafe class Crucible : IDisposable
     }
 
     private string positional = "";
+
+    /// <summary>
+    /// A familiar can't be told to move: it stays on its target. When it stands in two or more area attacks at once
+    /// (2026-12-16, Jay: the Siren's Sweet Song Bursts - nine 9 y circles in three waves - "blow our beast up"),
+    /// it's swapped out: a dismissed familiar takes nothing, and the healthiest other one comes out beside you.
+    /// </summary>
+    private bool Shelter(ActionManager* am, IBattleChara me, IBattleNpc? familiar, double famHp)
+    {
+        if (familiar == null || (DateTime.UtcNow - lastSwap).TotalSeconds < 6) return false;
+        var at = new System.Numerics.Vector2(familiar.Position.X, familiar.Position.Z);
+        var hits = Zones(me).Where(z => Inside(z, at)).ToList();
+        if (hits.Count < 2) return false;
+        var pets = am->BeastmasterPets.ToArray();
+        var order = Enumerable.Range(0, HornNames.Length).Where(i => i != hornOut && i < pets.Length && pets[i] >= 1 && pets[i] <= Elements.ByNumber.Length)
+            .Select(i => (I: i, Name: Elements.ByNumber[pets[i] - 1], Hp: FamiliarHp(Elements.ByNumber[pets[i] - 1])))
+            .Where(c => c.Hp >= 40 && !string.Equals(c.Name, familiar.Name.TextValue, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(c => c.Hp).ToList();
+        foreach (var c in order)
+        {
+            if (!Use(am, HornNames[c.I], 0xE0000000)) continue;
+            swappedFrom = familiar.GameObjectId; hornOut = c.I; hornBlownAt[c.I] = DateTime.UtcNow; lastSwap = DateTime.UtcNow;
+            Note($"{familiar.Name} ({famHp:0}%) stands in {hits.Count} area attacks at once: swapping to {c.Name} ({c.Hp:0}%) - it comes out beside you.");
+            return true;
+        }
+        return false;
+    }
 
     // ---- Familiar HP, for swaps ------------------------------------------------------------------------
     private readonly Dictionary<string, double> famSeen = new(StringComparer.OrdinalIgnoreCase);
