@@ -74,6 +74,14 @@ public sealed unsafe class Crucible : IDisposable
         // killed before going back to the Lakhamu. On the list, they're also exempt from the respawning-adds rule.
         // First Master's Board (Icy Veins): the Administrator's adds as they come, the Bug first; the
         // Progenitrix's Grenade before it reaches 16 stacks (it's immune while they build).
+        // The Siren's zombies (Jay, 2026-12-16: left alive they stack up and kill you): BossMod's script kills the
+        // Crawling Piece first (it tethers, binds and Death Throes you), then the Shambling Pieces, the Siren last.
+        if (!config.CrucibleSirenSeeded)
+        {
+            foreach (var n in new[] { "Crawling Piece", "Shambling Piece" }) if (!config.CruciblePriority.Contains(n)) config.CruciblePriority.Add(n);
+            config.CrucibleSirenSeeded = true;
+            config.Save();
+        }
         if (!config.CrucibleMaster1Seeded)
         {
             foreach (var n in new[] { "Bug Piece", "Grenade Piece" }) if (!config.CruciblePriority.Contains(n)) config.CruciblePriority.Add(n);
