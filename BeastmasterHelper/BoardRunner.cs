@@ -660,11 +660,22 @@ public sealed unsafe class BoardRunner : IDisposable
                     if (book.Where(b => Elements.Beasts.TryGetValue(b.Name, out var bi) && bi.Class == k)
                             .OrderBy(b => Maxed(b)).ThenByDescending(b => b.Rank).FirstOrDefault() is { } kb)
                         mechanic.Add(kb.Name);
+                // And beasts a fight's mechanic needs by name: Buffalo's War Cry stuns the Ymir's Blanket Thunder
+                // (2026-12-15: 11 casts, Buffalo never in the roster - the five carrier slots went to higher guide ranks).
+                foreach (var n in Elements.MechanicBeasts((uint)(1338 + config.BoardNumber)))
+                    if (book.Any(b => b.Name.Equals(n, StringComparison.OrdinalIgnoreCase))) mechanic.Add(n);
                 guideNames.UnionWith(mechanic);
                 // A rank-25 guide beast stays too: it's the fight's counter (Cu Sith for the Siren's piercing weakness
                 // was left out 2026-12-15, and four runs ended at the Siren). A clear also scores - and earns - far more.
                 var strong = book.Where(b => !Maxed(b) || guideNames.Contains(b.Name))
                     .OrderByDescending(b => guideNames.Contains(b.Name)).ThenByDescending(b => b.Rank).ThenBy(b => b.No).Take(slots - weak).ToList();
+                // Every mechanic beast is carried: each one missing takes the place of the weakest carrier that isn't one.
+                foreach (var m in book.Where(b => mechanic.Contains(b.Name) && !strong.Contains(b)).ToList())
+                {
+                    var drop = strong.LastOrDefault(b => !mechanic.Contains(b.Name));
+                    if (drop == null) break;
+                    strong[strong.IndexOf(drop)] = m;
+                }
                 var low = book.Except(strong).Where(b => !Maxed(b)).OrderBy(b => b.Rank).ThenBy(b => b.No).Take(weak).ToList();
                 // Too few below 25 to fill the roster: max-rank beasts fill what's left (they still fight).
                 if (strong.Count + low.Count < slots) strong.AddRange(book.Except(strong).Except(low).OrderByDescending(b => b.Rank).Take(slots - strong.Count - low.Count));

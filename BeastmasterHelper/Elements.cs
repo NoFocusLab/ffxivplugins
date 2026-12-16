@@ -179,6 +179,9 @@ public static class Elements
     public static IEnumerable<string> BoardKinships(uint territory) =>
         Kinships.Where(kv => kv.Key.Item1 == territory).SelectMany(kv => kv.Value).Distinct();
 
+    /// <summary>Beasts a board's fights need by name for a mechanic (not a kinship): Buffalo's War Cry stops the Ymir's Blanket Thunder.</summary>
+    public static IEnumerable<string> MechanicBeasts(uint territory) => territory switch { 1341 => new[] { "Buffalo" }, _ => Array.Empty<string>() };
+
     /// <summary>Each board's boss (its last move): the fight that gets every item left.</summary>
     public static readonly HashSet<string> Bosses = new(StringComparer.OrdinalIgnoreCase) { "Pas de Seul", "Loosefrox Inkyjots", "Guttler the Gutter", "Borgny the Venomous", "Lauda the Spellcleaver" };
 
