@@ -404,6 +404,14 @@ public sealed unsafe class Crucible : IDisposable
 
     private string positional = "";
 
+    private static bool BusterAt(IBattleChara me, List<IBattleNpc> enemies) =>
+        enemies.Any(e => e.IsCasting && e.CastTargetObjectId == me.GameObjectId && e.TotalCastTime - e.CurrentCastTime > 0.6f
+                         && Busters.Contains(Plugin.DataManager.GetExcelSheet<Action>().GetRowOrDefault(e.CastActionId)?.Name.ExtractText() ?? ""));
+
+    /// <summary>Single-target tank busters on the boards (the playbooks / BossMod scripts).</summary>
+    private static readonly HashSet<string> Busters = new(StringComparer.OrdinalIgnoreCase)
+        { "Song of Torment", "Salivous Snap", "Crushing Blade", "Tonze Slash", "100-tonze Slash" };
+
     /// <summary>
     /// A familiar can't be told to move: it stays on its target. When it stands in two or more area attacks at once
     /// (2026-12-16, Jay: the Siren's Sweet Song Bursts - nine 9 y circles in three waves - "blow our beast up"),
@@ -857,6 +865,19 @@ public sealed unsafe class Crucible : IDisposable
         foreach (var (word, cure) in new[] { ("Poison", "Antidote"), ("Blind", "Eye Drops"), ("Petrif", "Needle") })
             if (Either(word) && (Find(n => n.Contains(cure)) ?? Find(n => n.Contains("Soul Serum") && n.Contains(word.StartsWith("Petrif") ? "Antipetrification" : "Anti" + word.ToLowerInvariant()))) is { } c)
                 return UseItem(c, Afflicted(word), $"{Afflicted(word).Name} has {word.ToLowerInvariant()}");
+
+        // A tank buster aimed at you (the Siren's Song of Torment lands on you before the familiar has it):
+        // Tome of Reflection (reflects most magic attacks), else Potion of Tempered Evasion (+25% evasion).
+        if (enemies.FirstOrDefault(e => e.IsCasting && e.CastTargetObjectId == me.GameObjectId && e.TotalCastTime - e.CurrentCastTime > 0.6f
+                && Busters.Contains(Plugin.DataManager.GetExcelSheet<Action>().GetRowOrDefault(e.CastActionId)?.Name.ExtractText() ?? "")) is { } bc)
+        {
+            if (!HasStatus(me, "Reflect") && Find(n => n == "Tome of Reflection") is { } refl) return UseItem(refl, me, $"{bc.Name}'s tank buster at you: reflect");
+            if (!HasStatus(me, "Liquid Evasion") && Find(n => n == "Potion of Tempered Evasion") is { } eva) return UseItem(eva, me, $"{bc.Name}'s tank buster at you: evasion");
+        }
+        // Bound by a Crawling Piece: damage items into it (it holds you until it dies).
+        if (me.StatusList.Any(st => st.StatusId == 5710) && Plugin.TargetManager.Target is IBattleNpc hold && hold.Name.TextValue == "Crawling Piece"
+            && Find(n => n.StartsWith("Fang of") || n == "Vampiric Fang") is { } fang)
+            return UseItem(fang, hold, "bound: into the Crawling Piece holding you");
 
         // Reraise when you're low in any fight (a KO without it ends the run): not only at the boss.
         if (myHp < 40 && !HasStatus(me, "Reraise") && Find(n => n.Contains("Reraiser")) is { } rr0)
@@ -1348,7 +1369,7 @@ public sealed unsafe class Crucible : IDisposable
             if (kb == null && !(myHp < 40)) return false;
             target = 0xE0000000;
         }
-        else if (Defensive.Contains(name) && (myHp < 70 || famHp < 50)) target = 0xE0000000;
+        else if (Defensive.Contains(name) && (myHp < 70 || famHp < 50 || BusterAt(me, enemies))) target = 0xE0000000;
         else if (name == "Seedsower" && enemies.Any(e => System.Numerics.Vector3.Distance(e.Position, me.Position) < 6)) target = 0xE0000000;
         else return false;
         if (am->GetActionStatus(ActionType.Action, now, target) != 0) return false;
@@ -1374,6 +1395,18 @@ public sealed unsafe class Crucible : IDisposable
         lastPriority = DateTime.UtcNow;
         var alive = Plugin.ObjectTable.OfType<IBattleNpc>()
             .Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && n.IsTargetable && System.Numerics.Vector3.Distance(n.Position, me.Position) < 50).ToList();
+        // Bound by the Siren's Crawling Piece (Bind, 5710): it holds you until it dies - BossMod's hint "Kill the
+        // crawler holding you!". 2026-12-16 09:32:51-09:33:45 you stood bound under every Wallop and Burst to a KO.
+        if (me.StatusList.Any(st => st.StatusId == 5710)
+            && alive.Where(n => n.Name.TextValue == "Crawling Piece").OrderBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault() is { } holder)
+        {
+            if (Plugin.TargetManager.Target?.GameObjectId != holder.GameObjectId)
+            {
+                Plugin.TargetManager.Target = holder;
+                Note($"Bound by the {holder.Name}: everything on it until it dies.");
+            }
+            return;
+        }
         // (One enemy left can still be in its shell: the shell's a target of its own, below.)
         if (alive.Count < 2 && !(alive.Count == 1 && alive[0].StatusList.Any(st => st.StatusId == 2198)) && exposed.Count == 0) return;
         // Spikes (the Third Board's Sahagin Piece: Paralyzing Spikes) punish whoever hits it: hit something else
