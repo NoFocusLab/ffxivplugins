@@ -1,11 +1,11 @@
 {
- "checkedAt": "2026-12-14T13:52:31+00:00",
+ "checkedAt": "2026-12-16T05:11:38+00:00",
  "officialDalamud": "15.0.4.3",
  "officialSupportsGame": "2026.11.25.0000.0000",
  "latestGame": "2026.11.25.0000.0000",
  "clientStructs": {
   "dalamudBuiltWith": "8de5337fa4288a68ff049247619d52a4c92fbaaa",
-  "latest": "7032db42d8ba803df288fd34d070a035c44abe85"
+  "latest": "c98ed9a8c7d1174bcde8ce2d425473e99f7f59ec"
  },
  "state": "official",
  "safe": null,
