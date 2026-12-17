@@ -853,7 +853,10 @@ public sealed unsafe class Crucible : IDisposable
                  && slots.Count(s => System.Text.RegularExpressions.Regex.IsMatch(s.Name, @"^G\d Beast Potion")) > 1) { who = familiar; pct = famHp; }
         if (who != null)
         {
-            var potions = slots.Where(s => System.Text.RegularExpressions.Regex.IsMatch(s.Name, @"^G\d Beast Potion")).ToList();
+            // Beast Potions, and for you Crucible Ash too ("Restores HP to self and nearby allies": 2026-12-17 09:40
+            // you started the Treant at 26% with a G1 Crucible Ash on the bar, unused).
+            var potions = slots.Where(s => System.Text.RegularExpressions.Regex.IsMatch(s.Name, @"^G\d Beast Potion")
+                                           || (who == me && System.Text.RegularExpressions.Regex.IsMatch(s.Name, @"^G\d Crucible Ash"))).ToList();
             if (potions.Count > 0)
             {
                 var pick = pct < 25 ? potions.OrderByDescending(s => s.Name).First() : potions.OrderBy(s => s.Name).First();
@@ -888,7 +891,10 @@ public sealed unsafe class Crucible : IDisposable
             return UseItem(rr0, me, $"you at {myHp:0}%: reraise");
 
         // Damage over an area: 3+ enemies bunched within 12 y of one of them (Celestial Sand: 18 y).
-        var bunch = enemies.Select(e => (E: e, N: enemies.Count(o => System.Numerics.Vector3.Distance(o.Position, e.Position) <= 12)))
+        // Only real targets: 09:07:50 a Fang of Water went at "10 enemies" that were the Gargoyle's Maladies -
+        // untargetable casters.
+        var real = enemies.Where(e => e.IsTargetable && e.MaxHp > 100).ToList();
+        var bunch = real.Select(e => (E: e, N: real.Count(o => System.Numerics.Vector3.Distance(o.Position, e.Position) <= 12)))
                            .OrderByDescending(x => x.N).FirstOrDefault();
         bool IsDamage(string n) => n.StartsWith("Fang of") || n == "Vampiric Fang" || n == "Celestial Sand";
         if (bunch.E != null && bunch.N >= 3 && Find(IsDamage) is { } aoe)

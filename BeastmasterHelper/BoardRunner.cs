@@ -647,6 +647,10 @@ public sealed unsafe class BoardRunner : IDisposable
                 var cap = Math.Clamp(config.BoardNumber, 1, 5) * 5;
                 var below = book.Where(b => b.Rank < cap).ToList();
                 var weak = config.BoardLevelBeasts ? Math.Clamp(Math.Max(config.BoardWeakCount, slots - 5), 0, slots - 3) : 0;
+                // A board not yet cleared: no levelling - the strongest go in, to clear it first (2026-12-17, the
+                // First Master's Board: 7 of 12 slots went to rank-16 levellers against a rank-20 sync; the Treant team
+                // was three of them). Once its route is complete (a clear), levelling resumes there.
+                if (!config.LearnedComplete.Contains(((uint)(1338 + config.BoardNumber)).ToString()) && config.BoardNumber >= 3) weak = 0;
                 // Max rank is 25 (Jay, 2026-12-15). Levelling: a beast at 25 earns nothing, so it isn't carried - unless
                 // the board needs its kinship and no beast below 25 has it (a Soulkin for an interrupt...). The
                 // carriers are the strongest still below 25, so they earn too.
