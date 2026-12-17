@@ -90,6 +90,27 @@ public static class Elements
     };
 
     /// <summary>
+    /// Forks to take whatever route was learned (Jay, 2026-12-17: First Master's Board move 2 right is the random
+    /// card space - a treasure one run, Corpse Flower and Queen Hawk the next, which killed both 10:13 and 10:19
+    /// runs; go left). Key: territory, move; value "L" or "R". The space sits 5 y off the centre line
+    /// (x -705 left, -695 right, as every learned fork so far).
+    /// </summary>
+    public static readonly Dictionary<(uint, int), string> Forks = new()
+    {
+        [(1342, 2)] = "L",
+    };
+
+    /// <summary>A learned route (spaces in walking order) with <see cref="Forks"/> applied.</summary>
+    public static System.Numerics.Vector2[] WithForks(uint territory, System.Numerics.Vector2[] route)
+    {
+        var r = (System.Numerics.Vector2[])route.Clone();
+        for (var i = 0; i < r.Length; i++)
+            if (Forks.TryGetValue((territory, i + 1), out var side))
+                r[i] = new System.Numerics.Vector2(side == "L" ? -705f : -695f, r[i].Y);
+        return r;
+    }
+
+    /// <summary>
     /// The guide's beasts for each fight (Icy Veins' Crucible guide, Third Board, 2026-12-13), best first. They
     /// go into the team ahead of anything else, when you own them and they're in the roster; beasts you can't
     /// have yet (Behemoth, Ice Golem, Colibri, Damselfly - Kornago Gourd duty beasts or uncaught) are skipped.

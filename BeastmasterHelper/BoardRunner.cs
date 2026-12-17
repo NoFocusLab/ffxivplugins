@@ -95,7 +95,10 @@ public sealed unsafe class BoardRunner : IDisposable
     {
         runsWanted = Math.Max(1, config.BoardRuns);
         runsDone = 0;
-        session++; // the true-rank scan runs once per session (Jay: "once per run session")
+        // The true-rank scan runs once per session (Jay: "once per run session") - one game session, not each
+        // Start: 2026-12-17 it re-read all 47 beasts (40 s) before every run. The team window's bestiary reads
+        // the ranks again on each roster pass anyway.
+        if (session == 0) session = 1;
         Running = true; AnyRunning = true;
         Space = -2; // worked out from where you stand on the board
         arrivedAtSpace = -1;
@@ -165,7 +168,7 @@ public sealed unsafe class BoardRunner : IDisposable
     {
         route = Array.Empty<Vector2>();
         if (!config.LearnedRoutes.TryGetValue(territory.ToString(), out var list) || list.Count < 3 || !config.LearnedComplete.Contains(territory.ToString())) return false;
-        route = list.OrderByDescending(q => q[1]).Select(q => new Vector2(q[0], q[1])).ToArray();
+        route = Elements.WithForks(territory, list.OrderByDescending(q => q[1]).Select(q => new Vector2(q[0], q[1])).ToArray());
         return true;
     }
 
@@ -218,7 +221,7 @@ public sealed unsafe class BoardRunner : IDisposable
         if (Crucible.Active && config.LearnedRoutes.TryGetValue(territory.ToString(), out var part) && part.Count > 0)
         {
             Learn();
-            var known = part.OrderByDescending(q => q[1]).Select(q => new Vector2(q[0], q[1])).ToArray();
+            var known = Elements.WithForks(territory, part.OrderByDescending(q => q[1]).Select(q => new Vector2(q[0], q[1])).ToArray());
             var at = new Vector2(me.Position.X, me.Position.Z);
             if (at.X <= -300 && !(Space + 1 >= known.Length || at.Y < known[^1].Y + 1))
             {
@@ -445,7 +448,7 @@ public sealed unsafe class BoardRunner : IDisposable
         var territory = Plugin.ClientState.TerritoryType;
         var me = Plugin.ObjectTable.LocalPlayer;
         var route = Routes.TryGetValue(territory, out var r0) ? r0
-            : config.LearnedRoutes.TryGetValue(territory.ToString(), out var l0) ? l0.OrderByDescending(q => q[1]).Select(q => new Vector2(q[0], q[1])).ToArray()
+            : config.LearnedRoutes.TryGetValue(territory.ToString(), out var l0) ? Elements.WithForks(territory, l0.OrderByDescending(q => q[1]).Select(q => new Vector2(q[0], q[1])).ToArray())
             : Array.Empty<Vector2>();
         var fight = me == null ? (0, "", new List<Elements.Foe>()) : Elements.Fight(territory, route, me.Position);
         var weak = fight.Item3.Select(f => f.Weak).ToHashSet(StringComparer.OrdinalIgnoreCase);
