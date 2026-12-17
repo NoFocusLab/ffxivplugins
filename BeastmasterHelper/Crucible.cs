@@ -88,6 +88,21 @@ public sealed unsafe class Crucible : IDisposable
             config.CrucibleMaster1Seeded = true;
             config.Save();
         }
+        // First Master's Board kill orders from BossMod Reborn's scripts (2026-12-17: the Treant's Sapling Piece
+        // stood untouched for 40 s, its Stone hitting for 600-700 every 3 s, and killed both runs at move 7 with
+        // the Treant on 10%). Highest first; the bosses (Treant, Gargoyle...) stay last on their own.
+        if (!config.CrucibleMaster1KillOrderSeeded)
+        {
+            var at = 0;
+            foreach (var n in new[] { "Sapling Piece", "Biloko Piece", "Diremite Piece", "Queen Hawk Piece", "Ice Sprite", "Strix Plume",
+                                      "Carrion Broth", "Seedling Piece", "Ochu Piece", "Cobra Piece", "Dreadnaught Piece", "Pyrobolus Piece", "Bomb Piece", "Toxic Mass" })
+            {
+                config.CruciblePriority.Remove(n);
+                config.CruciblePriority.Insert(Math.Min(at++, config.CruciblePriority.Count), n);
+            }
+            config.CrucibleMaster1KillOrderSeeded = true;
+            config.Save();
+        }
         if (!config.CrucibleGolemSeeded)
         {
             if (!config.CruciblePriority.Contains("Golem Piece")) config.CruciblePriority.Add("Golem Piece");
@@ -196,7 +211,7 @@ public sealed unsafe class Crucible : IDisposable
         if (me == null || me.IsDead) return;
         if (!Plugin.Condition[ConditionFlag.InCombat])
         {
-            EndParryHold(); EndDodge(); EndTsunami(); EndInterruptRun(); usedThisFight.Clear(); famSeen.Clear(); exposed.Clear(); hornRefused.Clear(); hornBlownAt.Clear(); hornFails.Clear(); kinshipWanted = ""; killed.Clear(); kills.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
+            EndParryHold(); EndDodge(); EndTsunami(); EndInterruptRun(); usedThisFight.Clear(); famSeen.Clear(); exposed.Clear(); hornRefused.Clear(); hornBlownAt.Clear(); hornFails.Clear(); kinshipWanted = ""; killed.Clear(); kills.Clear(); whyNot.Clear(); casts.Clear(); kinshipSaid.Clear(); fightStart = DateTime.UtcNow;
             if (itemStep != 0) { Potion(me, null, 100, 100, new List<IBattleNpc>()); return; } // an item use in progress
             Engage(me);
             return;
@@ -432,7 +447,10 @@ public sealed unsafe class Crucible : IDisposable
         if (familiar == null || (DateTime.UtcNow - lastSwap).TotalSeconds < 6) return false;
         var at = new System.Numerics.Vector2(familiar.Position.X, familiar.Position.Z);
         var hits = Zones(me).Where(z => Inside(z, at)).ToList();
-        if (hits.Count < 2) return false;
+        // Healthy and in only two: it rides them out. 2026-12-17 the Gargoyle's Rippling Evisceration (two
+        // overlapping zones) swapped out a 99% Coblyn twice, 10:58 and 11:16 - and both swaps cost the kinship
+        // plan a horn. [Estimate] three zones, or two under 60%.
+        if (hits.Count < 2 || (hits.Count == 2 && famHp >= 60)) return false;
         var pets = am->BeastmasterPets.ToArray();
         var order = Enumerable.Range(0, HornNames.Length).Where(i => i != hornOut && i < pets.Length && pets[i] >= 1 && pets[i] <= Elements.ByNumber.Length)
             .Select(i => (I: i, Name: Elements.ByNumber[pets[i] - 1], Hp: FamiliarHp(Elements.ByNumber[pets[i] - 1])))
@@ -1529,6 +1547,11 @@ public sealed unsafe class Crucible : IDisposable
             if (want != null) return;
         }
         var order = config.CruciblePriority.ToList();
+        // Why a listed add isn't being hit (2026-12-17: the Sapling Piece never targeted, cause unknown): once
+        // per enemy, what kept it off the list - untargetable, too far, out of combat.
+        foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => (byte)n.BattleNpcKind == 5 && !n.IsDead && n.CurrentHp > 0 && order.Contains(n.Name.TextValue)))
+            if (!alive.Contains(n) && whyNot.Add(n.GameObjectId))
+                Note($"{n.Name} ({n.CurrentHp}/{n.MaxHp}) is up but can't be taken first: targetable {n.IsTargetable}, {System.Numerics.Vector3.Distance(n.Position, me.Position):0} y away, in combat {(n.StatusFlags & StatusFlags.InCombat) != 0}.");
         int Rank(IBattleNpc n) { var i = order.IndexOf(n.Name.TextValue); return i < 0 ? order.Count : i; }
         var biggest = alive.OrderByDescending(n => n.MaxHp).First();
         var boss = alive.Where(n => n != biggest).All(n => n.MaxHp * 4 <= biggest.MaxHp) ? biggest : null;
@@ -1563,6 +1586,7 @@ public sealed unsafe class Crucible : IDisposable
 
     private DateTime fightStart = DateTime.MinValue;   // reset out of combat, so "now" while in combat counts from the pull
     private readonly HashSet<ulong> killed = new();
+    private readonly HashSet<ulong> whyNot = new();
     private readonly Dictionary<string, int> kills = new();
 
     private DateTime lastEngageWalk = DateTime.MinValue;
@@ -1590,8 +1614,13 @@ public sealed unsafe class Crucible : IDisposable
             var am = ActionManager.Instance();
             if (am == null || am->AnimationLock > 0 || Plugin.Condition[ConditionFlag.Casting] || (DateTime.UtcNow - lastSwap).TotalSeconds < 2) return;
             summonTries++;
-            for (var i = 0; i < HornNames.Length; i++)
-                if (Use(am, HornNames[i], 0xE0000000)) { hornOut = i; lastSwap = DateTime.UtcNow; Note($"Summoning {HornNames[i]} before going in."); return; }
+            // The horn whose beast gives the kinship this fight wants goes first: it can Borrow at once, with no
+            // swap in the fight (2026-12-17 10:58: Coblyn out first, two swaps and 18 s to get Diremite's Vile).
+            var pets = am->BeastmasterPets.ToArray();
+            var wants = FightKinships(new List<IBattleNpc> { foe });
+            int Pref(int i) { var c = i < pets.Length ? Elements.ClassOfNumber(pets[i]) : null; var k = c == null ? -1 : Array.IndexOf(wants, c); return k < 0 ? 99 : k; }
+            foreach (var i in Enumerable.Range(0, HornNames.Length).OrderBy(Pref))
+                if (Use(am, HornNames[i], 0xE0000000)) { hornOut = i; lastSwap = DateTime.UtcNow; hornBlownAt[i] = DateTime.UtcNow; Note($"Summoning {HornNames[i]} before going in{(Pref(i) < 99 ? $" (for {KinshipStatus(wants[Pref(i)])})" : "")}."); return; }
             lastSwap = DateTime.UtcNow;
             return;
         }

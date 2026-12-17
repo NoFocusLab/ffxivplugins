@@ -61,6 +61,7 @@ public class Configuration : IPluginConfiguration
     public bool CrucibleGolemSeeded { get; set; }
     public bool CrucibleMaster1Seeded { get; set; }
     public bool CrucibleSirenSeeded { get; set; }
+    public bool CrucibleMaster1KillOrderSeeded { get; set; }
     /// <summary>Before each board run: self-repair equipped gear when any piece is below this %.</summary>
     public int CrucibleRepairBelow { get; set; } = 50;
     /// <summary>Each beast's highest true rank seen (the bestiary at Lauda shows ranks synced to the chosen board).</summary>

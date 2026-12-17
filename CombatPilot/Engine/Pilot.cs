@@ -417,6 +417,10 @@ public sealed unsafe class Pilot : IDisposable
         var g = GameState.Read(Job);
         // Beastmaster: the gauge's active Battlehorn also counts ([Assumption] a familiar may not show as a pet).
         if (g.Statuses.ContainsKey("Familiar Out")) return false;
+        // The Crucible: Beastmaster Helper picks the familiar (the one whose kinship the fight wants). 2026-12-17
+        // this First Battlehorn put Coblyn out before the Gargoyle, and the helper spent 18 s and two swaps
+        // getting Diremite out for Vile Kinship.
+        if (sc.Name == "First Battlehorn" && g.Statuses.ContainsKey("In Crucible")) return false;
         if (g.PlayerMoving || g.AnimationLock > 0.05) return false;
         // Away on purpose: Scholar's Dissipation sends Eos off for 30 s and she comes back by herself (seen
         // live: Summon Eos at every Dissipation, a GCD lost each time).
