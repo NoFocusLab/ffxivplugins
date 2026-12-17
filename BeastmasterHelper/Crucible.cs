@@ -161,7 +161,11 @@ public sealed unsafe class Crucible : IDisposable
         var tt = Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory);
         var duty = tt?.ContentFinderCondition.ValueNullable?.Name.ExtractText() ?? "";
         var place = tt?.PlaceName.ValueNullable?.Name.ExtractText() ?? "";
-        yes = new[] { duty, place }.Any(n => n.Contains("Unbroken", StringComparison.OrdinalIgnoreCase) || n.Contains("Crucible", StringComparison.OrdinalIgnoreCase));
+        // The Master's Boards' names have neither word ("First Master's Board"): 2026-12-17 the runner took that board
+        // for Lauda and pressed Commence Battle with no team, over and over. Names and the known ids (1339-1343).
+        yes = territory is >= 1339 and <= 1343
+              || new[] { duty, place }.Any(n => n.Contains("Unbroken", StringComparison.OrdinalIgnoreCase) || n.Contains("Crucible", StringComparison.OrdinalIgnoreCase)
+                                             || n.Contains("Master's Board", StringComparison.OrdinalIgnoreCase));
         crucibleTerritory[territory] = yes;
         if (yes) Plugin.Log.Information($"Beastmaster Helper: territory {territory} is a Crucible duty ({duty} / {place}).");
         return yes;
