@@ -505,7 +505,13 @@ public sealed partial class JobBinding
         {
             checkedTerritory = t;
             var name = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>().GetRowOrDefault(t)?.PlaceName.ValueNullable?.Name.ExtractText() ?? "";
-            crucibleTerritory = name.Contains("Unbroken", System.StringComparison.OrdinalIgnoreCase) ? t : 0;
+            // The Master's Boards' place names don't say Unbroken ("First Master's Board"): 2026-12-17 Parting
+            // Blow sent every familiar off there seconds after its summon (Combat Recorder). Territories 1339-1343
+            // are the five boards, and the names are a fallback for any later one.
+            crucibleTerritory = t is >= 1339 and <= 1343
+                                || name.Contains("Unbroken", System.StringComparison.OrdinalIgnoreCase)
+                                || name.Contains("Master's Board", System.StringComparison.OrdinalIgnoreCase)
+                                || name.Contains("Crucible", System.StringComparison.OrdinalIgnoreCase) ? t : 0;
         }
         return crucibleTerritory != 0 && crucibleTerritory == t;
     }

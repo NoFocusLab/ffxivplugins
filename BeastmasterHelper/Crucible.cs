@@ -219,6 +219,12 @@ public sealed unsafe class Crucible : IDisposable
             });
         }
 
+        // Every tick, not only when an action could go: a familiar can go in under a second.
+        var watched = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => n.OwnerId == me.EntityId && n.BattleNpcKind == BattleNpcSubKind.Pet && !n.IsDead && n.CurrentHp > 0)
+            .OrderByDescending(n => n.EntityId).FirstOrDefault();
+        WatchFamiliar(watched, watched == null ? 0 : Pct(watched));
+
         var am = ActionManager.Instance();
         if (am == null || am->AnimationLock > 0 || (DateTime.UtcNow - lastPress).TotalSeconds < 0.6) return;
 
@@ -444,6 +450,44 @@ public sealed unsafe class Crucible : IDisposable
 
     // ---- Familiar HP, for swaps ------------------------------------------------------------------------
     private readonly Dictionary<string, double> famSeen = new(StringComparer.OrdinalIgnoreCase);
+
+    // ---- Familiar watch (Jay, 2026-12-17: "make it so the log can see this"): every familiar's arrival, each
+    // quarter of its HP lost, and how it left - killed (last seen low) or sent away (last seen healthy: Parting
+    // Blow, Final Sting, a swap). The hit-by-hit detail (who hit it, with what, for how much) is in Combat
+    // Recorder's file for the fight (pluginConfigs/CombatRecorder/logs): 2026-12-17 it showed Combat Pilot's
+    // Parting Blow sending every familiar off seconds after its summon on the First Master's Board.
+    private ulong famWatchId;
+    private string famWatchName = "";
+    private double famWatchHp, famWatchStep;
+    private DateTime famWatchSince;
+
+    private void WatchFamiliar(IBattleNpc? familiar, double hp)
+    {
+        var id = familiar?.GameObjectId ?? 0;
+        if (id != famWatchId)
+        {
+            if (famWatchId != 0)
+            {
+                var how = famWatchHp <= 15 ? "killed" : "sent away (not killed)";
+                Plugin.Log.Information($"Beastmaster Helper Crucible: familiar watch: {famWatchName} left after {(DateTime.UtcNow - famWatchSince).TotalSeconds:0.0} s, last seen at {famWatchHp:0}% - {how}.");
+            }
+            famWatchId = id;
+            if (familiar != null)
+            {
+                famWatchName = familiar.Name.TextValue; famWatchSince = DateTime.UtcNow; famWatchStep = Math.Floor(hp / 25) * 25;
+                Plugin.Log.Information($"Beastmaster Helper Crucible: familiar watch: {famWatchName} out at {hp:0}% ({familiar.CurrentHp}/{familiar.MaxHp}).");
+            }
+        }
+        if (familiar == null) return;
+        famWatchHp = hp;
+        if (hp < famWatchStep)
+        {
+            famWatchStep = Math.Floor(hp / 25) * 25;
+            var tgt = Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => n.TargetObjectId == familiar.GameObjectId && n.IsCasting)
+                            .Select(n => $"{n.Name} casting {n.CastActionId}").FirstOrDefault() ?? "no cast at it";
+            Plugin.Log.Information($"Beastmaster Helper Crucible: familiar watch: {famWatchName} down to {hp:0}% ({familiar.CurrentHp}/{familiar.MaxHp}) after {(DateTime.UtcNow - famWatchSince).TotalSeconds:0.0} s; {tgt}.");
+        }
+    }
 
     private double FamiliarHp(string beast) =>
         famSeen.TryGetValue(beast, out var p) ? p : BoardRunner.RosterHp.TryGetValue(beast, out var r) ? r : 100;
