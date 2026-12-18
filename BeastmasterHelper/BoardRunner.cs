@@ -654,6 +654,10 @@ public sealed unsafe class BoardRunner : IDisposable
                 // First Master's Board: 7 of 12 slots went to rank-16 levellers against a rank-20 sync; the Treant team
                 // was three of them). Once its route is complete (a clear), levelling resumes there.
                 if (!config.LearnedComplete.Contains(((uint)(1338 + config.BoardNumber)).ToString()) && config.BoardNumber >= 3) weak = 0;
+                // The Master's Boards: never. 2026-12-18 after the first clear (route complete) levelling came back -
+                // 7 of 12 slots to rank 8-18 beasts (Rafflesia 8-11, Behemoth 11-14) against a rank-20 sync - and
+                // the next 20 runs cleared 2 times, 17 dying at the Treant with its Sapling never killed.
+                if (config.BoardNumber >= 4) weak = 0;
                 // Max rank is 25 (Jay, 2026-12-15). Levelling: a beast at 25 earns nothing, so it isn't carried - unless
                 // the board needs its kinship and no beast below 25 has it (a Soulkin for an interrupt...). The
                 // carriers are the strongest still below 25, so they earn too.

@@ -458,6 +458,12 @@ public sealed unsafe class Crucible : IDisposable
         // overlapping zones) swapped out a 99% Coblyn twice, 10:58 and 11:16 - and both swaps cost the kinship
         // plan a horn. [Estimate] three zones, or two under 60%.
         if (hits.Count < 2 || (hits.Count == 2 && famHp >= 60)) return false;
+        // Three zones at full HP are usually the Treant's Slugs' small Aqueous Discharges: 2026-12-18 18:07 that
+        // swapped out Dullahan (57%) and then a 100% Salamander inside 11 s, right as the Sapling Piece came up -
+        // the swaps cost the damage that has to kill it before it regrows. A healthy familiar rides those out, and
+        // while a Sapling is up only a familiar under half HP is swapped.
+        var sapling = Plugin.ObjectTable.OfType<IBattleNpc>().Any(n => n.Name.TextValue == "Sapling Piece" && !n.IsDead && n.CurrentHp > 0);
+        if (famHp >= (sapling ? 50 : 90)) return false;
         var pets = am->BeastmasterPets.ToArray();
         var order = Enumerable.Range(0, HornNames.Length).Where(i => i != hornOut && i < pets.Length && pets[i] >= 1 && pets[i] <= Elements.ByNumber.Length)
             .Select(i => (I: i, Name: Elements.ByNumber[pets[i] - 1], Hp: FamiliarHp(Elements.ByNumber[pets[i] - 1])))
