@@ -978,7 +978,16 @@ public sealed unsafe class Crucible : IDisposable
         var bunch = real.Select(e => (E: e, N: real.Count(o => System.Numerics.Vector3.Distance(o.Position, e.Position) <= 12)))
                            .OrderByDescending(x => x.N).FirstOrDefault();
         bool IsDamage(string n) => n.StartsWith("Fang of") || n == "Vampiric Fang" || n == "Celestial Sand";
-        if (bunch.E != null && bunch.N >= 3 && Find(IsDamage) is { } aoe)
+        // The First Master's Board: the damage items wait for the Treant's Sapling Piece (it regrows unless it dies
+        // within ~10 s of spawning: 2026-12-18 it was alive at all 17 Treant KOs and dead in the clears). 12:13 a
+        // Vampiric Fang went into the Treant's Slugs. Before the Treant fight they're held; after it (the boss,
+        // Borgny) they're free again.
+        var holdForSapling = Plugin.ClientState.TerritoryType == 1342 && !treantDone
+                             && !enemies.Any(e => e.Name.TextValue == "Sapling Piece");
+        if (enemies.Any(e => e.Name.TextValue == "Strix Piece")) treantSeen = treantDone = false;   // move 1: a new run
+        if (enemies.Any(e => e.Name.TextValue == "Treant Piece")) treantSeen = true;
+        if (treantSeen && !enemies.Any(e => e.Name.TextValue == "Treant Piece")) treantDone = true;
+        if (!holdForSapling && bunch.E != null && bunch.N >= 3 && Find(IsDamage) is { } aoe)
             return UseItem(aoe, bunch.E, $"{bunch.N} enemies bunched around {bunch.E.Name}");
 
         // Big fights (an enemy with 5000+ HP: the elite and the boss) get the buffs, once each per fight.
@@ -1006,7 +1015,7 @@ public sealed unsafe class Crucible : IDisposable
         // Merchant's Eye still on the bar, because the helper didn't know it was the boss).
         if (bossFight)
         {
-            if (Find(IsDamage) is { } dmg) return UseItem(dmg, big, $"leftover damage item into {big.Name}");
+            if (!holdForSapling && Find(IsDamage) is { } dmg) return UseItem(dmg, big, $"leftover damage item into {big.Name}");
             foreach (var part in new[] { "Potion of Tempered Magic", "Potion of Tempered Evasion", "Tome of Reflection" })
                 if (Once(part) is { } extra) return Buff(extra, part.Contains("Reflection") ? tank : me, $"leftover for {big.Name}");
         }
@@ -1677,6 +1686,7 @@ public sealed unsafe class Crucible : IDisposable
     private DateTime fightStart = DateTime.MinValue;   // reset out of combat, so "now" while in combat counts from the pull
     private readonly HashSet<ulong> killed = new();
     private readonly HashSet<ulong> whyNot = new();
+    private bool treantSeen, treantDone;   // this board run (reset when a run starts)
     private static readonly HashSet<string> BossFirst = new(StringComparer.OrdinalIgnoreCase) { "Morbol Piece" };
     private readonly Dictionary<string, int> kills = new();
 

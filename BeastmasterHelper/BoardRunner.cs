@@ -649,7 +649,9 @@ public sealed unsafe class BoardRunner : IDisposable
                 config.Save();
                 var cap = Math.Clamp(config.BoardNumber, 1, 5) * 5;
                 var below = book.Where(b => b.Rank < cap).ToList();
-                var weak = config.BoardLevelBeasts ? Math.Clamp(Math.Max(config.BoardWeakCount, slots - 5), 0, slots - 3) : 0;
+                // The setting, not more: Max(setting, slots - 5) made it 7 levellers with the setting at 5 (Jay,
+                // 2026-12-18: "I'm not sure why we had 7 to level when the setting was 5").
+                var weak = config.BoardLevelBeasts ? Math.Clamp(config.BoardWeakCount, 0, slots - 3) : 0;
                 // A board not yet cleared: no levelling - the strongest go in, to clear it first (2026-12-17, the
                 // First Master's Board: 7 of 12 slots went to rank-16 levellers against a rank-20 sync; the Treant team
                 // was three of them). Once its route is complete (a clear), levelling resumes there.
@@ -813,6 +815,10 @@ public sealed unsafe class BoardRunner : IDisposable
     {
         var s = CrucibleItems.Score(text);
         if (Plugin.ClientState.TerritoryType == 1342 && text.Contains("Poison Resistance", StringComparison.OrdinalIgnoreCase)) s += 40;
+        // Burst for the Treant's Sapling Piece (it must die within ~10 s of spawning): the damage items come first
+        // in the shop and the treasure (Jay, 2026-12-18: "We should prioritize this"). Fangs score 12 on their own
+        // and lost to every food.
+        if (Plugin.ClientState.TerritoryType == 1342 && System.Text.RegularExpressions.Regex.IsMatch(text, @"^(Fang of|Vampiric Fang|Celestial Sand)")) s += 50;
         return s;
     }
 
