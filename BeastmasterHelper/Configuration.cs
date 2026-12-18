@@ -94,6 +94,7 @@ public class Configuration : IPluginConfiguration
     public int BoardCarryCount { get; set; } = 2;
     /// <summary>Levelling roster: this many lowest-rank beasts come along for the EXP.</summary>
     public int BoardWeakCount { get; set; } = 5;
+    public List<string> BoardLevellers { get; set; } = new();   // the roster's levellers, last built
     /// <summary>Put the guide's beasts for the chosen board into the roster at Lauda (and so into the fights).</summary>
     public bool BoardGuideRoster { get; set; } = true;
     /// <summary>Buy from the board's shop: the best-scored offers, up to this many per visit.</summary>

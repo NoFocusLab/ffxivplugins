@@ -461,7 +461,13 @@ public sealed unsafe class BoardRunner : IDisposable
         // Health first, in bands: 2026-12-15 20:22 the Siren got Squirrel at 54% and Wespe at 40% (the top ranks)
         // while Bat, Ziz, Slime and Flying Trap sat at full HP - both died in seconds and you tanked to a KO.
         static int Band(Beast b) => b.HpPct >= 70 ? 0 : b.HpPct >= 45 ? 1 : b.HpPct >= 25 ? 2 : 3;
-        var ready = beasts.Where(b => b.Hp > 0).OrderBy(Band).ThenBy(GuideRank).ThenByDescending(b => Hits(b)).ThenByDescending(Power).ToList();
+        // Levellers come along for the EXP - every roster beast earns it, fighting or not (Jay) - and fight only
+        // when the carriers can't: a leveller counts two health bands lower, so a carrier at 45%+ goes first.
+        // 2026-12-18 the teams took rank 8-18 levellers (Rafflesia, Behemoth 11-14 at a rank-20 sync) and the
+        // Treant's Sapling outlived 17 runs.
+        var levellers = config.BoardLevelBeasts ? config.BoardLevellers.ToHashSet(StringComparer.OrdinalIgnoreCase) : new HashSet<string>();
+        int Tier(Beast b) => Band(b) + (levellers.Contains(b.Name) ? 2 : 0);
+        var ready = beasts.Where(b => b.Hp > 0).OrderBy(Tier).ThenBy(GuideRank).ThenByDescending(b => Hits(b)).ThenByDescending(Power).ToList();
         var pick = ready.Take(3).ToList();
         // The fight's kinships (Soul to interrupt, Vile against knockbacks...): a beast of each of the first two
         // in the three, so the helper can Borrow them in the fight. Each replaces the weakest pick that brings
@@ -479,7 +485,7 @@ public sealed unsafe class BoardRunner : IDisposable
         if (fight.Item1 > 0)
             Note($"Move {fight.Item1}{(fight.Item2.Length > 0 ? $" ({fight.Item2})" : "")}: {(fight.Item3.Count == 0 ? "enemies not in the table" : string.Join(", ", fight.Item3.Select(f => $"{f.Name} weak to {f.Weak}")))}; " +
                  $"hitting a weakness: {string.Join(", ", ready.Where(Hits).Select(b => b.Name).DefaultIfEmpty("none"))}.");
-        var levelling = "";
+        var levelling = pick.Any(b => levellers.Contains(b.Name)) ? $" (levellers fighting: {string.Join(", ", pick.Where(b => levellers.Contains(b.Name)).Select(b => b.Name))})" : "";
         Note($"Team for this fight ({(useInt ? "INT" : "STR")}: enemies' phys. res. {phys}★, mag. res. {mag}★; a tie goes to STR):{levelling} " +
              string.Join(", ", pick.Select(b => $"{b.Name} {b.Hp}/{b.MaxHp}")));
         foreach (var b in pick) Queue("XBMPetParty", 1, b.Row);
@@ -656,10 +662,6 @@ public sealed unsafe class BoardRunner : IDisposable
                 // First Master's Board: 7 of 12 slots went to rank-16 levellers against a rank-20 sync; the Treant team
                 // was three of them). Once its route is complete (a clear), levelling resumes there.
                 if (!config.LearnedComplete.Contains(((uint)(1338 + config.BoardNumber)).ToString()) && config.BoardNumber >= 3) weak = 0;
-                // The Master's Boards: never. 2026-12-18 after the first clear (route complete) levelling came back -
-                // 7 of 12 slots to rank 8-18 beasts (Rafflesia 8-11, Behemoth 11-14) against a rank-20 sync - and
-                // the next 20 runs cleared 2 times, 17 dying at the Treant with its Sapling never killed.
-                if (config.BoardNumber >= 4) weak = 0;
                 // Max rank is 25 (Jay, 2026-12-15). Levelling: a beast at 25 earns nothing, so it isn't carried - unless
                 // the board needs its kinship and no beast below 25 has it (a Soulkin for an interrupt...). The
                 // carriers are the strongest still below 25, so they earn too.
@@ -694,6 +696,7 @@ public sealed unsafe class BoardRunner : IDisposable
                 if (strong.Count + low.Count < slots) strong.AddRange(book.Except(strong).Except(low).OrderByDescending(b => b.Rank).Take(slots - strong.Count - low.Count));
                 var maxedOut = book.Count(b => Maxed(b) && !strong.Contains(b));
                 rosterWanted = strong.Concat(low).Select(b => b.Name).ToHashSet();
+                config.BoardLevellers = low.Select(b => b.Name).ToList();
                 Note($"Roster ({slots}, rank cap {cap}): carrying {string.Join(", ", strong.Select(b => $"{b.Name} {b.Rank}"))}; levelling {string.Join(", ", low.Select(b => $"{b.Name} {b.Rank}"))}" +
                      $" ({below.Count} below this board's sync{(low.Any(b => b.Rank > cap) ? $"; some are above it and earn less EXP here - the next board levels them faster" : "")}" +
                      $"{(maxedOut > 0 ? $"; {maxedOut} at rank 25 left out" : "")}).");
