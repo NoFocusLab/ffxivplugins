@@ -1252,7 +1252,22 @@ public sealed unsafe class Crucible : IDisposable
 
     /// <summary>Knockbacks on the first three boards (BossMod Reborn's scripts) that Vileskin nullifies.</summary>
     private static readonly HashSet<string> Knockbacks = new(StringComparer.OrdinalIgnoreCase)
-        { "Tsunami", "Shockwave", "Crushing Blade", "Landslip", "Typhoon", "Beastly Aura" };
+        { "Tsunami", "Shockwave", "Crushing Blade", "Landslip", "Typhoon", "Beastly Aura",
+          // The Master's Boards (every [PreferredKinship(Vile)] in BossMod's Crucible scripts, read 2026-12-18).
+          // 2026-12-17/18 the Strix Plume's Aero III (25 y) and the Morbol's Tremblor (10 y) put you into the arena
+          // wall in all four runs: the wall's hit plus Bleeding, 1,500-2,500 HP a fight.
+          "Aero III", "Tremblor", "Fivefold Fallout", "Obliterate", "Thermobaric Charge", "Touchdown", "Swing Round",
+          "Water III", "Fiery Fury", "Meltdown", "Cauterize", "Guttler Glutter", "Unseen Force" };
+
+    /// <summary>
+    /// Knockbacks pushed straight away from their caster, and how far (BossMod's SimpleKnockbacks). Without
+    /// Vileskin up, the helper stands where the push lands inside the arena.
+    /// </summary>
+    private static readonly Dictionary<string, float> PushFrom = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Tremblor"] = 10, ["Aero III"] = 25, ["Typhoon"] = 10, ["Guttler Glutter"] = 20, ["Thermobaric Charge"] = 40,
+        ["Water III"] = 20, ["Swing Round"] = 20, ["Obliterate"] = 17, ["Fiery Fury"] = 15,
+    };
 
     // ---- What each fight wants you to borrow (BossMod Reborn's [PreferredKinship] per script) ----------
     private static readonly Dictionary<string, string> Kinships = new(StringComparer.OrdinalIgnoreCase)
@@ -1291,7 +1306,7 @@ public sealed unsafe class Crucible : IDisposable
         {
             var cast = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => n.IsCasting && (byte)n.BattleNpcKind is 5 or 11
                 && (Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>().GetRowOrDefault(n.CastActionId)?.Name.ExtractText() ?? "") == "Tsunami");
-            if (cast == null) return false;
+            if (cast == null) return PushStand(me, here);
             // The wall: the hidden helper farthest from the centre (it sits on the edge the wave comes from).
             var wall = Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => (byte)n.BattleNpcKind == 11)
                 .Select(n => new System.Numerics.Vector2(n.Position.X, n.Position.Z))
@@ -1315,6 +1330,49 @@ public sealed unsafe class Crucible : IDisposable
         }
         Status = "Tsunami: moving to the wall";
         if ((DateTime.UtcNow - lastDodgeWalk).TotalSeconds > 0.4) { lastDodgeWalk = DateTime.UtcNow; travel.Walk(new System.Numerics.Vector3(tsunamiSpot.X, me.Position.Y, tsunamiSpot.Y)); }
+        return true;
+    }
+
+    /// <summary>
+    /// A knockback straight away from its caster (Tremblor, Aero III...) with no Vileskin up: stand where the push
+    /// lands at least 2.5 y inside the arena - the nearest such spot, on a line out from the caster. Uses the
+    /// Tsunami hold (Combat Pilot and BossMod's movement paused until the cast lands).
+    /// </summary>
+    private bool PushStand(IBattleChara me, System.Numerics.Vector2 here)
+    {
+        var cast = Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => n.IsCasting && (byte)n.BattleNpcKind is 5 or 11)
+            .Select(n => (N: n, Name: Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>().GetRowOrDefault(n.CastActionId)?.Name.ExtractText() ?? ""))
+            .Where(c => PushFrom.ContainsKey(c.Name) && c.N.TotalCastTime - c.N.CurrentCastTime > 0.8f)
+            .OrderBy(c => c.N.TotalCastTime - c.N.CurrentCastTime).FirstOrDefault();
+        if (cast.N == null) return false;
+        // Vileskin coming (Vile Kinship held, not used in the last 90 s): leave it to Vileskin - moving here would
+        // hold up the tick that presses it.
+        if (HasStatus(me, "Vile Kinship") && !(lastBeastMode.TryGetValue("Vileskin", out var vs) && (DateTime.UtcNow - vs).TotalSeconds < 90)) return false;
+        var push = PushFrom[cast.Name];
+        var src = new System.Numerics.Vector2(cast.N.Position.X, cast.N.Position.Z);
+        bool Lands(System.Numerics.Vector2 p)
+        {
+            var away = p - src;
+            var u = away.LengthSquared() < 0.01f ? System.Numerics.Vector2.UnitY : System.Numerics.Vector2.Normalize(away);
+            return InArena(p, here) && InArena(p + u * push, here, 2.5f);
+        }
+        if (Lands(here)) return false;
+        System.Numerics.Vector2? best = null;
+        for (var r = 1.5f; r <= 20f; r += 1.5f)
+            for (var k = 0; k < 36; k++)
+            {
+                var a = k * MathF.PI * 2 / 36;
+                var p = src + new System.Numerics.Vector2(MathF.Sin(a), MathF.Cos(a)) * r;
+                if (Lands(p) && (best == null || System.Numerics.Vector2.Distance(p, here) < System.Numerics.Vector2.Distance(best.Value, here))) best = p;
+            }
+        if (best == null) { Callout($"{cast.Name}: no spot where its {push:0} y push stays inside - Vileskin would have been the answer."); tsunamiUntil = DateTime.UtcNow.AddSeconds(cast.N.TotalCastTime - cast.N.CurrentCastTime + 0.5); tsunamiSpot = here; return false; }
+        tsunamiSpot = best.Value;
+        tsunamiUntil = DateTime.UtcNow.AddSeconds(cast.N.TotalCastTime - cast.N.CurrentCastTime + 0.6);
+        Note($"{cast.N.Name}'s {cast.Name} pushes {push:0} y: moving {System.Numerics.Vector2.Distance(here, best.Value):0} y so it lands inside the arena (no Vileskin up).");
+        tsunamiHold = true;
+        pilot.Pause();
+        try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement on"); } catch (Exception) { }
+        if ((DateTime.UtcNow - lastDodgeWalk).TotalSeconds > 0.4) { lastDodgeWalk = DateTime.UtcNow; travel.Walk(new System.Numerics.Vector3(best.Value.X, me.Position.Y, best.Value.Y)); }
         return true;
     }
 
@@ -1438,7 +1496,9 @@ public sealed unsafe class Crucible : IDisposable
         {
             var kb = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => n.IsCasting && (byte)n.BattleNpcKind is 5 or 11 && n.TotalCastTime - n.CurrentCastTime < 4
                 && Knockbacks.Contains(Plugin.DataManager.GetExcelSheet<Action>().GetRowOrDefault(n.CastActionId)?.Name.ExtractText() ?? ""));
-            if (kb == null && !(myHp < 40)) return false;
+            // The low-HP fallback only where the fight has no knockback to save it for (2026-12-18 09:14:35 it went
+            // at 38% between Tremblors, and the next Tremblor put you in the wall).
+            if (kb == null && !(myHp < 40 && !FightKinships(enemies).Contains("Vilekin"))) return false;
             target = 0xE0000000;
         }
         else if (Defensive.Contains(name) && (myHp < 70 || famHp < 50 || BusterAt(me, enemies))) target = 0xE0000000;
