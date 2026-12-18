@@ -786,6 +786,11 @@ public sealed unsafe class BoardRunner : IDisposable
         {
             if (food != null) uneatable.Add(food.Name); // not again this board: the shop moves on to the next offer
             Act(party, "XBMPetParty", $"{Short(prompt)}: no beast can take it{(classes != null ? $" (it's for {string.Join(", ", classes)})" : "")}, closing", -1);
+            // [-1] doesn't close this picker: 2026-12-18 14:43 and 16:48 it stayed up and the runner asked again
+            // every 6 s for minutes (the game reopens it after a feed, for another beast). Close the window itself,
+            // as Escape does - back to the shop, which moves on.
+            party->Close(true);
+            lastAction = DateTime.UtcNow.AddSeconds(1.5);
             return;
         }
         given.Add((who.Name, prompt));
