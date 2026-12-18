@@ -874,8 +874,13 @@ public sealed unsafe class BoardRunner : IDisposable
     private void Campsite(AtkUnitBase* party)
     {
         var beasts = Beasts(party);
-        var rest = beasts.Where(b => b.Hp > 0 && b.Hp < b.MaxHp).OrderBy(b => b.HpPct).Take(2).ToList();
-        Note($"Campsite: resting you{(rest.Count > 0 ? " and " + string.Join(", ", rest.Select(b => $"{b.Name} {b.Hp}/{b.MaxHp}")) : "")}.");
+        // The camp's healing is split between you and the beasts you pick; pick none and you get a 90% self-heal
+        // (Icy Veins). You carry the run - a KO ends it, a beast's doesn't - so beasts only once you're near full.
+        // 2026-12-18 09:40 and 10:05 the camp split with two beasts and you left it short for the Gargoyle.
+        var me = Plugin.ObjectTable.LocalPlayer;
+        var myPct = me == null || me.MaxHp == 0 ? 100 : me.CurrentHp * 100.0 / me.MaxHp;
+        var rest = myPct >= 85 ? beasts.Where(b => b.Hp > 0 && b.Hp < b.MaxHp).OrderBy(b => b.HpPct).Take(2).ToList() : new List<Beast>();
+        Note($"Campsite ({myPct:0}% HP): resting you{(rest.Count > 0 ? " and " + string.Join(", ", rest.Select(b => $"{b.Name} {b.Hp}/{b.MaxHp}")) : "")}.");
         foreach (var b in rest) Queue("XBMPetParty", 1, b.Row);
         Queue("XBMPetParty", 3);
         lastAction = DateTime.UtcNow.AddSeconds(3);

@@ -95,12 +95,18 @@ public sealed unsafe class Crucible : IDisposable
         {
             var at = 0;
             foreach (var n in new[] { "Sapling Piece", "Biloko Piece", "Diremite Piece", "Queen Hawk Piece", "Ice Sprite", "Strix Plume",
-                                      "Carrion Broth", "Seedling Piece", "Ochu Piece", "Cobra Piece", "Dreadnaught Piece", "Pyrobolus Piece", "Bomb Piece", "Toxic Mass" })
+                                      "Cobra Piece", "Dreadnaught Piece", "Pyrobolus Piece", "Bomb Piece", "Toxic Mass" })
             {
                 config.CruciblePriority.Remove(n);
                 config.CruciblePriority.Insert(Math.Min(at++, config.CruciblePriority.Count), n);
             }
             config.CrucibleMaster1KillOrderSeeded = true;
+            config.Save();
+        }
+        if (!config.CrucibleMorbolBossFirst)
+        {
+            foreach (var n in new[] { "Carrion Broth", "Seedling Piece", "Ochu Piece" }) config.CruciblePriority.Remove(n);
+            config.CrucibleMorbolBossFirst = true;
             config.Save();
         }
         if (!config.CrucibleGolemSeeded)
@@ -952,6 +958,12 @@ public sealed unsafe class Crucible : IDisposable
         if (myHp < 40 && !HasStatus(me, "Reraise") && Find(n => n.Contains("Reraiser")) is { } rr0)
             return UseItem(rr0, me, $"you at {myHp:0}%: reraise");
 
+        // The Treant's Sapling Piece: it regenerates and "scales very high, so kill it fast" (Icy Veins). 2026-12-17
+        // 11:59 the helper had it at 55% and it grew back to 98%; its Stone did 2,100-4,700 a run. Damage items into it.
+        if (Plugin.TargetManager.Target is IBattleNpc sap && sap.Name.TextValue == "Sapling Piece" && !sap.IsDead
+            && Find(n => n.StartsWith("Fang of") || n == "Vampiric Fang" || n == "Celestial Sand") is { } burst)
+            return UseItem(burst, sap, "Sapling Piece: burst it before it regrows");
+
         // Damage over an area: 3+ enemies bunched within 12 y of one of them (Celestial Sand: 18 y).
         // Only real targets: 09:07:50 a Fang of Water went at "10 enemies" that were the Gargoyle's Maladies -
         // untargetable casters.
@@ -1234,7 +1246,7 @@ public sealed unsafe class Crucible : IDisposable
     private DateTime tsunamiUntil;
     private System.Numerics.Vector2 tsunamiSpot;
 
-    private bool tsunamiHold;
+    private bool tsunamiHold, pushHold;
 
     private void EndTsunami()
     {
@@ -1242,7 +1254,7 @@ public sealed unsafe class Crucible : IDisposable
         // Ring of Sacrifice revive) left BossMod forbidden to move and Combat Pilot paused for the rest of the
         // fight - 2026-12-14 07:00:45-07:01:34 you stood at one spot under every Water II.
         if (!tsunamiHold) return;
-        tsunamiHold = false;
+        tsunamiHold = false; pushHold = false;
         pilot.Resume();
         try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement off"); } catch (Exception) { }
     }
@@ -1301,7 +1313,9 @@ public sealed unsafe class Crucible : IDisposable
         var here = new System.Numerics.Vector2(me.Position.X, me.Position.Z);
         var centre = Arena(here).Centre;
         if (tsunamiHold && DateTime.UtcNow > tsunamiUntil) EndTsunami();
-        if (HasStatus(me, "Vileskin")) { tsunamiUntil = DateTime.MinValue; EndTsunami(); return false; }
+        // Vileskin up: Tsunami isn't walked for. The other pushes are (below): 2026-12-18 09:36 and 10:00 Vileskin
+        // was up when the Strix Plume's Aero III landed and you were pushed into the wall anyway.
+        if (HasStatus(me, "Vileskin") && !pushHold) { tsunamiUntil = DateTime.MinValue; EndTsunami(); return PushStand(me, here); }
         if (DateTime.UtcNow > tsunamiUntil)
         {
             var cast = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => n.IsCasting && (byte)n.BattleNpcKind is 5 or 11
@@ -1345,9 +1359,6 @@ public sealed unsafe class Crucible : IDisposable
             .Where(c => PushFrom.ContainsKey(c.Name) && c.N.TotalCastTime - c.N.CurrentCastTime > 0.8f)
             .OrderBy(c => c.N.TotalCastTime - c.N.CurrentCastTime).FirstOrDefault();
         if (cast.N == null) return false;
-        // Vileskin coming (Vile Kinship held, not used in the last 90 s): leave it to Vileskin - moving here would
-        // hold up the tick that presses it.
-        if (HasStatus(me, "Vile Kinship") && !(lastBeastMode.TryGetValue("Vileskin", out var vs) && (DateTime.UtcNow - vs).TotalSeconds < 90)) return false;
         var push = PushFrom[cast.Name];
         var src = new System.Numerics.Vector2(cast.N.Position.X, cast.N.Position.Z);
         bool Lands(System.Numerics.Vector2 p)
@@ -1368,8 +1379,8 @@ public sealed unsafe class Crucible : IDisposable
         if (best == null) { Callout($"{cast.Name}: no spot where its {push:0} y push stays inside - Vileskin would have been the answer."); tsunamiUntil = DateTime.UtcNow.AddSeconds(cast.N.TotalCastTime - cast.N.CurrentCastTime + 0.5); tsunamiSpot = here; return false; }
         tsunamiSpot = best.Value;
         tsunamiUntil = DateTime.UtcNow.AddSeconds(cast.N.TotalCastTime - cast.N.CurrentCastTime + 0.6);
-        Note($"{cast.N.Name}'s {cast.Name} pushes {push:0} y: moving {System.Numerics.Vector2.Distance(here, best.Value):0} y so it lands inside the arena (no Vileskin up).");
-        tsunamiHold = true;
+        Note($"{cast.N.Name}'s {cast.Name} pushes {push:0} y: moving {System.Numerics.Vector2.Distance(here, best.Value):0} y so it lands inside the arena .");
+        tsunamiHold = true; pushHold = true;
         pilot.Pause();
         try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement on"); } catch (Exception) { }
         if ((DateTime.UtcNow - lastDodgeWalk).TotalSeconds > 0.4) { lastDodgeWalk = DateTime.UtcNow; travel.Walk(new System.Numerics.Vector3(best.Value.X, me.Position.Y, best.Value.Y)); }
@@ -1623,6 +1634,18 @@ public sealed unsafe class Crucible : IDisposable
             if ((n.IsDead || n.CurrentHp == 0) && killed.Add(n.GameObjectId)) kills[n.Name.TextValue] = kills.GetValueOrDefault(n.Name.TextValue) + 1;
         // Not for adds on the priority list: the Cavalier's Bone Bishops self-destruct (Soul Douse) if left alive,
         // so the guides kill them every time (each leaves an orb the Cavalier copies itself with - dodged above).
+        // Fights the guides burn the boss in, ignoring the adds (Icy Veins, First Master's Board: Morbol - "burn
+        // the boss down and ignore most mechanics"; its Seedlings and Ochus keep coming). Only listed adds first.
+        if (boss != null && BossFirst.Contains(boss.Name.TextValue))
+        {
+            var want = alive.Where(n => n != boss && order.Contains(n.Name.TextValue)).OrderBy(Rank).FirstOrDefault() ?? boss;
+            if (Plugin.TargetManager.Target?.GameObjectId != want.GameObjectId)
+            {
+                Plugin.TargetManager.Target = want;
+                Note($"Targeting {want.Name}{(want == boss ? ": boss first, the adds keep coming (the guide's way)" : "")}.");
+            }
+            return;
+        }
         bool Respawning(IBattleNpc n) => boss != null && kills.GetValueOrDefault(n.Name.TextValue) >= 2 && !order.Contains(n.Name.TextValue);
         var first = alive.Where(n => n != boss && !Respawning(n))
             .OrderBy(Rank).ThenBy(n => System.Numerics.Vector3.Distance(n.Position, me.Position)).FirstOrDefault();
@@ -1647,6 +1670,7 @@ public sealed unsafe class Crucible : IDisposable
     private DateTime fightStart = DateTime.MinValue;   // reset out of combat, so "now" while in combat counts from the pull
     private readonly HashSet<ulong> killed = new();
     private readonly HashSet<ulong> whyNot = new();
+    private static readonly HashSet<string> BossFirst = new(StringComparer.OrdinalIgnoreCase) { "Morbol Piece" };
     private readonly Dictionary<string, int> kills = new();
 
     private DateTime lastEngageWalk = DateTime.MinValue;
