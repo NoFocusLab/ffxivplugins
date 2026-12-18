@@ -267,6 +267,7 @@ public sealed unsafe class Crucible : IDisposable
         LogCasts(me);
         KinshipCallout();
         Prioritise(me, enemies);
+        if (LeavePuddle(me)) return;
         if (Tsunami(me)) return;
         if (bmrScript == true) EndDodge();
         else if (Dodge(me)) return;
@@ -605,7 +606,7 @@ public sealed unsafe class Crucible : IDisposable
             Note($"{caster.Name} is casting something interruptible {System.Numerics.Vector3.Distance(caster.Position, me.Position):0} y away: running in to Soul Crush it.");
         }
         Status = $"Running to interrupt {caster.Name}";
-        if ((DateTime.UtcNow - interruptWalk).TotalSeconds > 0.4) { interruptWalk = DateTime.UtcNow; travel.Walk(caster.Position); }
+        if ((DateTime.UtcNow - interruptWalk).TotalSeconds > 0.4) { interruptWalk = DateTime.UtcNow; travel.Walk(EdgePoint(caster, me, 1.5f)); }
         return true;
     }
 
@@ -1735,9 +1736,77 @@ public sealed unsafe class Crucible : IDisposable
         if (reach > 2.5f && (DateTime.UtcNow - lastEngageWalk).TotalSeconds > 0.5)
         {
             lastEngageWalk = DateTime.UtcNow;
-            travel.Walk(foe.Position);
+            // The near edge of its hitbox, not its centre: 2026-12-18 every Treant pull walked to (120,-433), the
+            // Treant's centre - inside its 10 y sludge puddle (Sludge, 750-2,200 HP a fight).
+            travel.Walk(EdgePoint(foe, me, 1.5f));
         }
         else if (reach <= 2.5f) travel.Stop();
+    }
+
+    /// <summary>The point <paramref name="gap"/> y outside <paramref name="foe"/>'s hitbox on your side of it,
+    /// pushed out of any known puddle.</summary>
+    private static System.Numerics.Vector3 EdgePoint(IGameObject foe, IGameObject me, float gap)
+    {
+        var away = new System.Numerics.Vector2(me.Position.X - foe.Position.X, me.Position.Z - foe.Position.Z);
+        var u = away.LengthSquared() < 0.01f ? System.Numerics.Vector2.UnitY : System.Numerics.Vector2.Normalize(away);
+        var p = new System.Numerics.Vector2(foe.Position.X, foe.Position.Z) + u * (foe.HitboxRadius + gap);
+        foreach (var (c, r) in ActivePuddles())
+            if (System.Numerics.Vector2.Distance(p, c) < r + 1f)
+            {
+                var v = p - c;
+                var w = v.LengthSquared() < 0.01f ? u : System.Numerics.Vector2.Normalize(v);
+                p = c + w * (r + 1.5f);
+            }
+        return new System.Numerics.Vector3(p.X, me.Position.Y, p.Y);
+    }
+
+    /// <summary>
+    /// Standing puddles (EventObjs) that hurt, and their radius - BossMod's Crucible voidzones. Active while the
+    /// object's event state isn't 7 (as BossMod reads it).
+    /// </summary>
+    private static readonly Dictionary<uint, float> Puddles = new()
+    {
+        [2010106] = 10f, // the Treant's sludge (Sludge DoT), centred on the Treant
+    };
+
+    private static unsafe List<(System.Numerics.Vector2 C, float R)> ActivePuddles()
+    {
+        var list = new List<(System.Numerics.Vector2, float)>();
+        foreach (var o in Plugin.ObjectTable)
+            if (o.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.EventObj && Puddles.TryGetValue(o.BaseId, out var r)
+                && ((FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)o.Address)->EventState != 7)
+                list.Add((new System.Numerics.Vector2(o.Position.X, o.Position.Z), r));
+        return list;
+    }
+
+    private DateTime lastPuddleWalk;
+
+    /// <summary>Inside a known puddle: walk straight out (1.5 y past its edge), holding the other movers for a
+    /// moment (the Tsunami hold), and say so.</summary>
+    private bool LeavePuddle(IBattleChara me)
+    {
+        var here = new System.Numerics.Vector2(me.Position.X, me.Position.Z);
+        foreach (var (c, r) in ActivePuddles())
+        {
+            var d = System.Numerics.Vector2.Distance(here, c);
+            if (d >= r + 0.3f) continue;
+            var v = here - c;
+            var u = v.LengthSquared() < 0.01f ? -System.Numerics.Vector2.UnitY : System.Numerics.Vector2.Normalize(v);
+            var spot = c + u * (r + 1.5f);
+            if (!InArena(spot, here, 1f)) spot = c - u * (r + 1.5f);
+            tsunamiSpot = spot;
+            tsunamiUntil = DateTime.UtcNow.AddSeconds(Math.Max(1.2, (r + 1.5f - d) / 6f + 0.5));
+            if (!tsunamiHold)
+            {
+                tsunamiHold = true; pushHold = true;
+                pilot.Pause();
+                try { Plugin.CommandManager.ProcessCommand("/bmrai forbidmovement on"); } catch (Exception) { }
+                Note($"In a puddle ({d:0.0} y from its centre, radius {r:0}): walking out.");
+            }
+            if ((DateTime.UtcNow - lastPuddleWalk).TotalSeconds > 0.4) { lastPuddleWalk = DateTime.UtcNow; travel.Walk(new System.Numerics.Vector3(spot.X, me.Position.Y, spot.Y)); }
+            return true;
+        }
+        return false;
     }
 
     private static double Pct(IBattleChara c) => c.MaxHp == 0 ? 100 : c.CurrentHp * 100.0 / c.MaxHp;
