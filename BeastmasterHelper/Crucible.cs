@@ -109,6 +109,26 @@ public sealed unsafe class Crucible : IDisposable
             config.CrucibleMorbolBossFirst = true;
             config.Save();
         }
+        // Adds the logs say must die (Jay, 2026-12-18: "Are we not killing adds before the main targets?"):
+        // - Slug Piece (Treant): BossMod's order is Sapling, Biloko, Diremite/Slug, then the Treant. The Slugs fell
+        //   to the respawning rule after two kills and lived the fight - their Aqueous Discharge and attacks did
+        //   1,300-4,200 to you in the 19:10 and 19:44 KOs.
+        // - Seedling Piece (Morbol): 1,294 HP each, and their poison was the Morbol fight's biggest damage (2,200-
+        //   2,700 a fight, both 18:52 and 19:21 KOs there). The boss-first rule kept them alive; listed adds still
+        //   go first in a boss-first fight, so the Seedlings die and then the Morbol.
+        if (!config.CrucibleAddsV2Seeded)
+        {
+            void After(string anchor, string n)
+            {
+                config.CruciblePriority.Remove(n);
+                var i = config.CruciblePriority.IndexOf(anchor);
+                config.CruciblePriority.Insert(i < 0 ? config.CruciblePriority.Count : i + 1, n);
+            }
+            After("Diremite Piece", "Slug Piece");
+            After("Strix Plume", "Seedling Piece");
+            config.CrucibleAddsV2Seeded = true;
+            config.Save();
+        }
         if (!config.CrucibleGolemSeeded)
         {
             if (!config.CruciblePriority.Contains("Golem Piece")) config.CruciblePriority.Add("Golem Piece");
