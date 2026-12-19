@@ -288,6 +288,10 @@ public sealed unsafe class Crucible : IDisposable
         KinshipCallout();
         Prioritise(me, enemies);
         if (LeavePuddle(me)) return;
+        // Vileskin before the push-stand: the push-stand's hold returned before Beast Mode was ever reached, so
+        // 2026-12-19 Vileskin never went up for a Tremblor (Vile Kinship held at 16 of 23 casts, Vileskin 0) -
+        // Tremblor's ~1,000 raidwide landed every time, and every one of the 23 runs was KO'd in the Morbol fight.
+        if (VileskinFirst(am, me, myHp, famHp, enemies)) return;
         if (Tsunami(me)) return;
         if (bmrScript == true) EndDodge();
         else if (Dodge(me)) return;
@@ -373,6 +377,25 @@ public sealed unsafe class Crucible : IDisposable
     // with Nature), and keep it: the kinship lasts 90 s and its timer stops while a familiar is out, so it holds
     // through later swaps. Fights that want none: Borrow from whatever is out (Tempered Release waits for a kinship).
     private DateTime lastKinship = DateTime.MinValue, lastRebound = DateTime.MinValue;
+    private DateTime vileskinAt = DateTime.MinValue;   // Vileskin's last use (90 s recast)
+
+    /// <summary>Knockbacks Vileskin doesn't stop: 2026-12-18 09:36 and 10:00 it was up for the Strix Plume's
+    /// Aero III and you were pushed into the wall anyway.</summary>
+    private static readonly HashSet<string> VileskinUseless = new(StringComparer.OrdinalIgnoreCase) { "Aero III" };
+
+    /// <summary>Vileskin (Vile Kinship's Beast Mode: knockbacks nullified, 100% block, 15 s) for a knockback about
+    /// to land, ahead of the push-stand. 2026-12-19: the three Tremblors that met Vileskin did 0 damage.</summary>
+    private bool VileskinFirst(ActionManager* am, IBattleChara me, double myHp, double famHp, List<IBattleNpc> enemies)
+    {
+        if (HasStatus(me, "Vileskin") || !HasStatus(me, "Vile Kinship")) return false;
+        var bm = ActionId("Beast Mode");
+        if (bm == 0) return false;
+        var now = am->GetAdjustedActionId(bm);
+        if ((Plugin.DataManager.GetExcelSheet<Action>().GetRowOrDefault(now)?.Name.ExtractText() ?? "") != "Vileskin") return false;
+        var kb = Plugin.ObjectTable.OfType<IBattleNpc>().Any(n => n.IsCasting && (byte)n.BattleNpcKind is 5 or 11 && n.TotalCastTime - n.CurrentCastTime < 4
+            && Plugin.DataManager.GetExcelSheet<Action>().GetRowOrDefault(n.CastActionId)?.Name.ExtractText() is { } c && Knockbacks.Contains(c) && !VileskinUseless.Contains(c));
+        return kb && BeastMode(am, me, myHp, famHp, enemies);
+    }
     private readonly Dictionary<int, DateTime> hornRefused = new();
     private string kinshipWanted = "";
     private readonly Dictionary<int, DateTime> hornBlownAt = new();
@@ -400,6 +423,11 @@ public sealed unsafe class Crucible : IDisposable
 
         // The first wanted kinship a Battlehorn can give; none wanted (or none on a horn): the familiar's own.
         var wants = FightKinships(enemies);
+        // Vileskin spent (90 s recast) and something to cleanse: the next wanted kinship (the Morbol's Ash: Scouring
+        // Ash takes the Seedlings' poison off) until Vileskin is nearly back.
+        if (wants.Length > 1 && wants[0] == "Vilekin" && (DateTime.UtcNow - vileskinAt).TotalSeconds < 75
+            && (Cleansable(me) || HasStatus(me, KinshipStatus(wants[1]))))
+            wants = wants.Skip(1).Append(wants[0]).ToArray();
         var want = wants.FirstOrDefault(k => Enumerable.Range(0, HornNames.Length).Any(i => HornOk(i) && HornClass(i) == k)) ?? (wants.Length == 0 ? outClass : null);
         if (want == null) return false;
         if (want != kinshipWanted) { kinshipWanted = want; Note($"Kinship for this fight: {KinshipStatus(want)} (wanted: {string.Join(", ", wants.Select(KinshipStatus).DefaultIfEmpty("none"))})."); }
@@ -1002,8 +1030,12 @@ public sealed unsafe class Crucible : IDisposable
         // within ~10 s of spawning: 2026-12-18 it was alive at all 17 Treant KOs and dead in the clears). 12:13 a
         // Vampiric Fang went into the Treant's Slugs. Before the Treant fight they're held; after it (the boss,
         // Borgny) they're free again.
+        // 2026-12-19 a Fang of Wind sat held through the Morbol while you were KO'd there (23 of 23 runs): only
+        // the last damage item waits, and none while you're under 45%.
         var holdForSapling = Plugin.ClientState.TerritoryType == 1342 && !treantDone
-                             && !enemies.Any(e => e.Name.TextValue == "Sapling Piece");
+                             && !enemies.Any(e => e.Name.TextValue == "Sapling Piece")
+                             && slots.Count(sl => sl.Name.StartsWith("Fang of") || sl.Name == "Vampiric Fang" || sl.Name == "Celestial Sand") <= 1
+                             && myHp >= 45;
         if (enemies.Any(e => e.Name.TextValue == "Strix Piece")) treantSeen = treantDone = false;   // move 1: a new run
         if (enemies.Any(e => e.Name.TextValue == "Treant Piece")) treantSeen = true;
         if (treantSeen && !enemies.Any(e => e.Name.TextValue == "Treant Piece")) treantDone = true;
@@ -1542,12 +1574,15 @@ public sealed unsafe class Crucible : IDisposable
         else if (name == "Vileskin")
         {
             var kb = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => n.IsCasting && (byte)n.BattleNpcKind is 5 or 11 && n.TotalCastTime - n.CurrentCastTime < 4
-                && Knockbacks.Contains(Plugin.DataManager.GetExcelSheet<Action>().GetRowOrDefault(n.CastActionId)?.Name.ExtractText() ?? ""));
+                && Plugin.DataManager.GetExcelSheet<Action>().GetRowOrDefault(n.CastActionId)?.Name.ExtractText() is { } c && Knockbacks.Contains(c) && !VileskinUseless.Contains(c));
             // The low-HP fallback only where the fight has no knockback to save it for (2026-12-18 09:14:35 it went
             // at 38% between Tremblors, and the next Tremblor put you in the wall).
             if (kb == null && !(myHp < 40 && !FightKinships(enemies).Contains("Vilekin"))) return false;
             target = 0xE0000000;
         }
+        // Scouring Ash (Ash Kinship: "removes a detrimental effect"): the Morbol's Seedlings poison you - 2026-12-19
+        // the poison ticked ~1,800 a Morbol fight, the fight's biggest damage. Cleanse it whenever it's on you.
+        else if (name == "Scouring Ash" && Cleansable(me)) target = 0xE0000000;
         else if (Defensive.Contains(name) && (myHp < 70 || famHp < 50 || BusterAt(me, enemies))) target = 0xE0000000;
         else if (name == "Seedsower" && enemies.Any(e => System.Numerics.Vector3.Distance(e.Position, me.Position) < 6)) target = 0xE0000000;
         else return false;
@@ -1555,9 +1590,14 @@ public sealed unsafe class Crucible : IDisposable
         lastPress = DateTime.UtcNow;
         if (!am->UseAction(ActionType.Action, bm, target)) return false;
         lastBeastMode[name] = DateTime.UtcNow;
+        if (name == "Vileskin") vileskinAt = DateTime.UtcNow;
         Note(name == "Soul Crush" ? $"Beast Mode: Soul Crush interrupts {Plugin.ObjectTable.SearchById(target)?.Name}." : $"Beast Mode: {name} (you {myHp:0}%, familiar {famHp:0}%).");
         return true;
     }
+
+    private static readonly string[] CleanseWords = { "Poison", "Toxicosis", "Paralysis", "Bleeding" };
+    private static bool Cleansable(IBattleChara c) => c.StatusList.Any(st => st.StatusId != 0
+        && CleanseWords.Any(w => (st.GameData.ValueNullable?.Name.ExtractText() ?? "").Contains(w, StringComparison.OrdinalIgnoreCase)));
 
     private DateTime lastPriority = DateTime.MinValue;
     private DateTime eyeAt = DateTime.MinValue;

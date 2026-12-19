@@ -235,7 +235,7 @@ public sealed unsafe class BoardRunner : IDisposable
     {
         var me = Plugin.ObjectTable.LocalPlayer;
         if (me == null) return;
-        if (me.IsDead && !koNoted) { koNoted = true; runKos++; Note("KO'd: waiting for the result screen."); }
+        if (me.IsDead && !koNoted) { koNoted = true; runKos++; Note("KO'd: a Ring of Sacrifice brings you back if a beast wears one; else the run ends at the result screen."); }
         if (!me.IsDead) koNoted = false;
 
         // Queued clicks go out one at a time, a moment apart (the window reacts between them).
