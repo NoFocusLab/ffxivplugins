@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
@@ -96,6 +98,36 @@ public sealed class MainWindow : Window
                 var max = c.BoardShopMax;
                 ImGui.SetNextItemWidth(120);
                 if (ImGui.SliderInt("buys per shop", ref max, 1, 4)) { c.BoardShopMax = max; c.Save(); }
+            }
+        }
+
+        if (ImGui.CollapsingHeader("Run summary"))
+        {
+            var board = (uint)(1338 + c.BoardNumber);
+            var runs = c.RunHistory.Where(x => x.Board == board).ToList();
+            ImGui.TextUnformatted(plugin.Board.SummaryLine(board));
+            ImGui.TextUnformatted($"Today: {plugin.Board.SummaryLine(board, DateTime.Today)}");
+            if (runs.Count > 0)
+            {
+                var max = runs.Max(x => x.Move);
+                if (ImGui.BeginTable("runs##summary", 4, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg))
+                {
+                    ImGui.TableSetupColumn("Move"); ImGui.TableSetupColumn("Fight"); ImGui.TableSetupColumn("Reached"); ImGui.TableSetupColumn("Ended here (KO / stopped)");
+                    ImGui.TableHeadersRow();
+                    for (var m = 1; m <= max; m++)
+                    {
+                        var at = runs.Where(x => x.Move == m && x.Outcome != "cleared").ToList();
+                        var fight = runs.Where(x => x.Move == m && x.Fight.Length > 0).Select(x => x.Fight).GroupBy(x => x).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault() ?? "";
+                        ImGui.TableNextRow();
+                        ImGui.TableNextColumn(); ImGui.TextUnformatted(m.ToString());
+                        ImGui.TableNextColumn(); ImGui.TextUnformatted(fight);
+                        ImGui.TableNextColumn(); ImGui.TextUnformatted(runs.Count(x => x.Move >= m || x.Outcome == "cleared").ToString());
+                        ImGui.TableNextColumn(); ImGui.TextUnformatted(at.Count == 0 ? "" : $"{at.Count(x => x.Outcome == "KO")} / {at.Count(x => x.Outcome == "stopped")}");
+                    }
+                    ImGui.EndTable();
+                }
+                ImGui.TextColored(Dim, "Last 10: " + string.Join("  ", runs.TakeLast(10).Select(x => x.Outcome == "cleared" ? "clear" : $"{x.Outcome} {x.Move}")));
+                if (ImGui.Button("Clear this board's history")) { c.RunHistory.RemoveAll(x => x.Board == board); c.Save(); }
             }
         }
 

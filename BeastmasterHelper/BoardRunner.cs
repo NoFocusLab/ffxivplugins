@@ -107,7 +107,48 @@ public sealed unsafe class BoardRunner : IDisposable
         onceAt.Clear();
         rosterRun = -1; rosterStep = 0;
         given.Clear(); shopBoughtNames.Clear(); uneatable.Clear(); uneatable.Clear();
+        NewRunRecord();
         Note("Board run started.");
+    }
+
+    // ---- Run summary (Jay, 2026-12-19) -------------------------------------------------------------------
+    // Each run: the furthest move (from the fight table's move number, or the spaces done), the fight there, the
+    // KOs, and how it ended. Written at the results screen (cleared if you're alive there, else KO), or when the
+    // runner is stopped mid-run.
+
+    private int runMove, runKos;
+    private string runFight = "";
+    private bool runOpen;
+
+    private void NewRunRecord() { runMove = 0; runKos = 0; runFight = ""; runOpen = true; }
+
+    private void NoteMove(int move, string fight)
+    {
+        if (move <= runMove && fight.Length == 0) return;
+        if (move >= runMove) { runMove = move; if (fight.Length > 0) runFight = fight; }
+    }
+
+    private void CloseRunRecord(string outcome)
+    {
+        if (!runOpen) return;
+        runOpen = false;
+        if (runMove == 0 && outcome == "stopped") return; // stopped before the board
+        var rec = new BoardRunRecord { At = DateTime.Now, Board = Plugin.ClientState.TerritoryType is var t && t is >= 1339 and <= 1343 ? t : (uint)(1338 + config.BoardNumber),
+                                       Move = runMove, Fight = runFight, Outcome = outcome, Kos = runKos };
+        config.RunHistory.Add(rec);
+        if (config.RunHistory.Count > 1000) config.RunHistory.RemoveRange(0, config.RunHistory.Count - 1000);
+        config.Save();
+        Note($"Run summary: {outcome} at move {runMove}{(runFight.Length > 0 ? $" ({runFight})" : "")}, {runKos} KO{(runKos == 1 ? "" : "s")}. {SummaryLine(rec.Board)}");
+    }
+
+    /// <summary>"N runs: M cleared; reached move 1 x, move 2 y, ..." for a board (from the run history).</summary>
+    public string SummaryLine(uint board, DateTime? since = null)
+    {
+        var runs = config.RunHistory.Where(r => r.Board == board && (since == null || r.At >= since)).ToList();
+        if (runs.Count == 0) return "No runs recorded.";
+        var max = runs.Max(r => r.Move);
+        var reached = string.Join(", ", Enumerable.Range(1, max).Select(m => $"{m}: {runs.Count(r => r.Move >= m || r.Outcome == "cleared")}"));
+        return $"{runs.Count} run{(runs.Count == 1 ? "" : "s")}, {runs.Count(r => r.Outcome == "cleared")} cleared; reached move {reached}.";
     }
 
     // ---- Route learning -------------------------------------------------------------------------------
@@ -176,6 +217,7 @@ public sealed unsafe class BoardRunner : IDisposable
     {
         if (!Running) return;
         Running = false; AnyRunning = false;
+        CloseRunRecord("stopped");
         pending.Clear();
         travel.Stop();
         Status = why;
@@ -193,7 +235,7 @@ public sealed unsafe class BoardRunner : IDisposable
     {
         var me = Plugin.ObjectTable.LocalPlayer;
         if (me == null) return;
-        if (me.IsDead && !koNoted) { koNoted = true; Note("KO'd: waiting for the result screen."); }
+        if (me.IsDead && !koNoted) { koNoted = true; runKos++; Note("KO'd: waiting for the result screen."); }
         if (!me.IsDead) koNoted = false;
 
         // Queued clicks go out one at a time, a moment apart (the window reacts between them).
@@ -320,7 +362,10 @@ public sealed unsafe class BoardRunner : IDisposable
                 // Jay: track the experience each beast gets from the results. The screen's layout isn't known yet:
                 // its text goes to the log in full, once per run, to build the reading from.
                 Plugin.Log.Information($"Beastmaster Helper board: results screen: {string.Join(" | ", Texts(res).OrderBy(t => t.Y).ThenBy(t => t.X).Select(t => $"{t.Text}@{t.X:0},{t.Y:0}"))}");
-                resultSeen = DateTime.UtcNow; Act(res, "XBMResult", "Results: Continue", 0); return true;
+                resultSeen = DateTime.UtcNow;
+                var meNow = Plugin.ObjectTable.LocalPlayer;
+                CloseRunRecord(meNow != null && !meNow.IsDead ? "cleared" : "KO");
+                Act(res, "XBMResult", "Results: Continue", 0); return true;
             }
             if ((DateTime.UtcNow - resultSeen).TotalSeconds > 4)
             {
@@ -330,6 +375,7 @@ public sealed unsafe class BoardRunner : IDisposable
                 given.Clear(); shopBoughtNames.Clear();
                 if (runsDone >= runsWanted) { Stop($"board finished ({runsDone} run{(runsDone == 1 ? "" : "s")})"); return true; }
                 Note($"Board {runsDone} of {runsWanted} done: next one.");
+                NewRunRecord();
                 Space = -2;
                 resultSeen = DateTime.MinValue;
                 partySince = DateTime.MinValue;
@@ -482,6 +528,7 @@ public sealed unsafe class BoardRunner : IDisposable
             if (drop == null) continue;
             pick[pick.IndexOf(drop)] = add;
         }
+        if (fight.Item1 > 0) NoteMove(fight.Item1, fight.Item3.FirstOrDefault()?.Name ?? "");
         if (fight.Item1 > 0)
             Note($"Move {fight.Item1}{(fight.Item2.Length > 0 ? $" ({fight.Item2})" : "")}: {(fight.Item3.Count == 0 ? "enemies not in the table" : string.Join(", ", fight.Item3.Select(f => $"{f.Name} weak to {f.Weak}")))}; " +
                  $"hitting a weakness: {string.Join(", ", ready.Where(Hits).Select(b => b.Name).DefaultIfEmpty("none"))}.");
@@ -1160,7 +1207,7 @@ public sealed unsafe class BoardRunner : IDisposable
             travel.Stop();
             if (arrivedAtSpace != next) { arrivedAtSpace = next; arrivedAt = DateTime.UtcNow; }
             // Its event (window or fight) has come and gone: the space is done.
-            if ((DateTime.UtcNow - arrivedAt).TotalSeconds > 3) { Space = next; Note($"Space {next + 1}/{route.Length} done."); }
+            if ((DateTime.UtcNow - arrivedAt).TotalSeconds > 3) { Space = next; NoteMove(next + 1, ""); Note($"Space {next + 1}/{route.Length} done."); }
             else Status = $"On space {next + 1}/{route.Length}";
             return;
         }

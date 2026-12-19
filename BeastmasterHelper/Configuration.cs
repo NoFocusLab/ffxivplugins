@@ -64,6 +64,9 @@ public class Configuration : IPluginConfiguration
     public bool CrucibleMaster1KillOrderSeeded { get; set; }
     public bool CrucibleMorbolBossFirst { get; set; }
     public bool CrucibleAddsV2Seeded { get; set; }
+    /// <summary>Every board run's outcome (Jay, 2026-12-19: "a summary of runs that says how many runs made it to
+    /// what step"). Newest last, capped at 1,000.</summary>
+    public List<BoardRunRecord> RunHistory { get; set; } = new();
     /// <summary>Before each board run: self-repair equipped gear when any piece is below this %.</summary>
     public int CrucibleRepairBelow { get; set; } = 50;
     /// <summary>Each beast's highest true rank seen (the bestiary at Lauda shows ranks synced to the chosen board).</summary>
@@ -126,4 +129,16 @@ public class Configuration : IPluginConfiguration
     public bool ChatFeedback { get; set; } = true;
 
     public void Save() => Plugin.PluginInterface.SavePluginConfig(this);
+}
+
+/// <summary>One board run: when, which board, the furthest move reached, the fight there, how it ended.</summary>
+[Serializable]
+public sealed class BoardRunRecord
+{
+    public DateTime At { get; set; }
+    public uint Board { get; set; }
+    public int Move { get; set; }
+    public string Fight { get; set; } = "";
+    public string Outcome { get; set; } = ""; // "cleared", "KO", "stopped"
+    public int Kos { get; set; }
 }
