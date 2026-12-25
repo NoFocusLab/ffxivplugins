@@ -1,0 +1,13 @@
+{
+ "checkedAt": "2026-12-25T20:04:50+00:00",
+ "officialDalamud": "15.0.5.0",
+ "officialSupportsGame": "2026.11.25.0000.0000",
+ "latestGame": "2026.11.25.0000.0000",
+ "clientStructs": {
+  "dalamudBuiltWith": "1f97c64bc2a89ffae4b64cb3eb19551c1b2a708e",
+  "latest": "996502744f041bcdef47e3b57498bca4a8fe7518"
+ },
+ "state": "official",
+ "safe": null,
+ "summary": "Official Dalamud 15.0.5.0 supports 2026.11.25.0000.0000. Nothing to do."
+}
