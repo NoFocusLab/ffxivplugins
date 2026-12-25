@@ -1,0 +1,32 @@
+{
+ "job": "BST",
+ "fight": "",
+ "_source": "Striking dummy, 5 min, at level 50 (the cap; simulated at 100). Simulator at 2.50 s: 373.3 potency/s, with the familiar out from the pull (it's summoned out of combat). Checks the axe combo is never broken, the familiar loop (Battlehorn, Tempered Release, Parting Blow every 10 s once summons reset Tempered Release) and TP spent. [Estimate] values in BST.json (familiar TP rate, Trick/Tempered Release damage, combo bonuses) to calibrate from Listen-mode logs.",
+ "seconds": 300,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.0,
+ "openerValid": false,
+ "perMinute": {
+  "Shieldsplitter": [
+   7.5,
+   8.2
+  ],
+  "Parting Blow": [
+   4.5,
+   6.2
+  ],
+  "Tempered Release": [
+   4.5,
+   6.2
+  ],
+  "Trick": [
+   0.8,
+   3.0
+  ]
+ },
+ "neverTwiceInARow": [
+  "Smash Axe",
+  "Axeblade Bite",
+  "Shieldsplitter"
+ ]
+}

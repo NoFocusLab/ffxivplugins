@@ -1,0 +1,12 @@
+{
+ "job": "WHM",
+ "fight": "dots6.json",
+ "_source": "Trash pack of 6 pulled together, dying at 40, 70, 25, 55, 15, 85 s (first alive is your target). Simulator at 2.47 s: 365.3 potency/s. Checks single-target DoTs: spread to other enemies without switching target, never on one with under 6 s to live. Spreads whenever it adds more than the same press on your target (no cap).",
+ "seconds": 85,
+ "gcdLength": 2.47,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": false,
+ "minDotEnemies": 3,
+ "minSpreads": 3,
+ "noDotUnder": 6
+}

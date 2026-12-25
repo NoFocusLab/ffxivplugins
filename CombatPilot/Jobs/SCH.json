@@ -1,0 +1,783 @@
+{
+ "job": "SCH",
+ "classJobs": [
+  "SCH"
+ ],
+ "patch": "7.55",
+ "source": "Potencies, casts and recasts from the game's tooltips and Action sheet (data dump checked 2026-11-30). Checked against EchoSim on the owner's gear (2.47 s, 16,991 DPS; 106.4 damage per potency, Chain Stratagem x1.05 as modelled): ~160 potency/s; simulator ~162 at 2.50 s, level [Estimate]. RSR's healer rotations weren't reachable from this session to cross-check [Assumption: standard 7.x damage priority].",
+ "dataPolicy": "Damage part only here; heals are in the heals section and come first (HealArbiter). In a party the keep list holds back what healing needs. Level 100 single target. Eos is kept out (Dissipation needs her). Chain Stratagem (+10% crit taken) valued as +5% damage [Estimate] and gives Impact Imminent for Baneful Impaction (140 a tick for 15 s). Aetherflow and Dissipation stacks all go to Energy Drain (100 each). Ruin II only while moving. AoE (0.25.2): Art of War II (around you, instant).",
+ "potencyPerSecond": 130,
+ "mainStat": "Mind",
+ "castsWhileMoving": false,
+ "mpValue": 0.03,
+ "horizonSeconds": 25,
+ "statuses": {
+  "Chain Stratagem": {
+   "damageMult": 1.05
+  },
+  "Impact Imminent": {
+   "terminalValue": 500
+  },
+  "Aetherflow": {
+   "maxStacks": 3,
+   "terminalValue": 90
+  },
+  "Biolysis": {},
+  "Baneful Impaction": {},
+  "Swiftcast": {
+   "terminalValue": 50
+  },
+  "Lucid Dreaming": {
+   "mpPerTick": 550
+  },
+  "Bio II": {},
+  "Bio": {}
+ },
+ "actions": [
+  {
+   "name": "Ruin",
+   "potency": 150,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 300,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 150
+    }
+   ],
+   "upgradedTo": "Broil"
+  },
+  {
+   "name": "Broil",
+   "potency": 220,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 220
+    }
+   ],
+   "upgradedTo": "Broil II"
+  },
+  {
+   "name": "Broil II",
+   "potency": 240,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 240
+    }
+   ],
+   "upgradedTo": "Broil III"
+  },
+  {
+   "name": "Broil III",
+   "potency": 255,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 255
+    }
+   ],
+   "upgradedTo": "Broil IV"
+  },
+  {
+   "name": "Broil IV", "potencyAt": {"82": 295, "94": 320},
+   "potency": 320,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 320
+    }
+   ]
+  },
+  {
+   "name": "Ruin II", "potencyAt": {"38": 140, "54": 160, "64": 180, "72": 200, "82": 220},
+   "potency": 220,
+   "ranged": true,
+   "mpCost": 300,
+   "lastResort": true
+  },
+  {
+   "name": "Art of War", "potencyAt": {"46": 150, "54": 165},
+   "potency": 165,
+   "mpCost": 400,
+   "upgradedTo": "Art of War II"
+  },
+  {
+   "name": "Art of War II",
+   "potency": 180,
+   "mpCost": 400
+  },
+  {
+   "name": "Bio",
+   "ranged": true,
+   "mpCost": 300,
+   "requires": [
+    {
+     "status": "Bio",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Bio",
+    "potency": 20,
+    "duration": 30
+   },
+   "upgradedTo": "Bio II"
+  },
+  {
+   "name": "Bio II",
+   "ranged": true,
+   "mpCost": 300,
+   "requires": [
+    {
+     "status": "Bio II",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Bio II",
+    "potency": 40,
+    "duration": 30
+   },
+   "upgradedTo": "Biolysis"
+  },
+  {
+   "name": "Biolysis", "dotPotencyAt": {"72": 70, "94": 85},
+   "ranged": true,
+   "mpCost": 300,
+   "requires": [
+    {
+     "status": "Biolysis",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Biolysis",
+    "potency": 85,
+    "duration": 30
+   }
+  },
+  {
+   "name": "Energy Drain",
+   "potency": 100,
+   "requires": [
+    {
+     "status": "Aetherflow"
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Aetherflow",
+     "stacks": 1
+    }
+   ]
+  },
+  {
+   "name": "Aetherflow",
+   "requires": [
+    {
+     "not": {
+      "status": "Aetherflow"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Aetherflow",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "mp": 2000
+    }
+   ]
+  },
+  {
+   "name": "Dissipation",
+   "requires": [
+    {
+     "not": {
+      "status": "Aetherflow"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Aetherflow",
+     "stacks": 3,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Chain Stratagem",
+   "grants": [
+    {
+     "status": "Chain Stratagem",
+     "duration": 20
+    },
+    {
+     "status": "Impact Imminent",
+     "duration": 30,
+     "minLevel": 92
+    }
+   ]
+  },
+  {
+   "name": "Baneful Impaction",
+   "requires": [
+    {
+     "status": "Impact Imminent"
+    }
+   ],
+   "consumes": [
+    "Impact Imminent"
+   ],
+   "dot": {
+    "status": "Baneful Impaction",
+    "potency": 140,
+    "duration": 15
+   }
+  },
+  {
+   "name": "Swiftcast",
+   "planNever": true,
+   "grants": [
+    {
+     "status": "Swiftcast",
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Lucid Dreaming",
+   "grants": [
+    {
+     "status": "Lucid Dreaming",
+     "duration": 21
+    }
+   ]
+  },
+  {
+   "name": "Summon Eos",
+   "castTime": 1.5,
+   "planNever": true
+  },
+  {
+   "name": "Repose",
+   "planNever": true
+  },
+  {
+   "name": "Esuna",
+   "planNever": true
+  },
+  {
+   "name": "Surecast",
+   "planNever": true
+  },
+  {
+   "name": "Rescue",
+   "planNever": true
+  },
+  {
+   "name": "Adloquium",
+   "planNever": true
+  },
+  {
+   "name": "Excogitation",
+   "planNever": true
+  },
+  {
+   "name": "Fey Blessing",
+   "planNever": true
+  },
+  {
+   "name": "Indomitability",
+   "planNever": true
+  },
+  {
+   "name": "Lustrate",
+   "planNever": true
+  },
+  {
+   "name": "Aetherpact",
+   "planNever": true
+  },
+  {
+   "name": "Dissolve Union",
+   "planNever": true
+  },
+  {
+   "name": "Seraphism",
+   "planNever": true
+  },
+  {
+   "name": "Physick",
+   "planNever": true
+  },
+  {
+   "name": "Protraction",
+   "planNever": true
+  },
+  {
+   "name": "Succor",
+   "planNever": true
+  },
+  {
+   "name": "Whispering Dawn",
+   "planNever": true
+  },
+  {
+   "name": "Resurrection",
+   "planNever": true
+  },
+  {
+   "name": "Emergency Tactics",
+   "planNever": true
+  },
+  {
+   "name": "Sacred Soil",
+   "planNever": true
+  },
+  {
+   "name": "Summon Seraph",
+   "planNever": true
+  },
+  {
+   "name": "Consolation",
+   "planNever": true
+  },
+  {
+   "name": "Concitation",
+   "planNever": true
+  }
+ ],
+ "burst": [
+  "Chain Stratagem"
+ ],
+ "bar": [
+  "Chain Stratagem",
+  "Aetherflow",
+  "Dissipation",
+  "Swiftcast",
+  "Lucid Dreaming"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 1.5,
+   "minLevel": 100,
+   "source": "Standard 7.x Scholar opener [Assumption]: Broil IV at -1.5 s, Biolysis (Aetherflow), Broil IV (Chain Stratagem, Baneful Impaction), Broil IV with Energy Drains. Then the planner.",
+   "steps": [
+    [
+     "Broil IV"
+    ],
+    [
+     "Biolysis",
+     "Aetherflow"
+    ],
+    [
+     "Broil IV",
+     "Potion"
+    ],
+    [
+     "Broil IV",
+     "Chain Stratagem",
+     "Baneful Impaction"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ]
+   ]
+  },
+  {
+   "name": "Level 90",
+   "prepull": 1.5,
+   "minLevel": 90,
+   "startGauge": 0,
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Ruin on the pull, then the planner's own sequence. After step 9 the planner takes over. Cut to 9 steps (0.36.0): the length that did best against the planner opening by itself at levels 90, 94 and 99 (worst +0.0 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Broil IV",
+     "Chain Stratagem"
+    ],
+    [
+     "Broil IV",
+     "Aetherflow"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Biolysis",
+     "Energy Drain",
+     "Dissipation"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV",
+     "Energy Drain"
+    ],
+    [
+     "Broil IV"
+    ]
+   ]
+  },
+  {
+   "name": "Level 80",
+   "prepull": 1.5,
+   "minLevel": 80,
+   "startGauge": 0,
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Ruin on the pull, then the planner's own sequence. After step 9 the planner takes over. Cut to 9 steps (0.36.0): the length that did best against the planner opening by itself at levels 80, 84 and 89 (worst +0.0 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Broil III",
+     "Chain Stratagem"
+    ],
+    [
+     "Broil III",
+     "Aetherflow"
+    ],
+    [
+     "Broil III",
+     "Energy Drain"
+    ],
+    [
+     "Broil III",
+     "Energy Drain"
+    ],
+    [
+     "Biolysis",
+     "Energy Drain",
+     "Dissipation"
+    ],
+    [
+     "Broil III",
+     "Energy Drain"
+    ],
+    [
+     "Broil III",
+     "Energy Drain"
+    ],
+    [
+     "Broil III",
+     "Energy Drain"
+    ],
+    [
+     "Broil III"
+    ]
+   ]
+  },
+  {
+   "name": "Level 70",
+   "prepull": 1.5,
+   "minLevel": 70,
+   "startGauge": 0,
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Ruin on the pull, then the planner's own sequence. After step 9 the planner takes over. Cut to 9 steps (0.36.0): the length that did best against the planner opening by itself at levels 70, 74 and 79 (worst +0.0 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Broil II",
+     "Chain Stratagem"
+    ],
+    [
+     "Broil II",
+     "Aetherflow"
+    ],
+    [
+     "Broil II",
+     "Energy Drain"
+    ],
+    [
+     "Broil II",
+     "Energy Drain"
+    ],
+    [
+     "Bio II",
+     "Energy Drain",
+     "Dissipation"
+    ],
+    [
+     "Broil II",
+     "Energy Drain"
+    ],
+    [
+     "Broil II",
+     "Energy Drain"
+    ],
+    [
+     "Broil II",
+     "Energy Drain"
+    ],
+    [
+     "Broil II"
+    ]
+   ]
+  },
+  {
+   "name": "Level 60",
+   "prepull": 1.5,
+   "minLevel": 60,
+   "startGauge": 0,
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Broil on the pull, then the planner's own sequence. After step 9 the planner takes over.",
+   "steps": [
+    [
+     "Broil",
+     "Aetherflow"
+    ],
+    [
+     "Bio II"
+    ],
+    [
+     "Broil",
+     "Lucid Dreaming"
+    ],
+    [
+     "Broil",
+     "Energy Drain"
+    ],
+    [
+     "Broil",
+     "Energy Drain"
+    ],
+    [
+     "Broil",
+     "Energy Drain"
+    ],
+    [
+     "Broil",
+     "Dissipation"
+    ],
+    [
+     "Broil",
+     "Energy Drain"
+    ],
+    [
+     "Broil",
+     "Energy Drain"
+    ]
+   ]
+  },
+  {
+   "name": "Level 50",
+   "prepull": 1.5,
+   "minLevel": 50,
+   "startGauge": 0,
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Ruin on the pull, then the planner's own sequence. After step 1 the planner takes over. Cut to 1 step (0.36.0): the length that did best against the planner opening by itself at levels 50, 54 and 59 (worst +0.2 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Ruin",
+     "Aetherflow"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Biolysis",
+  "Broil IV",
+  "Ruin II"
+ ],
+ "levelNotes": "Level 100 only so far; damage only.",
+ "heals": {
+  "source": "Kit: RotationSolverReborn's SCH_Reborn (read 2026-12-20) for picks, order and defaults; tooltips and recasts from the game's Action sheet (xivapi datamining, 2026-12-20). Tuned on the owner's Dec 8-9 listen runs with heal-replay. Mit Planner plans the party mitigation for timeline hits in raids; here 'pre' covers only barriers and top-ups it hasn't planned. Sacred Soil goes at the party's centre (level with you). Aetherflow: 3 stacks from the Aetherflow action every 60 s. Aetherpact like Regen, on the tank, watching the gauge; Seraphism for heavy party healing: instant Accessions, each turned into healing by Emergency Tactics (the owner, Dec 24). On hold (the owner): Deployment Tactics. Not yet: Recitation.",
+  "rules": {
+   "singleOgcd": 0.75,
+   "singleGcd": 0.7
+  },
+  "gauges": [
+   {
+    "name": "Aetherflow",
+    "max": 3,
+    "every": 60,
+    "refillAll": true,
+    "start": 3
+   }
+  ],
+  "upkeep": [],
+  "guard": { "actions": ["Protraction", "Excogitation"], "covered": "Protraction|Excogitation|Galvanize" },
+  "hotStatuses": [
+   "Whispering Dawn",
+   "Angel's Whisper",
+   "Fey Union"
+  ],
+  "link": {
+   "action": "Aetherpact",
+   "end": "Dissolve Union",
+   "status": "Fey Union",
+   "gauge": "Faerie",
+   "role": "Tank",
+   "below": 0.9,
+   "until": 0.97,
+   "gaugeMin": 30
+  },
+  "entries": [
+   {
+    "action": "Emergency Tactics",
+    "kind": "buff",
+    "before": "Succor",
+    "needsStatus": "Seraphism",
+    "below": 0.8
+   },
+   {
+    "action": "Emergency Tactics",
+    "kind": "buff",
+    "before": "Succor|Adloquium",
+    "below": 0.45
+   },
+   {
+    "action": "Indomitability",
+    "kind": "aoe",
+    "gauge": "Aetherflow",
+    "pre": true,
+    "preMin": 0.2
+   },
+   {
+    "action": "Fey Blessing",
+    "kind": "aoe",
+    "needsPet": true,
+    "pre": true,
+    "preMin": 0.2
+   },
+   {
+    "action": "Whispering Dawn",
+    "kind": "aoe",
+    "needsPet": true,
+    "pre": true,
+    "preMin": 0.2
+   },
+   {
+    "action": "Sacred Soil",
+    "kind": "aoe",
+    "gauge": "Aetherflow",
+    "below": 0.65,
+    "ground": true,
+    "radius": 10
+   },
+   {
+    "action": "Summon Seraph",
+    "kind": "aoe",
+    "below": 0.55,
+    "needsPet": true
+   },
+   {
+    "action": "Consolation",
+    "kind": "aoe",
+    "below": 0.7,
+    "pre": true,
+    "preMin": 0.2
+   },
+   {
+    "action": "Seraphism",
+    "kind": "aoe",
+    "below": 0.5,
+    "radius": 20,
+    "needsPet": true,
+    "notWhile": "Dissipation|Seraphism"
+   },
+   {
+    "action": "Excogitation",
+    "saves": true,
+    "kind": "tank",
+    "below": 0.7,
+    "skipIfStatus": "Excogitation",
+    "gauge": "Aetherflow"
+   },
+   {
+    "action": "Lustrate",
+    "saves": true,
+    "kind": "single",
+    "below": 0.6,
+    "gauge": "Aetherflow",
+    "pre": true,
+    "fit": 0.8
+   },
+   {
+    "action": "Protraction",
+    "saves": true,
+    "kind": "tank",
+    "below": 0.5
+   },
+   {
+    "action": "Succor",
+    "kind": "aoe",
+    "gcd": true,
+    "needsStatus": "Seraphism",
+    "below": 0.8,
+    "radius": 20
+   },
+   {
+    "action": "Succor",
+    "kind": "aoe",
+    "gcd": true,
+    "cast": true,
+    "skipIfStatus": "Galvanize",
+    "pre": true,
+    "preMin": 0.15
+   },
+   {
+    "action": "Adloquium",
+    "kind": "single",
+    "gcd": true,
+    "cast": true,
+    "instantWhile": "Seraphism",
+    "skipIfStatus": "Galvanize",
+    "pre": true,
+    "preMin": 0.25
+   },
+   {
+    "action": "Physick",
+    "kind": "single",
+    "gcd": true,
+    "cast": true
+   }
+  ],
+  "raise": {
+   "action": "Resurrection"
+  },
+  "lucid": "Lucid Dreaming",
+  "cleanse": "Esuna",
+  "keep": [
+   { "action": "Energy Drain", "gauge": "Aetherflow", "unlessRefill": "Aetherflow" },
+   { "action": "Dissipation" }
+  ],
+  "pet": {
+   "action": "Summon Eos",
+   "awayWhen": "Dissipation|Seraphism"
+  },
+  "rulesNote": "Thresholds tuned with heal-replay on the owner's Dec 8-9 listen runs (CombatPilot.Sim heal-tune): 1 run only (level 50) [Estimate: thin data]. Others stay RSR's. Lustrate takes Sage's fit rule (the owner, Dec 20): it also goes out once the HP missing takes 80% of the heal."
+ }
+}

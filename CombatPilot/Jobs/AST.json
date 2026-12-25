@@ -1,0 +1,858 @@
+{
+ "job": "AST",
+ "classJobs": [
+  "AST"
+ ],
+ "patch": "7.55",
+ "source": "Potencies, casts and recasts from the game's tooltips and Action sheet (data dump checked 2026-11-30). Checked against EchoSim on the owner's gear (2.47 s, 15,032 DPS; 106.4 damage per potency, Divination x1.06): ~141 potency/s; simulator ~138 at 2.50 s, ~2.5% short (EchoSim also uses Earthly Star, 310 a minute, and Lightspeed; it plays no card on itself solo) [Estimate]. RSR's healer rotations weren't reachable from this session to cross-check [Assumption: standard 7.x damage priority].",
+ "dataPolicy": "Damage part only here; heals are in the heals section and come first (HealArbiter). Level 100 single target. Draws alternate Astral/Umbral (55 s). Play I goes on a party member: the Balance (+6% for 15 s on melee and tanks, 3% on others) melee first, then tanks; the Spear (6% on ranged and healers, 3% on others) ranged first, then melee [Estimate: job order]; solo, on yourself. The planner times both as +3% on your own damage (a stand-in for theirs) [simplification]; Astral Draw's Minor Arcana is Lord of Crowns (400). Umbral Draw's Lady of Crowns and Play II/III are healing/defensive and left alone. Divination +6% for 20 s and Oracle (860). Earthly Star and Lightspeed left out (Earthly Star needs a place on the ground) [simplification]. AoE (0.25.2): Gravity II (on the target).",
+ "potencyPerSecond": 120,
+ "mainStat": "Mind",
+ "castsWhileMoving": false,
+ "mpValue": 0.03,
+ "horizonSeconds": 25,
+ "statuses": {
+  "Divination": {
+   "damageMult": 1.06
+  },
+  "Divining": {
+   "terminalValue": 700
+  },
+  "The Balance": {
+   "damageMult": 1.03
+  },
+  "The Spear": {
+   "damageMult": 1.03
+  },
+  "The Balance Ready": {
+   "terminalValue": 10
+  },
+  "The Spear Ready": {
+   "terminalValue": 10
+  },
+  "Lord of Crowns Ready": {
+   "terminalValue": 330
+  },
+  "Umbral Draw Next": {},
+  "Combust III": {},
+  "Swiftcast": {
+   "terminalValue": 50
+  },
+  "Lucid Dreaming": {
+   "mpPerTick": 550
+  },
+  "Combust II": {},
+  "Combust": {},
+  "Earthly Dominance": {},
+  "Giant Dominance": {}
+ },
+ "actions": [
+  {
+   "name": "Malefic",
+   "potency": 150,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 150
+    }
+   ],
+   "upgradedTo": "Malefic II"
+  },
+  {
+   "name": "Malefic II",
+   "potency": 160,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 160
+    }
+   ],
+   "upgradedTo": "Malefic III"
+  },
+  {
+   "name": "Malefic III",
+   "potency": 190,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 190
+    }
+   ],
+   "upgradedTo": "Malefic IV"
+  },
+  {
+   "name": "Malefic IV",
+   "potency": 230,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 230
+    }
+   ],
+   "upgradedTo": "Fall Malefic"
+  },
+  {
+   "name": "Fall Malefic", "potencyAt": {"82": 250, "94": 270},
+   "potency": 270,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 270
+    }
+   ]
+  },
+  {
+   "name": "Gravity",
+   "potency": 120,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 120
+    }
+   ],
+   "upgradedTo": "Gravity II"
+  },
+  {
+   "name": "Gravity II", "potencyAt": {"82": 130, "94": 140},
+   "aoeOf": "Fall Malefic",
+   "potency": 140,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 140
+    }
+   ]
+  },
+  {
+   "name": "Combust",
+   "ranged": true,
+   "mpCost": 400,
+   "requires": [
+    {
+     "status": "Combust",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Combust",
+    "potency": 50,
+    "duration": 30
+   },
+   "upgradedTo": "Combust II"
+  },
+  {
+   "name": "Combust II",
+   "ranged": true,
+   "mpCost": 400,
+   "requires": [
+    {
+     "status": "Combust II",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Combust II",
+    "potency": 60,
+    "duration": 30
+   },
+   "upgradedTo": "Combust III"
+  },
+  {
+   "name": "Combust III", "dotPotencyAt": {"72": 65, "94": 70},
+   "ranged": true,
+   "mpCost": 400,
+   "requires": [
+    {
+     "status": "Combust III",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Combust III",
+    "potency": 70,
+    "duration": 30
+   }
+  },
+  {
+   "name": "Astral Draw",
+   "requires": [
+    {
+     "not": {
+      "status": "Umbral Draw Next"
+     }
+    }
+   ],
+   "consumes": [
+    "The Spear Ready"
+   ],
+   "grants": [
+    {
+     "status": "The Balance Ready",
+     "duration": 999
+    },
+    {
+     "status": "Lord of Crowns Ready",
+     "duration": 999,
+     "minLevel": 70
+    },
+    {
+     "status": "Umbral Draw Next",
+     "duration": 999
+    },
+    {
+     "mp": 2000
+    }
+   ]
+  },
+  {
+   "name": "Umbral Draw",
+   "press": "Astral Draw",
+   "shownAs": "Umbral Draw Next",
+   "requires": [
+    {
+     "status": "Umbral Draw Next"
+    }
+   ],
+   "consumes": [
+    "Umbral Draw Next",
+    "The Balance Ready",
+    "Lord of Crowns Ready"
+   ],
+   "grants": [
+    {
+     "status": "The Spear Ready",
+     "duration": 999
+    },
+    {
+     "mp": 2000
+    }
+   ]
+  },
+  {
+   "name": "the Balance",
+   "holdFor": { "action": "Divination", "lostWith": "Umbral Draw" },
+   "press": "Play I",
+   "allyTarget": true,
+   "allySelfIfAlone": true,
+   "allyOrder": ["SAM", "VPR", "MNK", "NIN", "DRG", "RPR", "DRK", "GNB", "WAR", "PLD", "PCT", "BLM", "RDM", "SMN", "MCH", "BRD", "DNC", "WHM", "SCH", "SGE", "AST"],
+   "shownAs": "The Balance Ready",
+   "requires": [
+    {
+     "status": "The Balance Ready"
+    }
+   ],
+   "consumes": [
+    "The Balance Ready"
+   ],
+   "grants": [
+    {
+     "status": "The Balance",
+     "duration": 15
+    }
+   ]
+  },
+  {
+   "name": "the Spear",
+   "holdFor": { "action": "Divination", "lostWith": "Astral Draw" },
+   "press": "Play I",
+   "allyTarget": true,
+   "allySelfIfAlone": true,
+   "allyOrder": ["PCT", "BLM", "RDM", "SMN", "MCH", "BRD", "DNC", "SAM", "VPR", "MNK", "NIN", "DRG", "RPR", "WHM", "SCH", "SGE", "AST", "DRK", "GNB", "WAR", "PLD"],
+   "shownAs": "The Spear Ready",
+   "requires": [
+    {
+     "status": "The Spear Ready"
+    }
+   ],
+   "consumes": [
+    "The Spear Ready"
+   ],
+   "grants": [
+    {
+     "status": "The Spear",
+     "duration": 15
+    }
+   ]
+  },
+  {
+   "name": "Lord of Crowns",
+   "press": "Minor Arcana",
+   "shownAs": "Lord of Crowns Ready",
+   "potency": 400,
+   "requires": [
+    {
+     "status": "Lord of Crowns Ready"
+    }
+   ],
+   "consumes": [
+    "Lord of Crowns Ready"
+   ]
+  },
+  {
+   "name": "Divination",
+   "grants": [
+    {
+     "status": "Divination",
+     "duration": 20
+    },
+    {
+     "status": "Divining",
+     "duration": 30,
+     "minLevel": 92
+    }
+   ]
+  },
+  {
+   "name": "Oracle",
+   "potency": 860,
+   "requires": [
+    {
+     "status": "Divining"
+    }
+   ],
+   "consumes": [
+    "Divining"
+   ]
+  },
+  {
+   "name": "Swiftcast",
+   "planNever": true,
+   "grants": [
+    {
+     "status": "Swiftcast",
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Lucid Dreaming",
+   "grants": [
+    {
+     "status": "Lucid Dreaming",
+     "duration": 21
+    }
+   ]
+  },
+  {
+   "name": "Repose",
+   "planNever": true
+  },
+  {
+   "name": "Esuna",
+   "planNever": true
+  },
+  {
+   "name": "Surecast",
+   "planNever": true
+  },
+  {
+   "name": "Rescue",
+   "planNever": true
+  },
+  {
+   "name": "Aspected Benefic",
+   "planNever": true
+  },
+  {
+   "name": "Aspected Helios",
+   "planNever": true
+  },
+  {
+   "name": "Benefic",
+   "planNever": true,
+   "upgradedTo": "Benefic II"
+  },
+  {
+   "name": "Benefic II",
+   "planNever": true
+  },
+  {
+   "name": "Celestial Intersection",
+   "planNever": true
+  },
+  {
+   "name": "Celestial Opposition",
+   "planNever": true
+  },
+  {
+   "name": "Essential Dignity",
+   "planNever": true
+  },
+  {
+   "name": "Exaltation",
+   "planNever": true
+  },
+  {
+   "name": "Helios",
+   "planNever": true
+  },
+  {
+   "name": "Earthly Star",
+   "planNever": true
+  },
+  {
+   "name": "Ascend",
+   "planNever": true
+  },
+  {
+   "name": "Neutral Sect",
+   "planNever": true
+  },
+  {
+   "name": "Sun Sign",
+   "planNever": true
+  },
+  {
+   "name": "Macrocosmos",
+   "planNever": true
+  },
+  {
+   "name": "Lady of Crowns",
+   "press": "Minor Arcana",
+   "planNever": true
+  },
+  {
+   "name": "Synastry",
+   "planNever": true
+  },
+  {
+   "name": "Play II",
+   "planNever": true
+  },
+  {
+   "name": "Play III",
+   "planNever": true
+  },
+  {
+   "name": "Helios Conjunction",
+   "planNever": true
+  }
+ ],
+ "burst": [
+  "Divination"
+ ],
+ "bar": [
+  "Divination",
+  "Astral Draw",
+  "Swiftcast",
+  "Lucid Dreaming"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 1.5,
+   "minLevel": 100,
+   "prepullPresses": [
+    {
+     "action": "Astral Draw",
+     "at": 6
+    }
+   ],
+   "source": "Standard 7.x Astrologian opener [Assumption], damage only: Astral Draw in the countdown, Fall Malefic at -1.5 s, Combust III (The Balance on yourself), Fall Malefic (Divination, Lord of Crowns), Fall Malefic (Oracle). Then the planner.",
+   "steps": [
+    [
+     "Fall Malefic"
+    ],
+    [
+     "Combust III",
+     "the Balance"
+    ],
+    [
+     "Fall Malefic",
+     "Potion"
+    ],
+    [
+     "Fall Malefic",
+     "Divination",
+     "Lord of Crowns"
+    ],
+    [
+     "Fall Malefic",
+     "Oracle"
+    ]
+   ]
+  },
+  {
+   "name": "Level 90",
+   "prepull": 1.5,
+   "minLevel": 90,
+   "startGauge": 0,
+   "prepullPresses": [
+    {
+     "action": "Astral Draw",
+     "at": 6.0
+    }
+   ],
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Malefic on the pull, then the planner's own sequence. After step 8 the planner takes over. Cut to 8 steps (0.36.0): the length that did best against the planner opening by itself at levels 90, 94 and 99 (worst +0.0 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Fall Malefic",
+     "Divination"
+    ],
+    [
+     "Fall Malefic"
+    ],
+    [
+     "Fall Malefic",
+     "the Balance"
+    ],
+    [
+     "Combust III",
+     "Lord of Crowns"
+    ],
+    [
+     "Fall Malefic"
+    ],
+    [
+     "Fall Malefic"
+    ],
+    [
+     "Fall Malefic"
+    ],
+    [
+     "Fall Malefic"
+    ]
+   ]
+  },
+  {
+   "name": "Level 80",
+   "prepull": 1.5,
+   "minLevel": 80,
+   "startGauge": 0,
+   "prepullPresses": [
+    {
+     "action": "Astral Draw",
+     "at": 6.0
+    }
+   ],
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Malefic on the pull, then the planner's own sequence. After step 9 the planner takes over. Cut to 9 steps (0.36.0): the length that did best against the planner opening by itself at levels 80, 84 and 89 (worst -0.3 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Malefic IV",
+     "Divination"
+    ],
+    [
+     "Malefic IV"
+    ],
+    [
+     "Malefic IV",
+     "the Balance"
+    ],
+    [
+     "Combust III",
+     "Lord of Crowns"
+    ],
+    [
+     "Malefic IV"
+    ],
+    [
+     "Malefic IV"
+    ],
+    [
+     "Malefic IV"
+    ],
+    [
+     "Malefic IV"
+    ],
+    [
+     "Malefic IV"
+    ]
+   ]
+  },
+  {
+   "name": "Level 70",
+   "prepull": 1.5,
+   "minLevel": 70,
+   "startGauge": 0,
+   "prepullPresses": [
+    {
+     "action": "Astral Draw",
+     "at": 6.0
+    }
+   ],
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Malefic on the pull, then the planner's own sequence. After step 9 the planner takes over. Cut to 9 steps (0.36.0): the length that did best against the planner opening by itself at levels 70, 74 and 79 (worst -0.3 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Malefic III",
+     "Divination"
+    ],
+    [
+     "Malefic III"
+    ],
+    [
+     "Malefic III",
+     "the Balance"
+    ],
+    [
+     "Combust II",
+     "Lord of Crowns"
+    ],
+    [
+     "Malefic III"
+    ],
+    [
+     "Malefic III"
+    ],
+    [
+     "Malefic III"
+    ],
+    [
+     "Malefic III"
+    ],
+    [
+     "Malefic III"
+    ]
+   ]
+  },
+  {
+   "name": "Level 60",
+   "prepull": 1.5,
+   "minLevel": 60,
+   "startGauge": 0,
+   "prepullPresses": [
+    {
+     "action": "Astral Draw",
+     "at": 6.0
+    }
+   ],
+   "source": "The level-100 opener (Standard 7.x Astrologian opener [Assumption], damage only: Astral Draw in the countdown, Fall Malefic at -1.5 s, Combust III (The Balance on yourself), Fall Malefic (Divination, Lord of Crowns), Fall Malefic (Oracle)) with what level 60 doesn't have left out; checked step by step in the simulator for every level of the band. After step 5 the planner takes over.",
+   "steps": [
+    [
+     "Malefic II"
+    ],
+    [
+     "Combust II",
+     "the Balance"
+    ],
+    [
+     "Malefic II"
+    ],
+    [
+     "Malefic II",
+     "Divination"
+    ],
+    [
+     "Malefic II"
+    ]
+   ]
+  },
+  {
+   "name": "Level 50",
+   "prepull": 1.5,
+   "minLevel": 50,
+   "startGauge": 0,
+   "prepullPresses": [
+    {
+     "action": "Astral Draw",
+     "at": 6.0
+    }
+   ],
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Malefic on the pull, then the planner's own sequence. After step 9 the planner takes over. Cut to 9 steps (0.36.0): the length that did best against the planner opening by itself at levels 50, 54 and 59 (worst +0.0 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Malefic",
+     "Divination"
+    ],
+    [
+     "Malefic"
+    ],
+    [
+     "Malefic",
+     "the Balance"
+    ],
+    [
+     "Combust II"
+    ],
+    [
+     "Malefic"
+    ],
+    [
+     "Malefic"
+    ],
+    [
+     "Malefic"
+    ],
+    [
+     "Malefic"
+    ],
+    [
+     "Malefic"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Combust III",
+  "Fall Malefic"
+ ],
+ "levelNotes": "Level 100 only so far; damage only.",
+ "heals": {
+  "source": "Kit: RotationSolverReborn's AST_Reborn (read 2026-12-20) for picks, order and defaults; tooltips and recasts from the game's Action sheet (xivapi datamining, 2026-12-20). Tuned on the owner's Dec 8-9 listen runs with heal-replay. Mit Planner plans the party mitigation for timeline hits in raids; here 'pre' covers only barriers and top-ups it hasn't planned. Play II (the Arrow or the Bole) and Play III (the Spire or the Ewer) go on the tank (Play III on anyone hurt), at the latest 12 s before the next draw replaces them; whichever card is drawn plays. Earthly Star has its own planner (EarthlyStar.cs). Lady of Crowns: under 80% (RSR), or lightly hurt with the next draw 5 s off. Synastry on the tank (the owner, Dec 24) before a single-target GCD heal, tank under 60% [Estimate; RSR 50%]. Not yet: Horoscope.",
+  "rules": { "singleGcd": 0.7, "aoeOgcd": 0.8 },
+  "gauges": [
+   {
+    "name": "Play II",
+    "max": 1,
+    "every": 55,
+    "refillAll": true,
+    "start": 1
+   },
+   {
+    "name": "Play III",
+    "max": 1,
+    "every": 55,
+    "refillAll": true,
+    "start": 1
+   }
+  ],
+  "upkeep": [
+   {
+    "action": "Aspected Benefic",
+    "status": "Aspected Benefic",
+    "role": "Tank",
+    "gcd": true,
+    "whenTankHolds": true,
+    "refresh": 0,
+    "below": 0.9
+   }
+  ],
+  "mit": { "action": "Sun Sign", "needsStatus": "Suntouched" },
+  "guard": { "actions": ["Exaltation", "Celestial Intersection"], "covered": "Exaltation|Intersection" },
+  "hotStatuses": [
+   "Aspected Benefic",
+   "Aspected Helios",
+   "Helios Conjunction",
+   "Opposition"
+  ],
+  "entries": [
+   {
+    "action": "Neutral Sect",
+    "kind": "buff",
+    "before": "Aspected Helios",
+    "below": 0.5
+   },
+   {
+    "action": "Macrocosmos",
+    "kind": "aoe",
+    "gcd": true,
+    "preOnly": true,
+    "pre": true,
+    "preMin": 0.4,
+    "radius": 20
+   },
+   {
+    "action": "Lady of Crowns",
+    "kind": "aoe",
+    "below": 0.8,
+    "radius": 20,
+    "pre": true,
+    "preMin": 0.2,
+    "lostWith": "Astral Draw"
+   },
+   {
+    "action": "Celestial Opposition",
+    "kind": "aoe",
+    "pre": true,
+    "preMin": 0.2
+   },
+   {
+    "action": "Essential Dignity",
+    "saves": true,
+    "kind": "single",
+    "pre": true
+   },
+   {
+    "action": "Celestial Intersection",
+    "saves": true,
+    "kind": "tank",
+    "below": 0.8,
+    "skipIfStatus": "Intersection"
+   },
+   {
+    "action": "Exaltation",
+    "kind": "tank",
+    "below": 0.7
+   },
+   {
+    "action": "Play II",
+    "kind": "tank",
+    "below": 0.8,
+    "gauge": "Play II",
+    "lostWith": "Astral Draw",
+    "lostWithin": 12
+   },
+   {
+    "action": "Play III",
+    "kind": "single",
+    "below": 0.75,
+    "gauge": "Play III",
+    "lostWith": "Astral Draw",
+    "lostWithin": 12
+   },
+   {
+    "action": "Synastry",
+    "kind": "buff",
+    "before": "Aspected Benefic|Benefic II",
+    "on": "Tank",
+    "below": 0.6
+   },
+   {
+    "action": "Aspected Helios",
+    "kind": "aoe",
+    "gcd": true,
+    "skipIfStatus": "Aspected Helios|Helios Conjunction",
+    "cast": true,
+    "pre": true,
+    "preMin": 0.15
+   },
+   {
+    "action": "Helios",
+    "kind": "aoe",
+    "gcd": true,
+    "cast": true,
+    "pre": true,
+    "preMin": 0.2
+   },
+   {
+    "action": "Aspected Benefic",
+    "kind": "single",
+    "gcd": true,
+    "skipIfStatus": "Aspected Benefic"
+   },
+   {
+    "action": "Benefic II",
+    "kind": "single",
+    "gcd": true,
+    "cast": true,
+    "pre": true
+   }
+  ],
+  "raise": {
+   "action": "Ascend"
+  },
+  "lucid": "Lucid Dreaming",
+  "cleanse": "Esuna",
+  "rulesNote": "Two lines the same as White Mage's (0.47.0): in a replay of three Astrologian recordings the first heal after a big hit came 0.1 s sooner for 1% more overheal [Estimate]. The others stay RSR's: moving them changed nothing."
+ }
+}

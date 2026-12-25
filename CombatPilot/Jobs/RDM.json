@@ -1,0 +1,1693 @@
+{
+ "job": "RDM",
+ "classJobs": [
+  "RDM"
+ ],
+ "patch": "7.55",
+ "source": "Potencies from the game's tooltips, checked against EchoSim's per-hit damage on the owner's gear (106.7 damage per potency; Embolden and Manafication ~1.05 each); recasts and casts from the Action sheet; RSR's RDM rotation and the gauge (Black/White Mana, Mana Stacks); opener from EchoSim (30,858 DPS at 2.34 s).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Verthunder II/Veraero II, Impact, Moulinet yet). Mana is kept as stacks (0-100 each). Dualcast: a hard-cast spell makes the next one instant (Swiftcast and Acceleration don't grant it). Verfire/Verstone Ready 50% (100% with Acceleration), rolled by the simulator, expected worth in the look-ahead. [Assumption] Verflare/Verholy 650 and Scorch 750 (EchoSim), +11 mana and no proc; Manafication: Magicked Swordplay (the next enchanted combo costs no mana), +5% for 30 s [simplification: not per stack] and Prefulgence Ready; Grand Impact (Acceleration) 600, +3/+3 mana. Black Mana spells wait while Black leads White by more than 24 (and the other way), so the enchanted combo stays usable. Swiftcast is only used by the opener (held for Verraise). The enchanted combo starts only with 50/50 mana and no Mana Stacks (so it always finishes). Live fixes (0.22.5): Manafication gives no mana (it gives Magicked Swordplay); Verthunder III/Veraero III only instant (Dualcast, Acceleration, Swiftcast; the live planner hard-cast them for 4.8 s each) and not at 3 Mana Stacks (the button is Verflare then); Jolt III not while Grand Impact is ready (the button is Grand Impact then). AoE (0.25.2): Verthunder II / Veraero II (+7 mana), Impact (instant only, 260 with Acceleration), the Enchanted Moulinet combo (cone) into Verflare / Verholy.",
+ "potencyPerSecond": 290,
+ "strictCombos": true,
+ "mainStat": "Intelligence",
+ "castsWhileMoving": false,
+ "mpValue": 0.03,
+ "statuses": {
+  "Embolden": {
+   "damageMult": 1.05
+  },
+  "Manafication": {
+   "damageMult": 1.05,
+   "maxStacks": 6
+  },
+  "Dualcast": {
+   "terminalValue": 150
+  },
+  "Acceleration": {
+   "terminalValue": 200
+  },
+  "Swiftcast": {
+   "terminalValue": 100
+  },
+  "Verfire Ready": {
+   "terminalValue": 120
+  },
+  "Verstone Ready": {
+   "terminalValue": 120
+  },
+  "Black Mana": {
+   "maxStacks": 100,
+   "terminalValue": 7
+  },
+  "White Mana": {
+   "maxStacks": 100,
+   "terminalValue": 7
+  },
+  "Mana Stack": {
+   "maxStacks": 3,
+   "terminalValue": 200
+  },
+  "Thorned Flourish": {
+   "terminalValue": 800
+  },
+  "Prefulgence Ready": {
+   "terminalValue": 1000
+  },
+  "Lucid Dreaming": {
+   "mpPerTick": 550
+  },
+  "Grand Impact Ready": {
+   "terminalValue": 300
+  },
+  "Magicked Swordplay": {
+   "maxStacks": 3,
+   "terminalValue": 250
+  }
+ },
+ "actions": [
+  {
+   "name": "Jolt",
+   "potency": 170,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 170
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 170
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "upgradedTo": "Jolt II"
+  },
+  {
+   "name": "Jolt II",
+   "potency": 280,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 280
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 280
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "upgradedTo": "Jolt III"
+  },
+  {
+   "name": "Jolt III",
+   "potency": 360,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 360
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 360
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Grand Impact Ready"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Verthunder",
+   "potencyAt": {
+    "4": 300,
+    "62": 360
+   },
+   "potency": 360,
+   "castTime": 5.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 360
+    },
+    {
+     "status": "Acceleration",
+     "potency": 360
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 360
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 6,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verfire Ready",
+     "duration": 30,
+     "chance": 0.5,
+     "unlessStatus": [
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verfire Ready",
+     "duration": 30,
+     "ifStatus": "Acceleration"
+    }
+   ],
+   "requires": [
+    {
+     "status": "Black Mana",
+     "stacksVs": "White Mana",
+     "maxLead": 24
+    },
+    {
+     "any": [
+      {
+       "status": "Dualcast"
+      },
+      {
+       "status": "Acceleration"
+      },
+      {
+       "status": "Swiftcast"
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Mana Stack",
+      "minStacks": 3
+     }
+    }
+   ],
+   "upgradedTo": "Verthunder III",
+   "mpCost": 300
+  },
+  {
+   "name": "Verthunder III",
+   "potencyAt": {
+    "82": 380,
+    "94": 440
+   },
+   "potency": 440,
+   "castTime": 5.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 440
+    },
+    {
+     "status": "Acceleration",
+     "potency": 440
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 440
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 6,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verfire Ready",
+     "duration": 30,
+     "chance": 0.5,
+     "unlessStatus": [
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verfire Ready",
+     "duration": 30,
+     "ifStatus": "Acceleration"
+    }
+   ],
+   "requires": [
+    {
+     "status": "Black Mana",
+     "stacksVs": "White Mana",
+     "maxLead": 24
+    },
+    {
+     "any": [
+      {
+       "status": "Dualcast"
+      },
+      {
+       "status": "Acceleration"
+      },
+      {
+       "status": "Swiftcast"
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Mana Stack",
+      "minStacks": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "Veraero",
+   "potencyAt": {
+    "10": 300,
+    "62": 360
+   },
+   "potency": 360,
+   "castTime": 5.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 360
+    },
+    {
+     "status": "Acceleration",
+     "potency": 360
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 360
+    }
+   ],
+   "grants": [
+    {
+     "status": "White Mana",
+     "stacks": 6,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verstone Ready",
+     "duration": 30,
+     "chance": 0.5,
+     "unlessStatus": [
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verstone Ready",
+     "duration": 30,
+     "ifStatus": "Acceleration"
+    }
+   ],
+   "requires": [
+    {
+     "status": "White Mana",
+     "stacksVs": "Black Mana",
+     "maxLead": 24
+    },
+    {
+     "any": [
+      {
+       "status": "Dualcast"
+      },
+      {
+       "status": "Acceleration"
+      },
+      {
+       "status": "Swiftcast"
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Mana Stack",
+      "minStacks": 3
+     }
+    }
+   ],
+   "upgradedTo": "Veraero III",
+   "mpCost": 300
+  },
+  {
+   "name": "Veraero III",
+   "potencyAt": {
+    "82": 380,
+    "94": 440
+   },
+   "potency": 440,
+   "castTime": 5.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 440
+    },
+    {
+     "status": "Acceleration",
+     "potency": 440
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 440
+    }
+   ],
+   "grants": [
+    {
+     "status": "White Mana",
+     "stacks": 6,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verstone Ready",
+     "duration": 30,
+     "chance": 0.5,
+     "unlessStatus": [
+      "Acceleration"
+     ]
+    },
+    {
+     "status": "Verstone Ready",
+     "duration": 30,
+     "ifStatus": "Acceleration"
+    }
+   ],
+   "requires": [
+    {
+     "status": "White Mana",
+     "stacksVs": "Black Mana",
+     "maxLead": 24
+    },
+    {
+     "any": [
+      {
+       "status": "Dualcast"
+      },
+      {
+       "status": "Acceleration"
+      },
+      {
+       "status": "Swiftcast"
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Mana Stack",
+      "minStacks": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "Verfire",
+   "potencyAt": {
+    "26": 260,
+    "62": 300,
+    "84": 340,
+    "94": 380
+   },
+   "potency": 380,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 380
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 380
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 5,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "requires": [
+    {
+     "status": "Verfire Ready"
+    },
+    {
+     "status": "Black Mana",
+     "stacksVs": "White Mana",
+     "maxLead": 24
+    }
+   ],
+   "consumes": [
+    "Verfire Ready"
+   ]
+  },
+  {
+   "name": "Verstone",
+   "potencyAt": {
+    "30": 260,
+    "62": 300,
+    "84": 340,
+    "94": 380
+   },
+   "potency": 380,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 380
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 380
+    }
+   ],
+   "grants": [
+    {
+     "status": "White Mana",
+     "stacks": 5,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "requires": [
+    {
+     "status": "Verstone Ready"
+    },
+    {
+     "status": "White Mana",
+     "stacksVs": "Black Mana",
+     "maxLead": 24
+    }
+   ],
+   "consumes": [
+    "Verstone Ready"
+   ]
+  },
+  {
+   "name": "Verthunder II",
+   "potencyAt": {
+    "18": 100,
+    "74": 120,
+    "84": 140
+   },
+   "aoeOf": "Jolt III",
+   "potency": 140,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 140
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 140
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 7,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "requires": [
+    {
+     "status": "Black Mana",
+     "stacksVs": "White Mana",
+     "maxLead": 24
+    }
+   ]
+  },
+  {
+   "name": "Veraero II",
+   "potencyAt": {
+    "22": 100,
+    "74": 120,
+    "84": 140
+   },
+   "aoeOf": "Jolt III",
+   "potency": 140,
+   "castTime": 2.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 140
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 140
+    }
+   ],
+   "grants": [
+    {
+     "status": "White Mana",
+     "stacks": 7,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "requires": [
+    {
+     "status": "White Mana",
+     "stacksVs": "Black Mana",
+     "maxLead": 24
+    }
+   ]
+  },
+  {
+   "name": "Scatter",
+   "potency": 120,
+   "castTime": 5.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 120
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 120
+    },
+    {
+     "status": "Acceleration",
+     "potency": 120
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Dualcast"
+      },
+      {
+       "status": "Acceleration"
+      },
+      {
+       "status": "Swiftcast"
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Grand Impact Ready"
+     }
+    }
+   ],
+   "consumes": [
+    "Acceleration"
+   ],
+   "upgradedTo": "Impact",
+   "mpCost": 400
+  },
+  {
+   "name": "Impact",
+   "potencyAt": {
+    "66": 200,
+    "84": 210
+   },
+   "aoeOf": "Verthunder III|Veraero III",
+   "potency": 210,
+   "castTime": 5.0,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Dualcast",
+     "potency": 210
+    },
+    {
+     "status": "Swiftcast",
+     "potency": 210
+    },
+    {
+     "potencyAt": {
+      "66": 250,
+      "84": 260
+     },
+     "status": "Acceleration",
+     "potency": 260
+    }
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ],
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Dualcast"
+      },
+      {
+       "status": "Acceleration"
+      },
+      {
+       "status": "Swiftcast"
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Grand Impact Ready"
+     }
+    }
+   ],
+   "consumes": [
+    "Acceleration"
+   ]
+  },
+  {
+   "name": "Grand Impact",
+   "press": "Jolt III",
+   "shownAs": "Grand Impact Ready",
+   "potency": 600,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Grand Impact Ready"
+    }
+   ],
+   "consumes": [
+    "Grand Impact Ready"
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 3,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 3,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Enchanted Riposte",
+   "potencyAt": {
+    "1": 220,
+    "84": 280,
+    "94": 340
+   },
+   "press": "Riposte",
+   "potency": 340,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Magicked Swordplay"
+      },
+      {
+       "all": [
+        {
+         "status": "Black Mana",
+         "minStacks": 50
+        },
+        {
+         "status": "White Mana",
+         "minStacks": 50
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Mana Stack",
+      "minStacks": 3
+     }
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Black Mana",
+     "stacks": 20
+    },
+    {
+     "status": "White Mana",
+     "stacks": 20
+    }
+   ],
+   "grants": [
+    {
+     "status": "Mana Stack",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 68
+    }
+   ],
+   "gcdTime": 1.5,
+   "freeWith": "Magicked Swordplay"
+  },
+  {
+   "name": "Enchanted Zwerchhau",
+   "potencyAt": {
+    "35": 100,
+    "84": 150,
+    "94": 190
+   },
+   "comboPotencyAt": {
+    "35": 290,
+    "84": 340,
+    "94": 380
+   },
+   "press": "Zwerchhau",
+   "potency": 190,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Magicked Swordplay"
+      },
+      {
+       "all": [
+        {
+         "status": "Black Mana",
+         "minStacks": 15
+        },
+        {
+         "status": "White Mana",
+         "minStacks": 15
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Black Mana",
+     "stacks": 15
+    },
+    {
+     "status": "White Mana",
+     "stacks": 15
+    }
+   ],
+   "grants": [
+    {
+     "status": "Mana Stack",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 68
+    }
+   ],
+   "comboFrom": "Enchanted Riposte",
+   "comboPotency": 380,
+   "gcdTime": 1.5,
+   "requiresCombo": true,
+   "freeWith": "Magicked Swordplay"
+  },
+  {
+   "name": "Enchanted Redoublement",
+   "potencyAt": {
+    "50": 100,
+    "84": 130,
+    "94": 190
+   },
+   "comboPotencyAt": {
+    "50": 470,
+    "84": 500,
+    "94": 560
+   },
+   "press": "Redoublement",
+   "potency": 190,
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Magicked Swordplay"
+      },
+      {
+       "all": [
+        {
+         "status": "Black Mana",
+         "minStacks": 15
+        },
+        {
+         "status": "White Mana",
+         "minStacks": 15
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Black Mana",
+     "stacks": 15
+    },
+    {
+     "status": "White Mana",
+     "stacks": 15
+    }
+   ],
+   "grants": [
+    {
+     "status": "Mana Stack",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 68
+    }
+   ],
+   "comboFrom": "Enchanted Zwerchhau",
+   "comboPotency": 560,
+   "gcdTime": 2.2,
+   "requiresCombo": true,
+   "freeWith": "Magicked Swordplay"
+  },
+  {
+   "name": "Enchanted Moulinet",
+   "aoeOf": "Enchanted Riposte",
+   "potency": 130,
+   "gcdTime": 1.5,
+   "freeWith": "Magicked Swordplay",
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Magicked Swordplay"
+      },
+      {
+       "all": [
+        {
+         "status": "Black Mana",
+         "minStacks": 50
+        },
+        {
+         "status": "White Mana",
+         "minStacks": 50
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "not": {
+      "status": "Mana Stack",
+      "minStacks": 3
+     }
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Black Mana",
+     "stacks": 20
+    },
+    {
+     "status": "White Mana",
+     "stacks": 20
+    }
+   ],
+   "grants": [
+    {
+     "status": "Mana Stack",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 68
+    }
+   ],
+   "press": "Moulinet"
+  },
+  {
+   "name": "Enchanted Moulinet Deux",
+   "potency": 140,
+   "gcdTime": 1.5,
+   "freeWith": "Magicked Swordplay",
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Magicked Swordplay"
+      },
+      {
+       "all": [
+        {
+         "status": "Black Mana",
+         "minStacks": 15
+        },
+        {
+         "status": "White Mana",
+         "minStacks": 15
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Black Mana",
+     "stacks": 15
+    },
+    {
+     "status": "White Mana",
+     "stacks": 15
+    }
+   ],
+   "grants": [
+    {
+     "status": "Mana Stack",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 68
+    }
+   ],
+   "press": "Moulinet",
+   "comboFrom": "Enchanted Moulinet",
+   "comboPotency": 140,
+   "requiresCombo": true
+  },
+  {
+   "name": "Enchanted Moulinet Trois",
+   "potency": 150,
+   "gcdTime": 1.5,
+   "freeWith": "Magicked Swordplay",
+   "requires": [
+    {
+     "any": [
+      {
+       "status": "Magicked Swordplay"
+      },
+      {
+       "all": [
+        {
+         "status": "Black Mana",
+         "minStacks": 15
+        },
+        {
+         "status": "White Mana",
+         "minStacks": 15
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Black Mana",
+     "stacks": 15
+    },
+    {
+     "status": "White Mana",
+     "stacks": 15
+    }
+   ],
+   "grants": [
+    {
+     "status": "Mana Stack",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 68
+    }
+   ],
+   "press": "Moulinet",
+   "comboFrom": "Enchanted Moulinet Deux",
+   "comboPotency": 150,
+   "requiresCombo": true
+  },
+  {
+   "name": "Verflare",
+   "potencyAt": {
+    "68": 600,
+    "94": 650
+   },
+   "press": "Verthunder III",
+   "potency": 650,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Mana Stack",
+     "minStacks": 3
+    }
+   ],
+   "consumes": [
+    "Mana Stack"
+   ],
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 11,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Verholy",
+   "potencyAt": {
+    "70": 600,
+    "94": 650
+   },
+   "press": "Veraero III",
+   "potency": 650,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Mana Stack",
+     "minStacks": 3
+    }
+   ],
+   "consumes": [
+    "Mana Stack"
+   ],
+   "grants": [
+    {
+     "status": "White Mana",
+     "stacks": 11,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Scorch",
+   "potencyAt": {
+    "80": 680,
+    "94": 750
+   },
+   "potency": 750,
+   "ranged": true,
+   "comboFrom": "Verflare|Verholy",
+   "requiresCombo": true,
+   "comboPotency": 750,
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 4,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 4,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Resolution",
+   "potencyAt": {
+    "90": 750,
+    "94": 850
+   },
+   "potency": 850,
+   "ranged": true,
+   "comboFrom": "Scorch",
+   "requiresCombo": true,
+   "comboPotency": 850,
+   "grants": [
+    {
+     "status": "Black Mana",
+     "stacks": 4,
+     "duration": 999
+    },
+    {
+     "status": "White Mana",
+     "stacks": 4,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Manafication",
+   "grants": [
+    {
+     "status": "Magicked Swordplay",
+     "stacks": 3,
+     "duration": 30
+    },
+    {
+     "status": "Manafication",
+     "stacks": 6,
+     "duration": 30
+    },
+    {
+     "status": "Prefulgence Ready",
+     "duration": 30,
+     "minLevel": 100
+    }
+   ]
+  },
+  {
+   "name": "Embolden",
+   "grants": [
+    {
+     "status": "Embolden",
+     "duration": 20
+    },
+    {
+     "status": "Thorned Flourish",
+     "duration": 30,
+     "minLevel": 92
+    }
+   ]
+  },
+  {
+   "name": "Vice of Thorns",
+   "potency": 950,
+   "requires": [
+    {
+     "status": "Thorned Flourish"
+    }
+   ],
+   "consumes": [
+    "Thorned Flourish"
+   ]
+  },
+  {
+   "name": "Prefulgence",
+   "potency": 1200,
+   "requires": [
+    {
+     "status": "Prefulgence Ready"
+    }
+   ],
+   "consumes": [
+    "Prefulgence Ready"
+   ]
+  },
+  {
+   "name": "Fleche",
+   "potencyAt": {
+    "45": 460,
+    "94": 480
+   },
+   "potency": 480
+  },
+  {
+   "name": "Contre Sixte",
+   "potencyAt": {
+    "56": 380,
+    "94": 420
+   },
+   "potency": 420
+  },
+  {
+   "name": "Engagement",
+   "potencyAt": {
+    "40": 130,
+    "72": 180
+   },
+   "potency": 180,
+   "charges": 2
+  },
+  {
+   "name": "Corps-a-corps",
+   "potency": 130,
+   "charges": 2,
+   "rangedOk": true,
+   "movesToTarget": true
+  },
+  {
+   "name": "Acceleration",
+   "charges": 2,
+   "requires": [
+    {
+     "not": {
+      "status": "Acceleration"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Acceleration",
+     "duration": 20
+    },
+    {
+     "status": "Grand Impact Ready",
+     "duration": 30,
+     "minLevel": 96
+    }
+   ]
+  },
+  {
+   "name": "Swiftcast",
+   "planNever": true,
+   "grants": [
+    {
+     "status": "Swiftcast",
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Lucid Dreaming",
+   "grants": [
+    {
+     "status": "Lucid Dreaming",
+     "duration": 21
+    }
+   ]
+  },
+  {
+   "name": "Vercure",
+   "castTime": 2.0,
+   "mpCost": 500,
+   "planNever": true,
+   "grants": [
+    {
+     "status": "Dualcast",
+     "duration": 15,
+     "unlessStatus": [
+      "Dualcast",
+      "Swiftcast",
+      "Acceleration"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Addle",
+   "planNever": true
+  },
+  {
+   "name": "Sleep",
+   "planNever": true
+  },
+  {
+   "name": "Surecast",
+   "planNever": true
+  }
+ ],
+ "travel": {
+  "action": "Corps-a-corps",
+  "keep": 1
+ },
+ "burst": [
+  "Embolden",
+  "Manafication"
+ ],
+ "bar": [
+  "Embolden",
+  "Manafication",
+  "Acceleration",
+  "Swiftcast",
+  "Corps-a-corps",
+  "Lucid Dreaming"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 0.3,
+   "minLevel": 100,
+   "source": "The owner's opener (0.22.4): Vercure on yourself at -4 s for Dualcast, Veraero III instant on the pull (Swiftcast), Verthunder III (Swiftcast; Fleche, Acceleration), Verthunder III (Acceleration; Embolden, Manafication), the enchanted combo with Contre Sixte, Engagement and Corps-a-corps, Verholy (Vice of Thorns), Scorch (Engagement), Resolution (Prefulgence). One GCD sooner than EchoSim's hard-cast Veraero III from -5 s. Then the planner.",
+   "steps": [
+    [
+     "Veraero III",
+     "Swiftcast",
+     "Potion"
+    ],
+    [
+     "Verthunder III",
+     "Fleche",
+     "Acceleration"
+    ],
+    [
+     "Verthunder III",
+     "Embolden",
+     "Manafication"
+    ],
+    [
+     "Enchanted Riposte",
+     "Contre Sixte"
+    ],
+    [
+     "Enchanted Zwerchhau",
+     "Engagement"
+    ],
+    [
+     "Enchanted Redoublement",
+     "Corps-a-corps"
+    ],
+    [
+     "Verholy",
+     "Vice of Thorns"
+    ],
+    [
+     "Scorch",
+     "Engagement"
+    ],
+    [
+     "Resolution",
+     "Prefulgence"
+    ]
+   ],
+   "prepullPresses": [
+    {
+     "action": "Vercure",
+     "at": 4.0
+    }
+   ]
+  },
+  {
+   "name": "Level 90",
+   "prepull": 0.3,
+   "minLevel": 90,
+   "startGauge": 0,
+   "prepullPresses": [
+    {
+     "action": "Vercure",
+     "at": 4.0
+    }
+   ],
+   "source": "The level-100 opener (the owner's opener (0.22.4): Vercure on yourself at -4 s for Dualcast, Veraero III instant on the pull (Swiftcast), Verthunder III (Swiftcast; Fleche, Acceleration), Verthunder III (Acceleration; Embolden, Manafication), the enchanted combo with Contre Sixte, Engagement and Corps-a-corps, Verholy (Vice of Thorns), Scorch (Engagement), Resolution (Prefulgence)) with what level 90 doesn't have left out; checked step by step in the simulator for every level of the band. After step 8 the planner takes over. Cut to 8 steps (0.36.0): the length that did best against the planner opening by itself at levels 90, 94 and 99 (worst +0.1 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Veraero III",
+     "Swiftcast"
+    ],
+    [
+     "Verthunder III",
+     "Fleche",
+     "Acceleration"
+    ],
+    [
+     "Verthunder III",
+     "Embolden",
+     "Manafication"
+    ],
+    [
+     "Enchanted Riposte",
+     "Contre Sixte"
+    ],
+    [
+     "Enchanted Zwerchhau",
+     "Engagement"
+    ],
+    [
+     "Enchanted Redoublement",
+     "Corps-a-corps"
+    ],
+    [
+     "Verholy"
+    ],
+    [
+     "Scorch",
+     "Engagement"
+    ]
+   ]
+  },
+  {
+   "name": "Level 80",
+   "prepull": 0.3,
+   "minLevel": 80,
+   "startGauge": 0,
+   "prepullPresses": [
+    {
+     "action": "Vercure",
+     "at": 4.0
+    }
+   ],
+   "source": "The level-100 opener (the owner's opener (0.22.4): Vercure on yourself at -4 s for Dualcast, Veraero III instant on the pull (Swiftcast), Verthunder III (Swiftcast; Fleche, Acceleration), Verthunder III (Acceleration; Embolden, Manafication), the enchanted combo with Contre Sixte, Engagement and Corps-a-corps, Verholy (Vice of Thorns), Scorch (Engagement), Resolution (Prefulgence)) with what level 60 doesn't have left out; checked step by step in the simulator for every level of the band. After step 2 the planner takes over. Cut to 2 steps (0.36.0) and used from 60 to 89: against the planner opening by itself it did +0.5 at 60-69 and -0.4 to +2.7 potency/s at 70, 74, 79, 80, 84 and 89 with party buffs, better than the longer 70 and 80 openers it replaced (-1.1). [Estimate] simulator only, no current guide for these levels.",
+   "steps": [
+    [
+     "Veraero",
+     "Swiftcast"
+    ],
+    [
+     "Verthunder",
+     "Fleche",
+     "Acceleration"
+    ]
+   ]
+  },
+  {
+   "name": "Level 70",
+   "prepull": 0.3,
+   "minLevel": 70,
+   "startGauge": 0,
+   "prepullPresses": [
+    {
+     "action": "Vercure",
+     "at": 4.0
+    }
+   ],
+   "source": "The level-100 opener (the owner's opener (0.22.4): Vercure on yourself at -4 s for Dualcast, Veraero III instant on the pull (Swiftcast), Verthunder III (Swiftcast; Fleche, Acceleration), Verthunder III (Acceleration; Embolden, Manafication), the enchanted combo with Contre Sixte, Engagement and Corps-a-corps, Verholy (Vice of Thorns), Scorch (Engagement), Resolution (Prefulgence)) with what level 70 doesn't have left out; checked step by step in the simulator for every level of the band. After step 7 the planner takes over.",
+   "steps": [
+    [
+     "Veraero",
+     "Swiftcast"
+    ],
+    [
+     "Verthunder",
+     "Fleche",
+     "Acceleration"
+    ],
+    [
+     "Verthunder",
+     "Embolden",
+     "Manafication"
+    ],
+    [
+     "Enchanted Riposte",
+     "Contre Sixte"
+    ],
+    [
+     "Enchanted Zwerchhau",
+     "Engagement"
+    ],
+    [
+     "Enchanted Redoublement",
+     "Corps-a-corps"
+    ],
+    [
+     "Verholy",
+     "Engagement"
+    ]
+   ]
+  },
+  {
+   "name": "Level 60",
+   "prepull": 0.3,
+   "minLevel": 60,
+   "startGauge": 0,
+   "prepullPresses": [
+    {
+     "action": "Vercure",
+     "at": 4.0
+    }
+   ],
+   "source": "The level-100 opener (the owner's opener (0.22.4): Vercure on yourself at -4 s for Dualcast, Veraero III instant on the pull (Swiftcast), Verthunder III (Swiftcast; Fleche, Acceleration), Verthunder III (Acceleration; Embolden, Manafication), the enchanted combo with Contre Sixte, Engagement and Corps-a-corps, Verholy (Vice of Thorns), Scorch (Engagement), Resolution (Prefulgence)) with what level 60 doesn't have left out; checked step by step in the simulator for every level of the band. After step 2 the planner takes over. Cut to 2 steps (0.36.0) and used from 60 to 89: against the planner opening by itself it did +0.5 at 60-69 and -0.4 to +2.7 potency/s at 70, 74, 79, 80, 84 and 89 with party buffs, better than the longer 70 and 80 openers it replaced (-1.1). [Estimate] simulator only, no current guide for these levels.",
+   "steps": [
+    [
+     "Veraero",
+     "Swiftcast"
+    ],
+    [
+     "Verthunder",
+     "Fleche",
+     "Acceleration"
+    ]
+   ]
+  },
+  {
+   "name": "Level 50",
+   "prepull": 0.3,
+   "minLevel": 50,
+   "startGauge": 0,
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Veraero on the pull, then the planner's own sequence. After step 1 the planner takes over. Cut to 1 step (0.36.0): the length that did best against the planner opening by itself at levels 50, 54 and 59 (worst +0.0 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Jolt"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Resolution",
+  "Scorch",
+  "Verflare",
+  "Verholy",
+  "Grand Impact",
+  "Enchanted Redoublement",
+  "Enchanted Zwerchhau",
+  "Enchanted Riposte",
+  "Verfire",
+  "Verstone",
+  "Verthunder III",
+  "Veraero III",
+  "Jolt III"
+ ],
+ "levelNotes": "Level 100 single target only so far. Mana and Mana Stacks are read from the gauge; Verflare/Verholy are pressed on Verthunder III/Veraero III. 0.27.1: an enchanted combo can start with 1-2 Mana Stacks (only 3 blocks it, for Verflare/Verholy); before, a single-target Moulinet left 2 stacks and locked out every melee combo.",
+ "horizonSeconds": 25
+}

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Offline check for Material Stash's relic rule: relics are never sold, discarded or desynthesized.
+    No Dalamud, no game. Run from the repo root: dotnet run (project MaterialStash.Check).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../MaterialStash/RelicRule.cs" Link="RelicRule.cs" />
+  </ItemGroup>
+</Project>

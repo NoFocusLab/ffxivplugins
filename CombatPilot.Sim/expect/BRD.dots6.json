@@ -1,0 +1,12 @@
+{
+ "job": "BRD",
+ "fight": "dots6.json",
+ "_source": "Trash pack of 6 pulled together, dying at 40, 70, 25, 55, 15, 85 s (first alive is your target). Simulator at 2.48 s: 399.1 potency/s. Checks single-target DoTs: spread to other enemies without switching target, never on one with under 6 s to live. Spreads only while 2 or fewer are alive (spreadUpTo 2: The Balance puts the bites on other mobs only until Ladonsbite hits 3+).",
+ "seconds": 85,
+ "gcdLength": 2.48,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": false,
+ "minDotEnemies": 2,
+ "minSpreads": 1,
+ "noDotUnder": 6
+}

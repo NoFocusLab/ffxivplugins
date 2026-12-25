@@ -1,0 +1,1450 @@
+{
+ "source": "FFLogs top public kills (savage and extreme), median share of max HP before mitigation",
+ "fights": {
+  "1321": {
+   "name": "Vamp Fatale",
+   "hits": {
+    "Killer Voice#1": {
+     "raw": 0.691,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Hardcore#1": {
+     "raw": 1.191,
+     "targets": 2.0,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 32
+    },
+    "Sadistic Screech#1": {
+     "raw": 0.801,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Sadistic Screech#2": {
+     "raw": 0.73,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Crowd Kill#1": {
+     "raw": 0.861,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Finale Fatale#1": {
+     "raw": 0.896,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Hardcore#2": {
+     "raw": 1.23,
+     "targets": 2.0,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 32
+    },
+    "Insatiable Thirst#1": {
+     "raw": 0.647,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Sadistic Screech#3": {
+     "raw": 0.854,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Plummet#1": {
+     "raw": 0.442,
+     "targets": 2.0,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 32
+    },
+    "Killer Voice#2": {
+     "raw": 0.729,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Plummet#2": {
+     "raw": 0.463,
+     "targets": 2.0,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 32
+    },
+    "Killer Voice#3": {
+     "raw": 0.726,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Plummet#3": {
+     "raw": 0.438,
+     "targets": 2.0,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 32
+    },
+    "Sadistic Screech#4": {
+     "raw": 0.737,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Crowd Kill#2": {
+     "raw": 0.907,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Finale Fatale#2": {
+     "raw": 0.929,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Bloody Bondage#4": {
+     "raw": 0.163,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Ultrasonic Amp#1": {
+     "raw": 0.678,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Bloody Bondage#9": {
+     "raw": 0.677,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    }
+   }
+  },
+  "1323": {
+   "name": "Red Hot and Deep Blue",
+   "hits": {
+    "Hot Impact#1": {
+     "raw": 1.071,
+     "targets": 2.0,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 32
+    },
+    "Flame Floater 1#1": {
+     "raw": 0.61,
+     "targets": 1.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Flame Floater 2#1": {
+     "raw": 0.603,
+     "targets": 1,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Flame Floater 3#1": {
+     "raw": 0.606,
+     "targets": 1.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Flame Floater 4#1": {
+     "raw": 0.596,
+     "targets": 1.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Alley-oop Inferno#2": {
+     "raw": 0.407,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Cutback Blaze#2": {
+     "raw": 0.612,
+     "targets": 6.5,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Divers' Dare#1": {
+     "raw": 0.444,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Awesome Splash/Awesome Slab#1": {
+     "raw": 0.535,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 27
+    },
+    "Reverse Alley-oop/Alley-oop Double-dip#3": {
+     "raw": 0.489,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 30
+    },
+    "Deep Impact (damage)#3": {
+     "raw": 1.154,
+     "targets": 1.0,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 32
+    },
+    "Divers' Dare#2": {
+     "raw": 0.452,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 21
+    },
+    "Xtreme Spectacular (line)#1": {
+     "raw": 0.0,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Xtreme Spectacular (big)#1": {
+     "raw": 0.641,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Divers' Dare x2#1": {
+     "raw": 0.45,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Firesnaking/Watersnaking#1": {
+     "raw": 0.892,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Alley-oop Inferno#6": {
+     "raw": 0.406,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Hot Impact#2": {
+     "raw": 1.057,
+     "targets": 1.0,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 32
+    },
+    "Awesome Splash/Awesome Slab#2": {
+     "raw": 0.529,
+     "targets": 4,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 17
+    },
+    "Hot Aerial 3#1": {
+     "raw": 0.813,
+     "targets": 1.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Hot Aerial 4#1": {
+     "raw": 0.825,
+     "targets": 1.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Awesome Splash/Awesome Slab#3": {
+     "raw": 0.537,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Divers' Dare x2#2": {
+     "raw": 0.448,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Deep Aerial (damage + stun)#1": {
+     "raw": 0.42,
+     "targets": 2.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Scathing Steam 1#1": {
+     "raw": 0.343,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Scathing Steam 2#1": {
+     "raw": 0.344,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Scathing Steam 3#1": {
+     "raw": 0.345,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Scathing Steam 4#1": {
+     "raw": 0.344,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Scathing Steam 5#1": {
+     "raw": 0.343,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Scathing Steam 6#1": {
+     "raw": 0.346,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Divers' Dare x2#3": {
+     "raw": 0.443,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Alley-oop Inferno#7": {
+     "raw": 0.406,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Awesome Slab#1": {
+     "raw": 0.534,
+     "targets": 7,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 21
+    },
+    "Divers' Dare x2#4": {
+     "raw": 0.447,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Xtreme Firesnaking/Xtreme Watersnaking#1": {
+     "raw": 0.891,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 30
+    },
+    "Bailout#3": {
+     "raw": 0.082,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 26
+    },
+    "Bailout#1": {
+     "raw": 0.081,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 26
+    },
+    "Bailout#2": {
+     "raw": 0.081,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 26
+    },
+    "Bailout#4": {
+     "raw": 0.082,
+     "targets": 4,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 25
+    },
+    "Divers' Dare x2#5": {
+     "raw": 0.444,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 21
+    }
+   }
+  },
+  "1325": {
+   "name": "The Tyrant",
+   "hits": {
+    "Crown of Arcadia#1": {
+     "raw": 0.891,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Heavy Hitter (Scythe)#1": {
+     "raw": 0.696,
+     "targets": 6.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Weapon 1#1": {
+     "raw": 0.575,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Crushing Comet#1": {
+     "raw": 0.494,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Comet#1": {
+     "raw": 0.486,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Dance of Domination 1#1": {
+     "raw": 0.103,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Dance of Domination 7#1": {
+     "raw": 0.493,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Eye of the Hurricane#1": {
+     "raw": 0.649,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Raw Steel (Axe)#1": {
+     "raw": 1.23,
+     "targets": 2.0,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 32
+    },
+    "Impact x6 (Axe)#1": {
+     "raw": 0.694,
+     "targets": 6.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Weapon 3#1": {
+     "raw": 0.569,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Powerful Gust#1": {
+     "raw": 0.483,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "One and Only#1": {
+     "raw": 0.993,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Fearsome Fireball#1": {
+     "raw": 0.915,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Cosmic Kiss#1": {
+     "raw": 0.237,
+     "targets": 2.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Foregone Fatality#1": {
+     "raw": 1.027,
+     "targets": 2.0,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 32
+    },
+    "Flatliner (split)#1": {
+     "raw": 0.88,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Explosion#8": {
+     "raw": 0.244,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Majestic Meteowrath/Majestic Meteorain/Fire Breath#1": {
+     "raw": 0.813,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Crown of Arcadia#2": {
+     "raw": 0.891,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Atomic Impact 1#1": {
+     "raw": 0.172,
+     "targets": 2.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Cosmic Kiss#4": {
+     "raw": 1.19,
+     "targets": 2.0,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 32
+    },
+    "Majestic Meteowrath x4#1": {
+     "raw": 0.47,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Two-way Fireball / Four-way Fireball#1": {
+     "raw": 0.661,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 23
+    }
+   }
+  },
+  "1327": {
+   "name": "Lindwurm / Lindwurm II",
+   "hits": {
+    "The Fixer#1": {
+     "raw": 1.783,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Fourth-wall Fusion#1": {
+     "raw": 1.016,
+     "targets": 4,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Fourth-wall Fusion#2": {
+     "raw": 0.815,
+     "targets": 6,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "The Fixer#2": {
+     "raw": 1.751,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Roiling Mass 1#1": {
+     "raw": 0.16,
+     "targets": 1,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Roiling Mass 2#1": {
+     "raw": 0.16,
+     "targets": 1,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Roiling Mass 3#1": {
+     "raw": 0.164,
+     "targets": 1,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Roiling Mass 4#1": {
+     "raw": 0.164,
+     "targets": 1,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Splattershed#1": {
+     "raw": 0.866,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Metamitosis x8#1": {
+     "raw": 0.081,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Split Scourge#1": {
+     "raw": 1.272,
+     "targets": 2,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 31
+    },
+    "Venomous Scourge#1": {
+     "raw": 0.826,
+     "targets": 6,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "The Fixer#3": {
+     "raw": 1.766,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Ravenous Reach#2": {
+     "raw": 0.869,
+     "targets": 4,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Splattershed#2": {
+     "raw": 0.867,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Slaughtershed 1#1": {
+     "raw": 1.174,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Fourth-wall Fusion#4": {
+     "raw": 0.69,
+     "targets": 4,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "--knockback--#1": {
+     "raw": 0.152,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 21
+    },
+    "Arcadia Aflame#1": {
+     "raw": 1.618,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Top-tier Slam x2#1": {
+     "raw": 0.886,
+     "targets": 2.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Double Sobat 1#1": {
+     "raw": 4.414,
+     "targets": 1.0,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 24
+    },
+    "Esoteric Finisher#1": {
+     "raw": 1.431,
+     "targets": 2.0,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 32
+    },
+    "Firefall Splash#1": {
+     "raw": 0.635,
+     "targets": 1.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Scalding Waves x4#1": {
+     "raw": 0.63,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Mana Burst x3#1": {
+     "raw": 0.64,
+     "targets": 3.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Heavy Slam x2#1": {
+     "raw": 0.642,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Timeless Spite x2#1": {
+     "raw": 0.804,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Clone Heavy Slam x2#1": {
+     "raw": 0.802,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Dramatic Lysis x8#2": {
+     "raw": 0.0,
+     "targets": 1,
+     "tankOnly": false,
+     "type": "other",
+     "logs": 27
+    },
+    "Wailing Wave x3#1": {
+     "raw": 0.884,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Idyllic Dream#1": {
+     "raw": 1.384,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Lindwurm's Meteor#1": {
+     "raw": 1.363,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Arcadian Arcanum#1": {
+     "raw": 0.635,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Clone 1 Mana Burst?#1": {
+     "raw": 0.71,
+     "targets": 2.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Clone 1 Heavy Slam?#1": {
+     "raw": 0.808,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Cosmic Kiss x8#1": {
+     "raw": 0.016,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Lindwurm's Dark II x2#1": {
+     "raw": 0.415,
+     "targets": 2.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    }
+   }
+  },
+  "1271": {
+   "name": "Zelenia",
+   "hits": {
+    "Thorned Catharsis#1": {
+     "raw": 0.513,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Specter of the Lost#1": {
+     "raw": 0.713,
+     "targets": 2,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 31
+    },
+    "Perfumed Quietus (enrage?)#1": {
+     "raw": 0.673,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Thorned Catharsis#2": {
+     "raw": 0.512,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Specter of the Lost#2": {
+     "raw": 0.735,
+     "targets": 2,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 31
+    },
+    "Emblazon (resolves)#1": {
+     "raw": 0.139,
+     "targets": 4,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Explosion#5": {
+     "raw": 0.104,
+     "targets": 4,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Thorned Catharsis#3": {
+     "raw": 0.511,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Alexandrian Banish II#2": {
+     "raw": 0.834,
+     "targets": 5,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Emblazon (resolves)#2": {
+     "raw": 0.102,
+     "targets": 4,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 25
+    },
+    "Alexandrian Banish III#2": {
+     "raw": 0.535,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 20
+    },
+    "Thorned Catharsis#4": {
+     "raw": 0.524,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    }
+   }
+  },
+  "1296": {
+   "name": "Necron",
+   "hits": {
+    "Blue Shockwave 1#2": {
+     "raw": 0.587,
+     "targets": 1.0,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 32
+    },
+    "Fear of Death#1": {
+     "raw": 0.573,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Choking Grasp#2": {
+     "raw": 0.228,
+     "targets": 1.0,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 20
+    },
+    "Smite of Gloom#1": {
+     "raw": 0.577,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Shockwave#1": {
+     "raw": 0.435,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 31
+    },
+    "Fear of Death#2": {
+     "raw": 0.578,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "The End's Embrace#2": {
+     "raw": 0.507,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Blue Shockwave 2#2": {
+     "raw": 0.575,
+     "targets": 1.0,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 32
+    },
+    "Shockwave#2": {
+     "raw": 0.435,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 28
+    },
+    "Grand Cross (damage)#1": {
+     "raw": 0.648,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Grand Cross (line)#3": {
+     "raw": 0.587,
+     "targets": 1.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 28
+    },
+    "Shock (tower)#1": {
+     "raw": 0.076,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Grand Cross (spread)#1": {
+     "raw": 0.464,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Grand Cross (line)#5": {
+     "raw": 0.525,
+     "targets": 1,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 19
+    },
+    "Shock (tower)#2": {
+     "raw": 0.101,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Grand Cross (spread)#2": {
+     "raw": 0.418,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Grand Cross (intercards)#1": {
+     "raw": 0.587,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Neutron Ring (damage)#1": {
+     "raw": 0.723,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Darkness of Eternity#2": {
+     "raw": 0.805,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Existential Dread#1": {
+     "raw": 0.576,
+     "targets": 1.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 24
+    },
+    "Circle of Lives 1#1": {
+     "raw": 0.426,
+     "targets": 1,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 27
+    }
+   }
+  },
+  "1306": {
+   "name": "Guardian Arkveld",
+   "hits": {
+    "Roar (raidwide)#1": {
+     "raw": 0.422,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "White Flash#1": {
+     "raw": 0.442,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Roar (raidwide)#2": {
+     "raw": 0.417,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Wild Energy (aoes)#2": {
+     "raw": 0.314,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Chainblade Charge#1": {
+     "raw": 0.388,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Roar (raidwide)#3": {
+     "raw": 0.418,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Guardian Resonance#1": {
+     "raw": 0.244,
+     "targets": 5.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "--sync--#30": {
+     "raw": 0.511,
+     "targets": 1,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 23
+    },
+    "Wild Energy (aoes)#3": {
+     "raw": 0.309,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "--sync--#32": {
+     "raw": 0.17,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "--sync--#33": {
+     "raw": 0.248,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "--sync--#34": {
+     "raw": 0.603,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Roar (raidwide)#4": {
+     "raw": 0.432,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Roar (raidwide)#5": {
+     "raw": 0.437,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Guardian Resonance#2": {
+     "raw": 0.253,
+     "targets": 5.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Wild Energy (aoes)#4": {
+     "raw": 0.331,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Roar (raidwide)#6": {
+     "raw": 0.436,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Roar (raidwide)#7": {
+     "raw": 0.439,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 30
+    }
+   }
+  },
+  "1308": {
+   "name": "Doomtrain",
+   "hits": {
+    "Dead Man's Express/Dead Man's Windpipe#1": {
+     "raw": 0.039,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Unlimited Express#1": {
+     "raw": 0.794,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Dead Man's Express/Dead Man's Windpipe#2": {
+     "raw": 0.057,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Electray#2": {
+     "raw": 0.292,
+     "targets": 1.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 18
+    },
+    "Unlimited Express#2": {
+     "raw": 0.803,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Runaway Train#2": {
+     "raw": 0.906,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "physical",
+     "logs": 32
+    },
+    "Shockwave#1": {
+     "raw": 0.626,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Hyperconductive Plasma#4": {
+     "raw": 0.425,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Hail of Thunder#1": {
+     "raw": 0.858,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 21
+    }
+   }
+  },
+  "1362": {
+   "name": "Enuo",
+   "hits": {
+    "Meteorain#1": {
+     "raw": 0.673,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Return to Nothing/Great Return to Nothing#1": {
+     "raw": 0.662,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Meltdown (spread)#1": {
+     "raw": 0.591,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Airy Emptiness/Dense Emptiness#1": {
+     "raw": 0.639,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Great Return to Nothing/Return to Nothing#1": {
+     "raw": 0.663,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Dense Emptiness/Airy Emptiness#1": {
+     "raw": 0.643,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Deep Freeze#1": {
+     "raw": 0.586,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Meteorain#2": {
+     "raw": 0.668,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Looming Emptiness#1": {
+     "raw": 0.0,
+     "targets": 7.0,
+     "tankOnly": false,
+     "type": "other",
+     "logs": 32
+    },
+    "Empty Shadow#1": {
+     "raw": 0.062,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Demon Eye?#1": {
+     "raw": 0.0,
+     "targets": 7.0,
+     "tankOnly": false,
+     "type": "other",
+     "logs": 32
+    },
+    "Weight of Nothing?#1": {
+     "raw": 0.914,
+     "targets": 1.5,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 18
+    },
+    "Lightless World (big)#1": {
+     "raw": 0.201,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Almagest#1": {
+     "raw": 0.799,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Return to Nothing/Great Return to Nothing#2": {
+     "raw": 0.668,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 22
+    },
+    "Shrouded Holy#1": {
+     "raw": 0.639,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Meltdown (spread)#2": {
+     "raw": 0.593,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 32
+    },
+    "Passage of Naught#6": {
+     "raw": 0.623,
+     "targets": 1,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 23
+    },
+    "Airy Emptiness/Dense Emptiness#2": {
+     "raw": 0.642,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 23
+    }
+   }
+  }
+ }
+}

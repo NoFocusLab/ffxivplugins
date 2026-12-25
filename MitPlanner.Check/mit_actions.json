@@ -1,0 +1,436 @@
+{
+ "PLD": [
+  {
+   "id": 17,
+   "name": "Sentinel",
+   "level": 38,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 7531,
+   "name": "Rampart",
+   "level": 8,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 22,
+   "name": "Bulwark",
+   "level": 52,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 3542,
+   "name": "Sheltron",
+   "level": 35,
+   "recast": 5.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 7382,
+   "name": "Intervention",
+   "level": 62,
+   "recast": 10.0,
+   "charges": 1,
+   "canTargetParty": true
+  },
+  {
+   "id": 30,
+   "name": "Hallowed Ground",
+   "level": 50,
+   "recast": 420.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 3540,
+   "name": "Divine Veil",
+   "level": 56,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 7535,
+   "name": "Reprisal",
+   "level": 22,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "WAR": [
+  {
+   "id": 44,
+   "name": "Vengeance",
+   "level": 38,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 7531,
+   "name": "Rampart",
+   "level": 8,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 40,
+   "name": "Thrill of Battle",
+   "level": 30,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 3551,
+   "name": "Raw Intuition",
+   "level": 56,
+   "recast": 25.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 16464,
+   "name": "Nascent Flash",
+   "level": 76,
+   "recast": 25.0,
+   "charges": 1,
+   "canTargetParty": true
+  },
+  {
+   "id": 43,
+   "name": "Holmgang",
+   "level": 42,
+   "recast": 240.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 7388,
+   "name": "Shake It Off",
+   "level": 68,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 7535,
+   "name": "Reprisal",
+   "level": 22,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "DRK": [
+  {
+   "id": 3636,
+   "name": "Shadow Wall",
+   "level": 38,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 7531,
+   "name": "Rampart",
+   "level": 8,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 25754,
+   "name": "Oblation",
+   "level": 82,
+   "recast": 60.0,
+   "charges": 2,
+   "canTargetParty": true
+  },
+  {
+   "id": 7393,
+   "name": "The Blackest Night",
+   "level": 70,
+   "recast": 15.0,
+   "charges": 1,
+   "canTargetParty": true
+  },
+  {
+   "id": 3638,
+   "name": "Living Dead",
+   "level": 50,
+   "recast": 300.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 16471,
+   "name": "Dark Missionary",
+   "level": 66,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 7535,
+   "name": "Reprisal",
+   "level": 22,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 3634,
+   "name": "Dark Mind",
+   "level": 45,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "GNB": [
+  {
+   "id": 16148,
+   "name": "Nebula",
+   "level": 38,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 7531,
+   "name": "Rampart",
+   "level": 8,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 16140,
+   "name": "Camouflage",
+   "level": 6,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 16161,
+   "name": "Heart of Stone",
+   "level": 68,
+   "recast": 25.0,
+   "charges": 1,
+   "canTargetParty": true
+  },
+  {
+   "id": 16152,
+   "name": "Superbolide",
+   "level": 50,
+   "recast": 360.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 16160,
+   "name": "Heart of Light",
+   "level": 64,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 7535,
+   "name": "Reprisal",
+   "level": 22,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "MNK": [
+  {
+   "id": 7549,
+   "name": "Feint",
+   "level": 22,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 65,
+   "name": "Mantra",
+   "level": 42,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "DRG": [
+  {
+   "id": 7549,
+   "name": "Feint",
+   "level": 22,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "NIN": [
+  {
+   "id": 7549,
+   "name": "Feint",
+   "level": 22,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "SAM": [
+  {
+   "id": 7549,
+   "name": "Feint",
+   "level": 22,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "RPR": [
+  {
+   "id": 7549,
+   "name": "Feint",
+   "level": 22,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 24404,
+   "name": "Arcane Crest",
+   "level": 40,
+   "recast": 30.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "VPR": [
+  {
+   "id": 7549,
+   "name": "Feint",
+   "level": 22,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "BRD": [
+  {
+   "id": 7405,
+   "name": "Troubadour",
+   "level": 62,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "MCH": [
+  {
+   "id": 16889,
+   "name": "Tactician",
+   "level": 56,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 2887,
+   "name": "Dismantle",
+   "level": 62,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "DNC": [
+  {
+   "id": 16012,
+   "name": "Shield Samba",
+   "level": 56,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "BLM": [
+  {
+   "id": 7560,
+   "name": "Addle",
+   "level": 8,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "SMN": [
+  {
+   "id": 7560,
+   "name": "Addle",
+   "level": 8,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 25799,
+   "name": "Radiant Aegis",
+   "level": 2,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "RDM": [
+  {
+   "id": 7560,
+   "name": "Addle",
+   "level": 8,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 25857,
+   "name": "Magick Barrier",
+   "level": 86,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ],
+ "PCT": [
+  {
+   "id": 7560,
+   "name": "Addle",
+   "level": 8,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false
+  },
+  {
+   "id": 34685,
+   "name": "Tempera Coat",
+   "level": 10,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false
+  }
+ ]
+}

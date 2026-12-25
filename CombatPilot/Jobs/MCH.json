@@ -1,0 +1,971 @@
+{
+ "job": "MCH",
+ "classJobs": [
+  "MCH"
+ ],
+ "patch": "7.55",
+ "source": "Potencies from the game's tooltips and EchoSim's per-hit damage on the owner's gear (105.0 damage per potency; Reassemble and Full Metal Field critical direct hits x1.74); recasts from the Action sheet; RSR's MCH rotation for the gauges (Heat, Battery, Overheated); opener from EchoSim (32,840 DPS at 2.50 s).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Spread Shot/Scattergun, Bioblaster, Auto Crossbow yet). The planned gauge is Heat; Battery is kept as stacks of 10. [Estimate] Automaton Queen: 315 potency per 10 Battery (about 3,150 at 100), counted when deployed. Wildfire: 240 per weaponskill in its 10 s (up to 6). Drill 660 per EchoSim; Blazing Shot 240 per the 7.x tooltip (was 260 per EchoSim, 0.36.0). Overheated: 5 Blazing Shots, 1.5 s each. AoE (0.25.2): Scattergun (+10 Heat), Auto Crossbow while Overheated, Bioblaster (shares Drill's charges).",
+ "potencyPerSecond": 300,
+ "strictCombos": true,
+ "mainStat": "Dexterity",
+ "gauge": {
+  "name": "Heat",
+  "max": 100,
+  "valuePerUnit": 4
+ },
+ "statuses": {
+  "Reassemble": {
+   "critDhFor": [
+    "Drill",
+    "Air Anchor",
+    "Chain Saw",
+    "Excavator",
+    "Heated Clean Shot",
+    "Clean Shot",
+    "Hot Shot",
+    "Spread Shot",
+    "Scattergun",
+    "Auto Crossbow",
+    "Split Shot",
+    "Slug Shot",
+    "Heated Split Shot",
+    "Heated Slug Shot",
+    "Heat Blast",
+    "Blazing Shot",
+    "Bioblaster"
+   ],
+   "terminalValue": 350
+  },
+  "Hypercharged": {
+   "terminalValue": 900
+  },
+  "Full Metal Machinist": {
+   "terminalValue": 1000
+  },
+  "Excavator Ready": {
+   "terminalValue": 600
+  },
+  "Overheated": {
+   "maxStacks": 5,
+   "terminalValue": 150
+  },
+  "Wildfire": {
+   "maxStacks": 6,
+   "extraPerWeaponskill": 240,
+   "byLevel": [
+    {
+     "maxLevel": 77,
+     "set": {
+      "extraPerWeaponskill": 100
+     }
+    }
+   ]
+  },
+  "Battery": {
+   "maxStacks": 10,
+   "terminalValue": 200,
+   "terminalValueAt": {
+    "1": 0,
+    "40": 47,
+    "80": 200
+   },
+   "_terminalValueAt": "[Estimate] Same share of what spends it as at 100 (200 of Automaton Queen's 315 a stack): Rook Autoturret's 74 a stack at 40-79 gives 47; nothing spends Battery below 40. At 200 below 80, Hot Shot (240 + 2 stacks) looked better than Spread Shot on 5 enemies (550)."
+  },
+  "Queen Active": {}
+ },
+ "actions": [
+  {
+   "name": "Split Shot",
+   "upgradedTo": "Heated Split Shot",
+   "potency": 140,
+   "grants": [
+    {
+     "gauge": 5,
+     "minLevel": 30
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Heated Split Shot",
+   "potencyAt": {
+    "54": 180,
+    "84": 200,
+    "94": 220
+   },
+   "potency": 220,
+   "grants": [
+    {
+     "gauge": 5
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Spread Shot",
+   "potency": 110,
+   "grants": [
+    {
+     "gauge": 5,
+     "minLevel": 30
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ],
+   "upgradedTo": "Scattergun"
+  },
+  {
+   "name": "Scattergun",
+   "aoeOf": "Heated Split Shot|Heated Slug Shot|Heated Clean Shot",
+   "potency": 130,
+   "grants": [
+    {
+     "gauge": 10
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Slug Shot",
+   "potency": 100,
+   "comboFrom": "Heated Split Shot|Split Shot",
+   "comboPotency": 210,
+   "grants": [
+    {
+     "gauge": 5,
+     "comboOnly": true,
+     "minLevel": 30
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ],
+   "upgradedTo": "Heated Slug Shot"
+  },
+  {
+   "name": "Heated Slug Shot",
+   "potencyAt": {
+    "60": 100,
+    "84": 120,
+    "94": 140
+   },
+   "comboPotencyAt": {
+    "60": 280,
+    "84": 300,
+    "94": 320
+   },
+   "potency": 140,
+   "comboFrom": "Heated Split Shot|Split Shot",
+   "comboPotency": 320,
+   "grants": [
+    {
+     "gauge": 5,
+     "comboOnly": true
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Clean Shot",
+   "potency": 100,
+   "comboFrom": "Heated Slug Shot|Slug Shot",
+   "comboPotency": 270,
+   "grants": [
+    {
+     "gauge": 5,
+     "comboOnly": true,
+     "minLevel": 30
+    },
+    {
+     "status": "Battery",
+     "stacks": 1,
+     "duration": 999,
+     "comboOnly": true,
+     "minLevel": 40
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ],
+   "upgradedTo": "Heated Clean Shot"
+  },
+  {
+   "name": "Heated Clean Shot",
+   "potencyAt": {
+    "64": 100,
+    "84": 120,
+    "94": 160
+   },
+   "comboPotencyAt": {
+    "64": 360,
+    "84": 380,
+    "94": 420
+   },
+   "potency": 160,
+   "comboFrom": "Heated Slug Shot|Slug Shot",
+   "comboPotency": 420,
+   "grants": [
+    {
+     "gauge": 5,
+     "comboOnly": true
+    },
+    {
+     "status": "Battery",
+     "stacks": 1,
+     "duration": 999,
+     "comboOnly": true
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Hot Shot",
+   "upgradedTo": "Air Anchor",
+   "potency": 240,
+   "keepsCombo": true,
+   "grants": [
+    {
+     "status": "Battery",
+     "stacks": 2,
+     "duration": 999,
+     "minLevel": 40
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Air Anchor",
+   "potencyAt": {
+    "76": 620,
+    "94": 660
+   },
+   "potency": 660,
+   "keepsCombo": true,
+   "grants": [
+    {
+     "status": "Battery",
+     "stacks": 2,
+     "duration": 999
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Drill",
+   "potencyAt": {
+    "58": 620,
+    "94": 660
+   },
+   "potency": 660,
+   "keepsCombo": true,
+   "charges": 2,
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Bioblaster",
+   "aoeOf": "Drill",
+   "potency": 50,
+   "keepsCombo": true,
+   "charges": 2,
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ],
+   "dot": {
+    "status": "Bioblaster",
+    "potency": 50,
+    "duration": 15
+   }
+  },
+  {
+   "name": "Chain Saw",
+   "potencyAt": {
+    "90": 620,
+    "94": 660
+   },
+   "potency": 660,
+   "keepsCombo": true,
+   "grants": [
+    {
+     "status": "Battery",
+     "stacks": 2,
+     "duration": 999
+    },
+    {
+     "status": "Excavator Ready",
+     "duration": 30,
+     "minLevel": 96
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Excavator",
+   "press": "Chain Saw",
+   "potency": 660,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Excavator Ready"
+    },
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ],
+   "consumes": [
+    "Excavator Ready"
+   ],
+   "grants": [
+    {
+     "status": "Battery",
+     "stacks": 2,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Full Metal Field",
+   "potency": 900,
+   "critDh": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Full Metal Machinist"
+    },
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ],
+   "consumes": [
+    "Full Metal Machinist"
+   ]
+  },
+  {
+   "name": "Heat Blast",
+   "potency": 200,
+   "gcdTime": 1.5,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Overheated"
+    }
+   ],
+   "consumesStack": [
+    "Overheated"
+   ],
+   "reducesRecast": {
+    "action": "Double Check",
+    "seconds": 15
+   },
+   "reducesRecastMore": [
+    {
+     "action": "Checkmate",
+     "seconds": 15
+    }
+   ],
+   "upgradedTo": "Blazing Shot"
+  },
+  {
+   "name": "Blazing Shot",
+   "potencyAt": {
+    "68": 220,
+    "94": 240
+   },
+   "potency": 240,
+   "gcdTime": 1.5,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Overheated"
+    }
+   ],
+   "consumesStack": [
+    "Overheated"
+   ],
+   "reducesRecast": {
+    "action": "Double Check",
+    "seconds": 15
+   },
+   "reducesRecastMore": [
+    {
+     "action": "Checkmate",
+     "seconds": 15
+    }
+   ]
+  },
+  {
+   "name": "Auto Crossbow",
+   "potencyAt": {
+    "52": 140,
+    "94": 180
+   },
+   "aoeOf": "Blazing Shot",
+   "potency": 180,
+   "gcdTime": 1.5,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Overheated"
+    }
+   ],
+   "consumesStack": [
+    "Overheated"
+   ],
+   "reducesRecast": {
+    "action": "Double Check",
+    "seconds": 15
+   },
+   "reducesRecastMore": [
+    {
+     "action": "Checkmate",
+     "seconds": 15
+    }
+   ]
+  },
+  {
+   "name": "Hypercharge",
+   "gaugeCost": 50,
+   "freeWith": "Hypercharged",
+   "requires": [
+    {
+     "not": {
+      "status": "Overheated"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Overheated",
+     "stacks": 5,
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Barrel Stabilizer",
+   "grants": [
+    {
+     "status": "Hypercharged",
+     "duration": 30
+    },
+    {
+     "status": "Full Metal Machinist",
+     "duration": 30,
+     "minLevel": 100
+    }
+   ]
+  },
+  {
+   "name": "Reassemble",
+   "charges": 2,
+   "requires": [
+    {
+     "not": {
+      "status": "Reassemble"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Reassemble",
+     "duration": 5
+    }
+   ]
+  },
+  {
+   "name": "Wildfire",
+   "grants": [
+    {
+     "status": "Wildfire",
+     "stacks": 6,
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Rook Autoturret",
+   "requires": [
+    {
+     "status": "Battery",
+     "minStacks": 5
+    },
+    {
+     "not": {
+      "status": "Queen Active"
+     }
+    }
+   ],
+   "potencyPerStack": {
+    "status": "Battery",
+    "potency": 74
+   },
+   "grants": [
+    {
+     "status": "Queen Active",
+     "duration": 9
+    }
+   ],
+   "upgradedTo": "Automaton Queen"
+  },
+  {
+   "name": "Automaton Queen",
+   "requires": [
+    {
+     "status": "Battery",
+     "minStacks": 5
+    },
+    {
+     "not": {
+      "status": "Queen Active"
+     }
+    }
+   ],
+   "potencyPerStack": {
+    "status": "Battery",
+    "potency": 315
+   },
+   "grants": [
+    {
+     "status": "Queen Active",
+     "duration": 12
+    }
+   ],
+   "byLevel": [
+    {
+     "maxLevel": 85,
+     "set": {
+      "potencyPerStack": {
+       "status": "Battery",
+       "potency": 237
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Gauss Round",
+   "upgradedTo": "Double Check",
+   "potency": 130
+  },
+  {
+   "name": "Ricochet",
+   "upgradedTo": "Checkmate",
+   "potency": 130
+  },
+  {
+   "name": "Double Check",
+   "potency": 180
+  },
+  {
+   "name": "Checkmate",
+   "potency": 180
+  },
+  {
+   "name": "Leg Graze",
+   "planNever": true
+  },
+  {
+   "name": "Second Wind",
+   "planNever": true
+  },
+  {
+   "name": "Foot Graze",
+   "planNever": true
+  },
+  {
+   "name": "Peloton",
+   "planNever": true
+  },
+  {
+   "name": "Head Graze",
+   "planNever": true
+  },
+  {
+   "name": "Arm's Length",
+   "planNever": true
+  }
+ ],
+ "burst": [
+  "Wildfire",
+  "Barrel Stabilizer",
+  "Automaton Queen"
+ ],
+ "bar": [
+  "Wildfire",
+  "Barrel Stabilizer",
+  "Hypercharge",
+  "Automaton Queen",
+  "Reassemble"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 0.3,
+   "minLevel": 100,
+   "prepullPresses": [
+    {
+     "action": "Reassemble",
+     "at": 1.5
+    }
+   ],
+   "source": "EchoSim on the owner's gear (7.55): Reassemble at -1.5 s, Air Anchor on the pull, Drill (Barrel Stabilizer), Chain Saw, Excavator (Automaton Queen, Wildfire), Full Metal Field, Hypercharge into five Blazing Shots with Double Check / Checkmate woven. Then the planner.",
+   "steps": [
+    [
+     "Air Anchor",
+     "Potion",
+     "Double Check"
+    ],
+    [
+     "Drill",
+     "Barrel Stabilizer",
+     "Checkmate"
+    ],
+    [
+     "Chain Saw",
+     "Double Check"
+    ],
+    [
+     "Excavator",
+     "Automaton Queen",
+     "Wildfire"
+    ],
+    [
+     "Full Metal Field",
+     "Hypercharge"
+    ],
+    [
+     "Blazing Shot",
+     "Checkmate"
+    ],
+    [
+     "Blazing Shot",
+     "Double Check"
+    ],
+    [
+     "Blazing Shot",
+     "Checkmate"
+    ],
+    [
+     "Blazing Shot",
+     "Double Check"
+    ],
+    [
+     "Blazing Shot",
+     "Checkmate"
+    ]
+   ]
+  },
+  {
+   "name": "Level 96",
+   "prepull": 0.3,
+   "minLevel": 96,
+   "prepullPresses": [
+    {
+     "action": "Reassemble",
+     "at": 1.5
+    }
+   ],
+   "source": "The level-100 opener's first four steps (EchoSim on the owner's gear, 7.55), up to Excavator, Automaton Queen and Wildfire; Full Metal Field comes at 100. Simulator, 96 and 99: +2.4 potency/s over the planner opening by itself with party buffs (the level-90 opener lost 3.1 here).",
+   "steps": [
+    [
+     "Air Anchor",
+     "Potion",
+     "Double Check"
+    ],
+    [
+     "Drill",
+     "Barrel Stabilizer",
+     "Checkmate"
+    ],
+    [
+     "Chain Saw",
+     "Double Check"
+    ],
+    [
+     "Excavator",
+     "Automaton Queen",
+     "Wildfire"
+    ]
+   ]
+  },
+  {
+   "name": "Level 90",
+   "prepull": 0.3,
+   "minLevel": 90,
+   "startGauge": 0,
+   "prepullPresses": [
+    {
+     "action": "Reassemble",
+     "at": 1.5
+    }
+   ],
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Hot Shot on the pull, then the planner's own sequence. After step 9 the planner takes over. Kept whole (0.36.0): against the planner opening by itself it did +6.4 potency/s at 90 and +2.2 at 94 with party buffs (96-99 lost 3.1, so they get their own opener). [Estimate] simulator only, no current guide for this level.",
+   "steps": [
+    [
+     "Air Anchor",
+     "Reassemble",
+     "Wildfire"
+    ],
+    [
+     "Drill",
+     "Barrel Stabilizer",
+     "Hypercharge"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ],
+    [
+     "Blazing Shot",
+     "Ricochet"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ],
+    [
+     "Blazing Shot",
+     "Ricochet"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ],
+    [
+     "Chain Saw",
+     "Gauss Round",
+     "Gauss Round"
+    ],
+    [
+     "Heated Split Shot"
+    ]
+   ]
+  },
+  {
+   "name": "Level 80",
+   "prepull": 0.3,
+   "minLevel": 80,
+   "startGauge": 0,
+   "prepullPresses": [
+    {
+     "action": "Reassemble",
+     "at": 1.5
+    }
+   ],
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Hot Shot on the pull, then the planner's own sequence. After step 9 the planner takes over. Cut to 9 steps (0.36.0): the length that did best against the planner opening by itself at levels 80, 84 and 89 (worst -0.5 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Air Anchor",
+     "Wildfire",
+     "Barrel Stabilizer"
+    ],
+    [
+     "Drill"
+    ],
+    [
+     "Heated Split Shot",
+     "Hypercharge",
+     "Gauss Round"
+    ],
+    [
+     "Blazing Shot",
+     "Ricochet"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ],
+    [
+     "Blazing Shot",
+     "Ricochet"
+    ],
+    [
+     "Blazing Shot",
+     "Gauss Round"
+    ],
+    [
+     "Blazing Shot",
+     "Ricochet"
+    ],
+    [
+     "Heated Slug Shot",
+     "Gauss Round",
+     "Gauss Round"
+    ]
+   ]
+  },
+  {
+   "name": "Level 70",
+   "prepull": 0.3,
+   "minLevel": 70,
+   "startGauge": 0,
+   "prepullPresses": [
+    {
+     "action": "Reassemble",
+     "at": 1.5
+    }
+   ],
+   "source": "The level-100 opener (EchoSim on the owner's gear (7.55): Reassemble at -1.5 s, Air Anchor on the pull, Drill (Barrel Stabilizer), Chain Saw, Excavator (Automaton Queen, Wildfire), Full Metal Field, Hypercharge into five Blazing Shots with Double Check / Checkmate woven) with what level 70 doesn't have left out; checked step by step in the simulator for every level of the band. After step 2 the planner takes over. Cut to 2 steps (0.36.0): the length that did best against the planner opening by itself at levels 70, 74 and 79 (worst -1.7 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Hot Shot"
+    ],
+    [
+     "Drill",
+     "Barrel Stabilizer",
+     "Ricochet"
+    ]
+   ]
+  },
+  {
+   "name": "Level 60",
+   "prepull": 0.3,
+   "minLevel": 60,
+   "startGauge": 0,
+   "prepullPresses": [
+    {
+     "action": "Reassemble",
+     "at": 1.5
+    }
+   ],
+   "source": "The level-100 opener (EchoSim on the owner's gear (7.55): Reassemble at -1.5 s, Air Anchor on the pull, Drill (Barrel Stabilizer), Chain Saw, Excavator (Automaton Queen, Wildfire), Full Metal Field, Hypercharge into five Blazing Shots with Double Check / Checkmate woven) with what level 60 doesn't have left out; checked step by step in the simulator for every level of the band. After step 2 the planner takes over. Cut to 2 steps (0.36.0): the length that did best against the planner opening by itself at levels 60, 64 and 69 (worst +0.0 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Hot Shot"
+    ],
+    [
+     "Drill",
+     "Ricochet",
+     "Gauss Round"
+    ]
+   ]
+  },
+  {
+   "name": "Level 50",
+   "prepull": 0.3,
+   "minLevel": 50,
+   "startGauge": 0,
+   "prepullPresses": [
+    {
+     "action": "Reassemble",
+     "at": 1.5
+    }
+   ],
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Hot Shot on the pull, then the planner's own sequence. After step 7 the planner takes over. Cut to 7 steps (0.36.0): the length that did best against the planner opening by itself at levels 50, 54 and 59 (worst -1.3 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Hot Shot",
+     "Wildfire"
+    ],
+    [
+     "Split Shot",
+     "Gauss Round",
+     "Ricochet"
+    ],
+    [
+     "Slug Shot"
+    ],
+    [
+     "Clean Shot",
+     "Gauss Round"
+    ],
+    [
+     "Split Shot"
+    ],
+    [
+     "Slug Shot"
+    ],
+    [
+     "Clean Shot"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Full Metal Field",
+  "Blazing Shot",
+  "Excavator",
+  "Chain Saw",
+  "Air Anchor",
+  "Drill",
+  "Heated Clean Shot",
+  "Heated Slug Shot",
+  "Heated Split Shot"
+ ],
+ "levelNotes": "Level 100 single target only so far. Battery is read from the gauge as stacks of 10; Overheated from the gauge timer. While Overheated only Blazing Shot is planned (five in a row, as every guide does). Below 80: Rook Autoturret [Estimate: 74 potency per 10 Battery: ~6 Volley Fires at 35-70 over 9 s plus Rook Overload 160-320, from the tooltip; the volley interval is a guess]. Wildfire is 100 per weaponskill below 78. Reassemble goes on whatever weaponskill comes next, as in game. Automaton Queen at 80-85 has no Crowned Collider (237 per 10 Battery)."
+}

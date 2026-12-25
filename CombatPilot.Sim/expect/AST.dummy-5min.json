@@ -1,0 +1,34 @@
+{
+ "job": "AST",
+ "_source": "EchoSim on the owner's gear (2.47 s, 15,032 DPS; 106.4 damage per potency, Divination x1.06): ~141 potency/s; simulator ~138 at 2.50 s, ~2.5% short (EchoSim also uses Earthly Star, 310 a minute, and Lightspeed; it plays no card on itself solo) [Estimate].",
+ "seconds": 300,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 1.5,
+ "openerValid": true,
+ "perMinute": {
+  "Divination": [
+   0.4,
+   0.65
+  ],
+  "Oracle": [
+   0.4,
+   0.65
+  ],
+  "Lord of Crowns": [
+   0.4,
+   0.65
+  ],
+  "Combust III": [
+   1.8,
+   2.4
+  ],
+  "Astral Draw": [
+   0.4,
+   0.65
+  ],
+  "Umbral Draw": [
+   0.4,
+   0.65
+  ]
+ }
+}

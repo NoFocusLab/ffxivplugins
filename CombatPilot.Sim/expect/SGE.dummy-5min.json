@@ -1,0 +1,26 @@
+{
+ "job": "SGE",
+ "_source": "EchoSim on the owner's gear (2.47 s, 19,828 DPS; 106.4 damage per potency): ~186 potency/s; simulator ~190 at 2.50 s, ~2% over (EchoSim opens with Eukrasia at -5 s and a Toxikon II it assumes Addersting for) [Estimate]. Up to 3 s lost allowed: MP runs close to even (Addersgall every 20 s, Lucid, Rhizomata) [Estimate].",
+ "seconds": 300,
+ "gcdLength": 2.5,
+ "maxLostGcdSeconds": 3.0,
+ "openerValid": true,
+ "perMinute": {
+  "Phlegma III": [
+   1.4,
+   2.0
+  ],
+  "Psyche": [
+   0.8,
+   1.05
+  ],
+  "Pneuma": [
+   0.4,
+   0.65
+  ],
+  "Eukrasian Dosis III": [
+   1.8,
+   2.4
+  ]
+ }
+}

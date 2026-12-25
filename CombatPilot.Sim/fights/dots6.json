@@ -1,0 +1,31 @@
+{
+ "Name": "Trash pack (6 enemies, staggered deaths)",
+ "Duration": 85,
+ "_note": "Pulled together; each enemy dies at its own time (s). The first one alive is your target.",
+ "Enemies": [
+  [
+   0,
+   40
+  ],
+  [
+   0,
+   70
+  ],
+  [
+   0,
+   25
+  ],
+  [
+   0,
+   55
+  ],
+  [
+   0,
+   15
+  ],
+  [
+   0,
+   85
+  ]
+ ]
+}

@@ -1,0 +1,1321 @@
+{
+ "job": "RPR",
+ "classJobs": [
+  "RPR"
+ ],
+ "patch": "7.55",
+ "source": "Potencies from the game's tooltips (xivapi datamining Nov 2026) cross-checked against EchoSim's per-hit damage on the owner's gear (all match at ~85.3 damage per potency); recasts from the Action sheet; RSR's RPR_Reborn for the buttons (Void/Cross Reaping on Gibbet/Gallows, Lemure's Slice and Unveiled Gibbet/Gallows on Blood Stalk, Sacrificium on Gluttony, Perfectio on Communio) and the gauge reads (Soul, Shroud, Lemure and Void Shroud); opener from EchoSim (34,646 DPS at 2.47 s).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Spinning Scythe combo, Whorl of Death, Guillotine, Grim Swathe yet). The planned gauge is Shroud (Enshroud's cost, free with Ideal Host); Soul is kept as stacks of 10 ('Soul', 0-10). Enshrouded GCDs are 1.5 s (fixed). [Assumption] Plentiful Harvest at 1,000 (full Immortal Sacrifice in a party; solo it's lower, and the tooltip may read 720). AoE (0.25.1): Spinning / Nightmare Scythe, Whorl of Death, Soul Scythe (shares Soul Slice's charges), Grim Swathe into Guillotine, Executioner's Guillotine, and in Enshroud Grim Reaping and Lemure's Scythe. Live fix (0.25.5): Soul Reaver and Executioner end on any other weaponskill (seen live: Soul Slice between Unveiled Gibbet and Gibbet lost the Soul Reaver, and 50 Soul with it).",
+ "potencyPerSecond": 300,
+ "strictCombos": true,
+ "mainStat": "Strength",
+ "gauge": {
+  "name": "Shroud",
+  "max": 100,
+  "valuePerUnit": 15
+ },
+ "statuses": {
+  "Death's Design": {
+   "damageMult": 1.1,
+   "maintained": true
+  },
+  "Arcane Circle": {
+   "damageMult": 1.03
+  },
+  "Soul": {
+   "maxStacks": 10,
+   "terminalValue": 90
+  },
+  "Soul Reaver": {
+   "maxStacks": 2,
+   "terminalValue": 500,
+   "endsOnGcd": true
+  },
+  "Executioner": {
+   "maxStacks": 2,
+   "terminalValue": 700,
+   "endsOnGcd": true
+  },
+  "Enhanced Gibbet": {},
+  "Enhanced Gallows": {},
+  "Enhanced Void Reaping": {},
+  "Enhanced Cross Reaping": {},
+  "Enshrouded": {
+   "endsWithout": "Lemure Shroud"
+  },
+  "Lemure Shroud": {
+   "maxStacks": 5,
+   "terminalValue": 300
+  },
+  "Void Shroud": {
+   "maxStacks": 5,
+   "terminalValue": 0
+  },
+  "Oblatio": {
+   "terminalValue": 350
+  },
+  "Ideal Host": {
+   "terminalValue": 1500
+  },
+  "Immortal Sacrifice": {
+   "terminalValue": 900
+  },
+  "Bloodsown Circle": {},
+  "Perfectio Occulta": {},
+  "Perfectio Parata": {
+   "terminalValue": 600
+  },
+  "Soulsow": {
+   "terminalValue": 300
+  },
+  "Enhanced Harpe": {}
+ },
+ "actions": [
+  {
+   "name": "Slice",
+   "potencyAt": {
+    "1": 260,
+    "60": 300,
+    "84": 320,
+    "94": 420
+   },
+   "potency": 420,
+   "grants": [
+    {
+     "status": "Soul",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 50
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Waxing Slice",
+   "potencyAt": {
+    "5": 100,
+    "60": 140,
+    "84": 160,
+    "94": 260
+   },
+   "comboPotencyAt": {
+    "5": 340,
+    "60": 380,
+    "84": 400,
+    "94": 500
+   },
+   "potency": 260,
+   "comboFrom": "Slice",
+   "comboPotency": 500,
+   "grants": [
+    {
+     "status": "Soul",
+     "stacks": 1,
+     "duration": 999,
+     "comboOnly": true,
+     "minLevel": 50
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Infernal Slice",
+   "potencyAt": {
+    "30": 100,
+    "60": 140,
+    "84": 180,
+    "94": 280
+   },
+   "comboPotencyAt": {
+    "30": 420,
+    "60": 460,
+    "84": 500,
+    "94": 600
+   },
+   "potency": 280,
+   "comboFrom": "Waxing Slice",
+   "comboPotency": 600,
+   "grants": [
+    {
+     "status": "Soul",
+     "stacks": 1,
+     "duration": 999,
+     "comboOnly": true,
+     "minLevel": 50
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Spinning Scythe",
+   "potencyAt": {
+    "25": 120,
+    "60": 140
+   },
+   "potency": 140,
+   "grants": [
+    {
+     "status": "Soul",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 50
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Nightmare Scythe",
+   "potencyAt": {
+    "45": 100,
+    "60": 120
+   },
+   "comboPotencyAt": {
+    "45": 160,
+    "60": 180
+   },
+   "potency": 120,
+   "comboFrom": "Spinning Scythe",
+   "comboPotency": 180,
+   "grants": [
+    {
+     "status": "Soul",
+     "stacks": 1,
+     "duration": 999,
+     "comboOnly": true,
+     "minLevel": 50
+    }
+   ],
+   "requires": [
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Shadow of Death",
+   "potencyAt": {
+    "10": 240,
+    "60": 300
+   },
+   "potency": 300,
+   "keepsCombo": true,
+   "grants": [
+    {
+     "status": "Death's Design",
+     "duration": 30,
+     "extend": true,
+     "max": 60
+    }
+   ]
+  },
+  {
+   "name": "Whorl of Death",
+   "potencyAt": {
+    "35": 80,
+    "60": 100
+   },
+   "potency": 100,
+   "keepsCombo": true,
+   "grants": [
+    {
+     "status": "Death's Design",
+     "duration": 30,
+     "extend": true,
+     "max": 60
+    }
+   ],
+   "aoeOf": "Shadow of Death",
+   "preferAt": 3
+  },
+  {
+   "name": "Harpe",
+   "potencyAt": {
+    "15": 200,
+    "60": 300
+   },
+   "potency": 300,
+   "ranged": true,
+   "castTime": 1.3,
+   "keepsCombo": true,
+   "grants": [
+    {
+     "status": "Soul",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 50
+    }
+   ],
+   "lastResort": true,
+   "boosts": [
+    {
+     "status": "Enhanced Harpe",
+     "potency": 300
+    }
+   ]
+  },
+  {
+   "name": "Harvest Moon",
+   "potencyAt": {
+    "82": 600,
+    "94": 800
+   },
+   "press": "Soulsow",
+   "potency": 800,
+   "ranged": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Soulsow"
+    }
+   ],
+   "consumes": [
+    "Soulsow"
+   ],
+   "grants": [
+    {
+     "status": "Soul",
+     "stacks": 1,
+     "duration": 999
+    }
+   ],
+   "lastResort": true
+  },
+  {
+   "name": "Soulsow",
+   "planNever": true
+  },
+  {
+   "name": "Soul Slice",
+   "potencyAt": {
+    "60": 460,
+    "94": 520
+   },
+   "potency": 520,
+   "charges": 2,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Soul",
+     "stacks": 5,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Soul Scythe",
+   "aoeOf": "Soul Slice",
+   "potency": 180,
+   "charges": 2,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Soul",
+     "stacks": 5,
+     "duration": 999
+    }
+   ],
+   "preferAt": 3
+  },
+  {
+   "name": "Blood Stalk",
+   "potency": 340,
+   "requires": [
+    {
+     "not": {
+      "status": "Enhanced Gibbet"
+     }
+    },
+    {
+     "not": {
+      "status": "Enhanced Gallows"
+     }
+    },
+    {
+     "not": {
+      "status": "Executioner"
+     }
+    },
+    {
+     "not": {
+      "status": "Soul Reaver"
+     }
+    },
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Soul",
+     "stacks": 5
+    }
+   ],
+   "grants": [
+    {
+     "status": "Soul Reaver",
+     "stacks": 1,
+     "duration": 30,
+     "minLevel": 70
+    }
+   ]
+  },
+  {
+   "name": "Unveiled Gibbet",
+   "potencyAt": {
+    "70": 400,
+    "94": 440
+   },
+   "press": "Blood Stalk",
+   "potency": 440,
+   "requires": [
+    {
+     "status": "Enhanced Gibbet"
+    },
+    {
+     "not": {
+      "status": "Executioner"
+     }
+    },
+    {
+     "not": {
+      "status": "Soul Reaver"
+     }
+    },
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Soul",
+     "stacks": 5
+    }
+   ],
+   "grants": [
+    {
+     "status": "Soul Reaver",
+     "stacks": 1,
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Unveiled Gallows",
+   "potencyAt": {
+    "70": 400,
+    "94": 440
+   },
+   "press": "Blood Stalk",
+   "potency": 440,
+   "requires": [
+    {
+     "status": "Enhanced Gallows"
+    },
+    {
+     "not": {
+      "status": "Executioner"
+     }
+    },
+    {
+     "not": {
+      "status": "Soul Reaver"
+     }
+    },
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Soul",
+     "stacks": 5
+    }
+   ],
+   "grants": [
+    {
+     "status": "Soul Reaver",
+     "stacks": 1,
+     "duration": 30
+    }
+   ]
+  },
+  {
+   "name": "Grim Swathe",
+   "minHits": 2,
+   "potency": 140,
+   "requires": [
+    {
+     "not": {
+      "status": "Executioner"
+     }
+    },
+    {
+     "not": {
+      "status": "Soul Reaver"
+     }
+    },
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Soul",
+     "stacks": 5
+    }
+   ],
+   "grants": [
+    {
+     "status": "Soul Reaver",
+     "stacks": 1,
+     "duration": 30,
+     "minLevel": 70
+    }
+   ],
+   "angle": 180,
+   "aoeOf": "Blood Stalk",
+   "preferAt": 3
+  },
+  {
+   "name": "Gluttony",
+   "potency": 560,
+   "rangedOk": true,
+   "requires": [
+    {
+     "not": {
+      "status": "Soul Reaver"
+     }
+    },
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Soul",
+     "stacks": 5
+    }
+   ],
+   "grants": [
+    {
+     "status": "Executioner",
+     "stacks": 2,
+     "duration": 30,
+     "minLevel": 96
+    },
+    {
+     "status": "Soul Reaver",
+     "stacks": 2,
+     "duration": 30,
+     "maxLevel": 95
+    }
+   ]
+  },
+  {
+   "name": "Gibbet",
+   "potencyAt": {
+    "70": 400,
+    "94": 500
+   },
+   "potency": 500,
+   "keepsCombo": true,
+   "positional": "flank",
+   "positionalBonus": 60,
+   "requires": [
+    {
+     "status": "Soul Reaver"
+    }
+   ],
+   "consumesStack": [
+    "Soul Reaver"
+   ],
+   "boosts": [
+    {
+     "potencyAt": {
+      "70": 460,
+      "94": 560
+     },
+     "status": "Enhanced Gibbet",
+     "potency": 560
+    }
+   ],
+   "grants": [
+    {
+     "status": "Enhanced Gallows",
+     "duration": 60
+    },
+    {
+     "gauge": 10,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Gallows",
+   "potencyAt": {
+    "70": 400,
+    "94": 500
+   },
+   "potency": 500,
+   "keepsCombo": true,
+   "positional": "rear",
+   "positionalBonus": 60,
+   "requires": [
+    {
+     "status": "Soul Reaver"
+    }
+   ],
+   "consumesStack": [
+    "Soul Reaver"
+   ],
+   "boosts": [
+    {
+     "potencyAt": {
+      "70": 460,
+      "94": 560
+     },
+     "status": "Enhanced Gallows",
+     "potency": 560
+    }
+   ],
+   "grants": [
+    {
+     "status": "Enhanced Gibbet",
+     "duration": 60
+    },
+    {
+     "gauge": 10,
+     "minLevel": 80
+    }
+   ]
+  },
+  {
+   "name": "Executioner's Gibbet",
+   "press": "Gibbet",
+   "potency": 700,
+   "keepsCombo": true,
+   "positional": "flank",
+   "positionalBonus": 60,
+   "requires": [
+    {
+     "status": "Executioner"
+    }
+   ],
+   "consumesStack": [
+    "Executioner"
+   ],
+   "boosts": [
+    {
+     "status": "Enhanced Gibbet",
+     "potency": 760
+    }
+   ],
+   "grants": [
+    {
+     "status": "Enhanced Gallows",
+     "duration": 60
+    },
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Executioner's Gallows",
+   "press": "Gallows",
+   "potency": 700,
+   "keepsCombo": true,
+   "positional": "rear",
+   "positionalBonus": 60,
+   "requires": [
+    {
+     "status": "Executioner"
+    }
+   ],
+   "consumesStack": [
+    "Executioner"
+   ],
+   "boosts": [
+    {
+     "status": "Enhanced Gallows",
+     "potency": 760
+    }
+   ],
+   "grants": [
+    {
+     "status": "Enhanced Gibbet",
+     "duration": 60
+    },
+    {
+     "gauge": 10
+    }
+   ]
+  },
+  {
+   "name": "Guillotine",
+   "aoeOf": "Gibbet|Gallows",
+   "potency": 200,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Soul Reaver"
+    }
+   ],
+   "consumesStack": [
+    "Soul Reaver"
+   ],
+   "grants": [
+    {
+     "gauge": 10,
+     "minLevel": 80
+    }
+   ],
+   "angle": 180,
+   "preferAt": 3
+  },
+  {
+   "name": "Executioner's Guillotine",
+   "aoeOf": "Executioner's Gibbet|Executioner's Gallows",
+   "press": "Guillotine",
+   "potency": 260,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Executioner"
+    }
+   ],
+   "consumesStack": [
+    "Executioner"
+   ],
+   "grants": [
+    {
+     "gauge": 10
+    }
+   ],
+   "angle": 180,
+   "preferAt": 3
+  },
+  {
+   "name": "Enshroud",
+   "gaugeCost": 50,
+   "freeWith": "Ideal Host",
+   "requires": [
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    },
+    {
+     "not": {
+      "status": "Soul Reaver"
+     }
+    },
+    {
+     "not": {
+      "status": "Executioner"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Enshrouded",
+     "duration": 30
+    },
+    {
+     "status": "Lemure Shroud",
+     "stacks": 5,
+     "duration": 30
+    },
+    {
+     "status": "Oblatio",
+     "duration": 30,
+     "minLevel": 92
+    }
+   ]
+  },
+  {
+   "name": "Void Reaping",
+   "potencyAt": {
+    "80": 460,
+    "94": 580
+   },
+   "press": "Gibbet",
+   "potency": 580,
+   "gcdTime": 1.5,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Enshrouded"
+    },
+    {
+     "status": "Lemure Shroud"
+    },
+    {
+     "status": "Lemure Shroud",
+     "minStacks": 2,
+     "minLevel": 90
+    }
+   ],
+   "consumesStack": [
+    "Lemure Shroud"
+   ],
+   "boosts": [
+    {
+     "potencyAt": {
+      "80": 520,
+      "94": 640
+     },
+     "status": "Enhanced Void Reaping",
+     "potency": 640
+    }
+   ],
+   "grants": [
+    {
+     "status": "Enhanced Cross Reaping",
+     "duration": 30
+    },
+    {
+     "status": "Void Shroud",
+     "stacks": 1,
+     "duration": 30,
+     "minLevel": 86
+    }
+   ]
+  },
+  {
+   "name": "Cross Reaping",
+   "potencyAt": {
+    "80": 460,
+    "94": 580
+   },
+   "press": "Gallows",
+   "potency": 580,
+   "gcdTime": 1.5,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Enshrouded"
+    },
+    {
+     "status": "Lemure Shroud"
+    },
+    {
+     "status": "Lemure Shroud",
+     "minStacks": 2,
+     "minLevel": 90
+    }
+   ],
+   "consumesStack": [
+    "Lemure Shroud"
+   ],
+   "boosts": [
+    {
+     "potencyAt": {
+      "80": 520,
+      "94": 640
+     },
+     "status": "Enhanced Cross Reaping",
+     "potency": 640
+    }
+   ],
+   "grants": [
+    {
+     "status": "Enhanced Void Reaping",
+     "duration": 30
+    },
+    {
+     "status": "Void Shroud",
+     "stacks": 1,
+     "duration": 30,
+     "minLevel": 86
+    }
+   ]
+  },
+  {
+   "name": "Grim Reaping",
+   "aoeOf": "Void Reaping|Cross Reaping",
+   "press": "Guillotine",
+   "potency": 220,
+   "gcdTime": 1.5,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Enshrouded"
+    },
+    {
+     "status": "Lemure Shroud"
+    },
+    {
+     "status": "Lemure Shroud",
+     "minStacks": 2,
+     "minLevel": 90
+    }
+   ],
+   "consumesStack": [
+    "Lemure Shroud"
+   ],
+   "grants": [
+    {
+     "status": "Void Shroud",
+     "stacks": 1,
+     "duration": 30,
+     "minLevel": 86
+    }
+   ],
+   "angle": 180,
+   "preferAt": 3
+  },
+  {
+   "name": "Lemure's Slice",
+   "potencyAt": {
+    "86": 240,
+    "94": 280
+   },
+   "press": "Blood Stalk",
+   "potency": 280,
+   "requires": [
+    {
+     "status": "Enshrouded"
+    },
+    {
+     "status": "Void Shroud",
+     "minStacks": 2
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Void Shroud",
+     "stacks": 2
+    }
+   ]
+  },
+  {
+   "name": "Lemure's Scythe",
+   "minHits": 2,
+   "press": "Grim Swathe",
+   "potency": 100,
+   "requires": [
+    {
+     "status": "Enshrouded"
+    },
+    {
+     "status": "Void Shroud",
+     "minStacks": 2
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Void Shroud",
+     "stacks": 2
+    }
+   ],
+   "angle": 180,
+   "aoeOf": "Lemure's Slice",
+   "preferAt": 3
+  },
+  {
+   "name": "Sacrificium",
+   "press": "Gluttony",
+   "potency": 700,
+   "rangedOk": true,
+   "requires": [
+    {
+     "status": "Enshrouded"
+    },
+    {
+     "status": "Oblatio"
+    }
+   ],
+   "consumes": [
+    "Oblatio"
+   ]
+  },
+  {
+   "name": "Communio",
+   "potency": 1100,
+   "castTime": 1.3,
+   "rangedOk": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Enshrouded"
+    },
+    {
+     "status": "Lemure Shroud"
+    },
+    {
+     "not": {
+      "status": "Lemure Shroud",
+      "minStacks": 2
+     }
+    }
+   ],
+   "consumes": [
+    "Enshrouded",
+    "Lemure Shroud",
+    "Void Shroud",
+    "Perfectio Occulta"
+   ],
+   "grants": [
+    {
+     "status": "Perfectio Parata",
+     "duration": 30,
+     "ifStatus": "Perfectio Occulta"
+    }
+   ]
+  },
+  {
+   "name": "Perfectio",
+   "press": "Communio",
+   "potency": 1300,
+   "rangedOk": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Perfectio Parata"
+    }
+   ],
+   "consumes": [
+    "Perfectio Parata"
+   ]
+  },
+  {
+   "name": "Arcane Circle",
+   "grants": [
+    {
+     "status": "Arcane Circle",
+     "duration": 20
+    },
+    {
+     "status": "Bloodsown Circle",
+     "duration": 6,
+     "minLevel": 88
+    },
+    {
+     "status": "Immortal Sacrifice",
+     "duration": 30,
+     "minLevel": 88
+    }
+   ]
+  },
+  {
+   "name": "Plentiful Harvest",
+   "potency": 1000,
+   "rangedOk": true,
+   "keepsCombo": true,
+   "requires": [
+    {
+     "status": "Immortal Sacrifice"
+    },
+    {
+     "not": {
+      "status": "Bloodsown Circle"
+     }
+    },
+    {
+     "not": {
+      "status": "Enshrouded"
+     }
+    },
+    {
+     "not": {
+      "status": "Soul Reaver"
+     }
+    },
+    {
+     "not": {
+      "status": "Executioner"
+     }
+    }
+   ],
+   "consumes": [
+    "Immortal Sacrifice"
+   ],
+   "grants": [
+    {
+     "status": "Ideal Host",
+     "duration": 30
+    },
+    {
+     "status": "Perfectio Occulta",
+     "duration": 30,
+     "minLevel": 100
+    }
+   ],
+   "keepPotency": true,
+   "_keepPotency": "Tooltip: 720, and \"potency increases up to 1,000 as stacks of Immortal Sacrifice exceed minimum cost\"; 1000 is the full-stack value. [Assumption] a full party in the content where it matters."
+  },
+  {
+   "name": "Hell's Ingress",
+   "rangedOk": true,
+   "moves": "forward",
+   "moveDistance": 15,
+   "planNever": true
+  },
+  {
+   "name": "True North",
+   "costIfCanMove": 150,
+   "requires": [
+    {
+     "not": {
+      "status": "True North"
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "True North",
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Second Wind",
+   "planNever": true
+  },
+  {
+   "name": "Leg Sweep",
+   "planNever": true
+  },
+  {
+   "name": "Bloodbath",
+   "planNever": true
+  },
+  {
+   "name": "Feint",
+   "planNever": true
+  },
+  {
+   "name": "Arcane Crest",
+   "planNever": true
+  },
+  {
+   "name": "Arm's Length",
+   "planNever": true
+  }
+ ],
+ "burst": [
+  "Arcane Circle",
+  "Plentiful Harvest",
+  "Enshroud"
+ ],
+ "raidwideShield": {
+  "action": "Arcane Crest",
+  "before": 3
+ },
+ "bar": [
+  "Arcane Circle",
+  "Gluttony",
+  "Enshroud",
+  "Soul Slice",
+  "Harpe",
+  "Harvest Moon",
+  "True North"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 1.7,
+   "minLevel": 100,
+   "source": "EchoSim on the owner's gear (7.55): Soulsow out of combat, Harpe pre-pull, Shadow of Death, Soul Slice with Arcane Circle and Gluttony, the two Executioner's hits, Soul Slice, Plentiful Harvest into a free Enshroud and Sacrificium, then the Enshroud. After Communio the planner takes over (Perfectio, Unveiled Gibbet).",
+   "steps": [
+    [
+     "Harpe"
+    ],
+    [
+     "Shadow of Death",
+     "Potion"
+    ],
+    [
+     "Soul Slice",
+     "Arcane Circle",
+     "Gluttony"
+    ],
+    [
+     "Executioner's Gibbet"
+    ],
+    [
+     "Executioner's Gallows"
+    ],
+    [
+     "Soul Slice"
+    ],
+    [
+     "Plentiful Harvest",
+     "Enshroud",
+     "Sacrificium"
+    ],
+    [
+     "Void Reaping"
+    ],
+    [
+     "Cross Reaping",
+     "Lemure's Slice"
+    ],
+    [
+     "Void Reaping"
+    ],
+    [
+     "Cross Reaping",
+     "Lemure's Slice"
+    ],
+    [
+     "Communio"
+    ]
+   ]
+  },
+  {
+   "name": "Level 90",
+   "prepull": 1.7,
+   "minLevel": 90,
+   "source": "Built in the simulator (2.40-2.50 GCD, full fight): Harpe on the pull, then the death's mark. After step 2 the planner takes over.",
+   "steps": [
+    [
+     "Harpe"
+    ],
+    [
+     "Shadow of Death"
+    ]
+   ]
+  },
+  {
+   "name": "Level 80",
+   "prepull": 1.7,
+   "minLevel": 80,
+   "startGauge": 0,
+   "source": "Built in the simulator (2.50 GCD, party buffs every 2 min from 7 s): Harpe on the pull, the death's mark, then Arcane Circle after Soul Slice. After step 3 the planner takes over.",
+   "steps": [
+    [
+     "Harpe"
+    ],
+    [
+     "Shadow of Death"
+    ],
+    [
+     "Soul Slice",
+     "Arcane Circle"
+    ]
+   ]
+  },
+  {
+   "name": "Level 70",
+   "prepull": 1.7,
+   "minLevel": 70,
+   "startGauge": 0,
+   "source": "The level-100 opener (EchoSim on the owner's gear (7.55): Soulsow out of combat, Harpe pre-pull, Shadow of Death, Soul Slice with Arcane Circle and Gluttony, the two Executioner's hits, Soul Slice, Plentiful Harvest into a free Enshroud and Sacrificium, then the Enshroud) with what level 70 doesn't have left out; checked step by step in the simulator for every level of the band. After step 3 the planner takes over.",
+   "steps": [
+    [
+     "Harpe"
+    ],
+    [
+     "Shadow of Death"
+    ],
+    [
+     "Soul Slice"
+    ]
+   ]
+  },
+  {
+   "name": "Level 60",
+   "prepull": 1.7,
+   "minLevel": 60,
+   "startGauge": 0,
+   "source": "The level-100 opener (EchoSim on the owner's gear (7.55): Soulsow out of combat, Harpe pre-pull, Shadow of Death, Soul Slice with Arcane Circle and Gluttony, the two Executioner's hits, Soul Slice, Plentiful Harvest into a free Enshroud and Sacrificium, then the Enshroud) with what level 60 doesn't have left out; checked step by step in the simulator for every level of the band. After step 3 the planner takes over.",
+   "steps": [
+    [
+     "Harpe"
+    ],
+    [
+     "Shadow of Death"
+    ],
+    [
+     "Soul Slice"
+    ]
+   ]
+  },
+  {
+   "name": "Level 50",
+   "prepull": 1.7,
+   "minLevel": 50,
+   "startGauge": 0,
+   "source": "The level-100 opener (EchoSim on the owner's gear (7.55): Soulsow out of combat, Harpe pre-pull, Shadow of Death, Soul Slice with Arcane Circle and Gluttony, the two Executioner's hits, Soul Slice, Plentiful Harvest into a free Enshroud and Sacrificium, then the Enshroud) with what level 50 doesn't have left out; checked step by step in the simulator for every level of the band. After step 2 the planner takes over.",
+   "steps": [
+    [
+     "Harpe"
+    ],
+    [
+     "Shadow of Death"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Perfectio",
+  "Communio",
+  "Void Reaping",
+  "Cross Reaping",
+  "Executioner's Gibbet",
+  "Executioner's Gallows",
+  "Gibbet",
+  "Gallows",
+  "Plentiful Harvest",
+  "Soul Slice",
+  "Infernal Slice",
+  "Waxing Slice",
+  "Slice",
+  "Harvest Moon",
+  "Harpe"
+ ],
+ "levelNotes": "Level 100 single target only so far. Hell's Ingress/Egress and Regress are never planned (movement). Soulsow is cast out of combat only (5 s in combat); Harvest Moon is the ranged filler. [Assumption] Communio is planned with exactly one Lemure Shroud left (the usual 4 Reapings first). The last Lemure Shroud is kept for Communio (Void/Cross Reaping need 2+): the look-ahead otherwise sometimes spent it on a fifth Reaping. Revisit for levels below 90 (no Communio). Gluttony gives two stacks of Soul Reaver below 96 (Gibbet, Gallows, Guillotine), Executioner from 96; Blood Stalk and Grim Swathe give Soul Reaver from 70.",
+ "horizonSeconds": 25
+}

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Offline check for Mit Planner's tank plans: the plugin's own plan generator, cooldown check and
+    coverage code (the same source files, linked) run against every bundled fight timeline. Used by CI.
+    No Dalamud, no game: tank action data comes from mit_actions.json (tools/build_mit_data.py, from
+    the public game data). Usage: README.md here.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>MitPlanner.Check</RootNamespace>
+    <NoWarn>CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../MitPlanner/Timeline.cs" Link="Core/Timeline.cs" />
+    <Compile Include="../MitPlanner/PlanTypes.cs" Link="Core/PlanTypes.cs" />
+    <Compile Include="../MitPlanner/FightDefinition.cs" Link="Core/FightDefinition.cs" />
+    <Compile Include="../MitPlanner/CatalogEntry.cs" Link="Core/CatalogEntry.cs" />
+    <Compile Include="../MitPlanner/PlanEnv.cs" Link="Core/PlanEnv.cs" />
+    <Compile Include="../MitPlanner/PlanCheck.cs" Link="Core/PlanCheck.cs" />
+    <Compile Include="../MitPlanner/PlanGenerator.cs" Link="Core/PlanGenerator.cs" />
+    <Compile Include="../MitPlanner/TankKit.cs" Link="Core/TankKit.cs" />
+    <Compile Include="../MitPlanner/HealerKit.cs" Link="Core/HealerKit.cs" />
+    <Compile Include="../MitPlanner/CuratedFights.cs" Link="Core/CuratedFights.cs" />
+    <Compile Include="../MitPlanner/Coverage.cs" Link="Core/Coverage.cs" />
+    <Compile Include="../MitPlanner/DpsKit.cs" Link="Core/DpsKit.cs" />
+    <Compile Include="../MitPlanner/HitWeights.cs" Link="Core/HitWeights.cs" />
+  </ItemGroup>
+</Project>

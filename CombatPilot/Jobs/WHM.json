@@ -1,0 +1,914 @@
+{
+ "job": "WHM",
+ "classJobs": [
+  "WHM",
+  "CNJ"
+ ],
+ "patch": "7.55",
+ "source": "Potencies, casts and recasts from the game's tooltips and Action sheet (data dump checked 2026-11-30). Checked against EchoSim on the owner's gear (2.47 s, 19,714 DPS; 106.4 damage per potency, checked on Glare III/IV, Dia, Assize and Afflatus Misery): ~185 potency/s; simulator ~186 at 2.50 s, level [Estimate]. RSR's healer rotations weren't reachable from this session to cross-check [Assumption: standard 7.x damage priority].",
+ "dataPolicy": "Damage part only here; heals are in the heals section and come first (HealArbiter). In a party the keep list holds back what healing needs. Level 100 single target. Lilies: one per 20 s in combat (read from the gauge live; the gauge's 20 s timer). Afflatus Solace on yourself spends a lily for the Blood Lily (3 make Afflatus Misery 1,400): about damage-neutral against Glare III, so the planner chooses. Presence of Mind is speed (+20%); valued as +18% damage [Estimate] so it's used on cooldown, and gives 3 Sacred Sight for Glare IV. AoE (0.25.2): Holy III (around you).",
+ "potencyPerSecond": 140,
+ "mainStat": "Mind",
+ "castsWhileMoving": false,
+ "mpValue": 0.03,
+ "mpValueAt": {
+  "1": 0.25,
+  "72": 0.03
+ },
+ "_mpValueAt": "[Estimate] Below 72 (Stone IV at 400 MP, no Afflatus Misery yet) MP runs short on a long fight, so MP in hand is worth more: 0.25 a point kept Thin Air and Lucid Dreaming in use (level 70 dummy: 20 s of lost GCDs -> 0, 119 -> 127 potency/s).",
+ "horizonSeconds": 25,
+ "statuses": {
+  "Presence of Mind": {
+   "damageMult": 1.18
+  },
+  "Sacred Sight": {
+   "maxStacks": 3,
+   "terminalValue": 250
+  },
+  "Lily": {
+   "maxStacks": 3,
+   "terminalValue": 40,
+   "terminalValueAt": {
+    "1": 0,
+    "74": 40
+   },
+   "_terminalValueAt": "Below 74 a Lily only heals (Blood Lily and Afflatus Misery come with Transcendent Afflatus at 74), so it's worth nothing to damage there."
+  },
+  "Blood Lily": {
+   "maxStacks": 3,
+   "terminalValue": 250
+  },
+  "Dia": {},
+  "Swiftcast": {
+   "terminalValue": 50
+  },
+  "Lucid Dreaming": {
+   "mpPerTick": 550
+  },
+  "Lily Timer": {
+   "every": 20,
+   "everyStatus": "Lily"
+  },
+  "Aero II": {},
+  "Aero": {},
+  "Thin Air": {}
+ },
+ "actions": [
+  {
+   "name": "Stone",
+   "potency": 140,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 200,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 140
+    }
+   ],
+   "grants": [],
+   "upgradedTo": "Stone II",
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Stone II",
+   "potency": 190,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 200,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 190
+    }
+   ],
+   "grants": [],
+   "upgradedTo": "Stone III",
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Stone III",
+   "potency": 220,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 300,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 220
+    }
+   ],
+   "grants": [],
+   "upgradedTo": "Stone IV",
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Stone IV",
+   "potency": 260,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 260
+    }
+   ],
+   "grants": [],
+   "upgradedTo": "Glare",
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Glare",
+   "potency": 290,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 290
+    }
+   ],
+   "grants": [],
+   "upgradedTo": "Glare III",
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Glare III", "potencyAt": {"82": 310, "94": 350},
+   "potency": 350,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 350
+    }
+   ],
+   "grants": [],
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Glare IV",
+   "potency": 640,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Sacred Sight"
+    }
+   ],
+   "consumesStack": [
+    "Sacred Sight"
+   ],
+   "grants": []
+  },
+  {
+   "name": "Holy",
+   "potency": 140,
+   "castTime": 1.5,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 140
+    }
+   ],
+   "upgradedTo": "Holy III",
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Holy III",
+   "aoeOf": "Glare III",
+   "potency": 150,
+   "castTime": 1.5,
+   "mpCost": 400,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 150
+    }
+   ],
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Aero",
+   "potency": 50,
+   "ranged": true,
+   "mpCost": 200,
+   "requires": [
+    {
+     "status": "Aero",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Aero",
+    "potency": 30,
+    "duration": 30
+   },
+   "upgradedTo": "Aero II",
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Aero II",
+   "potency": 50,
+   "ranged": true,
+   "mpCost": 200,
+   "requires": [
+    {
+     "status": "Aero II",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Aero II",
+    "potency": 50,
+    "duration": 30
+   },
+   "upgradedTo": "Dia",
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Dia", "potencyAt": {"72": 65, "94": 85}, "dotPotencyAt": {"72": 65, "94": 85},
+   "potency": 85,
+   "ranged": true,
+   "mpCost": 400,
+   "requires": [
+    {
+     "status": "Dia",
+     "maxLeft": 3
+    }
+   ],
+   "dot": {
+    "status": "Dia",
+    "potency": 85,
+    "duration": 30
+   },
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Afflatus Solace",
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Lily"
+    },
+    {
+     "not": {
+      "status": "Blood Lily",
+      "minStacks": 3
+     }
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Lily",
+     "stacks": 1
+    }
+   ],
+   "grants": [
+    {
+     "status": "Blood Lily",
+     "stacks": 1,
+     "duration": 999,
+     "minLevel": 74
+    }
+   ]
+  },
+  {
+   "name": "Afflatus Misery", "potencyAt": {"74": 1240, "94": 1400},
+   "potency": 1400,
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Blood Lily",
+     "minStacks": 3
+    }
+   ],
+   "consumes": [
+    "Blood Lily"
+   ]
+  },
+  {
+   "name": "Assize",
+   "potency": 400
+  },
+  {
+   "name": "Presence of Mind",
+   "grants": [
+    {
+     "status": "Presence of Mind",
+     "duration": 15
+    },
+    {
+     "status": "Sacred Sight",
+     "stacks": 3,
+     "duration": 30,
+     "minLevel": 92
+    }
+   ]
+  },
+  {
+   "name": "Swiftcast",
+   "planNever": true,
+   "grants": [
+    {
+     "status": "Swiftcast",
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Lucid Dreaming",
+   "grants": [
+    {
+     "status": "Lucid Dreaming",
+     "duration": 21
+    }
+   ]
+  },
+  {
+   "name": "Thin Air",
+   "grants": [
+    {
+     "status": "Thin Air",
+     "duration": 12
+    }
+   ],
+   "_note": "Game data (level 58, 60 s, 2 charges): the next action costs no MP. BMR: status 1217, the next GCD costs no MP. Here the spells that cost MP use it up; the planner spends it when the MP it saves is worth more than keeping the charge (RSR keeps one for Raise; Combat Pilot's raises use it too, see heals.raise). Planned only below 72 (planUntil): from 72 the simulator shows no MP shortfall, and planning it cost 3% on packs at 80-100 (Afflatus Misery went unused).",
+   "planUntil": 71
+  },
+  {
+   "name": "Repose",
+   "planNever": true,
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Esuna",
+   "planNever": true,
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Surecast",
+   "planNever": true
+  },
+  {
+   "name": "Rescue",
+   "planNever": true
+  },
+  {
+   "name": "Afflatus Rapture",
+   "planNever": true
+  },
+  {
+   "name": "Benediction",
+   "planNever": true
+  },
+  {
+   "name": "Cure",
+   "planNever": true,
+   "upgradedTo": "Cure II"
+  },
+  {
+   "name": "Medica",
+   "planNever": true
+  },
+  {
+   "name": "Cure II",
+   "planNever": true,
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Cure III",
+   "planNever": true,
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Divine Benison",
+   "planNever": true
+  },
+  {
+   "name": "Medica II",
+   "planNever": true,
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Regen",
+   "planNever": true,
+   "mpCostWith": [
+    {
+     "status": "Thin Air",
+     "mult": 0
+    }
+   ],
+   "consumes": [
+    "Thin Air"
+   ]
+  },
+  {
+   "name": "Temperance",
+   "planNever": true
+  },
+  {
+   "name": "Tetragrammaton",
+   "planNever": true
+  },
+  {
+   "name": "Raise",
+   "planNever": true
+  },
+  {
+   "name": "Plenary Indulgence",
+   "planNever": true
+  },
+  {
+   "name": "Divine Caress",
+   "planNever": true
+  },
+  {
+   "name": "Liturgy of the Bell",
+   "planNever": true
+  },
+  {
+   "name": "Asylum",
+   "planNever": true
+  },
+  {
+   "name": "Aquaveil",
+   "planNever": true
+  },
+  {
+   "name": "Medica III",
+   "planNever": true
+  }
+ ],
+ "burst": [
+  "Presence of Mind"
+ ],
+ "bar": [
+  "Presence of Mind",
+  "Assize",
+  "Swiftcast",
+  "Lucid Dreaming"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 1.5,
+   "minLevel": 100,
+   "source": "Standard 7.x White Mage opener [Assumption]: Glare III at -1.5 s, Dia, Glare III x2, Presence of Mind, Glare IV x3 with Assize. Then the planner.",
+   "steps": [
+    [
+     "Glare III"
+    ],
+    [
+     "Dia"
+    ],
+    [
+     "Glare III",
+     "Potion"
+    ],
+    [
+     "Glare III",
+     "Presence of Mind"
+    ],
+    [
+     "Glare IV"
+    ],
+    [
+     "Glare IV",
+     "Assize"
+    ],
+    [
+     "Glare IV"
+    ]
+   ]
+  },
+  {
+   "name": "Level 90",
+   "prepull": 1.5,
+   "minLevel": 90,
+   "startGauge": 0,
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Stone on the pull, then the planner's own sequence. After step 2 the planner takes over. Cut to 2 steps (0.36.0): the length that did best against the planner opening by itself at levels 90, 94 and 99 (worst +0.0 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Glare III",
+     "Presence of Mind"
+    ],
+    [
+     "Glare III"
+    ]
+   ]
+  },
+  {
+   "name": "Level 80",
+   "prepull": 1.5,
+   "minLevel": 80,
+   "startGauge": 0,
+   "source": "The level-100 opener (Standard 7.x White Mage opener [Assumption]: Glare III at -1.5 s, Dia, Glare III x2, Presence of Mind, Glare IV x3 with Assize) with what level 80 doesn't have left out; checked step by step in the simulator for every level of the band. After step 1 the planner takes over. Cut to 1 step (0.36.0): the length that did best against the planner opening by itself at levels 80, 84 and 89 (worst +0.0 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Glare"
+    ]
+   ]
+  },
+  {
+   "name": "Level 70",
+   "prepull": 1.5,
+   "minLevel": 70,
+   "startGauge": 0,
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Stone on the pull, then the planner's own sequence. After step 9 the planner takes over. Cut to 9 steps (0.36.0): the length that did best against the planner opening by itself at levels 70, 74 and 79 (worst +0.0 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Stone IV",
+     "Presence of Mind"
+    ],
+    [
+     "Stone IV"
+    ],
+    [
+     "Stone IV"
+    ],
+    [
+     "Aero II",
+     "Assize"
+    ],
+    [
+     "Stone IV"
+    ],
+    [
+     "Stone IV"
+    ],
+    [
+     "Stone IV"
+    ],
+    [
+     "Stone IV"
+    ],
+    [
+     "Stone IV"
+    ]
+   ]
+  },
+  {
+   "name": "Level 60",
+   "prepull": 1.5,
+   "minLevel": 60,
+   "startGauge": 0,
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Stone on the pull, then the planner's own sequence. After step 9 the planner takes over. Cut to 9 steps (0.36.0): the length that did best against the planner opening by itself at levels 60, 64 and 69 (worst +0.0 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Stone III",
+     "Presence of Mind"
+    ],
+    [
+     "Stone III",
+     "Thin Air"
+    ],
+    [
+     "Stone III"
+    ],
+    [
+     "Aero II",
+     "Assize"
+    ],
+    [
+     "Stone III"
+    ],
+    [
+     "Stone III"
+    ],
+    [
+     "Stone III"
+    ],
+    [
+     "Stone III"
+    ],
+    [
+     "Stone III"
+    ]
+   ]
+  },
+  {
+   "name": "Level 50",
+   "prepull": 1.5,
+   "minLevel": 50,
+   "startGauge": 0,
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Stone on the pull, then the planner's own sequence. After step 6 the planner takes over. Cut to 6 steps (0.36.0): the length that did best against the planner opening by itself at levels 50, 54 and 59 (worst +0.0 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Stone II",
+     "Presence of Mind"
+    ],
+    [
+     "Stone II"
+    ],
+    [
+     "Stone II"
+    ],
+    [
+     "Aero II"
+    ],
+    [
+     "Stone II"
+    ],
+    [
+     "Stone II"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Afflatus Misery",
+  "Glare IV",
+  "Dia",
+  "Glare III"
+ ],
+ "levelNotes": "Level 100 only so far; damage only.",
+ "combatStatuses": [
+  {
+   "status": "Lily Timer",
+   "duration": 20
+  }
+ ],
+ "heals": {
+  "source": "Kit: RotationSolverReborn's WHM_Reborn (read 2026-12-20) for picks, order and defaults; tooltips and recasts from the game's Action sheet (xivapi datamining, 2026-12-20). Tuned on the owner's Dec 8-9 listen runs with heal-replay. Mit Planner plans the party mitigation for timeline hits in raids; here 'pre' covers only barriers and top-ups it hasn't planned. Asylum and Liturgy of the Bell go at the party's centre (level with you).",
+  "rules": {
+   "singleGcd": 0.7,
+   "aoeOgcd": 0.8
+  },
+  "gauges": [
+   {
+    "name": "Lily",
+    "max": 3,
+    "every": 20,
+    "start": 3
+   }
+  ],
+  "upkeep": [
+   {
+    "action": "Regen",
+    "status": "Regen",
+    "role": "Tank",
+    "gcd": true,
+    "whenTankHolds": true,
+    "refresh": 0,
+    "below": 0.9
+   }
+  ],
+  "guard": { "actions": ["Divine Benison", "Aquaveil"], "covered": "Divine Benison|Aquaveil" },
+  "hotStatuses": [
+   "Regen",
+   "Medica II",
+   "Medica III",
+   "Asylum"
+  ],
+  "entries": [
+   {
+    "action": "Plenary Indulgence",
+    "kind": "buff",
+    "before": "Afflatus Rapture|Medica II|Cure III",
+    "below": 0.7
+   },
+   {
+    "action": "Temperance",
+    "kind": "aoe",
+    "below": 0.6
+   },
+   {
+    "action": "Divine Caress",
+    "kind": "aoe",
+    "needsStatus": "Divine Grace"
+   },
+   {
+    "action": "Liturgy of the Bell",
+    "kind": "aoe",
+    "below": 0.6,
+    "ground": true,
+    "radius": 20
+   },
+   {
+    "action": "Asylum",
+    "kind": "aoe",
+    "below": 0.7,
+    "ground": true,
+    "radius": 10
+   },
+   {
+    "action": "Benediction",
+    "saves": true,
+    "kind": "single",
+    "below": 0.3
+   },
+   {
+    "action": "Tetragrammaton",
+    "saves": true,
+    "kind": "single",
+    "pre": true
+   },
+   {
+    "action": "Divine Benison",
+    "saves": true,
+    "kind": "tank",
+    "below": 0.8,
+    "skipIfStatus": "Divine Benison"
+   },
+   {
+    "action": "Aquaveil",
+    "kind": "tank",
+    "below": 0.6
+   },
+   {
+    "action": "Afflatus Rapture",
+    "kind": "aoe",
+    "gcd": true,
+    "gauge": "Lily",
+    "pre": true,
+    "preMin": 0.2
+   },
+   {
+    "action": "Medica II",
+    "kind": "aoe",
+    "gcd": true,
+    "cast": true,
+    "skipIfStatus": "Medica II|Medica III",
+    "pre": true,
+    "preMin": 0.2
+   },
+   {
+    "action": "Cure III",
+    "kind": "aoe",
+    "gcd": true,
+    "cast": true,
+    "radius": 10,
+    "pre": true,
+    "preMin": 0.2
+   },
+   {
+    "action": "Medica",
+    "kind": "aoe",
+    "gcd": true,
+    "cast": true
+   },
+   {
+    "action": "Afflatus Solace",
+    "kind": "single",
+    "gcd": true,
+    "gauge": "Lily",
+    "pre": true
+   },
+   {
+    "action": "Regen",
+    "kind": "single",
+    "gcd": true,
+    "skipIfStatus": "Regen"
+   },
+   {
+    "action": "Cure II",
+    "kind": "single",
+    "gcd": true,
+    "cast": true,
+    "pre": true
+   }
+  ],
+  "raise": {
+   "action": "Raise",
+   "free": "Thin Air"
+  },
+  "lucid": "Lucid Dreaming",
+  "cleanse": "Esuna",
+  "keep": [
+   { "action": "Afflatus Solace", "gauge": "Lily", "unlessAt": 3 }
+  ],
+  "rulesNote": "Thresholds tuned with heal-replay on the owner's Dec 8-9 listen runs (CombatPilot.Sim heal-tune): 1 run only (level 100) [Estimate: thin data]. Others stay RSR's."
+ }
+}

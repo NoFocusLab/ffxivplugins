@@ -1,0 +1,403 @@
+{
+  "job": "PLD",
+  "classJobs": ["PLD", "GLA"],
+  "patch": "7.55",
+  "source": "Official job guide (na.finalfantasyxiv.com/jobguide/paladin), level 100 values; rotation notes from The Balance Paladin basic guide. Potencies are re-read from the game's tooltips when they parse cleanly.",
+  "strictCombos": true,
+  "potencyPerSecond": 220,
+  "mpValue": 0.15,
+  "statuses": {
+    "Fight or Flight": { "damageMult": 1.25 },
+    "Requiescat": { "maxStacks": 4, "terminalValue": 400 },
+    "Divine Might": { "terminalValue": 300 },
+    "Atonement Ready": { "terminalValue": 460 },
+    "Supplication Ready": { "terminalValue": 500 },
+    "Sepulchre Ready": { "terminalValue": 540 },
+    "Goring Blade Ready": { "terminalValue": 700 },
+    "Confiteor Ready": { "terminalValue": 1000 },
+    "Blade of Faith Next": { "terminalValue": 760 },
+    "Blade of Truth Next": { "terminalValue": 880 },
+    "Blade of Valor Next": { "terminalValue": 1000 },
+    "Blade of Honor Ready": { "terminalValue": 1000 }
+  },
+  "actions": [
+    { "name": "Fast Blade", "potencyAt": {"1": 150, "84": 200, "94": 220}, "potency": 220 },
+    { "name": "Riot Blade", "potencyAt": {"4": 100, "84": 140, "94": 170}, "comboPotencyAt": {"4": 260, "84": 300, "94": 330}, "potency": 170, "comboFrom": "Fast Blade", "comboPotency": 330, "grants": [ { "mp": 1000, "comboOnly": true, "minLevel": 58 } ] },
+    {
+      "name": "Rage of Halone", "upgradedTo": "Royal Authority",
+      "potency": 100, "comboFrom": "Riot Blade", "comboPotency": 330
+    },
+    {
+      "name": "Royal Authority", "potencyAt": {"60": 100, "84": 140, "94": 200}, "comboPotencyAt": {"60": 360, "84": 400, "94": 460},
+      "potency": 200, "comboFrom": "Riot Blade", "comboPotency": 460,
+      "consumes": [ "Supplication Ready", "Sepulchre Ready" ],
+      "grants": [
+        { "status": "Divine Might", "duration": 30, "comboOnly": true, "minLevel": 64 },
+        { "status": "Atonement Ready", "duration": 30, "comboOnly": true, "minLevel": 76 }
+      ]
+    },
+    { "name": "Total Eclipse", "potency": 120, "aoe": "self", "radius": 5 },
+    {
+      "name": "Prominence",
+      "potency": 100, "comboFrom": "Total Eclipse", "comboPotency": 220, "aoe": "self", "radius": 5,
+      "grants": [ { "mp": 500, "comboOnly": true, "minLevel": 72 }, { "status": "Divine Might", "duration": 30, "comboOnly": true, "minLevel": 72 } ]
+    },
+    { "name": "Shield Lob", "potency": 100, "ranged": true, "keepsCombo": true },
+    {
+      "name": "Holy Spirit", "potencyAt": {"64": 300, "84": 350, "94": 400}, "mpCost": 1000, "potency": 400, "castTime": 1.5, "castOnlyAtRange": true, "ranged": true, "keepsCombo": true,
+      "boosts": [
+        { "potencyAt": {"64": 400, "84": 450, "94": 500}, "status": "Divine Might", "potency": 500 },
+        { "potencyAt": {"68": 600, "84": 650, "94": 700}, "status": "Requiescat", "potency": 700 }
+      ]
+    },
+    {
+      "name": "Holy Circle", "aoeOf": "Holy Spirit", "mpCost": 1000, "potency": 100, "castTime": 1.5, "castOnlyAtRange": true, "keepsCombo": true, "aoe": "self", "radius": 5,
+      "boosts": [
+        { "status": "Divine Might", "potency": 250 },
+        { "status": "Requiescat", "potency": 350 }
+      ]
+    },
+    {
+      "name": "Atonement", "potencyAt": {"76": 360, "84": 400, "94": 460}, "potency": 460, "keepsCombo": true,
+      "requires": [ { "status": "Atonement Ready" } ],
+      "consumes": [ "Atonement Ready" ],
+      "grants": [ { "status": "Supplication Ready", "duration": 30 }, { "mp": 400 } ]
+    },
+    {
+      "name": "Supplication", "potencyAt": {"76": 380, "84": 420, "94": 500}, "press": "Atonement", "potency": 500, "keepsCombo": true,
+      "requires": [ { "status": "Supplication Ready" } ],
+      "consumes": [ "Supplication Ready" ],
+      "grants": [ { "status": "Sepulchre Ready", "duration": 30 }, { "mp": 400 } ]
+    },
+    {
+      "name": "Sepulchre", "potencyAt": {"76": 400, "84": 440, "94": 540}, "press": "Atonement", "potency": 540, "keepsCombo": true,
+      "requires": [ { "status": "Sepulchre Ready" } ],
+      "consumes": [ "Sepulchre Ready" ],
+      "grants": [ { "mp": 400 } ]
+    },
+    {
+      "name": "Goring Blade", "potency": 700, "keepsCombo": true,
+      "requires": [ { "status": "Goring Blade Ready" } ],
+      "consumes": [ "Goring Blade Ready" ]
+    },
+    {
+      "name": "Confiteor", "potencyAt": {"80": 420, "94": 500}, "mpCost": 1000, "potency": 500, "keepsCombo": true, "ranged": true,
+      "aoe": "target", "radius": 5, "falloff": 0.6,
+      "requires": [ { "status": "Confiteor Ready" } ],
+      "consumes": [ "Confiteor Ready" ],
+      "boosts": [ { "potencyAt": {"80": 920, "94": 1000}, "status": "Requiescat", "potency": 1000 } ],
+      "grants": [ { "status": "Blade of Faith Next", "duration": 30, "minLevel": 90 } ]
+    },
+    {
+      "name": "Blade of Faith", "potencyAt": {"90": 220, "94": 260}, "mpCost": 1000, "press": "Confiteor", "shownAs": "Blade of Faith Next",
+      "potency": 260, "keepsCombo": true, "ranged": true, "aoe": "target", "radius": 5, "falloff": 0.6,
+      "requires": [ { "status": "Blade of Faith Next" } ],
+      "consumes": [ "Blade of Faith Next" ],
+      "boosts": [ { "potencyAt": {"90": 720, "94": 760}, "status": "Requiescat", "potency": 760 } ],
+      "grants": [ { "status": "Blade of Truth Next", "duration": 30 } ]
+    },
+    {
+      "name": "Blade of Truth", "potencyAt": {"90": 320, "94": 380}, "mpCost": 1000, "press": "Confiteor", "shownAs": "Blade of Truth Next",
+      "potency": 380, "keepsCombo": true, "ranged": true, "aoe": "target", "radius": 5, "falloff": 0.6,
+      "requires": [ { "status": "Blade of Truth Next" } ],
+      "consumes": [ "Blade of Truth Next" ],
+      "boosts": [ { "potencyAt": {"90": 820, "94": 880}, "status": "Requiescat", "potency": 880 } ],
+      "grants": [ { "status": "Blade of Valor Next", "duration": 30 } ]
+    },
+    {
+      "name": "Blade of Valor", "potencyAt": {"90": 420, "94": 500}, "mpCost": 1000, "press": "Confiteor", "shownAs": "Blade of Valor Next",
+      "potency": 500, "keepsCombo": true, "ranged": true, "aoe": "target", "radius": 5, "falloff": 0.6,
+      "requires": [ { "status": "Blade of Valor Next" } ],
+      "consumes": [ "Blade of Valor Next" ],
+      "boosts": [ { "potencyAt": {"90": 920, "94": 1000}, "status": "Requiescat", "potency": 1000 } ],
+      "grants": [ { "status": "Blade of Honor Ready", "duration": 30, "minLevel": 100 } ]
+    },
+    {
+      "name": "Fight or Flight",
+      "grants": [
+        { "status": "Fight or Flight", "duration": 20 },
+        { "status": "Goring Blade Ready", "duration": 30, "minLevel": 54 }
+      ]
+    },
+    {
+      "name": "Requiescat", "upgradedTo": "Imperator", "potency": 320,
+      "grants": [
+        { "status": "Requiescat", "stacks": 4, "duration": 30 },
+        { "status": "Confiteor Ready", "duration": 30, "minLevel": 80 }
+      ]
+    },
+    {
+      "name": "Imperator", "potency": 580, "rangedOk": true, "aoe": "target", "radius": 5, "falloff": 0.6,
+      "grants": [
+        { "status": "Requiescat", "stacks": 4, "duration": 30 },
+        { "status": "Confiteor Ready", "duration": 30 }
+      ]
+    },
+    {
+      "name": "Blade of Honor", "press": "Imperator", "potency": 1000, "rangedOk": true,
+      "aoe": "target", "radius": 5, "falloff": 0.6,
+      "requires": [ { "status": "Blade of Honor Ready" } ],
+      "consumes": [ "Blade of Honor Ready" ]
+    },
+    { "name": "Spirits Within", "upgradedTo": "Expiacion", "potency": 270, "grants": [ { "mp": 500, "minLevel": 58 } ] },
+    { "name": "Expiacion", "potency": 450, "aoe": "target", "radius": 5, "falloff": 0.6, "grants": [ { "mp": 500 } ] },
+    {
+      "name": "Circle of Scorn", "potency": 140, "aoe": "self", "radius": 5,
+      "dot": { "status": "Circle of Scorn", "potency": 30, "duration": 15 }
+    },
+    { "name": "Intervene", "potency": 150, "rangedOk": true, "movesToTarget": true },
+    {"name": "Rampart", "planNever": true},
+    {"name": "Low Blow", "planNever": true},
+    {"name": "Provoke", "planNever": true},
+    {"name": "Interject", "planNever": true},
+    {"name": "Reprisal", "planNever": true},
+    {"name": "Arm's Length", "planNever": true},
+    {"name": "Shirk", "planNever": true}
+  ],
+  "travel": { "action": "Intervene", "keep": 1 },
+  "burst": ["Fight or Flight", "Requiescat", "Imperator"],
+  "mainStat": "Strength",
+  "bar": [
+    "Fight or Flight", "Requiescat", "Imperator", "Circle of Scorn", "Spirits Within", "Expiacion",
+    "Intervene", "Holy Spirit", "Shield Lob"
+  ],
+  "openers": [
+   {
+    "name": "Standard",
+    "prepull": 1.75,
+    "minLevel": 100,
+    "source": "The Balance, Paladin Standard Opener (Dawntrail 7.0 graphic): Holy Spirit hard-cast at -1.75 s. After step 13 the planner takes over.",
+    "steps": [
+     [
+      "Holy Spirit"
+     ],
+     [
+      "Fast Blade"
+     ],
+     [
+      "Riot Blade",
+      "Potion"
+     ],
+     [
+      "Royal Authority",
+      "Fight or Flight",
+      "Imperator"
+     ],
+     [
+      "Confiteor",
+      "Circle of Scorn",
+      "Expiacion"
+     ],
+     [
+      "Blade of Faith",
+      "Intervene"
+     ],
+     [
+      "Blade of Truth",
+      "Intervene"
+     ],
+     [
+      "Blade of Valor",
+      "Blade of Honor"
+     ],
+     [
+      "Goring Blade"
+     ],
+     [
+      "Atonement"
+     ],
+     [
+      "Supplication"
+     ],
+     [
+      "Sepulchre"
+     ],
+     [
+      "Holy Spirit"
+     ]
+    ]
+   },
+   {
+    "name": "Level 90",
+    "prepull": 1.75,
+    "minLevel": 90,
+    "startGauge": 0,
+    "source": "The level-100 opener (The Balance, Paladin Standard Opener (Dawntrail 7.0 graphic): Holy Spirit hard-cast at -1.75 s) with what level 90 doesn't have left out; checked step by step in the simulator for every level of the band. After step 13 the planner takes over.",
+    "steps": [
+     [
+      "Holy Spirit"
+     ],
+     [
+      "Fast Blade"
+     ],
+     [
+      "Riot Blade"
+     ],
+     [
+      "Royal Authority",
+      "Fight or Flight",
+      "Requiescat"
+     ],
+     [
+      "Confiteor",
+      "Circle of Scorn",
+      "Expiacion"
+     ],
+     [
+      "Blade of Faith",
+      "Intervene"
+     ],
+     [
+      "Blade of Truth",
+      "Intervene"
+     ],
+     [
+      "Blade of Valor"
+     ],
+     [
+      "Goring Blade"
+     ],
+     [
+      "Atonement"
+     ],
+     [
+      "Supplication"
+     ],
+     [
+      "Sepulchre"
+     ],
+     [
+      "Holy Spirit"
+     ]
+    ]
+   },
+   {
+    "name": "Level 80",
+    "prepull": 1.75,
+    "minLevel": 80,
+    "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Holy Spirit on the pull, then the planner's own sequence. After step 9 the planner takes over.",
+    "steps": [
+     [
+      "Holy Spirit",
+      "Fight or Flight"
+     ],
+     [
+      "Fast Blade",
+      "Requiescat",
+      "Intervene"
+     ],
+     [
+      "Riot Blade"
+     ],
+     [
+      "Holy Spirit",
+      "Spirits Within",
+      "Circle of Scorn"
+     ],
+     [
+      "Holy Spirit"
+     ],
+     [
+      "Holy Spirit"
+     ],
+     [
+      "Confiteor"
+     ],
+     [
+      "Goring Blade"
+     ],
+     [
+      "Royal Authority"
+     ]
+    ]
+   },
+   {
+    "name": "Level 70",
+    "prepull": 1.75,
+    "minLevel": 70,
+    "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Holy Spirit on the pull, then the planner's own sequence. After step 9 the planner takes over.",
+    "steps": [
+     [
+      "Holy Spirit",
+      "Fight or Flight"
+     ],
+     [
+      "Fast Blade",
+      "Requiescat",
+      "Circle of Scorn"
+     ],
+     [
+      "Riot Blade"
+     ],
+     [
+      "Holy Spirit",
+      "Spirits Within",
+      "Intervene"
+     ],
+     [
+      "Holy Spirit"
+     ],
+     [
+      "Holy Spirit"
+     ],
+     [
+      "Holy Spirit"
+     ],
+     [
+      "Goring Blade"
+     ],
+     [
+      "Royal Authority"
+     ]
+    ]
+   },
+   {
+    "name": "Level 60",
+    "prepull": 0.7,
+    "minLevel": 60,
+    "startGauge": 0,
+    "source": "The level-100 opener (The Balance, Paladin Standard Opener (Dawntrail 7.0 graphic): Holy Spirit hard-cast at -1.75 s) with what level 60 doesn't have left out; checked step by step in the simulator for every level of the band. After step 4 the planner takes over.",
+    "steps": [
+     [
+      "Fast Blade"
+     ],
+     [
+      "Riot Blade"
+     ],
+     [
+      "Royal Authority",
+      "Fight or Flight",
+      "Circle of Scorn"
+     ],
+     [
+      "Goring Blade"
+     ]
+    ]
+   },
+   {
+    "name": "Level 50",
+    "prepull": 0.7,
+    "minLevel": 50,
+    "startGauge": 0,
+    "source": "The level-100 opener (The Balance, Paladin Standard Opener (Dawntrail 7.0 graphic): Holy Spirit hard-cast at -1.75 s) with what level 50 doesn't have left out; checked step by step in the simulator for every level of the band. After step 3 the planner takes over.",
+    "steps": [
+     [
+      "Fast Blade"
+     ],
+     [
+      "Riot Blade"
+     ],
+     [
+      "Rage of Halone",
+      "Fight or Flight",
+      "Circle of Scorn"
+     ]
+    ]
+   }
+  ],
+  "safeOrder": [
+    "Blade of Valor", "Blade of Truth", "Blade of Faith", "Confiteor", "Goring Blade",
+    "Sepulchre", "Supplication", "Atonement", "Royal Authority", "Riot Blade", "Fast Blade", "Shield Lob"
+  ],
+  "levelNotes": "[Assumption] Supplication/Sepulchre come up on Atonement's button, the Blade chain on Confiteor's, Blade of Honor on Imperator's. MP is tracked: spell costs are set here (Divine Magic Mastery halves them, so the game sheet's numbers are too high); [Estimate] Riot Blade combo +1000, Atonement chain +400 each, Expiacion +500. Mitigation stays with Mit Planner."
+}

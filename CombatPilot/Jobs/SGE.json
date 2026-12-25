@@ -1,0 +1,809 @@
+{
+ "job": "SGE",
+ "classJobs": [
+  "SGE"
+ ],
+ "patch": "7.55",
+ "source": "Potencies, casts and recasts from the game's tooltips and Action sheet (data dump checked 2026-11-30). Checked against EchoSim on the owner's gear (2.47 s, 19,828 DPS; 106.4 damage per potency): ~186 potency/s; simulator ~190 at 2.50 s, ~2% over (EchoSim opens with Eukrasia at -5 s and a Toxikon II it assumes Addersting for) [Estimate]. RSR's healer rotations weren't reachable from this session to cross-check [Assumption: standard 7.x damage priority].",
+ "dataPolicy": "Damage part only here; heals are in the heals section and come first (HealArbiter). In a party the keep list holds back what healing needs. Level 100 single target. Eukrasia (a 1.0 s GCD) then Eukrasian Dosis III (90 a tick for 30 s), refreshed with 3 s or less left. Phlegma III (2 charges, 40 s), Psyche (60 s), Pneuma (120 s, a 1.5 s cast). Toxikon II needs Addersting (from shields breaking), so it's left out. MP: Addersgall (one per 20 s in combat, read from the gauge live; the gauge's 20 s timer) goes to Druochole on yourself for 7% MP; Rhizomata adds one. Live fix (0.24.0): Eukrasia is on yourself (it was treated as a 3 y melee action, so at 6.6 y it never went out: no Eukrasian Dosis all fight). Phlegma III reaches 6 y only: stand within 6 y of the boss's ring for it. AoE (0.25.2): Dyskrasia II (around you, instant).",
+ "potencyPerSecond": 150,
+ "mainStat": "Mind",
+ "castsWhileMoving": false,
+ "mpValue": 0.03,
+ "horizonSeconds": 25,
+ "statuses": {
+  "Eukrasia": {},
+  "Eukrasian Dosis III": {},
+  "Swiftcast": {
+   "terminalValue": 50
+  },
+  "Lucid Dreaming": {
+   "mpPerTick": 550
+  },
+  "Addersgall": {
+   "maxStacks": 3,
+   "terminalValue": 20
+  },
+  "Addersgall Timer": {
+   "every": 20,
+   "everyStatus": "Addersgall"
+  },
+  "Eukrasian Dosis II": {},
+  "Eukrasian Dosis": {}
+ },
+ "actions": [
+  {
+   "name": "Dosis", "potencyAt": {"1": 180, "54": 250, "64": 300},
+   "potency": 300,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 300,
+   "requires": [
+    {
+     "not": {
+      "status": "Eukrasia"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 300
+    }
+   ],
+   "upgradedTo": "Dosis II"
+  },
+  {
+   "name": "Dosis II",
+   "potency": 320,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "requires": [
+    {
+     "not": {
+      "status": "Eukrasia"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 320
+    }
+   ],
+   "upgradedTo": "Dosis III"
+  },
+  {
+   "name": "Dosis III", "potencyAt": {"82": 330, "94": 380},
+   "potency": 380,
+   "castTime": 1.5,
+   "ranged": true,
+   "mpCost": 400,
+   "requires": [
+    {
+     "not": {
+      "status": "Eukrasia"
+     }
+    }
+   ],
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 380
+    }
+   ]
+  },
+  {
+   "name": "Dyskrasia",
+   "potency": 160,
+   "mpCost": 400,
+   "requires": [
+    {
+     "not": {
+      "status": "Eukrasia"
+     }
+    }
+   ],
+   "upgradedTo": "Dyskrasia II"
+  },
+  {
+   "name": "Dyskrasia II",
+   "aoeOf": "Dosis III",
+   "potency": 170,
+   "mpCost": 400,
+   "requires": [
+    {
+     "not": {
+      "status": "Eukrasia"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Eukrasia",
+   "gcdTime": 1.0,
+   "requires": [
+    {
+     "not": {
+      "status": "Eukrasia"
+     }
+    },
+    {
+     "status": "Eukrasian Dosis III",
+     "maxLeft": 4
+    }
+   ],
+   "grants": [
+    {
+     "status": "Eukrasia",
+     "duration": 999
+    }
+   ],
+   "ranged": true
+  },
+  {
+   "name": "Eukrasian Dosis", "dotPotencyAt": {"30": 30, "54": 35, "64": 40},
+   "press": "Dosis",
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Eukrasia"
+    }
+   ],
+   "consumes": [
+    "Eukrasia"
+   ],
+   "dot": {
+    "status": "Eukrasian Dosis",
+    "potency": 40,
+    "duration": 30
+   },
+   "upgradedTo": "Eukrasian Dosis II"
+  },
+  {
+   "name": "Eukrasian Dosis II",
+   "press": "Dosis II",
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Eukrasia"
+    }
+   ],
+   "consumes": [
+    "Eukrasia"
+   ],
+   "dot": {
+    "status": "Eukrasian Dosis II",
+    "potency": 60,
+    "duration": 30
+   },
+   "upgradedTo": "Eukrasian Dosis III"
+  },
+  {
+   "name": "Eukrasian Dosis III", "dotPotencyAt": {"82": 80, "94": 90},
+   "press": "Dosis III",
+   "ranged": true,
+   "requires": [
+    {
+     "status": "Eukrasia"
+    }
+   ],
+   "consumes": [
+    "Eukrasia"
+   ],
+   "dot": {
+    "status": "Eukrasian Dosis III",
+    "potency": 90,
+    "duration": 30
+   }
+  },
+  {
+   "name": "Phlegma", "potencyAt": {"26": 230, "54": 330, "64": 400},
+   "potency": 400,
+   "charges": 2,
+   "ranged": true,
+   "upgradedTo": "Phlegma II",
+   "mpCost": 400,
+   "falloff": 0.3
+  },
+  {
+   "name": "Phlegma II",
+   "potency": 490,
+   "charges": 2,
+   "ranged": true,
+   "upgradedTo": "Phlegma III",
+   "mpCost": 400,
+   "falloff": 0.5
+  },
+  {
+   "name": "Phlegma III",
+   "potency": 690,
+   "charges": 2,
+   "ranged": true
+  },
+  {
+   "name": "Psyche",
+   "potency": 690
+  },
+  {
+   "name": "Pneuma", "potencyAt": {"90": 330, "94": 380},
+   "potency": 380,
+   "castTime": 1.5,
+   "ranged": true,
+   "boosts": [
+    {
+     "status": "Swiftcast",
+     "potency": 380
+    }
+   ]
+  },
+  {
+   "name": "Swiftcast",
+   "planNever": true,
+   "grants": [
+    {
+     "status": "Swiftcast",
+     "duration": 10
+    }
+   ]
+  },
+  {
+   "name": "Lucid Dreaming",
+   "grants": [
+    {
+     "status": "Lucid Dreaming",
+     "duration": 21
+    }
+   ]
+  },
+  {
+   "name": "Druochole",
+   "requires": [
+    {
+     "status": "Addersgall"
+    }
+   ],
+   "stackCost": [
+    {
+     "status": "Addersgall",
+     "stacks": 1
+    }
+   ],
+   "grants": [
+    {
+     "mp": 700
+    }
+   ]
+  },
+  {
+   "name": "Rhizomata",
+   "requires": [
+    {
+     "not": {
+      "status": "Addersgall",
+      "minStacks": 3
+     }
+    }
+   ],
+   "grants": [
+    {
+     "status": "Addersgall",
+     "stacks": 1,
+     "duration": 999
+    }
+   ]
+  },
+  {
+   "name": "Repose",
+   "planNever": true
+  },
+  {
+   "name": "Esuna",
+   "planNever": true
+  },
+  {
+   "name": "Surecast",
+   "planNever": true
+  },
+  {
+   "name": "Rescue",
+   "planNever": true
+  },
+  {
+   "name": "Kardia",
+   "planNever": true
+  },
+  {
+   "name": "Diagnosis",
+   "planNever": true
+  },
+  {
+   "name": "Eukrasian Diagnosis",
+   "planNever": true
+  },
+  {
+   "name": "Prognosis",
+   "planNever": true
+  },
+  {
+   "name": "Eukrasian Prognosis",
+   "planNever": true
+  },
+  {
+   "name": "Physis",
+   "planNever": true,
+   "upgradedTo": "Physis II"
+  },
+  {
+   "name": "Physis II",
+   "planNever": true
+  },
+  {
+   "name": "Kerachole",
+   "planNever": true
+  },
+  {
+   "name": "Ixochole",
+   "planNever": true
+  },
+  {
+   "name": "Taurochole",
+   "planNever": true
+  },
+  {
+   "name": "Haima",
+   "planNever": true
+  },
+  {
+   "name": "Panhaima",
+   "planNever": true
+  },
+  {
+   "name": "Holos",
+   "planNever": true
+  },
+  {
+   "name": "Krasis",
+   "planNever": true
+  },
+  {
+   "name": "Egeiro",
+   "planNever": true
+  },
+  {
+   "name": "Pepsis",
+   "planNever": true
+  },
+  {
+   "name": "Soteria",
+   "planNever": true
+  },
+  {
+   "name": "Philosophia",
+   "planNever": true
+  },
+  {
+   "name": "Zoe",
+   "planNever": true
+  },
+  {
+   "name": "Eukrasian Prognosis II",
+   "planNever": true
+  }
+ ],
+ "burst": [
+  "Psyche"
+ ],
+ "bar": [
+  "Psyche",
+  "Swiftcast",
+  "Lucid Dreaming",
+  "Rhizomata"
+ ],
+ "openers": [
+  {
+   "name": "Standard",
+   "prepull": 1.5,
+   "minLevel": 100,
+   "source": "Standard 7.x Sage opener [Assumption]: Dosis III at -1.5 s, Eukrasia, Eukrasian Dosis III, Dosis III x2, Phlegma III (Psyche), Phlegma III, Dosis III. Then the planner.",
+   "steps": [
+    [
+     "Dosis III"
+    ],
+    [
+     "Eukrasia"
+    ],
+    [
+     "Eukrasian Dosis III"
+    ],
+    [
+     "Dosis III",
+     "Potion"
+    ],
+    [
+     "Dosis III"
+    ],
+    [
+     "Phlegma III",
+     "Psyche"
+    ],
+    [
+     "Phlegma III"
+    ],
+    [
+     "Dosis III"
+    ]
+   ]
+  },
+  {
+   "name": "Level 90",
+   "prepull": 1.5,
+   "minLevel": 90,
+   "startGauge": 0,
+   "source": "The level-100 opener (Standard 7.x Sage opener [Assumption]: Dosis III at -1.5 s, Eukrasia, Eukrasian Dosis III, Dosis III x2, Phlegma III (Psyche), Phlegma III, Dosis III) with what level 90 doesn't have left out; checked step by step in the simulator for every level of the band. After step 8 the planner takes over. Cut to 8 steps (0.36.0): the length that did best against the planner opening by itself at levels 90, 94 and 99 (worst +1.0 potency/s with party buffs; [Estimate] simulator only, no current guide for this level).",
+   "steps": [
+    [
+     "Dosis III"
+    ],
+    [
+     "Eukrasia"
+    ],
+    [
+     "Eukrasian Dosis III"
+    ],
+    [
+     "Dosis III"
+    ],
+    [
+     "Dosis III"
+    ],
+    [
+     "Phlegma III"
+    ],
+    [
+     "Phlegma III"
+    ],
+    [
+     "Dosis III"
+    ]
+   ]
+  },
+  {
+   "name": "Level 80",
+   "prepull": 1.5,
+   "minLevel": 80,
+   "startGauge": 0,
+   "source": "The level-100 opener (Standard 7.x Sage opener [Assumption]: Dosis III at -1.5 s, Eukrasia, Eukrasian Dosis III, Dosis III x2, Phlegma III (Psyche), Phlegma III, Dosis III) with what level 80 doesn't have left out; checked step by step in the simulator for every level of the band. After step 8 the planner takes over.",
+   "steps": [
+    [
+     "Dosis II"
+    ],
+    [
+     "Eukrasia"
+    ],
+    [
+     "Eukrasian Dosis II"
+    ],
+    [
+     "Dosis II"
+    ],
+    [
+     "Dosis II"
+    ],
+    [
+     "Phlegma II"
+    ],
+    [
+     "Phlegma II"
+    ],
+    [
+     "Dosis II"
+    ]
+   ]
+  },
+  {
+   "name": "Level 70",
+   "prepull": 1.5,
+   "minLevel": 70,
+   "startGauge": 0,
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Dosis on the pull, then the planner's own sequence. After step 9 the planner takes over.",
+   "steps": [
+    [
+     "Dosis",
+     "Lucid Dreaming"
+    ],
+    [
+     "Phlegma"
+    ],
+    [
+     "Eukrasia"
+    ],
+    [
+     "Eukrasian Dosis"
+    ],
+    [
+     "Phlegma"
+    ],
+    [
+     "Dosis"
+    ],
+    [
+     "Dosis"
+    ],
+    [
+     "Dosis"
+    ],
+    [
+     "Dosis"
+    ]
+   ]
+  },
+  {
+   "name": "Level 60",
+   "prepull": 1.5,
+   "minLevel": 60,
+   "startGauge": 0,
+   "source": "Derived with the simulator (7.55 data, 2.50 GCD, party buffs every 2 min from 7 s): Dosis on the pull, then the planner's own sequence. After step 9 the planner takes over.",
+   "steps": [
+    [
+     "Dosis",
+     "Lucid Dreaming"
+    ],
+    [
+     "Phlegma"
+    ],
+    [
+     "Dosis"
+    ],
+    [
+     "Eukrasia"
+    ],
+    [
+     "Eukrasian Dosis"
+    ],
+    [
+     "Phlegma"
+    ],
+    [
+     "Dosis"
+    ],
+    [
+     "Dosis"
+    ],
+    [
+     "Dosis"
+    ]
+   ]
+  },
+  {
+   "name": "Level 50",
+   "prepull": 1.5,
+   "minLevel": 50,
+   "startGauge": 0,
+   "source": "The level-100 opener (Standard 7.x Sage opener [Assumption]: Dosis III at -1.5 s, Eukrasia, Eukrasian Dosis III, Dosis III x2, Phlegma III (Psyche), Phlegma III, Dosis III) with what level 50 doesn't have left out; checked step by step in the simulator for every level of the band. After step 8 the planner takes over.",
+   "steps": [
+    [
+     "Dosis"
+    ],
+    [
+     "Eukrasia"
+    ],
+    [
+     "Eukrasian Dosis"
+    ],
+    [
+     "Dosis"
+    ],
+    [
+     "Dosis"
+    ],
+    [
+     "Phlegma"
+    ],
+    [
+     "Phlegma"
+    ],
+    [
+     "Dosis"
+    ]
+   ]
+  }
+ ],
+ "safeOrder": [
+  "Eukrasian Dosis III",
+  "Eukrasia",
+  "Phlegma III",
+  "Dosis III"
+ ],
+ "levelNotes": "Level 100 only so far; damage only.",
+ "combatStatuses": [
+  {
+   "status": "Addersgall Timer",
+   "duration": 20
+  }
+ ],
+ "heals": {
+  "source": "Kit: RotationSolverReborn's SGE_Reborn (read 2026-12-20) for picks, order and defaults; tooltips and recasts from the game's Action sheet (xivapi datamining, 2026-12-20). Tuned on the owner's Dec 8-9 listen runs with heal-replay. Mit Planner plans the party mitigation for timeline hits in raids; here 'pre' covers only barriers and top-ups it hasn't planned. The owner: Sage shields only the tank between trash pulls.",
+  "upkeep": [
+   {
+    "action": "Kardia",
+    "status": "Kardion",
+    "role": "Tank",
+    "onlyOne": true
+   },
+   {
+    "action": "Eukrasian Diagnosis",
+    "via": "Eukrasia",
+    "status": "Eukrasian Diagnosis",
+    "role": "Tank",
+    "gcd": true,
+    "betweenPulls": true
+   }
+  ],
+  "guard": { "actions": ["Haima", "Taurochole"], "covered": "Haima|Taurochole|Eukrasian Diagnosis" },
+  "hotStatuses": [
+   "Kerakeia",
+   "Physis",
+   "Physis II",
+   "Autophysis"
+  ],
+  "entries": [
+   {
+    "action": "Zoe",
+    "kind": "buff",
+    "before": "Pneuma|Eukrasian Prognosis|Eukrasian Diagnosis",
+    "below": 0.5
+   },
+   {
+    "action": "Philosophia",
+    "kind": "buff",
+    "before": "Pneuma|Eukrasian Prognosis|Prognosis",
+    "below": 0.55
+   },
+   {
+    "action": "Krasis",
+    "kind": "buff",
+    "before": "Pneuma|Eukrasian Diagnosis|Diagnosis",
+    "below": 0.4
+   },
+   {
+    "action": "Kerachole",
+    "kind": "aoe",
+    "gauge": "Addersgall"
+   },
+   {
+    "action": "Ixochole",
+    "kind": "aoe",
+    "gauge": "Addersgall",
+    "pre": true,
+    "preMin": 0.2
+   },
+   {
+    "action": "Physis II",
+    "kind": "aoe"
+   },
+   {
+    "action": "Pepsis",
+    "kind": "aoe",
+    "targetHas": "Eukrasian Prognosis|Eukrasian Diagnosis",
+    "below": 0.6,
+    "pre": true,
+    "preMin": 0.2
+   },
+   {
+    "action": "Holos",
+    "kind": "aoe",
+    "below": 0.5
+   },
+   {
+    "action": "Panhaima",
+    "kind": "aoe",
+    "below": 0.55
+   },
+   {
+    "action": "Taurochole",
+    "saves": true,
+    "kind": "tank",
+    "below": 0.8,
+    "gauge": "Addersgall"
+   },
+   {
+    "action": "Druochole",
+    "saves": true,
+    "kind": "single",
+    "gauge": "Addersgall",
+    "pre": true
+   },
+   {
+    "action": "Haima",
+    "saves": true,
+    "kind": "tank",
+    "below": 0.7
+   },
+   {
+    "action": "Soteria",
+    "kind": "single",
+    "targetHas": "Kardion"
+   },
+   {
+    "action": "Krasis",
+    "kind": "single",
+    "below": 0.3,
+    "tankBelow": 0.7
+   },
+   {
+    "action": "Rhizomata",
+    "kind": "gauge",
+    "gauge": "Addersgall",
+    "gaugeBelow": 1
+   },
+   {
+    "action": "Pneuma",
+    "kind": "aoe",
+    "gcd": true,
+    "cast": true,
+    "pre": true,
+    "preMin": 0.2
+   },
+   {
+    "action": "Eukrasian Prognosis",
+    "kind": "aoe",
+    "gcd": true,
+    "via": "Eukrasia",
+    "skipIfStatus": "Eukrasian Prognosis|Eukrasian Diagnosis",
+    "pre": true,
+    "preMin": 0.15
+   },
+   {
+    "action": "Prognosis",
+    "kind": "aoe",
+    "gcd": true,
+    "cast": true,
+    "pre": true,
+    "preMin": 0.2
+   },
+   {
+    "action": "Eukrasian Diagnosis",
+    "kind": "single",
+    "gcd": true,
+    "via": "Eukrasia",
+    "skipIfStatus": "Eukrasian Diagnosis",
+    "pre": true,
+    "preMin": 0.25
+   },
+   {
+    "action": "Diagnosis",
+    "kind": "single",
+    "gcd": true,
+    "cast": true,
+    "pre": true
+   }
+  ],
+  "gauges": [
+   {
+    "name": "Addersgall",
+    "max": 3,
+    "every": 20,
+    "start": 3
+   }
+  ],
+  "raise": {
+   "action": "Egeiro"
+  },
+  "lucid": "Lucid Dreaming",
+  "cleanse": "Esuna",
+  "keep": [
+   { "action": "Druochole", "gauge": "Addersgall", "unlessAt": 3 },
+   { "action": "Rhizomata" },
+   { "action": "Pneuma" }
+  ],
+  "rules": {
+   "singleOgcd": 0.75,
+   "singleGcd": 0.7,
+   "aoeOgcd": 0.7,
+   "fit": 0.8
+  },
+  "rulesNote": "Thresholds tuned with heal-replay on the owner's Dec 8-9 listen runs (CombatPilot.Sim heal-tune): 3 runs (levels 60, 90, 100). Fit 0.8: off-GCD single heals also go out once the HP missing takes 80% of the heal."
+ }
+}
