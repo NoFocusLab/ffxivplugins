@@ -153,6 +153,13 @@ public sealed unsafe class BarsWindow : Window
         { c.AutoMove = !c.AutoMove; changed = true; if (!c.AutoMove) p.Mover.Halt("off"); }
 
         Next();
+        if (Controls.Switch("follow", "Follow", c.Follow,
+                "In dungeons and raids, walk after a party member between packs: the one you're targeting, else the\n" +
+                "name in Settings > Movement, else the tank. Separate from Auto-move. Stops if you move yourself." +
+                (p.Mover.Status.Length > 0 ? $"\nNow: {p.Mover.Status}" : "")))
+        { c.Follow = !c.Follow; changed = true; if (!c.Follow) p.Mover.StopFollow(); }
+
+        Next();
         if (Controls.Switch("pot", "Potions", t.Potions,
                 "Use your " + job.Def.MainStat + " potion in the plan (Settings: highest owned or a specific one).\nNow: " + p.PotionStatus))
         { t.Potions = !t.Potions; changed = true; p.PotionSettingsChanged(); }

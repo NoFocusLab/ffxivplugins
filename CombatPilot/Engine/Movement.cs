@@ -156,6 +156,7 @@ public sealed class Mover
     private readonly ICallGateSubscriber<Vector3, bool, float, bool> moveCloseTo =
         Plugin.PluginInterface.GetIpcSubscriber<Vector3, bool, float, bool>("vnavmesh.SimpleMove.PathfindAndMoveCloseTo");
     private readonly ICallGateSubscriber<object> stop = Plugin.PluginInterface.GetIpcSubscriber<object>("vnavmesh.Path.Stop");
+    private readonly ICallGateSubscriber<bool> pathRunning = Plugin.PluginInterface.GetIpcSubscriber<bool>("vnavmesh.Path.IsRunning");
     public readonly BossModAi Bmr = new();
 
     public bool Moving { get; private set; }
@@ -192,13 +193,97 @@ public sealed class Mover
         r.Initialized = true;
     }
 
-    public void Update(IGameObject me, JobBinding job, GameState? g, Decision? plan, MoveRules rules, DangerBridge danger, bool allowed)
+    /// <summary>Whether you're walking yourself (it hands back for 1.5 s).</summary>
+    private void WatchYou(IGameObject me, DateTime now)
     {
-        var now = DateTime.UtcNow;
-        if (!Moving && lastPosAt != DateTime.MinValue && Vector3.Distance(me.Position, lastPos) > 0.3f) { youMoved = true; youMovedAt = now; }
+        if (!Moving && (now - lastPosAt).TotalSeconds < 0.5 && Vector3.Distance(me.Position, lastPos) > 0.3f) { youMoved = true; youMovedAt = now; }
         if (youMoved && (now - youMovedAt).TotalSeconds > 1.5) youMoved = false;
         lastPos = me.Position;
         lastPosAt = now;
+    }
+
+    private const int NpcPartyMember = 9; // BattleNpcSubKind.NpcPartyMember (Trust / Duty Support)
+
+    /// <summary>
+    /// Who to follow: the party member you're targeting, else the one named in Settings, else the tank.
+    /// Null when that's you, or there's nobody (a tank with nobody named or targeted leads).
+    /// </summary>
+    private static IBattleChara? Leader(IGameObject me, string name)
+    {
+        var party = new List<IBattleChara>();
+        foreach (var p in Plugin.PartyList)
+            if (p.GameObject is IBattleChara c && c.GameObjectId != me.GameObjectId) party.Add(c);
+        // Trust and Duty Support NPCs aren't in the party list.
+        if (Plugin.PartyList.Length <= 1)
+            foreach (var o in Plugin.ObjectTable)
+                if (o is IBattleNpc n && (int)n.BattleNpcKind == NpcPartyMember) party.Add(n);
+        party.RemoveAll(c => c.IsDead || c.CurrentHp == 0);
+        var target = Plugin.TargetManager.Target;
+        if (target != null && party.FirstOrDefault(c => c.GameObjectId == target.GameObjectId) is { } picked) return picked;
+        if (name.Length > 0 && party.FirstOrDefault(c => c.Name.TextValue.Equals(name, StringComparison.OrdinalIgnoreCase)) is { } named) return named;
+        if (me is IBattleChara self && self.ClassJob.ValueNullable?.Role == 1) return null;
+        return party.FirstOrDefault(c => c.ClassJob.ValueNullable?.Role == 1);
+    }
+
+    private bool following;
+
+    /// <summary>
+    /// Follow (its own toggle, apart from auto-move): in a duty, walk after the leader between packs, when
+    /// you have no enemy to work on, or when they're far off. True while it's in charge of your movement;
+    /// false leaves it to auto-move (the fight in front of you).
+    /// </summary>
+    public bool Follow(IGameObject me, bool inCombat, DangerBridge danger, string name, float range)
+    {
+        var now = DateTime.UtcNow;
+        var leader = Leader(me, name);
+        if (leader == null) { StopFollow(); return false; }
+        var dist = Vector3.Distance(Flat(me.Position), Flat(leader.Position));
+        var enemy = Plugin.TargetManager.Target is IBattleNpc { IsDead: false, IsTargetable: true } n &&
+                    (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) != 0 &&
+                    Vector3.Distance(Flat(me.Position), Flat(n.Position)) - n.HitboxRadius <= 25;
+        // Fighting something in reach, with the leader around: that's auto-move's job.
+        if (inCombat && enemy && dist <= 30) { StopFollow(); return false; }
+
+        if (!following) Halt(""); // drop auto-move's walk
+        following = true;
+        WatchYou(me, now);
+        var hereSafe = SafeWithMargin(me.Position, 0);
+        if (!hereSafe) { StopFollow(); return false; } // auto-move steps out of the AoE, if it's on
+        var bmrSpot = Bmr.MechanicSpot();
+        if (bmrSpot is { } m && Vector3.Distance(Flat(m), Flat(leader.Position)) > 5) { Halt("follow: BossMod is handling a mechanic"); return true; }
+        if (Bmr.SpecialIn() < 3) { Halt("follow: special mechanic coming, holding"); return true; }
+        if (youMoved) { Halt("follow: you're moving"); return true; }
+        if (Plugin.ObjectTable.LocalPlayer?.IsCasting == true) return true;
+        if (now < nextThink || now < holdUntil) return true;
+        nextThink = now.AddMilliseconds(250);
+
+        if (dist <= range || (!Moving && dist <= range + 2)) { Halt($"following {leader.Name.TextValue}"); return true; }
+        // Someone else is already walking you (AutoDuty): leave it to them.
+        if (!Moving && bmrSpot == null && PathRunning()) { Status = "follow: another plugin is moving you"; return true; }
+        if (!Bmr.Safe(leader.Position) || (danger.Zones() > 0 && !danger.DashSafe(me.Position, leader.Position, out var known) && known))
+        { Halt("follow: the way is in an AoE, waiting"); return true; }
+        bmrFollowing = bmrSpot != null;
+        if (Moving && (now - startedAt).TotalSeconds > 3) { Moving = false; dest = default; } // ask for a fresh path
+        Go(leader.Position, $"following {leader.Name.TextValue}", now, Math.Max(0.3f, range - 0.5f));
+        return true;
+    }
+
+    public void StopFollow()
+    {
+        if (!following) return;
+        following = false;
+        Halt("");
+    }
+
+    private bool PathRunning()
+    {
+        try { return pathRunning.InvokeFunc(); } catch (Exception) { return false; }
+    }
+
+    public void Update(IGameObject me, JobBinding job, GameState? g, Decision? plan, MoveRules rules, DangerBridge danger, bool allowed)
+    {
+        var now = DateTime.UtcNow;
+        WatchYou(me, now);
 
         if (!allowed) RestoreCamera();
         if (!allowed || g == null || !g.HasTarget) { Halt(allowed ? "" : Status == "" ? "" : "off"); return; }
@@ -247,7 +332,7 @@ public sealed class Mover
     public bool Escaping { get; private set; }
     private bool bmrFollowing;
 
-    private void Go(Vector3 spot, string reason, DateTime now)
+    private void Go(Vector3 spot, string reason, DateTime now, float stopWithin = 0.3f)
     {
         if (Moving && Vector3.Distance(spot, dest) <= 1f) return;
         try
@@ -255,7 +340,7 @@ public sealed class Mover
             CameraStill();
             // BossMod's AI would pull you back to its follow spot: hold it for this walk only.
             if (bmrFollowing) Bmr.FeedForbidMovement(true);
-            if (moveCloseTo.InvokeFunc(spot, false, 0.3f))
+            if (moveCloseTo.InvokeFunc(spot, false, stopWithin))
             {
                 if (!Moving) startedAt = now;
                 Moving = true;

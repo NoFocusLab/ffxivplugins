@@ -113,6 +113,7 @@ public sealed unsafe class Pilot : IDisposable
         Plugin.Framework.Update -= OnUpdate;
         Heal.Close();
         rsr.Reload(); // never leave RSR unloaded behind us (it comes back off)
+        Mover.Halt(""); // a walk under way would carry on without us
         Mover.Bmr.Restore(); // BossMod's own positional/margin settings back
         Mover.RestoreCamera();
         Log.End();
@@ -130,6 +131,18 @@ public sealed unsafe class Pilot : IDisposable
     {
         try { Tick(); }
         catch (Exception ex) { Plugin.Log.Error(ex, "Combat Pilot tick failed"); }
+    }
+
+    /// <summary>Follow has your movement this frame: Live, in a duty, on your feet and free to walk.</summary>
+    private bool Following(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter me, bool inCombat)
+    {
+        var may = config.Follow && Mode == PilotMode.Live && !Paused && !Opener.Active && !Sequence.Running && !me.IsDead &&
+                  (Plugin.Condition[ConditionFlag.BoundByDuty] || Plugin.Condition[ConditionFlag.BoundByDuty56]);
+        foreach (var f in new[] { ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51, ConditionFlag.OccupiedInCutSceneEvent,
+                     ConditionFlag.WatchingCutscene, ConditionFlag.Occupied, ConditionFlag.OccupiedInEvent, ConditionFlag.Jumping })
+            may &= !Plugin.Condition[f];
+        if (!may) { Mover.StopFollow(); return false; }
+        return Mover.Follow(me, inCombat, danger, config.FollowName, config.FollowRange);
     }
 
     private DateTime healErrorAt = DateTime.MinValue;
@@ -181,7 +194,7 @@ public sealed unsafe class Pilot : IDisposable
             else if (mode != PilotMode.Live) HandBackRsr();
         }
         Mode = Job == null ? PilotMode.Off : config.ModeFor(Job.Def.Job);
-        if (Job == null || Mode == PilotMode.Off) { Status = Job == null ? "No job file for this job" : "Off"; EndFight(); Mover.Bmr.Restore(); return; }
+        if (Job == null || Mode == PilotMode.Off) { Mover.StopFollow(); Status = Job == null ? "No job file for this job" : "Off"; EndFight(); Mover.Bmr.Restore(); return; }
         // Two pilots fight over the controls: while Live, RSR is unloaded (or kept off) even if its own
         // settings turn it on (start on countdown, auto-on). Paused counts as Live: you take over, not RSR.
         if (Mode == PilotMode.Live && config.UnloadRsr) rsr.KeepUnloaded();
@@ -198,6 +211,8 @@ public sealed unsafe class Pilot : IDisposable
         }
 
         var inCombat = Plugin.Condition[ConditionFlag.InCombat];
+        // Follow (bar toggle, apart from auto-move). Up here: between packs nothing below runs.
+        var following = Following(me, inCombat);
         // Pet jobs: Carbuncle out at all times (resummoned after a death, a raise or a zone change).
         if (Mode == PilotMode.Live && !Paused && config.KeepPetOut && !Opener.Active && PetUpkeep(me, inCombat)) return;
         if (Mode == PilotMode.Live && !Paused && config.FightBack && !Opener.Active) FightBack(me);
@@ -208,7 +223,7 @@ public sealed unsafe class Pilot : IDisposable
         if (config.HealShadow || flying) WatchHealing(inCombat, flying);
         if (flying && !inCombat && !Opener.Active && HealBetweenPulls(me)) return;
         if (Job.Def.Job == "AST" && (Mode != PilotMode.Live || Paused)) StarShadow(inCombat);
-        if (!inCombat && !Opener.Active && !MayEngage()) { EndFight(); return; }
+        if (!inCombat && !Opener.Active && !MayEngage()) { EndFight(); moverStatus = Mover.Status; return; }
         if (!wasInFight)
         {
             wasInFight = true;
@@ -237,7 +252,7 @@ public sealed unsafe class Pilot : IDisposable
         }
         // (Moving during mudras and Ten Chi Jin is fine: since patch 7.1 movement doesn't cancel Ten Chi Jin.)
         Pull.Update(Plugin.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat]);
-        Mover.Update(me, Job, LastState, movePlan, rules, danger, Mode == PilotMode.Live && !Paused && config.AutoMove);
+        if (!following) Mover.Update(me, Job, LastState, movePlan, rules, danger, Mode == PilotMode.Live && !Paused && config.AutoMove);
         moverStatus = Mover.Status;
         FeedBossMod(movePlan);
 

@@ -425,6 +425,13 @@ public sealed class MainWindow : Window
 
     private void DrawMoveRules(ref bool changed)
     {
+        ImGui.TextUnformatted("Follow (bar toggle): the party member you're targeting, else this name, else the tank.");
+        var follow = C.FollowName;
+        ImGui.SetNextItemWidth(160);
+        if (ImGui.InputTextWithHint("##follow", "Name (empty = tank)", ref follow, 40)) { C.FollowName = follow; changed = true; }
+        var within = C.FollowRange; ImGui.SetNextItemWidth(120);
+        if (ImGui.SliderFloat("Follow to within (y)", ref within, 1, 15, "%.0f")) { C.FollowRange = within; changed = true; }
+
         var job = plugin.Pilot.Job;
         if (job == null) { ImGui.TextDisabled("Movement rules: switch to a job with a job file."); return; }
         var r = C.TogglesFor(job.Def.Job).Move;

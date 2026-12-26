@@ -96,6 +96,12 @@ public class Configuration : IPluginConfiguration
     public float QueueSeconds { get; set; } = 6;
     /// <summary>Auto-movement (positionals): off by default; bar toggle.</summary>
     public bool AutoMove { get; set; } = false;
+    /// <summary>Follow a party member in duties (between packs): its own bar toggle, apart from AutoMove.</summary>
+    public bool Follow { get; set; } = false;
+    /// <summary>Who to follow (character name); empty = the tank.</summary>
+    public string FollowName { get; set; } = "";
+    /// <summary>Follow until within this of them (y).</summary>
+    public float FollowRange { get; set; } = 3;
     /// <summary>Never use an AoE that would hit an enemy that isn't fighting yet (no accidental pulls).</summary>
     public bool NoPullWithAoe { get; set; } = true;
     /// <summary>Press the job's raidwide shield (Reaper's Arcane Crest) just before a raidwide.</summary>

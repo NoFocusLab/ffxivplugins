@@ -3,6 +3,10 @@ What each version changed and why, moved here from the README. It's long: search
 version instead of reading it through. New notes go at the top of the list. The README describes how
 Combat Pilot works now; where an older note disagrees with a newer one, the newer one holds.
 
+- **Follow is its own toggle, and works between packs (0.49.0).** Nothing followed the party before: auto-move's
+  "stay near a party member" rule only applied with an enemy targeted and a fight on, so it did nothing between
+  packs. A new Follow switch on the bar walks you after the party member you're targeting, a name from Settings >
+  Movement, or the tank. Auto-move stays as it was. Not tried in game yet.
 - **Fewer wasted heals in normal content, and room for the plan (0.48.4).** From the owner's Dec 26 healer runs (three normal
   raids as Astrologian, a dungeon as Scholar). Normal raid-wides and busters were counted at 60% and 100% of max HP; they
   took 25-50% and 20-40%, so full parties got Helios Conjunction, Benefic II and Essential Dignity ahead of them. Mit Planner

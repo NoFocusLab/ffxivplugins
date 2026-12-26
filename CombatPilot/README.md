@@ -241,6 +241,13 @@ Bar toggle, off by default. Priorities, in order:
 It never cuts a cast, hands back for 1.5 s when you move yourself, and gives up after 4 s.
 The Pilot tab shows what it's doing and why.
 
+## Follow
+Its own bar toggle, off by default, apart from Auto-move. In dungeons and raids, while Live, it walks
+you after a party member (Trust and Duty Support NPCs too): the one you're targeting, else the name in
+Settings > Movement, else the tank. It takes over between packs, when you have no enemy within 25 y to
+work on, or when they're over 30 y away, and stops within 3 y of them. It waits for AoEs in the way,
+hands back when you move yourself, and leaves you alone while another plugin (AutoDuty) walks you.
+
 ## Your stats
 GCD length (and so opener step timing) comes from your actual recast: skill/spell speed and haste
 included. The value of a guaranteed critical direct hit is worked out from your Critical Hit and
