@@ -29,7 +29,7 @@
     "Author": "NoFocusLab",
     "Name": "Combat Pilot",
     "InternalName": "CombatPilot",
-    "AssemblyVersion": "0.49.0.0",
+    "AssemblyVersion": "0.50.2.0",
     "Description": "A damage rotation engine that doesn't follow a fixed priority list. Each job is described as data (actions, combos, gauge, buffs; potencies read from the game's tooltips where possible), and the engine looks a few GCDs ahead, scores the possible sequences and presses the first move of the best one. It re-plans every GCD, so a missed GCD, walking out for a mechanic or being out of range just becomes the new starting point. Live mode presses the buttons (RotationSolver is turned off for that job); Listen mode lets RotationSolver fly and logs where Combat Pilot would have differed. Every fight is logged with an after-action report. Mitigation stays with Mit Planner. All four healers heal while Live.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/NoFocusLab/ffxivplugins",
@@ -48,9 +48,9 @@
     "Punchline": "Your own damage rotation: plans a few GCDs ahead from what's happening now and re-plans every GCD.",
     "AcceptsFeedback": true,
     "IconUrl": "https://raw.githubusercontent.com/NoFocusLab/ffxivplugins/main/CombatPilot/images/icon.png",
-    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatPilot-v0.49.0.0/CombatPilot.zip",
-    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatPilot-v0.49.0.0/CombatPilot.zip",
-    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatPilot-v0.49.0.0/CombatPilot.zip"
+    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatPilot-v0.50.2.0/CombatPilot.zip",
+    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatPilot-v0.50.2.0/CombatPilot.zip",
+    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/CombatPilot-v0.50.2.0/CombatPilot.zip"
   },
   {
     "Author": "NoFocusLab",
@@ -193,7 +193,7 @@
     "Author": "NoFocusLab",
     "Name": "Material Stash",
     "InternalName": "MaterialStash",
-    "AssemblyVersion": "0.15.3.0",
+    "AssemblyVersion": "0.16.0.0",
     "Description": "Sorts common crafting materials onto your retainers in the order you choose. Gathered materials (mining, botany, fishing) and white, tradeable mob drops used in recipes qualify; boss drops, crafted items and collectables don't, and you can include or exclude anything by hand. Each category (ore, lumber, hides...) gets an ordered list of home retainers, with an overflow order behind it, and items already on a retainer are kept together. Crystals fill retainers in the game's list order, keeping a set amount of each on you. Nothing runs by itself: press \"Stash\" above the retainer list (after AutoRetainer is done) and it visits each retainer, deposits, and moves on. Stock list: keep a minimum and target of items, or of whole recipes (materials worked out from the recipe); when AutoRetainer sends a retainer out, it is sent for the most-needed item it can bring back. Tidy sorts items between retainers by groups (housing, gear, materials...), name rules and item pins. Keep on me protects what you carry. When nothing on the stock list fits a retainer, it can go for what sells best on your home world instead (with a demand check); those items stay in your bags and can be listed automatically. A Clean-up tab goes through everything on your retainers and suggests what to sell, vendor, turn in, desynthesize, learn, keep for its look or discard (judged by value, the glamour dresser and Armoire, and how easy it is to get again), then carries out what you approve, including a trip to an inn (Lifestream) to put looks in the Armoire or glamour dresser. Indoor furnishings can be taken off your retainers and stored in your house's storeroom (Lifestream takes you home). Scrip goals: keep a number of a scrip-exchange item; it crafts the best-paying collectable (Vulcan or Artisan, materials from bags, retainers, the market board or gathering; gatherer-scrip items are gathered with GatherBuddy Reborn auto-gather), has Turn-In Manager turn it in, and buys the item. ICE break: while Ices Cosmic Exploration (ICE) runs, once retainers are back it lets ICE finish its mission, goes to a bell for AutoRetainer and the stash, returns with Lifestream and starts ICE again. A small window counts ready ventures. Buttons on the saddlebag move mats in or out. English client.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/NoFocusLab/ffxivplugins",
@@ -221,15 +221,15 @@
     "Punchline": "One button at the summoning bell puts your gathered and mob-dropped crafting mats and crystals on the right retainers.",
     "AcceptsFeedback": true,
     "IconUrl": "https://raw.githubusercontent.com/NoFocusLab/ffxivplugins/main/MaterialStash/images/icon.png",
-    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MaterialStash-v0.15.3.0/MaterialStash.zip",
-    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MaterialStash-v0.15.3.0/MaterialStash.zip",
-    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MaterialStash-v0.15.3.0/MaterialStash.zip"
+    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MaterialStash-v0.16.0.0/MaterialStash.zip",
+    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MaterialStash-v0.16.0.0/MaterialStash.zip",
+    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MaterialStash-v0.16.0.0/MaterialStash.zip"
   },
   {
     "Author": "NoFocusLab",
     "Name": "Mit Planner",
     "InternalName": "MitPlanner",
-    "AssemblyVersion": "0.14.4.0",
+    "AssemblyVersion": "0.14.5.0",
     "Description": "Detects your duty, runs the fight's timeline (cactbot format, synced to the boss's actual abilities), and shows the next mechanics with countdowns and type (tank buster, raid-wide, ...). Attach your cooldowns to specific mechanics per job (tanks and healers get an automatic Default plan; keep several plans per fight), and get a callout a few seconds before each one. Optional per-cooldown auto-use. Ships with every fight cactbot has a timeline for (300+ dungeons, trials, raids and ultimates, refreshed weekly), with tank busters and raid-wides pre-tagged.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/NoFocusLab/ffxivplugins",
@@ -248,9 +248,9 @@
     "Punchline": "Boss timeline with countdowns, plus a per-job cooldown plan that tells you what to press and when.",
     "AcceptsFeedback": true,
     "IconUrl": "https://raw.githubusercontent.com/NoFocusLab/ffxivplugins/main/MitPlanner/images/icon.png",
-    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MitPlanner-v0.14.4.0/MitPlanner.zip",
-    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MitPlanner-v0.14.4.0/MitPlanner.zip",
-    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MitPlanner-v0.14.4.0/MitPlanner.zip"
+    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MitPlanner-v0.14.5.0/MitPlanner.zip",
+    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MitPlanner-v0.14.5.0/MitPlanner.zip",
+    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/MitPlanner-v0.14.5.0/MitPlanner.zip"
   },
   {
     "Author": "NoFocusLab",
