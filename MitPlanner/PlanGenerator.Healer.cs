@@ -12,7 +12,8 @@ namespace MitPlanner;
 ///   - Party heals go right after a big hit (or a burst of them): one from 50% of max HP, a second from 120%.
 ///   - Tank busters: one shield, two from 90%, plus the GCD shield from 150% or when nothing else is back, and a heal
 ///     on the tank after 100%+.
-///   - GCD shields go on hits of 100%+, and on any hit with nothing else.
+///   - GCD shields go on hits of 100%+, and on hits of 50%+ with nothing else: under that they cost damage for a hit
+///     the party walks off (the owner's Dec 26 2026 runs of normal raids).
 ///   - Aetherflow, Addersgall and Lilies are counted (PlanCheck); one Aetherflow and one Addersgall stay free.
 /// The thresholds are an [Estimate]; tune them from logged pulls.
 /// </summary>
@@ -27,17 +28,25 @@ public static partial class PlanGenerator
     /// <summary>Hits closer than this are one burst; the heal comes after the last.</summary>
     private const float BurstGap = 3f;
     private const float Consensus = 0.5f;
+    /// <summary>A hit under this share of max HP isn't worth a GCD.</summary>
+    public const float GcdFrom = 0.5f;
 
     /// <summary>How hard a hit lands, as a share of max HP: the table, else by type and how hard the content is [Estimate].</summary>
     public static float HealerSize(PlanContext ctx, FightDefinition fight, TimelineEvent ev)
     {
         if (ctx.Hit?.Invoke(ev) is { } hit) return hit.Raw;
-        var type = ctx.TagFor(ev.Label);
-        var size = HitWeights.Default(type);
-        if (type.IsBuster()) return size;
-        var file = fight.Path[(fight.Path.LastIndexOf('/') + 1)..];
-        return size * (fight.Category.Contains("Ultimate") ? 1.5f
-            : file.EndsWith("-ex") || fight.Category.Contains("Raid") && file.EndsWith('s') ? 1.2f : 0.8f);
+        return HitWeights.Default(ctx.TagFor(ev.Label), fight);
+    }
+
+    /// <summary>
+    /// Some timelines have two lines for one hit, "Clawful (cast)" and "Clawful (damage)", with the same tag: planned as two
+    /// hits, the first took a mit or a GCD shield of its own. Only the line where it lands counts.
+    /// </summary>
+    private static List<TimelineEvent> OncePerHit(IEnumerable<TimelineEvent> hits)
+    {
+        var list = hits.OrderBy(e => e.FightTime).ThenBy(e => e.Index).ToList();
+        return list.Where(e => !(e.Label.EndsWith("(cast)") || e.Label.EndsWith("(castbar)")) || !list.Any(x =>
+            x.Label != e.Label && x.FightTime >= e.FightTime && x.FightTime - e.FightTime <= 5 && HitWeights.Base(x.Label) == HitWeights.Base(e.Label))).ToList();
     }
 
     /// <summary>Party mits, shields and regens a hit of this size should have.</summary>
@@ -45,13 +54,11 @@ public static partial class PlanGenerator
 
     /// <summary>The party hits a healer plans for: raid-wides, and stacks in raids.</summary>
     public static List<TimelineEvent> HealerPartyHits(PlanContext ctx, FightDefinition fight, Timeline timeline) =>
-        FirstPass(ctx, timeline, MechanicType.Raidwide)
-            .Concat(StacksCount(fight) ? FirstPass(ctx, timeline, MechanicType.Stack) : Enumerable.Empty<TimelineEvent>())
-            .OrderBy(e => e.FightTime).ThenBy(e => e.Index).ToList();
+        OncePerHit(FirstPass(ctx, timeline, MechanicType.Raidwide)
+            .Concat(StacksCount(fight) ? FirstPass(ctx, timeline, MechanicType.Stack) : Enumerable.Empty<TimelineEvent>()));
 
     public static List<TimelineEvent> HealerBusters(PlanContext ctx, Timeline timeline) =>
-        FirstPass(ctx, timeline, MechanicType.TankBuster).Concat(FirstPass(ctx, timeline, MechanicType.SharedTankBuster))
-            .OrderBy(e => e.FightTime).ToList();
+        OncePerHit(FirstPass(ctx, timeline, MechanicType.TankBuster).Concat(FirstPass(ctx, timeline, MechanicType.SharedTankBuster)));
 
     /// <summary>Hits in quick succession, healed after the last one: that hit, and their sizes added up.</summary>
     public static List<(TimelineEvent Last, float Size)> HealerBursts(PlanContext ctx, FightDefinition fight, List<TimelineEvent> hits)
@@ -198,7 +205,7 @@ public static partial class PlanGenerator
         foreach (var (ev, size) in bySize)
         {
             var bare = draft.Layers(ev) == 0;
-            if (!bare && size < 1f) continue;
+            if (size < (bare ? GcdFrom : 1f)) continue;
             foreach (var t in kit.Of(HealerUse.Party, gcd: true))
                 if ((size >= 0.9f || t.Id != HealerKits.Macrocosmos) && draft.Add(t, ev, after: false)) break;
         }
@@ -263,7 +270,7 @@ public static partial class PlanGenerator
             if (Shields() >= (size >= 0.9f ? 2 : 1)) break;
             draft.Add(t, ev, after: false);
         }
-        if (Shields() == 0 || size >= 1.5f)
+        if (Shields() == 0 && size >= GcdFrom || size >= 1.5f)
             foreach (var t in kit.Of(HealerUse.Tank, true)) draft.Add(t, ev, after: false);
         if (size >= 1f)
             foreach (var t in kit.Of(HealerUse.TankHeal, false)) draft.Add(t, ev, after: true);

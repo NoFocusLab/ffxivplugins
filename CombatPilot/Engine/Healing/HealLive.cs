@@ -76,12 +76,14 @@ public static class HealArbiter
     /// healing gauge counts and seconds until an action's cooldown is back.
     /// </summary>
     /// <param name="mp">Your MP: the damage planner's Lucid Dreaming waits until it's under <see cref="LucidKeep"/>.</param>
-    public static IEnumerable<string> Kept(HealKitDef kit, Func<string, double> gauge, Func<string, double> readyIn, double mp = 0)
+    /// <param name="planned">Mit Planner's plan would go without if this one spent its gauge now.</param>
+    public static IEnumerable<string> Kept(HealKitDef kit, Func<string, double> gauge, Func<string, double> readyIn, double mp = 0, Func<HealKeep, bool>? planned = null)
     {
         // Pressed at 9858 MP in the owner's Dec 24 run: the death 6 s later left 2000 MP, with Lucid Dreaming gone for 54 s.
         if (kit.Lucid != null && mp >= LucidKeep) yield return kit.Lucid;
         foreach (var k in kit.Keep)
         {
+            if (planned?.Invoke(k) == true) { yield return k.Action; continue; }
             if (k.Gauge != null && k.UnlessAt > 0 && gauge(k.Gauge) >= k.UnlessAt) continue;
             // About one a GCD: what would be lost when the refill comes back is free to spend.
             if (k.Gauge != null && k.UnlessRefill != null && readyIn(k.UnlessRefill) <= 2.5 * (gauge(k.Gauge) + 1)) continue;
@@ -135,6 +137,15 @@ public sealed class HealCredits
         var tools = kit.Entries.Where(e => e.Kind == "aoe" && !e.Gcd).Select(e => e.Action).ToHashSet();
         var ready = s.Ready;
         s.Ready = (n, w) => !tools.Contains(n) && ready(n, w);
+    }
+
+    /// <summary>
+    /// A group heal, regen or barrier of yours that something else pressed (Mit Planner's plan, or you): counted the same.
+    /// In the owner's Dec 26 run a second Helios Conjunction went out 2.5 s after the plan's, whose regen wasn't showing yet.
+    /// </summary>
+    public void Other(HealEntry e, HealKitDef kit, HealState s, double cast, double now)
+    {
+        if (e.Kind == "aoe") Pressed(new HealDecision(e.Action, null, null, "", e.Gcd, true), kit, s, cast, now);
     }
 
     public void Clear() { credits.Clear(); effects.Clear(); groupUntil = double.MinValue; }

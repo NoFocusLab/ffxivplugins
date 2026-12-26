@@ -68,17 +68,21 @@ Starter plan / Default for WHM, SCH, AST and SGE:
 - **The other healer counts for nothing:** the plan covers each hit with your own kit, as Combat Pilot's live healing does.
 - **By how hard a hit lands** (see Hit sizes): a raid-wide (or a stack in raids) gets one mit, shield or regen, two from
   60% of max HP, three from 100%. A use that's still up counts. Two-minute cooldowns only go on hits of 60%+. With no
-  size in the table, hits count 1.5 times the usual estimate in ultimates, 1.2 in savage and extremes, 0.8 elsewhere.
+  size in the table, party hits count 1.5 times the usual estimate in ultimates and 1.2 in savage, extremes and unreals.
+  In normal content, raid-wides and busters count as 40% of max HP (measured in normal raids and a dungeon, Dec 26 2026).
+- **One hit, one mit:** where a timeline has "Clawful (cast)" and "Clawful (damage)", only the line where it lands is planned.
 - **What top healers press comes first:** on the current savage and extreme fights, what at least half of the top
   FFLogs kills press on a hit goes in before anything else (`Data/healerpresses.json`, built by
   `tools/build_healer_presses.py`). The rest is filled by size.
 - **Heals after big hits:** a party heal 1.5 s after a hit (or the last of a quick burst) of 50%+ of max HP, a second from
-  120%. Auto-use skips it when nobody is under 90%. An entry with a negative lead time is one of these. Earthly Star is
+  120%. Auto-use skips it when nobody is under 90% (a heal on the tank: when that tank isn't). An entry with a negative lead time is one of these. Earthly Star is
   placed so that it's charged by then and set off after the hit.
-- **Tank busters:** one shield on the tank, two from 90%, plus the GCD shield from 150% or when nothing else is back,
+- **Tank busters:** one shield on the tank, two from 90%, plus the GCD shield from 150% (from 50% when nothing else is back),
   and a heal on the tank after 100%+. Only when the buster targets a tank.
-- **GCD shields** (Concitation, Eukrasian Prognosis, Helios Conjunction, Macrocosmos) go on hits of 100%+, and on a hit
-  that would have nothing.
+- **GCD shields** (Concitation, Eukrasian Prognosis, Helios Conjunction, Macrocosmos) go on hits of 100%+, and on hits
+  of 50%+ that would have nothing.
+- **Was it pressed?** `dalamud.log` has one line per planned press: when it went out, or why it didn't
+  (search for `plan:`).
 - **Aetherflow, Addersgall and Lilies are counted**, one Aetherflow and one Addersgall always left for healing nobody
   planned. A plan that spends more than you have shows a warning, like a cooldown that isn't back.
 - **Timing:** each entry is set for when it should be *done*, 3 s before the hit by default

@@ -414,6 +414,13 @@ public static class CooldownReserve
     /// <summary>A planned use counts this much earlier (s), so the cooldown is back with room to press it.</summary>
     public const double Margin = 2;
 
+    /// <summary>The refill is a press of its own (Aetherflow): it goes out about a GCD after it's ready.</summary>
+    public const double RefillPress = 2.5;
+
+    /// <summary>Spending one of this gauge now leaves a planned use without. <paramref name="refillIn"/>: its refill action's cooldown (null: it fills by itself).</summary>
+    public static bool ShortGauge(HealGauge def, int have, double? refillIn, List<double> uses) =>
+        uses.Count > 0 && Short(def.Max, have, def.Every, refillIn is { } r ? r + RefillPress : def.Every, def.RefillAll, uses) != null;
+
     /// <summary>
     /// The first planned use that would go without if one is spent now (seconds from now), or null. A use that
     /// comes up short either way isn't a reason to hold.

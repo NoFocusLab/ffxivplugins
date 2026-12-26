@@ -40,6 +40,8 @@ public sealed class PlanTracker : IDisposable
         public DateTime LastAutoPress = DateTime.MinValue;
         public int AutoPresses;
         public DateTime? ClaimedAt;     // since when it has kept GCD slots for itself
+        public bool Logged;             // its outcome is in the log
+        public string Waiting = "";     // why it wasn't pressed, last time it was due
     }
 
     /// <summary>Re-press an auto-use cooldown if it hasn't gone off within this long.</summary>
@@ -140,6 +142,7 @@ public sealed class PlanTracker : IDisposable
             var pressAt = ev.Time - Timing.PressBefore(entry);
             var finishAt = ev.Time - entry.LeadSeconds;
             var showFrom = pressAt - config.CalloutHeadsUp;
+            if (now > ev.Time + 1f + entry.OpenAfterHit() && states.TryGetValue(entry.Id, out var over)) LogOutcome(entry, ability, over, null);
             if (now < showFrom || now > ev.Time + 1f + entry.OpenAfterHit()) continue;
 
             if (!states.TryGetValue(entry.Id, out var st)) { st = new State(); states[entry.Id] = st; }
@@ -191,6 +194,20 @@ public sealed class PlanTracker : IDisposable
             }
 
             if (!st.Done) CheckDone(entry, st, status, isGcd, matures);
+            if (st.Done) LogOutcome(entry, ability, st, ev.Time - now);
+            // A heal for after the hit waits until someone is hurt; one for the tank, until that tank is.
+            var needed = entry.LeadSeconds >= 0 || matures && !st.Placed ||
+                         (entry.Placement == EntryPlacement.OnTank && place.ObjectId != 0 ? Hurt(place.ObjectId) : PartyHurt());
+            if (!st.Done && now >= pressAt && now <= ev.Time + entry.OpenAfterHit())
+                st.Waiting = !config.AllowAutoUse || !entry.AutoUse ? "auto-use is off"
+                    : targetUnknown ? "target unknown"
+                    : !applies ? "not for this target"
+                    : costsGcd && !entry.AllowGcdAutoUse && !CombatPilotLive() ? "a GCD, and Combat Pilot isn't Live"
+                    : place.Unresolved ? "no spot or tank known"
+                    : !needed ? "nobody hurt"
+                    : status.OnCooldown && !isGcd && !st.Placed ? $"on cooldown, {status.Remaining:0.0}s left"
+                    : moving && Timing.CastSeconds(entry.ActionId) > 0 ? "moving"
+                    : "the game didn't take it";
 
             // Auto-use: only with both switches on, from the press time until the mechanic lands, never in preview.
             // Press, then press again every 0.25s until it actually goes off. The game queues
@@ -198,12 +215,11 @@ public sealed class PlanTracker : IDisposable
             // so a repeat press while queued is harmless.
             // GCD spells: only when allowed on the entry, or while Combat Pilot is Live, which then leaves them the slot
             // (the owner, Dec 25 2026: healer plans may press GCD shields when healing Live).
-            // A heal for after the hit waits until someone is hurt.
             // Never auto-press when the condition says it isn't for you, or we can't tell yet.
             if (!st.Done && applies && config.AllowAutoUse && entry.AutoUse && !runner.Preview &&
                 (!costsGcd || entry.AllowGcdAutoUse || CombatPilotLive()) && !place.Unresolved &&
                 now >= pressAt && now <= ev.Time + entry.OpenAfterHit() &&
-                (entry.LeadSeconds >= 0 || matures && !st.Placed || PartyHurt()) &&
+                needed &&
                 !(moving && Timing.CastSeconds(entry.ActionId) > 0))
             {
                 if (costsGcd && !(status.OnCooldown && !isGcd) && ActionState.Castable(HealerKits.PressId(entry.ActionId), place.ObjectId))
@@ -257,6 +273,22 @@ public sealed class PlanTracker : IDisposable
         foreach (var m in Plugin.PartyList)
             if (m.CurrentHP > 0 && m.MaxHP > 0 && m.CurrentHP < m.MaxHP * 0.9f) return true;
         return false;
+    }
+
+    /// <summary>This member is under 90%. True when their HP can't be read.</summary>
+    private static bool Hurt(ulong objectId) =>
+        Plugin.ObjectTable.SearchById(objectId) is not Dalamud.Game.ClientState.Objects.Types.ICharacter c || c.MaxHp == 0 || c.CurrentHp < c.MaxHp * 0.9f;
+
+    /// <summary>One line per planned press in dalamud.log: when it went out, or why it didn't (no names).</summary>
+    private void LogOutcome(PlanEntry entry, CatalogEntry? ability, State st, float? toHit)
+    {
+        if (st.Logged) return;
+        st.Logged = true;
+        if (runner.Preview) return;
+        var what = $"{ability?.Name ?? $"#{entry.ActionId}"} for {entry.EventKey} (planned {entry.LeadSeconds:0.0}s before)";
+        Plugin.Log.Information(st.Done && toHit is { } t
+            ? $"[MitPlanner] plan: {what}: went out {(t >= 0 ? $"{t:0.0}s before" : $"{-t:0.0}s after")} the hit{(st.AutoPresses == 0 ? ", not by auto-use" : "")}"
+            : $"[MitPlanner] plan: {what}: missed, {(st.Waiting.Length > 0 ? st.Waiting : "never due")}");
     }
 
     private System.Numerics.Vector3 lastPos;

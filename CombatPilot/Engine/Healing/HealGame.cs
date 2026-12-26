@@ -105,4 +105,18 @@ public static unsafe class HealGame
         // The gauge's own timer isn't read: the next one counts as a full interval away (the safe side).
         return uses.Count == 0 ? null : CooldownReserve.Short(def.Max, (int)gauge(g), def.Every, def.Every, def.RefillAll, uses);
     }
+
+    /// <summary>
+    /// The plan needs the gauge a damage action (Energy Drain) would spend now, before it's back. In the owner's Dec 26 run the
+    /// last Aetherflow went to Energy Drain half a second before a planned Sacred Soil.
+    /// </summary>
+    public static bool PlanNeedsGauge(HealKitDef kit, HealKeep keep, List<PlannedUse> plan, Func<string, uint?> idOf, Func<string, double> gauge, Func<string, double> readyIn)
+    {
+        if (plan.Count == 0 || keep.Gauge is not { } g || kit.Gauges.FirstOrDefault(x => x.Name == g) is not { } def) return false;
+        var am = ActionManager.Instance();
+        if (am == null) return false;
+        var spenders = kit.Entries.Where(e => e.Gauge == g).Select(e => idOf(e.Action)).OfType<uint>().Select(x => am->GetAdjustedActionId(x)).ToHashSet();
+        var uses = plan.Where(p => spenders.Contains(am->GetAdjustedActionId(p.Id))).Select(p => p.In).ToList();
+        return CooldownReserve.ShortGauge(def, (int)gauge(g), keep.UnlessRefill != null ? readyIn(keep.UnlessRefill) : null, uses);
+    }
 }

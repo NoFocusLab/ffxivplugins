@@ -310,6 +310,16 @@ public static class HealCases
             d = HealPlanner.Decide(again, kit, false);
             Check("no second group tool right after one", d == null, Show(d));
 
+            // Mit Planner's Helios Conjunction just went out and its regen doesn't show yet (the owner's Dec 26 run: a second one 2.5 s later).
+            var astro = Data.Job("AST").Heals!;
+            HealState Hit() { var h = State(("me", "AST", HealRole.Healer, 0.6), ("p1", "SAM", HealRole.Dps, 0.6), ("p2", "MCH", HealRole.Dps, 0.6), ("p3", "PLD", HealRole.Tank, 0.6)); h.Ready = Only("Aspected Helios"); return h; }
+            d = HealPlanner.Decide(Hit(), astro, true);
+            Check("a hurt party gets Aspected Helios", d?.Action == "Aspected Helios", Show(d));
+            cr = new HealCredits(); cr.Other(astro.Entries.First(e => e.Action == "Aspected Helios"), astro, Hit(), 1.5, 100);
+            again = Hit(); cr.Apply(again, astro, 102);
+            d = HealPlanner.Decide(again, astro, true);
+            Check("...not a second one while the plan's isn't showing yet", d == null, Show(d));
+
             // Esuna: when no one is in danger.
             s = State(party); s.Members[2].Cleansable = true;
             d = HealPlanner.Decide(s, kit, true);
@@ -335,6 +345,14 @@ public static class HealCases
             string Kept(string job, double gauge, double refill) => string.Join(", ", HealArbiter.Kept(Data.Job(job).Heals!, _ => gauge, _ => refill));
             Check("Scholar keeps Aetherflow for heals", Kept("SCH", 3, 40).Contains("Energy Drain"), Kept("SCH", 3, 40));
             Check("...and drains what's left when it comes back", !Kept("SCH", 2, 6).Contains("Energy Drain"), Kept("SCH", 2, 6));
+            // Mit Planner's plan comes before Energy Drain (the owner's Dec 26 run: the last one went 0.5 s before a planned Sacred Soil).
+            var flow = Data.Job("SCH").Heals!.Gauges.First(x => x.Name == "Aetherflow");
+            bool Needs(int have, double refill, params double[] uses) => CooldownReserve.ShortGauge(flow, have, refill, uses.ToList());
+            Check("the last Aetherflow isn't drained half a second before a planned Sacred Soil", Needs(1, 0, 0.5), "drained");
+            Check("...nor two of three with two planned uses before the refill", Needs(2, 40, 10, 20) && !Needs(3, 40, 10, 20), "wrong");
+            Check("...but it is when it's back in time", !Needs(1, 5, 20), "held");
+            var drain = string.Join(", ", HealArbiter.Kept(Data.Job("SCH").Heals!, _ => 1, _ => 0, 0, k => k.Action == "Energy Drain"));
+            Check("...and a planned use wins over the refill rule", drain.Contains("Energy Drain") && !Kept("SCH", 1, 0).Contains("Energy Drain"), drain);
             Check("Sage keeps Addersgall under 3", Kept("SGE", 2, 99).Contains("Druochole") && !Kept("SGE", 3, 99).Contains("Druochole"), Kept("SGE", 2, 99));
         }
 

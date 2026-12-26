@@ -3,6 +3,12 @@ What each version changed and why, moved here from the README. It's long: search
 version instead of reading it through. New notes go at the top of the list. The README describes how
 Combat Pilot works now; where an older note disagrees with a newer one, the newer one holds.
 
+- **Fewer wasted heals in normal content, and room for the plan (0.48.4).** From the owner's Dec 26 healer runs (three normal
+  raids as Astrologian, a dungeon as Scholar). Normal raid-wides and busters were counted at 60% and 100% of max HP; they
+  took 25-50% and 20-40%, so full parties got Helios Conjunction, Benefic II and Essential Dignity ahead of them. Mit Planner
+  0.14.3 now sends sizes by how hard the content is. A group shield or regen that Mit Planner (or you) pressed counts at once,
+  so a second Helios Conjunction no longer follows 2.5 s later. Energy Drain leaves the Aetherflow a planned Sacred Soil
+  needs. The healing log also shows upgraded spells going out (Helios Conjunction, Concitation). Not tried in game yet.
 - **No more stops of about 9 s in fights with helper enemies (0.48.3).** In Abyssos: The Eighth Circle (Astrologian, Dec 26)
   nothing was pressed for about 9 s, four times. The fight spawns enemies with no cast data, reading their cast bar threw
   an error every frame, and each error ended the whole tick. Those enemies are now skipped (`Shared/CastBar.cs`, also in

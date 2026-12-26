@@ -48,7 +48,7 @@ public static class HealCheck
                 {
                     var t = Tag(e.Label);
                     var w = weights.For(fight.TerritoryId, timeline, e);
-                    return (e.Time, Name: e.Label, Kind: t, Raw: (double)(w?.Raw ?? HitWeights.Default(t)), Targets: (int)Math.Round(w?.Targets ?? 0));
+                    return (e.Time, Name: e.Label, Kind: t, Raw: (double)(w?.Raw ?? HitWeights.Default(t, fight)), Targets: (int)Math.Round(w?.Targets ?? 0));
                 })
                 .GroupBy(h => (Math.Round(h.Time, 1), h.Name)).Select(g => g.First()).OrderBy(h => h.Time).ToList();
             foreach (var job in jobs)

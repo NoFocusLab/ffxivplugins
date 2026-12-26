@@ -313,6 +313,7 @@ public sealed unsafe class HealShadow
         {
             afterVia = null;
             credits.Pressed(d, kit, s, cast + (d.Gcd ? g.GcdRemaining : 0), now);
+            own = (d.Action, utc);
             if (d.Action == kit.Cleanse) waitUntil[d.Action] = utc.AddSeconds(5); // a debuff that keeps coming back isn't worth every GCD
             if (d.ForHit is { } fh) answered.Add((fh.Name, fh.LandsAt));
             if (d is { Guards: { } hit, Target: { } tank }) guarded.Add((tank.Key, hit.LandsAt));
@@ -337,8 +338,11 @@ public sealed unsafe class HealShadow
     public HashSet<string> Kept(JobBinding job, GameState g)
     {
         if (job.Def.Heals is not { } kit || current is not { } s || s.Members.Count < 2) return new();
-        return HealArbiter.Kept(kit, Gauge, n => job.ByName.TryGetValue(n, out var a) && g.Cooldowns.TryGetValue(a.CooldownGroup, out var cd)
-            ? cd.Charges > 0 ? 0 : cd.NextChargeIn : 999, s.Mp).ToHashSet();
+        double ReadyIn(string n) => job.ByName.TryGetValue(n, out var a) && g.Cooldowns.TryGetValue(a.CooldownGroup, out var cd)
+            ? cd.Charges > 0 ? 0 : cd.NextChargeIn : 999;
+        var plan = HealGame.Planned(Plugin.PluginInterface);
+        return HealArbiter.Kept(kit, Gauge, ReadyIn, s.Mp, k => HealGame.PlanNeedsGauge(kit, k, plan,
+            n => job.ByName.TryGetValue(n, out var b) ? b.Id : null, Gauge, ReadyIn)).ToHashSet();
     }
 
     /// <summary>Someone under the danger line for 3 s with nothing pressed for them: say so, with the game's reasons.</summary>
@@ -450,10 +454,32 @@ public sealed unsafe class HealShadow
         return s.Members.Where(m => !m.Dead && Math.Sqrt(Math.Pow(m.X - centre.X, 2) + Math.Pow(m.Z - centre.Z, 2)) <= row.EffectRange).ToList();
     }
 
+    /// <summary>Our last heal press, to tell it from the plan's or yours when the game shows it.</summary>
+    private (string Action, DateTime At) own;
+
+    /// <summary>The kit's name for an action seen under its upgraded one (Helios Conjunction: Aspected Helios).</summary>
+    private static string KitName(JobBinding job, HealKitDef kit, string name)
+    {
+        if (kit.Entries.Any(e => e.Action == name) || !job.ByName.TryGetValue(name, out var used)) return name;
+        var am = ActionManager.Instance();
+        if (am == null) return name;
+        return kit.Entries.FirstOrDefault(e => job.ByName.TryGetValue(e.Action, out var a) && am->GetAdjustedActionId(a.Id) == used.Id)?.Action ?? name;
+    }
+
     /// <summary>An action went out (seen by the Pilot): logged if it's one of the kit's.</summary>
     public void Used(JobBinding job, string name)
     {
-        if (job.Def.Heals is not { } kit || file == null) return;
+        if (job.Def.Heals is not { } kit) return;
+        name = KitName(job, kit, name);
+        // Not our press (Mit Planner's plan, or you): its regen or barrier counts from now, and answers the hit it was planned for.
+        if (current is { } cur && kit.Entries.FirstOrDefault(e => e.Action == name) is { Kind: "aoe" } entry && !(own.Action == name && (DateTime.UtcNow - own.At).TotalSeconds < 5))
+        {
+            var at = (DateTime.UtcNow - clock0).TotalSeconds;
+            credits.Other(entry, kit, cur, job.ByName.TryGetValue(name, out var ca) ? CastOf(ca.Id) : 0, at);
+            if (entry.SkipIfStatus != null)
+                foreach (var h in cur.Incoming.Where(h => !h.Buster && h.Planned && h.LandsAt > at && h.LandsAt < at + 6)) answered.Add((h.Name, h.LandsAt));
+        }
+        if (file == null) return;
         // Damage on the GCD with someone hurt: the party's HP then, so the log shows whether a heal should have gone.
         if (current is { } s && s.InCombat && job.ByName.TryGetValue(name, out var ua) && ua is { IsGcd: true, Def.Potency: > 0 } &&
             s.Members.Any(m => !m.Dead && m.Frac < 0.75 && m.Distance <= kit.Rules.Range) && !kit.Entries.Any(e => e.Action == name))

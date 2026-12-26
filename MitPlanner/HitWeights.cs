@@ -67,7 +67,8 @@ public sealed class HitWeights
     }
 
     private static readonly Regex Paren = new(@"\s*\([^)]*\)", RegexOptions.Compiled);
-    private static string Base(string label) => Paren.Replace(label, "").Trim();
+    /// <summary>A line's name without its "(cast)"-style note.</summary>
+    public static string Base(string label) => Paren.Replace(label, "").Trim();
 
     /// <summary>
     /// The hit for a timeline line: by its key, else the nearest weighted line with the same name (minus any
@@ -128,6 +129,34 @@ public sealed class HitWeights
         MechanicType.Stack => 0.4f,
         _ => 0.3f,
     };
+
+    /// <summary>
+    /// The same, by how hard the content is [Estimate]. Normal content from the owner's Dec 26 2026 healer runs (three normal
+    /// raids and a level 100 dungeon): raid-wides took 25-50% of max HP before shields, a stack about 45%, busters 20-40% of a
+    /// tank's. The plain estimate (60% and 100%) had healers shielding and topping up a full party for them.
+    /// </summary>
+    public static float Default(MechanicType type, FightDefinition fight)
+    {
+        var size = Default(type);
+        return Tier(fight) switch
+        {
+            Difficulty.Normal => type is MechanicType.TankBuster or MechanicType.SharedTankBuster or MechanicType.Raidwide ? 0.4f : size,
+            var tier when !type.IsBuster() => size * (tier == Difficulty.Ultimate ? 1.5f : 1.2f),
+            _ => size,
+        };
+    }
+
+    public enum Difficulty { Normal, Hard, Ultimate }
+
+    /// <summary>How hard a fight is, from its place in cactbot's folders. Hard: savage, extreme, unreal, chaotic, Coil.</summary>
+    public static Difficulty Tier(FightDefinition fight)
+    {
+        if (fight.Category.Contains("Ultimate")) return Difficulty.Ultimate;
+        var file = fight.Path[(fight.Path.LastIndexOf('/') + 1)..];
+        var hard = file.EndsWith("-ex") || file.EndsWith("-un") || file.EndsWith("savage") || file.EndsWith("_chaotic") || file.EndsWith("_quantum") ||
+                   file.StartsWith("another_") || fight.Category == "ARR Raid" || fight.Category.Contains("Raid") && file.EndsWith('s');
+        return hard ? Difficulty.Hard : Difficulty.Normal;
+    }
 
     /// <summary>
     /// How much of a hit a mit takes off, for its damage type: Feint 10% physical / 5% magical, Addle the reverse,

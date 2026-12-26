@@ -161,7 +161,7 @@ public sealed class Plugin : IDalamudPlugin
             var hit = Fights.Weights.For(fight.TerritoryId, tl, e);
             list.Add(e.Time - now);
             list.Add(kind);
-            list.Add(hit?.Raw ?? HitWeights.Default(t));
+            list.Add(hit?.Raw ?? HitWeights.Default(t, fight));
             list.Add(hit?.Targets ?? 0);
             list.Add(planned.Contains(e.Key) ? 1 : 0);
         }
