@@ -160,7 +160,7 @@ public sealed unsafe class AlliedSocieties
         }
         if (config.ClearQuestionablePriority) qst.ClearPriority();
         var added = queue.Count(qst.AddPriority);
-        var started = Swap?.Begin(queue[0]) ?? qst.Start(queue[0]);
+        var started = Swap?.Begin(queue) ?? qst.Start(queue[0]);
         Status = $"Queued {added} of {queue.Count} quests ({string.Join(", ", summary)})" +
                  (Swap?.Swapping == true ? "; Questionable starts once BossMod is swapped in." :
                   started ? "; Questionable started." : "; Questionable didn't start (open it to check).");

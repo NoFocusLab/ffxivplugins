@@ -48,8 +48,10 @@ public class Configuration : IPluginConfiguration
     public bool SwitchClass { get; set; } = true;
     /// <summary>Run queued dailies with BossMod instead of BossMod Reborn, and swap back after.</summary>
     public bool SwapBossMod { get; set; } = true;
-    /// <summary>BossMod Reborn is off because of a run; put it back when the run ends.</summary>
+    /// <summary>BossMod Reborn is off because of a run; put it back when the dailies are done.</summary>
     public bool BossModSwapped { get; set; }
+    /// <summary>Queued dailies not yet seen complete while swapped.</summary>
+    public System.Collections.Generic.List<uint> BossModQuests { get; set; } = new();
     /// <summary>Gearset (0-based) to use for combat society dailies; -1 = the highest-level combat gearset.</summary>
     public int CombatGearset { get; set; } = -1;
     /// <summary>At the tomestone cap, say Yes to "you will not be able to receive all the following" during society dailies.</summary>

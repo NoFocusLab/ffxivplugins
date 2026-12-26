@@ -38,10 +38,10 @@ Tick the societies you want, then **Queue dailies and start Questionable**. For 
 
 ### BossMod
 Questionable won't start a quest while **BossMod Reborn** is loaded. With **Use BossMod instead of BossMod Reborn
-while running** on (default), queuing turns BMR off and BossMod on, then starts the run. Once Questionable has been
-idle for 30 seconds (and you're out of combat), or you press **Stop Questionable**, BossMod goes off and BMR comes
-back. It uses `/xldisableplugin` and `/xlenableplugin`, so both need to be installed. A reload or game restart in
-the middle still ends with BMR back on.
+while running** on (default), queuing turns BMR off and BossMod on, then starts the run. BMR comes back only once every queued daily is
+complete (and Questionable has been idle for 30 seconds, out of combat). If Questionable stops or stalls first,
+BossMod stays on: queue again, or press **Put BossMod Reborn back**. It uses `/xldisableplugin` and `/xlenableplugin`, so both need to be installed. A reload or game restart in
+the middle keeps watching the same quests.
 - [Verify] in game: the swap, and that Questionable starts after it.
 
 ### Switching class

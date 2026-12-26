@@ -1,17 +1,19 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
+using FFXIVClientStructs.FFXIV.Client.Game;
 
 namespace DailyTracker;
 
 /// <summary>
 /// Questionable refuses to start a quest while BossMod Reborn is loaded and wants the original BossMod.
 /// For a queued run this turns BMR off and BossMod on, then starts the run, and swaps them back once
-/// Questionable has been idle for a while. The swap is saved in the config, so a reload, crash or game
-/// restart in the middle still ends with BMR back on.
+/// every queued daily is done today and Questionable has been idle for a while. A stop or stall leaves
+/// BossMod on. The swap and the quests are saved in the config, so they survive a reload or restart.
 /// </summary>
-public sealed class BossModSwap : IDisposable
+public sealed unsafe class BossModSwap : IDisposable
 {
     private const string Reborn = "BossModReborn";
     private const string Original = "BossMod";
@@ -29,7 +31,8 @@ public sealed class BossModSwap : IDisposable
     private DateTime idleSince = DateTime.MaxValue;
     private DateTime loadedAt = DateTime.MaxValue;
     private bool sent;
-    private uint pendingQuest;
+    private uint pendingQuest; // 0: stopped before it started
+    private bool waitingSaid;
 
     public string Status { get; private set; } = "";
     public bool Swapping => phase is Phase.RebornOff or Phase.OriginalOn;
@@ -39,17 +42,20 @@ public sealed class BossModSwap : IDisposable
         this.config = config;
         this.qst = qst;
         this.switcher = switcher;
-        // A swap left over from before a reload or restart: watch it and put BMR back.
+        // A swap left over from before a reload or restart: keep watching its quests.
         if (config.BossModSwapped) Enter(Phase.Running);
         Plugin.Framework.Update += OnUpdate;
     }
 
     public void Dispose() => Plugin.Framework.Update -= OnUpdate;
 
-    /// <summary>Start a queued run on <paramref name="firstQuest"/>, swapping BossMod first if needed.</summary>
-    public bool Begin(uint firstQuest)
+    /// <summary>Start a queued run on the first of <paramref name="queue"/>, swapping BossMod first if needed.</summary>
+    public bool Begin(IReadOnlyList<uint> queue)
     {
+        var firstQuest = queue[0];
         pendingQuest = firstQuest;
+        waitingSaid = false;
+        config.BossModQuests = new(queue);
         idleSince = DateTime.MaxValue;
         var needed = config.SwapBossMod && IsLoaded(Reborn);
         if (needed && !IsInstalled(Original))
@@ -69,8 +75,11 @@ public sealed class BossModSwap : IDisposable
         return switcher.Begin(firstQuest);
     }
 
-    /// <summary>The Stop button: don't start a pending run, and put BMR back right away.</summary>
-    public void Stop()
+    /// <summary>The Stop button: don't start a pending run. BossMod stays on until the dailies are done.</summary>
+    public void Stop() => pendingQuest = 0;
+
+    /// <summary>The "Put BossMod Reborn back" button: swap back now, done or not.</summary>
+    public void Restore()
     {
         if (config.BossModSwapped) Enter(Phase.OriginalOff);
     }
@@ -94,6 +103,7 @@ public sealed class BossModSwap : IDisposable
                     if (loadedAt == DateTime.MaxValue) loadedAt = DateTime.UtcNow;
                     if ((DateTime.UtcNow - loadedAt).TotalSeconds < 3) break;
                     Enter(Phase.Running);
+                    if (pendingQuest == 0) break;
                     if (switcher.Begin(pendingQuest)) Status = "";
                     else Report("Questionable didn't start (open it to check).");
                     break;
@@ -120,16 +130,31 @@ public sealed class BossModSwap : IDisposable
 
     private void Watch()
     {
+        var qm = QuestManager.Instance();
+        if (qm == null) return;
+        // Remember each one as it's done: the game forgets at the daily reset.
+        if (config.BossModQuests.RemoveAll(q => qm->IsDailyQuestCompleted((ushort)(q & 0xFFFF))) > 0) config.Save();
+
         var c = Plugin.Condition;
         if (qst.IsRunning || switcher.Switching || c[ConditionFlag.InCombat] || c[ConditionFlag.BetweenAreas])
         {
             idleSince = DateTime.MaxValue;
+            waitingSaid = false;
             return;
         }
         if (idleSince == DateTime.MaxValue) idleSince = DateTime.UtcNow;
         if ((DateTime.UtcNow - idleSince).TotalSeconds < IdleSeconds) return;
+        var left = config.BossModQuests.Count;
+        if (left > 0)
+        {
+            if (waitingSaid) return;
+            waitingSaid = true;
+            Report($"Questionable stopped with {left} queued {(left == 1 ? "daily" : "dailies")} not done, so BossMod stays on. " +
+                   "Queue again, or use Put BossMod Reborn back.");
+            return;
+        }
         switcher.Stop();
-        Report("Questionable is done; putting BossMod Reborn back...");
+        Report("Society dailies are done; putting BossMod Reborn back...");
         Enter(Phase.OriginalOff);
     }
 
@@ -155,6 +180,7 @@ public sealed class BossModSwap : IDisposable
     private void Done(string message)
     {
         config.BossModSwapped = false;
+        config.BossModQuests = new();
         config.Save();
         Report(message);
         Enter(Phase.Idle);
