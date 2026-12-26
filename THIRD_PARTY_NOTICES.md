@@ -51,6 +51,45 @@ Source: https://github.com/OverlayPlugin/cactbot
 License: Apache License 2.0. A full copy is included at
 `MitPlanner/Timelines/CACTBOT_LICENSE.txt` and inside the bundle.
 
+## BossMod Reborn (FFXIV-CombatReborn/BossmodReborn)
+
+Mit Planner's mechanics library, `MitPlanner/Data/mechanics.json`, is generated from the code and notes in
+BossMod Reborn's fight modules (`BossMod/Modules`): ability ids, their names there, and what kind of hit each
+one is. First generated from commit bcd3087, 2026-12-24; refreshed weekly by `.github/scripts/sync_mechanics.py`.
+The license below is also inside the file. BossMod Reborn's authors don't endorse this project.
+Source: https://github.com/FFXIV-CombatReborn/BossmodReborn
+
+```
+BSD 3-Clause License
+
+Copyright (c) 2022-2024, Andrew Gilewsky
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
 ## References for Turn-In Manager (no code copied)
 Turn-In Manager's knowledge of the game's Grand Company, materia-retrieval and context-menu windows
 (callback values, data layouts, button nodes) was learned from reading these open-source projects.
