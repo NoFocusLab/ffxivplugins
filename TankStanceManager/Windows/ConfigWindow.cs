@@ -43,6 +43,9 @@ public sealed class ConfigWindow : Window
                 config.Save();
             }
 
+            var takeOver = config.TakeOverOnTankDeath;
+            if (ImGui.Checkbox("Turn stance on when the other tank dies", ref takeOver)) { config.TakeOverOnTankDeath = takeOver; config.Save(); }
+
             var rank3 = config.TreatRankThreeAsLow;
             if (ImGui.Checkbox("Also turn stance on if pushed to #3", ref rank3)) { config.TreatRankThreeAsLow = rank3; config.Save(); }
 

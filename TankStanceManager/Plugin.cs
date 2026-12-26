@@ -42,7 +42,7 @@ public sealed class Plugin : IDalamudPlugin
 
         CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = "Show/hide the control panel. /tsm options | on | off | mt | ot | provoke | target (toggle loose-mob help)",
+            HelpMessage = "Show/hide the control panel. /tsm options | on | off | mt | ot | swapme | swapthem | provoke | target (toggle loose-mob help)",
         });
 
         PluginInterface.UiBuilder.Draw += windowSystem.Draw;
@@ -67,8 +67,10 @@ public sealed class Plugin : IDalamudPlugin
         {
             case "on": Configuration.Enabled = true; break;
             case "off": Configuration.Enabled = false; break;
-            case "mt": Configuration.Role = TankRole.MainTank; break;
-            case "ot": Configuration.Role = TankRole.OffTank; break;
+            case "mt": Controller.SetRole(TankRole.MainTank); break;
+            case "ot": Controller.SetRole(TankRole.OffTank); break;
+            case "swapme": Controller.SwapToMe(); return;
+            case "swapthem": Controller.SwapToThem(); return;
             case "provoke": Configuration.ProvokeLooseMobs = !Configuration.ProvokeLooseMobs; Configuration.Save();
                 ChatGui.Print($"[TSM] Provoke loose mobs: {(Configuration.ProvokeLooseMobs ? "on" : "off")}"); return;
             case "target": Configuration.AutoTargetLooseMobs = !Configuration.AutoTargetLooseMobs; Configuration.Save();

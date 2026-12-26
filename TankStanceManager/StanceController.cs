@@ -12,7 +12,7 @@ namespace TankStanceManager;
 /// Reads the enmity list for your current target and presses tank stance
 /// according to the configured role.
 /// </summary>
-public sealed unsafe class StanceController : IDisposable
+public sealed unsafe partial class StanceController : IDisposable
 {
     // ClassJob row id -> (stance action id, stance status id).
     // [Assumption] IDs are from memory (Dawntrail-era). Verify with the
@@ -64,38 +64,38 @@ public sealed unsafe class StanceController : IDisposable
         MyPercent = 0;
 
         var player = Plugin.ObjectTable.LocalPlayer;
-        if (player == null) { StanceOn = null; StatusText = "Not logged in"; return; }
+        if (player == null) { StanceOn = null; StatusText = "Not logged in"; Reset(); return; }
 
         var jobId = player.ClassJob.RowId;
-        if (!Stances.TryGetValue(jobId, out var stance)) { StanceOn = null; StatusText = "Not on a tank job"; return; }
+        if (!Stances.TryGetValue(jobId, out var stance)) { StanceOn = null; StatusText = "Not on a tank job"; Reset(); return; }
 
         StanceOn = player.StatusList.Any(s => s.StatusId == stance.StatusId);
 
-        if (!config.Enabled) { StatusText = "Disabled"; return; }
+        // The panel's swap buttons work even while the automatic side is off.
+        if (RunSwap(player, stance)) return;
+        RestoreRoleAfterSwap(player);
+
+        if (!config.Enabled) { StatusText = "Disabled"; TakingOver = false; return; }
 
         // MT mode: stance on at all times (in or out of combat, any zone).
         // Re-applies after death, job swaps, or anything else that drops it.
         if (config.Role == TankRole.MainTank)
         {
+            TakingOver = false;
             if (StanceOn == false) TryToggle(stance, wantOn: true, "MT mode: stance must be on");
             else StatusText = "MT: stance on";
             return;
         }
 
         // ----- OT mode -----
-        if (!Plugin.Condition[ConditionFlag.InCombat]) { StatusText = "Out of combat"; return; }
-        if (config.DutiesOnly && !Plugin.Condition[ConditionFlag.BoundByDuty] && !Plugin.Condition[ConditionFlag.BoundByDuty56])
-        { StatusText = "Not in a duty"; return; }
+        if (!Plugin.Condition[ConditionFlag.InCombat] || player.IsDead) { StatusText = "Out of combat"; TakingOver = false; lastHeld.Clear(); return; }
+        if (config.DutiesOnly && !InDuty())
+        { StatusText = "Not in a duty"; TakingOver = false; return; }
+        if (TakeOver(player, stance)) return;
         if (config.RequireCoTank && !HasCoTank()) { StatusText = "No other tank in party"; return; }
 
-        // UIState.Hate is the enmity list the game shows for your current target.
-        var hate = &UIState.Instance()->Hate;
-        if (hate->HateTargetId == 0 || hate->HateArrayLength <= 0) { StatusText = "Target an enemy to read enmity"; return; }
-
-        var entries = new List<(uint Id, int Enmity)>(hate->HateArrayLength);
-        for (var i = 0; i < hate->HateArrayLength && i < 32; i++)
-            entries.Add((hate->HateInfo[i].EntityId, hate->HateInfo[i].Enmity));
-        entries.Sort((a, b) => b.Enmity.CompareTo(a.Enmity));
+        var entries = ReadEnmity();
+        if (entries == null) { StatusText = "Target an enemy to read enmity"; return; }
 
         var myIndex = entries.FindIndex(e => e.Id == player.EntityId);
         if (myIndex < 0) { StatusText = "You're not on this target's enmity list"; return; }
@@ -149,6 +149,23 @@ public sealed unsafe class StanceController : IDisposable
             if (config.ChatFeedback)
                 Plugin.ChatGui.Print($"[TSM] {stance.Name} {(wantOn ? "ON" : "OFF")} ({reason})");
         }
+    }
+
+    private static bool InDuty() =>
+        Plugin.Condition[ConditionFlag.BoundByDuty] || Plugin.Condition[ConditionFlag.BoundByDuty56];
+
+    /// <summary>The enmity list for your current target, highest first; null without one.</summary>
+    private static List<(uint Id, int Enmity)>? ReadEnmity()
+    {
+        // UIState.Hate is the enmity list the game shows for your current target.
+        var hate = &UIState.Instance()->Hate;
+        if (hate->HateTargetId == 0 || hate->HateArrayLength <= 0) return null;
+
+        var entries = new List<(uint Id, int Enmity)>(hate->HateArrayLength);
+        for (var i = 0; i < hate->HateArrayLength && i < 32; i++)
+            entries.Add((hate->HateInfo[i].EntityId, hate->HateInfo[i].Enmity));
+        entries.Sort((a, b) => b.Enmity.CompareTo(a.Enmity));
+        return entries;
     }
 
     private static bool HasCoTank()

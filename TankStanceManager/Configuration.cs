@@ -31,6 +31,9 @@ public class Configuration : IPluginConfiguration
     /// <summary>OT mode only: require another tank in the party before acting.</summary>
     public bool RequireCoTank { get; set; } = true;
 
+    /// <summary>OT mode: when the tank holding the boss dies, turn stance on until a tank has it back.</summary>
+    public bool TakeOverOnTankDeath { get; set; } = true;
+
     /// <summary>OT mode: also turn stance on if pushed to #3 or lower, even while above the low threshold.</summary>
     public bool TreatRankThreeAsLow { get; set; } = true;
 

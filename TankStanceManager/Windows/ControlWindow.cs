@@ -50,19 +50,24 @@ public sealed class ControlWindow : Window
         ImGui.SameLine();
         if (ColoredButton("MT", config.Role == TankRole.MainTank ? SelectedColor : IdleColor, new Vector2(36, 0)))
         {
-            config.Role = TankRole.MainTank;
-            config.Save();
+            controller.SetRole(TankRole.MainTank);
         }
         ImGui.SameLine(0, 2);
         if (ColoredButton("OT", config.Role == TankRole.OffTank ? SelectedColor : IdleColor, new Vector2(36, 0)))
         {
-            config.Role = TankRole.OffTank;
-            config.Save();
+            controller.SetRole(TankRole.OffTank);
         }
 
         // Options
         ImGui.SameLine();
         if (ImGui.Button("Options")) plugin.ToggleOptions();
+
+        // Tank swap: your side of it.
+        if (ImGui.Button("Swap to me")) controller.SwapToMe();
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Stance on and Provoke your target (/tsm swapme)");
+        ImGui.SameLine();
+        if (ImGui.Button("Swap to them")) controller.SwapToThem();
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Shirk the other tank and stance off (/tsm swapthem)");
 
         if (config.ShowStatusLine)
             ImGui.TextDisabled(StatusLine());
@@ -71,7 +76,7 @@ public sealed class ControlWindow : Window
     private string StatusLine()
     {
         if (!config.Enabled) return "Disabled";
-        if (config.Role == TankRole.OffTank && controller.MyRank > 0)
+        if (config.Role == TankRole.OffTank && controller.MyRank > 0 && !controller.TakingOver)
             return $"#{controller.MyRank} at {controller.MyPercent}%  |  stance {(controller.StanceOn == true ? "on" : "off")}";
         return controller.StatusText;
     }
