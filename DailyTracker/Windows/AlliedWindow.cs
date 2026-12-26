@@ -48,6 +48,12 @@ public sealed class AlliedWindow : Window
         ImGui.SameLine();
         var clear = C.ClearQuestionablePriority;
         if (ImGui.Checkbox("Empty Questionable's priority list first", ref clear)) { C.ClearQuestionablePriority = clear; changed = true; }
+        var swap = C.SwapBossMod;
+        if (ImGui.Checkbox("Use BossMod instead of BossMod Reborn while running", ref swap)) { C.SwapBossMod = swap; changed = true; }
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Questionable won't start with BossMod Reborn loaded. Daily Tracker turns it off and BossMod on,\n" +
+                             "and swaps them back once Questionable has been idle for 30 seconds.");
+        if (plugin.Swap.Status.Length > 0) ImGui.TextColored(Dim, plugin.Swap.Status);
         var sw = C.SwitchClass;
         if (ImGui.Checkbox("Switch class for each daily", ref sw)) { C.SwitchClass = sw; changed = true; }
         if (ImGui.IsItemHovered())
@@ -81,7 +87,7 @@ public sealed class AlliedWindow : Window
 
         if (ImGui.Button("Queue dailies and start Questionable")) allied.QueueSelected();
         ImGui.SameLine();
-        if (ImGui.Button("Stop Questionable")) { plugin.Switcher.Stop(); qst.Stop(); }
+        if (ImGui.Button("Stop Questionable")) { plugin.Switcher.Stop(); qst.Stop(); plugin.Swap.Stop(); }
         ImGui.SameLine();
         if (ImGui.SmallButton("Tick all unlocked"))
         {

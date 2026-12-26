@@ -36,6 +36,14 @@ Tick the societies you want, then **Queue dailies and start Questionable**. For 
 
 **Stop Questionable** stops it. Ticks are remembered.
 
+### BossMod
+Questionable won't start a quest while **BossMod Reborn** is loaded. With **Use BossMod instead of BossMod Reborn
+while running** on (default), queuing turns BMR off and BossMod on, then starts the run. Once Questionable has been
+idle for 30 seconds (and you're out of combat), or you press **Stop Questionable**, BossMod goes off and BMR comes
+back. It uses `/xldisableplugin` and `/xlenableplugin`, so both need to be installed. A reload or game restart in
+the middle still ends with BMR back on.
+- [Verify] in game: the swap, and that Questionable starts after it.
+
 ### Switching class
 Questionable doesn't change class for society dailies, so a crafter or gatherer society's quest (or a combat
 society's quest while you're on a crafter) stalls. With **Switch class for each daily** on (default):

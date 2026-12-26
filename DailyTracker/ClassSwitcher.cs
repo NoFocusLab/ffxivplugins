@@ -40,6 +40,7 @@ public sealed unsafe class ClassSwitcher : IDisposable
 
     public string Status { get; private set; } = "";
     public bool Active => phase != Phase.Idle;
+    public bool Switching => phase == Phase.Switching;
 
     public ClassSwitcher(Configuration config, QuestionableIpc qst, AlliedSocieties allied)
     {

@@ -46,6 +46,10 @@ public class Configuration : IPluginConfiguration
     public bool ClearQuestionablePriority { get; set; } = false;
     /// <summary>Change class (by gearset) for each daily while Questionable runs them; it doesn't do this itself.</summary>
     public bool SwitchClass { get; set; } = true;
+    /// <summary>Run queued dailies with BossMod instead of BossMod Reborn, and swap back after.</summary>
+    public bool SwapBossMod { get; set; } = true;
+    /// <summary>BossMod Reborn is off because of a run; put it back when the run ends.</summary>
+    public bool BossModSwapped { get; set; }
     /// <summary>Gearset (0-based) to use for combat society dailies; -1 = the highest-level combat gearset.</summary>
     public int CombatGearset { get; set; } = -1;
     /// <summary>At the tomestone cap, say Yes to "you will not be able to receive all the following" during society dailies.</summary>

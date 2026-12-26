@@ -45,6 +45,7 @@ public sealed unsafe class AlliedSocieties
     public string Status { get; private set; } = "";
     /// <summary>Changes class between dailies (set by the plugin after both are built).</summary>
     public ClassSwitcher? Switcher { get; set; }
+    public BossModSwap? Swap { get; set; }
 
     public AlliedSocieties(Configuration config, QuestionableIpc qst)
     {
@@ -159,9 +160,10 @@ public sealed unsafe class AlliedSocieties
         }
         if (config.ClearQuestionablePriority) qst.ClearPriority();
         var added = queue.Count(qst.AddPriority);
-        var started = Switcher?.Begin(queue[0]) ?? qst.Start(queue[0]);
+        var started = Swap?.Begin(queue[0]) ?? qst.Start(queue[0]);
         Status = $"Queued {added} of {queue.Count} quests ({string.Join(", ", summary)})" +
-                 (started ? "; Questionable started." : "; Questionable didn't start (open it to check).");
+                 (Swap?.Swapping == true ? "; Questionable starts once BossMod is swapped in." :
+                  started ? "; Questionable started." : "; Questionable didn't start (open it to check).");
         Plugin.ChatGui.Print("[Daily Tracker] " + Status);
     }
 

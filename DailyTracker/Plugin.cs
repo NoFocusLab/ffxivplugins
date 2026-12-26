@@ -30,6 +30,7 @@ public sealed class Plugin : IDalamudPlugin
     public QuestionableIpc Questionable { get; }
     public AlliedSocieties Allied { get; }
     public ClassSwitcher Switcher { get; }
+    public BossModSwap Swap { get; }
     public OverCapConfirm OverCap { get; }
 
     private readonly WindowSystem windowSystem = new("DailyTracker");
@@ -51,6 +52,8 @@ public sealed class Plugin : IDalamudPlugin
         Allied = new AlliedSocieties(Configuration, Questionable);
         Switcher = new ClassSwitcher(Configuration, Questionable, Allied);
         Allied.Switcher = Switcher;
+        Swap = new BossModSwap(Configuration, Questionable, Switcher);
+        Allied.Swap = Swap;
         OverCap = new OverCapConfirm(Configuration, Questionable, Allied);
 
         Tracker = new TrackerWindow(this);
@@ -80,6 +83,7 @@ public sealed class Plugin : IDalamudPlugin
         PluginInterface.UiBuilder.OpenConfigUi -= Settings.Toggle;
         PluginInterface.UiBuilder.OpenMainUi -= ToggleTracker;
         windowSystem.RemoveAllWindows();
+        Swap.Dispose();
         Switcher.Dispose();
         OverCap.Dispose();
         CommandManager.RemoveHandler(CommandName);
