@@ -3,6 +3,35 @@ What each version changed and why, moved here from the README. It's long: search
 version instead of reading it through. New notes go at the top of the list. The README describes how
 Combat Pilot works now; where an older note disagrees with a newer one, the newer one holds.
 
+- **Red Mage walks in for its melee combo, and healers stop healing a swallowed player (0.50.2).** From the owner's Dec 26 runs.
+  Red Mage (AAC Heavyweight M3): the enchanted combo was ready for 169 s and out of reach for 87 s of that, 60 s of it standing
+  5-9 y out while auto-move said "in range". Auto-move now walks a Red Mage into melee reach once the combo can be pressed, if a spot there is
+  safe (job file: `stepInFor`). The planner also learned that the enchanted combo uses up Dualcast (it does in the log), knows Enchanted
+  Reprise (only when nothing better can go out, such as on the move), and no longer spends 20/20 mana on Enchanted Moulinet
+  against one target while Reprise can go out. Simulator, with that run's walking and time out of reach: about 1% more from the planner
+  changes; walking in isn't in that number.
+  Red Mage's floors in the level sweep are re-recorded, since the old ones came from a simulator that let the combo keep Dualcast:
+  three results sat up to 0.5% under them. With that counted, the planner before and after does about the same at 50-90.
+  White Mage (Abyssos: The Fifth Circle): four Regens and a Tetragrammaton went out on a Samurai the boss had swallowed,
+  and healed nothing. After two heals in a row that don't move someone's HP, they're left out for 6 s, then tried again (every healer).
+  Not tried in game yet.
+- **Red Mage raises (0.50.1).** Combat Pilot never pressed Verraise. Live, a dead party member now gets it, only
+  instant: with Dualcast or Swiftcast up, else Swiftcast is pressed, else the next cast's Dualcast. With nothing to cast at
+  (between pulls) and Swiftcast down, Vercure on yourself makes Dualcast. 3 s after the death, so a healer's raise can land
+  first. Not tried in game yet.
+- **Dash back (0.50.0).** New bar toggle, off by default: uses the job's dash to its target (damage or not) to get back
+  after a mechanic, once you're heading in from 6 y or more. Never into or through an AoE BossMod knows, onto no floor, with a
+  knockback within 4 s, or without BossMod. The fight log notes each dash and why one was held. The "Keep ..." switch
+  (a charge kept out of the damage plan) now says dash back uses that charge, and shows only on jobs whose dash the plan
+  spends for damage (Warrior, Paladin, Red Mage). Not covered: Ninja's Shukuchi (aimed at the ground) and Reaper's Hell's
+  Ingress (a fixed distance). Not tried in game yet.
+- **Viper keeps an Uncoiled Fury for when you're pushed out (0.49.1).** In San d'Oria: The Second Walk (Dec 26) both
+  Rattling Coils went out in melee range, then a mechanic pushed you out and the Pilot pressed Writhing Snap (15 times on
+  the last boss). One coil now stays in hand on a single target you can reach, until about 15 s before it dies (job file:
+  `keepForRange`). Also, Uncoiled Fury doesn't drop a readied Hunter's or Swiftskin's Coil (seen in the same log); the
+  planner thought it did (`keepsReady`). Simulator, on that run's four bosses with the same time out of reach: about 1.5% more
+  on average (0 to 2.3% per boss), and no change on a dummy.
+  Not tried in game yet.
 - **Follow is its own toggle, and works between packs (0.49.0).** Nothing followed the party before: auto-move's
   "stay near a party member" rule only applied with an enemy targeted and a fight on, so it did nothing between
   packs. A new Follow switch on the bar walks you after the party member you're targeting, a name from Settings >

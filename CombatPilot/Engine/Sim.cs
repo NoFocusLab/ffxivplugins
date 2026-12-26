@@ -422,7 +422,7 @@ public sealed class Sim
         if (a.IsGcd)
             foreach (var (name, sd) in job.Def.Statuses)
                 // ...except a status this GCD is using (Executioner's Gibbet spends one of two Executioner stacks).
-                if (sd.EndsOnGcd && !d.ConsumesStack.Contains(name) && !d.Consumes.Contains(name)) Statuses.Remove(name);
+                if (sd.EndsOnGcd && !d.KeepsReady.Contains(name) && !d.ConsumesStack.Contains(name) && !d.Consumes.Contains(name)) Statuses.Remove(name);
 
         foreach (var g in d.Grants)
         {

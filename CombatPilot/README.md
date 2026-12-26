@@ -62,7 +62,8 @@ MP comes back from natural regen ([Estimate] 200 per 3 s), actions that restore 
 and MP-over-time buffs (Lucid Dreaming). The planner won't plan what you can't afford, and MP left at the
 end of its look-ahead is worth something (job file `mpValue`), so restores get used when they help and
 not when you're near full. Jobs with a raise get a bar toggle to keep that much MP back (on by default);
-when to actually raise will be part of the healing module. Black Mage-style cost changes (Astral Fire)
+Healers raise from the healing module; Red Mage raises Live with Verraise, only
+instant (Dualcast or Swiftcast). Black Mage-style cost changes (Astral Fire)
 use `mpCostWith`. The Pilot tab shows MP and the reserve.
 
 **Partners:** actions cast on a party member (Dancer's Closed Position, Astrologian cards) go on the
@@ -212,6 +213,17 @@ Every action that moves you is checked before the planner uses it: dashes/jumps 
 - Held actions aren't used by the planner and an opener step that would use one is skipped; the Pilot
   tab says which and why. Clicking it on the bar still uses it (your call).
 
+### Dash back
+A bar toggle, off by default, one switch for every job with a dash to its target (the job file's `travel`: Onslaught,
+Intervene, Shadowstride, Trajectory, Winged Glide, Thunderclap, Hissatsu: Gyoten, Slither, Corps-a-corps, Shield Charge),
+whether or not the dash does damage. While Live, 6 y or more from your target's ring and already heading
+in (you, Auto-move or BossMod), it dashes the rest. Red Mage: only in the middle of its melee combo.
+- It waits when there's an AoE on the way or within 1 y of the landing spot, no floor there, a knockback within 4 s, or a
+  mechanic BossMod wants you elsewhere for. Without BossMod loaded it never dashes.
+- Standing still or walking away never dashes: you may be out there on purpose.
+- With the GCD ready it goes before a plain ranged attack (Writhing Snap), and after anything better (Uncoiled Fury).
+- **Keep Onslaught / Intervene / Corps-a-corps** (per job, on by default) keeps one charge out of the damage plan for this.
+
 ## Positionals (melee jobs)
 Job files mark positional actions (`"positional": "rear"` or `"flank"`, `"positionalBonus"`: the
 extra potency) and include True North (`{"name": "True North", "grants": [{"status": "True North",
@@ -271,7 +283,7 @@ A bar for your current job (`/pilot bar` shows/hides it):
 - **Switches** (iOS style): mode Off/Listen/Live, Running (pause), Engage Wait/Fighting/Any, Burst
   (off = held: the job file's burst list, Warrior: Inner Release and Infuriate; orange when held),
   AoE Off/Auto/Force, Spread DoTs (jobs with a single-target DoT), travel reserve (Warrior: keep 1
-  Onslaught), keep raise MP, opener on countdown, auto-move, potions.
+  Onslaught), keep raise MP, opener on countdown, auto-move, follow, dash back, potions.
 - **Layout:** switches stacked vertically by default; the bar's Rows/Stack button flips it (per PC, e.g.
   a handheld PC). The Options button opens Settings.
 - **"Move to ally" dashes** (any dash the game lets you aim at a party member) clicked in Cooldown Grid

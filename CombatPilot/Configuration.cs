@@ -98,6 +98,8 @@ public class Configuration : IPluginConfiguration
     public bool AutoMove { get; set; } = false;
     /// <summary>Follow a party member in duties (between packs): its own bar toggle, apart from AutoMove.</summary>
     public bool Follow { get; set; } = false;
+    /// <summary>Use the job's dash to get back to the target when you're out of reach and heading in (<see cref="CombatPilot.Engine.ReturnDash"/>).</summary>
+    public bool DashBack { get; set; } = false;
     /// <summary>Who to follow (character name); empty = the tank.</summary>
     public string FollowName { get; set; } = "";
     /// <summary>Follow until within this of them (y).</summary>

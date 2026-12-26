@@ -78,12 +78,15 @@ public sealed partial class JobBinding
 
         AliasUpgrades();
 
+        if (byName.TryGetValue("Vercure", out var cure) && cure.ClassJobLevel <= level) VercureId = cure.RowId;
+
         // The job's raise, if it has one at this level (for the MP reserve).
         foreach (var n in RaiseNames)
             if (byName.TryGetValue(n, out var raise) && raise.ClassJobLevel <= level && raise.PrimaryCostType == 3)
             {
                 RaiseName = n;
                 RaiseMpCost = raise.PrimaryCostValue * 100;
+                RaiseId = raise.RowId;
                 break;
             }
     }

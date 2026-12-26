@@ -87,6 +87,8 @@ public static class Planner
 
     /// <summary>[Estimate] seconds a proc needs left to count as usable later (2 GCDs).</summary>
     private const double ExpirySafety = 5.0;
+    /// <summary>KeepForRange stacks go out in melee range too once the target has this long left (seconds).</summary>
+    private const double KeepForRangeUntil = 15;
 
     [ThreadStatic] private static string? guardNote;
     [ThreadStatic] private static List<string>? excluded;
@@ -392,6 +394,12 @@ public static class Planner
         if (IsRangedFiller(a) && job.Actions.Any(x => x.IsGcd && !x.Def.Ranged && !x.IsAoe && x.Potency > 0 &&
                 Usable(at0, x, job, set) && (!nearNow || Reaches(x, g, set))))
             return "ranged filler in melee range";
+        // The last stacks of a GCD that also reaches from range are for when you're pushed out: seen live
+        // (Viper, San d'Oria), both coils spent in melee range seconds before a mechanic, then five
+        // Writhing Snaps in a row. At the end of a fight, or on a pack, they all go out.
+        if (a.Def.KeepForRange > 0 && g.TargetTtk > KeepForRangeUntil && Hits(a, g, set, at0.T) <= 1 && a.Def.StackCost.Any(c => at0.StacksOf(c.Status) <= a.Def.KeepForRange) &&
+            job.Actions.Any(x => x.IsGcd && !x.Def.Ranged && !x.Def.RangedOk && x.Potency > 0 && Usable(at0, x, job, set) && Reaches(x, g, set)))
+            return "kept for out of range";
         // Never throw away a proc (Raiju Ready dropped by a melee GCD) while what uses it is there.
         if (a.Def.LastResort && job.Actions.Any(x => x != a && x.IsGcd && !x.Def.PlanNever && !x.Def.LastResort && x.Def.Sequence == null &&
                 Usable(at0, x, job, set) && (!nearNow || Reaches(x, g, set)) && !(nearNow && g.PlayerMoving && at0.CastFor(x) > 0)))

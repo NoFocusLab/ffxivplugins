@@ -109,11 +109,12 @@ public sealed unsafe class BarsWindow : Window
             warnIndex: 0);
         if (ai >= 0) { t.Aoe = ai switch { 0 => AoeMode.SingleTarget, 1 => AoeMode.Auto, _ => AoeMode.Force }; changed = true; }
 
-        if (job.Def.Travel is { } tr)
+        // Only a dash with damage of its own is ever spent by the plan, so only that one has a charge to keep.
+        if (job.Def.Travel is { Keep: > 0 } tr && job.ByName.TryGetValue(tr.Action, out var dash) && dash.Potency > 0)
         {
             Next();
             if (Controls.Switch("travel", $"Keep {tr.Action}", t.KeepTravel,
-                    $"On: keep {tr.Keep} {tr.Action} charge(s) for getting back to the target. Queuing {tr.Action} still uses one."))
+                    $"On: keep {tr.Keep} {tr.Action} charge(s) for getting back to the target. Dash back, or queuing {tr.Action}, still uses one."))
             { t.KeepTravel = !t.KeepTravel; changed = true; }
         }
 
@@ -158,6 +159,16 @@ public sealed unsafe class BarsWindow : Window
                 "name in Settings > Movement, else the tank. Separate from Auto-move. Stops if you move yourself." +
                 (p.Mover.Status.Length > 0 ? $"\nNow: {p.Mover.Status}" : "")))
         { c.Follow = !c.Follow; changed = true; if (!c.Follow) p.Mover.StopFollow(); }
+
+        if (job.Def.Travel is { } home)
+        {
+            Next();
+            if (Controls.Switch("dashback", "Dash back", c.DashBack,
+                    $"Use {home.Action} to get back to your target when you're {ReturnDash.MinRing:0} y or more out and already heading in\n" +
+                    "(you, Auto-move or BossMod walking). Never into or through an AoE, with a knockback coming, or without BossMod loaded.\n" +
+                    "On for every job with a dash to its target." + (p.DashBackWhy.Length > 0 ? $"\nNow: {p.DashBackWhy}" : "")))
+            { c.DashBack = !c.DashBack; changed = true; }
+        }
 
         Next();
         if (Controls.Switch("pot", "Potions", t.Potions,

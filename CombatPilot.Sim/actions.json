@@ -10595,6 +10595,27 @@
     "positional": null,
     "positionalBonus": 0,
     "tooltipPotency": 1200
+   },
+   "Enchanted Reprise": {
+    "id": 16528,
+    "level": 76,
+    "cdGroup": 58,
+    "cdGroup2": 0,
+    "recast": 2.5,
+    "cast": 0.0,
+    "maxCharges": 0,
+    "range": 25,
+    "effectRange": 0,
+    "castType": 1,
+    "xAxis": 0,
+    "mpCost": 0,
+    "canTargetParty": false,
+    "comboFrom": 0,
+    "affectsPosition": false,
+    "falloff": 0,
+    "positional": null,
+    "positionalBonus": 0,
+    "tooltipPotency": 420
    }
   },
   "missing": []

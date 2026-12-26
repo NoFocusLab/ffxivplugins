@@ -917,7 +917,10 @@
     }
    ],
    "gcdTime": 1.5,
-   "freeWith": "Magicked Swordplay"
+   "freeWith": "Magicked Swordplay",
+   "consumes": [
+    "Dualcast"
+   ]
   },
   {
    "name": "Enchanted Zwerchhau",
@@ -976,7 +979,10 @@
    "comboPotency": 380,
    "gcdTime": 1.5,
    "requiresCombo": true,
-   "freeWith": "Magicked Swordplay"
+   "freeWith": "Magicked Swordplay",
+   "consumes": [
+    "Dualcast"
+   ]
   },
   {
    "name": "Enchanted Redoublement",
@@ -1035,11 +1041,14 @@
    "comboPotency": 560,
    "gcdTime": 2.2,
    "requiresCombo": true,
-   "freeWith": "Magicked Swordplay"
+   "freeWith": "Magicked Swordplay",
+   "consumes": [
+    "Dualcast"
+   ]
   },
   {
    "name": "Enchanted Moulinet",
-   "aoeOf": "Enchanted Riposte",
+   "aoeOf": "Enchanted Riposte|Enchanted Reprise",
    "potency": 130,
    "gcdTime": 1.5,
    "freeWith": "Magicked Swordplay",
@@ -1088,7 +1097,10 @@
      "minLevel": 68
     }
    ],
-   "press": "Moulinet"
+   "press": "Moulinet",
+   "consumes": [
+    "Dualcast"
+   ]
   },
   {
    "name": "Enchanted Moulinet Deux",
@@ -1137,7 +1149,10 @@
    "press": "Moulinet",
    "comboFrom": "Enchanted Moulinet",
    "comboPotency": 140,
-   "requiresCombo": true
+   "requiresCombo": true,
+   "consumes": [
+    "Dualcast"
+   ]
   },
   {
    "name": "Enchanted Moulinet Trois",
@@ -1186,7 +1201,36 @@
    "press": "Moulinet",
    "comboFrom": "Enchanted Moulinet Deux",
    "comboPotency": 150,
-   "requiresCombo": true
+   "requiresCombo": true,
+   "consumes": [
+    "Dualcast"
+   ]
+  },
+  {
+   "name": "Enchanted Reprise",
+   "potencyAt": {
+    "76": 290,
+    "84": 340,
+    "94": 420
+   },
+   "press": "Reprise",
+   "potency": 420,
+   "ranged": true,
+   "stackCost": [
+    {
+     "status": "Black Mana",
+     "stacks": 5
+    },
+    {
+     "status": "White Mana",
+     "stacks": 5
+    }
+   ],
+   "consumes": [
+    "Dualcast"
+   ],
+   "keepsCombo": true,
+   "lastResort": true
   },
   {
    "name": "Verflare",
@@ -1448,6 +1492,11 @@
    "name": "Surecast",
    "planNever": true
   }
+ ],
+ "stepInFor": [
+  "Enchanted Riposte",
+  "Enchanted Zwerchhau",
+  "Enchanted Redoublement"
  ],
  "travel": {
   "action": "Corps-a-corps",

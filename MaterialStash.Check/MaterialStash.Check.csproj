@@ -11,5 +11,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../MaterialStash/RelicRule.cs" Link="RelicRule.cs" />
+    <Compile Include="../MaterialStash/GearRule.cs" Link="GearRule.cs" />
   </ItemGroup>
 </Project>

@@ -92,6 +92,11 @@ public sealed class JobDef
     public List<string> SafeOrder { get; set; } = new();
     /// <summary>Gap closer whose charges can be kept in reserve (bar toggle).</summary>
     public TravelDef? Travel { get; set; }
+    /// <summary>
+    /// Melee GCDs of a job that otherwise stands at range (Red Mage's enchanted combo): once one can be pressed,
+    /// auto-move walks into reach for it.
+    /// </summary>
+    public List<string> StepInFor { get; set; } = new();
     /// <summary>A short self shield pressed just before a raidwide (Reaper's Arcane Crest).</summary>
     public RaidwideShieldDef? RaidwideShield { get; set; }
     /// <summary>Healers: what to heal and when (pressed while Live, logged while listening).</summary>
@@ -407,6 +412,13 @@ public sealed class ActionDef
     /// <summary>Usable from range (no melee needed).</summary>
     public bool Ranged { get; set; }
     public bool RangedOk { get; set; }
+    /// <summary>
+    /// With a RangedOk GCD that spends stacks (Viper's Uncoiled Fury): this many stacks stay for when you
+    /// can't reach your target. In melee range it goes out only above that, on two or more enemies, or when the fight is about to end.
+    /// </summary>
+    public int KeepForRange { get; set; }
+    /// <summary>EndsOnGcd statuses this GCD leaves up (Viper: Uncoiled Fury doesn't drop a readied coil).</summary>
+    public List<string> KeepsReady { get; set; } = new();
     /// <summary>A GCD that doesn't break the current combo (since 7.0 most don't).</summary>
     public bool KeepsCombo { get; set; }
     /// <summary>

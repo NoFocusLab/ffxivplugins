@@ -303,6 +303,7 @@
   "Enchanted Moulinet": {"potency": {"52": 130}},
   "Enchanted Moulinet Deux": {"potency": {"52": 140}},
   "Enchanted Moulinet Trois": {"potency": {"52": 150}},
+  "Enchanted Reprise": {"potency": {"76": 290, "84": 340, "94": 420}},
   "Verflare": {"potency": {"68": 600, "94": 650}},
   "Verholy": {"potency": {"70": 600, "94": 650}},
   "Scorch": {"potency": {"80": 680, "94": 750}},

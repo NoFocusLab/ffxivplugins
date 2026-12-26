@@ -227,6 +227,20 @@ extremes and savage raids need a full group. Sources: [Sportskeeda: extreme tria
 [Consolegameswiki: Syrcus Tower unsynced](https://ffxiv.consolegameswiki.com/wiki/Syrcus_Tower). Duty drops, shop
 trades and gil prices come from Teamcraft's data (refreshed by CI).
 
+## Gear (old gear on you)
+The **Gear** tab (`/stash gear`) lists old gear in your bags and armoury with a suggestion for each piece. Tick what you
+agree with, press **Do the ticked ones**, check the final list and confirm. Nothing else is touched.
+- **Which gear:** up to a level you can wear it at (90 by default) and, if you like, an item level.
+- **Never listed:** anything in a gearset (NQ and HQ alike), level 1 gear, soul crystals, your keep-on-me list. If the
+  gearsets can't be read, nothing is listed.
+- **Green and blue gear** is left for Turn-In Manager; you can pick something else per piece or for the whole group.
+- **Everything else:** whichever is worth most (market, vendor, desynthesis), or always one thing you set. Gear whose look
+  can't be obtained any more, or that fits the Armoire, is suggested to stay.
+- **Relics** go to a retainer, the armoury or stay (your setting). They are never sold or desynthesized, and keep their materia.
+- **A run:** takes the materia out ("Retrieve Materia", one at a time), puts pieces in the armoury, desynthesizes, then goes to
+  a summoning bell to sell, store and list. A piece that still has materia in it is never sold or desynthesized. Every slot is
+  read again right before each step; a piece that moved is skipped and named at the end. **Stop** or `/stash stop` at any time.
+
 ## Furnishings to the house storeroom
 **Furnishings home (N)** at the bell (or `/stash furnish`) takes indoor furnishings off your retainers into empty bag
 slots, then goes home with Lifestream (`/li home`), opens `/housing` > **Indoor Furnishings**, and uses each item's
@@ -341,6 +355,8 @@ each was last seen. A retainer never seen is assumed to have room; it's checked 
 - Clean-up: "Have Retainer Sell Items" from the bag item menu with the retainer's inventory open; discarding with
   the game's discard call (confirmed with its yes/no); using items with the game's item action; taking items out of the
   dresser; reading the Armoire (`IsItemInCabinet`).
+- Gear tab: the whole run. In particular "Retrieve Materia" from Material Stash (the same steps as Turn-In Manager), moving
+  pieces between the armoury and the bags, and listing a single piece on the market.
 - Storing looks: the inn-room check (territory "intended use" 2), opening the Armoire / dresser by interacting with
   them, the Armoire's store call (`StoreCabinetItem`), and the dresser's store event (Glamour Creation list event 14,
   then its confirmation, as Spring Cleaning does it).

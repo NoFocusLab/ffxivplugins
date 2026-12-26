@@ -68,6 +68,8 @@ public sealed class FightTimeline
     public List<double[]> Downtime { get; set; } = new();
     /// <summary>You can't reach the target in melee (mechanics): from, until. Ranged/rangedOk actions still land.</summary>
     public List<double[]> OutOfMelee { get; set; } = new();
+    /// <summary>You're walking and can't start a hard cast: from, until.</summary>
+    public List<double[]> Moving { get; set; } = new();
     /// <summary>Extra enemies in range: from, until, count (AoE math).</summary>
     public List<double[]> Adds { get; set; } = new();
     /// <summary>

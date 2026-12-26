@@ -26,6 +26,8 @@
     <Compile Include="../CombatPilot/Engine/PartnerOrder.cs" Link="Core/PartnerOrder.cs" />
     <Compile Include="../CombatPilot/Engine/TargetPick.cs" Link="Core/TargetPick.cs" />
     <Compile Include="../CombatPilot/Engine/KnockGuard.cs" Link="Core/KnockGuard.cs" />
+    <Compile Include="../CombatPilot/Engine/ReturnDash.cs" Link="Core/ReturnDash.cs" />
+    <Compile Include="../CombatPilot/Engine/RdmRaise.cs" Link="Core/RdmRaise.cs" />
     <Compile Include="../CombatPilot/Engine/GameState.cs" Link="Core/GameState.cs" />
     <Compile Include="../CombatPilot/Engine/PositionInfo.cs" Link="Core/PositionInfo.cs" />
     <Compile Include="../CombatPilot/Jobs/JobDef.cs" Link="Core/JobDef.cs" />

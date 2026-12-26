@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Threading.Tasks;
 using CombatPilot.Jobs;
 using Dalamud.Game.ClientState.Conditions;
@@ -17,7 +18,7 @@ namespace CombatPilot.Engine;
 /// a fixed safe priority takes over; if that also stalls for two more GCDs, the pilot pauses and
 /// tells you.
 /// </summary>
-public sealed unsafe class Pilot : IDisposable
+public sealed unsafe partial class Pilot : IDisposable
 {
     private readonly Configuration config;
     private readonly MitBridge mit = new();
@@ -222,6 +223,7 @@ public sealed unsafe class Pilot : IDisposable
         var flying = Mode == PilotMode.Live && !Paused;
         if (config.HealShadow || flying) WatchHealing(inCombat, flying);
         if (flying && !inCombat && !Opener.Active && HealBetweenPulls(me)) return;
+        if (flying && !inCombat && !Opener.Active && RaiseBetweenPulls(me)) return;
         if (Job.Def.Job == "AST" && (Mode != PilotMode.Live || Paused)) StarShadow(inCombat);
         if (!inCombat && !Opener.Active && !MayEngage()) { EndFight(); moverStatus = Mover.Status; return; }
         if (!wasInFight)
@@ -252,11 +254,14 @@ public sealed unsafe class Pilot : IDisposable
         }
         // (Moving during mudras and Ten Chi Jin is fine: since patch 7.1 movement doesn't cancel Ten Chi Jin.)
         Pull.Update(Plugin.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat]);
+        followed = following;
+        dashBack.Track(Environment.TickCount64 / 1000.0, me.Position);
         if (!following) Mover.Update(me, Job, LastState, movePlan, rules, danger, Mode == PilotMode.Live && !Paused && config.AutoMove);
         moverStatus = Mover.Status;
         FeedBossMod(movePlan);
 
         var am = ActionManager.Instance();
+        if (me.IsCasting) lastCastSeen = DateTime.UtcNow;
         if (am == null || me.IsCasting) return;
 
         // Live, in combat, standing still: keep facing the target (auto-attacks, the next action).
@@ -315,6 +320,9 @@ public sealed unsafe class Pilot : IDisposable
             }
         }
 
+        // Red Mage: a dead party member comes before damage and the opener.
+        if (RaiseSlot(g, me, forGcd)) return;
+
         // Healers: a heal the party needs takes the slot; what's left goes to damage (and the opener).
         if (HealSlot(g, forGcd)) return;
         var kept = Mode == PilotMode.Live && !Paused ? Heal.Kept(Job, g) : new HashSet<string>();
@@ -341,6 +349,7 @@ public sealed unsafe class Pilot : IDisposable
 
         if (!forGcd && StarLive(g)) return;
         if (!forGcd && RaidwideShield(g)) return;
+        if (!forGcd && DashBack(g)) return;
         RefreshPotion();
         var t = config.TogglesFor(Job.Def.Job);
         var set = new PlannerSettings
@@ -398,6 +407,7 @@ public sealed unsafe class Pilot : IDisposable
         if (!forGcd && (g.GcdRemaining <= config.QueueWindow || g.GcdRemaining < Sim.OgcdLock + 0.05)) return;
         if (BoardHeal(g, forGcd)) return; // clicked while this was being planned
         if (PlannedGcd(forGcd)) return;
+        if (Plugin.ObjectTable.LocalPlayer is { } self && RaiseSlot(g, self, forGcd)) return; // died while this was planned
 
         Plugin.Log.Debug($"[Pilot] {(forGcd ? "GCD" : "weave")}: {d.Label}  plan {string.Join(" > ", d.Path.Take(6))}");
         if (d.Error != null)
@@ -407,6 +417,8 @@ public sealed unsafe class Pilot : IDisposable
             if (forGcd && g.GcdRemaining <= 0.05) SafePress(g);
             return;
         }
+        // Out of reach with the GCD ready: the dash home first, unless something good goes out from here.
+        if (forGcd && ReturnDash.BeforeGcd(d.Action, g) && DashBack(g)) return;
         // A heal the damage plan spends (Afflatus Solace at 3 Lilies) goes on whoever is lowest, not always on you.
         if (d.Action != null && Job.Def.Heals != null && Heal.DumpTarget(d.Action) is > 0 and var lowest)
         {
@@ -682,6 +694,61 @@ public sealed unsafe class Pilot : IDisposable
         planning = null;
         Log.Note($"{a.Name}: {knock.Why} ({names})");
         Status = $"LIVE - {a.Name}: {knock.Why}";
+        return true;
+    }
+
+    private readonly ReturnDash dashBack = new();
+    private bool followed;
+    private DateTime dashTried = DateTime.MinValue, dashPressed = DateTime.MinValue;
+    private string dashNoted = "";
+    /// <summary>What dash back last did, or why it's waiting (the bar's tooltip).</summary>
+    public string DashBackWhy { get; private set; } = "";
+
+    /// <summary>
+    /// Dash back (bar toggle): the job's dash to get back to the target after a mechanic, kept charge included.
+    /// The rules are <see cref="ReturnDash"/>'s; danger zones that can't be read count as danger here.
+    /// </summary>
+    private bool DashBack(GameState g)
+    {
+        if (!config.DashBack || Mode != PilotMode.Live || Paused || Job == null || followed || Pull.Gathering) return false;
+        if (g.TargetRing < ReturnDash.MinRing) { DashBackWhy = dashNoted = ""; return false; }
+        if (ReturnDash.Ready(Job, g) is not { } a) return false;
+        var now = DateTime.UtcNow;
+        if ((now - dashTried).TotalSeconds < 0.5 || (now - dashPressed).TotalSeconds < 3) return false;
+        var me = Plugin.ObjectTable.LocalPlayer;
+        var target = Plugin.TargetManager.Target;
+        var am = ActionManager.Instance();
+        if (me == null || am == null || target == null || target.GameObjectId != g.TargetId) return false;
+        // Bound, or anything else the game won't allow it for.
+        if (am->GetActionStatus(ActionType.Action, am->GetAdjustedActionId(a.Id), target.GameObjectId) != 0) return false;
+
+        var land = GameState.DashLanding(me, target);
+        var path = danger.DashSafe(me.Position, land, out var answered);
+        var known = answered && danger.Zones() >= 0;
+        var spot = Mover.Bmr.MechanicSpot();
+        var away = Mover.Bmr.SpecialIn() < 3 ||
+                   (spot is { } m && Vector2.Distance(new(m.X, m.Z), new(target.Position.X, target.Position.Z)) - target.HitboxRadius > 4);
+        var (coming, _) = knockWatch.Coming(me);
+        var why = ReturnDash.Hold(Job, g, new ReturnCheck(
+            Melee: me.ClassJob.ValueNullable?.Role is 1 or 2,
+            Toward: dashBack.Toward(target.Position),
+            DangerKnown: known,
+            PathSafe: path && GameState.FloorAt(land, me.Position.Y) && Mover.SafeWithMargin(land, 1),
+            MechanicAway: away,
+            KnockIn: coming.Count > 0 && KnockWatch.ImmuneFor(me) <= coming.Min() ? coming.Min() : null));
+        if (why != null)
+        {
+            DashBackWhy = $"waiting: {why}";
+            if (dashNoted != why) { dashNoted = why; Log.Note($"dash back: {a.Name} held, {why} ({g.TargetRing:0.0} y out)"); }
+            return false;
+        }
+        dashTried = now;
+        if (!Press(a, g)) return false;
+        dashPressed = now;
+        planning = null;
+        DashBackWhy = $"{a.Name} from {g.TargetRing:0.0} y out";
+        Log.Note($"dash back: {DashBackWhy}");
+        Status = $"LIVE - dash back: {a.Name}";
         return true;
     }
 

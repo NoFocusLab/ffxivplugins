@@ -1101,6 +1101,11 @@
    "potency": 680,
    "keepsCombo": true,
    "rangedOk": true,
+   "keepForRange": 1,
+   "keepsReady": [
+    "Hunter's Coil Ready",
+    "Swiftskin's Coil Ready"
+   ],
    "requires": [
     {
      "not": {

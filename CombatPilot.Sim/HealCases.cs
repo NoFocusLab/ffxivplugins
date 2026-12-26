@@ -304,6 +304,21 @@ public static class HealCases
             cr = new HealCredits(); cr.Pressed(first, kit, s, 0, 100);
             again = Hurt(0.75); cr.Apply(again, kit, 101);
             Check("a heal that shows isn't counted twice", Math.Abs(again.Members[1].Frac - 0.75) < 0.001, $"{again.Members[1].Frac:0.00}");
+
+            // Swallowed (the owner's Dec 26 run, Devour): heals go out, the HP stays. After two they're left out, then tried again.
+            cr = new HealCredits();
+            HealState At(double f, double t) { var h = Hurt(f); h.Ready = Only("Tetragrammaton"); cr.Apply(h, kit, t); return h; }
+            void Heal(HealState h, double t) { if (HealPlanner.Decide(h, kit, false) is { } x) cr.Pressed(x, kit, h, 0, t); }
+            Heal(At(0.5, 100), 100); At(0.5, 100.2); At(0.5, 101.4);
+            var swallowed = At(0.51, 101.6);
+            Check("one heal that did nothing: another try", swallowed.Members.Any(m => m.Key == "p1"), "left out already");
+            Heal(swallowed, 101.6); At(0.51, 101.8); At(0.51, 103);
+            Check("two that did nothing: left out", At(0.51, 103.2).Members.All(m => m.Key != "p1"), "still there");
+            Check("...and back after a while", At(0.51, 109.5).Members.Any(m => m.Key == "p1"), "still left out");
+            cr = new HealCredits();
+            Heal(At(0.5, 100), 100); At(0.5, 100.2); At(0.8, 101); At(0.4, 101.2);
+            Heal(At(0.4, 102), 102); At(0.4, 102.2); At(0.7, 103); At(0.3, 103.2);
+            Check("healed, then hit again: never left out", At(0.3, 104).Members.Any(m => m.Key == "p1"), "left out");
             cr = new HealCredits(); cr.Pressed(new HealDecision("Temperance", null, null, "", false, true), kit, s, 0, 100);
             again = State(("me", "WHM", HealRole.Healer, 0.5), ("p1", "SAM", HealRole.Dps, 0.5), ("p2", "MCH", HealRole.Dps, 0.5), ("p3", "PLD", HealRole.Tank, 0.5));
             again.Ready = Only("Asylum", "Liturgy of the Bell"); cr.Apply(again, kit, 101);

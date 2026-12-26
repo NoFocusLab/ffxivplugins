@@ -353,7 +353,7 @@ public sealed class Mover
     }
 
     /// <summary>Safe by BossMod at the spot and at 8 points this far around it (the owner: 0.5 y past an AoE's edge).</summary>
-    private bool SafeWithMargin(Vector3 p, float margin)
+    public bool SafeWithMargin(Vector3 p, float margin)
     {
         if (!Bmr.Safe(p)) return false;
         if (margin <= 0) return true;
@@ -503,6 +503,15 @@ public sealed class Mover
             var tooDeep = d < innerR - 0.05f;
             var drifting = fromRing < r.RestNear - 0.5f && g.GcdRemaining > 0.8; // well inside: step out between GCDs
             if (anchorOk && !tooDeep && !drifting && fromRing <= r.RestFar + 0.3f) { reason = "in range"; return null; }
+        }
+        else if (fromRing > 3 && ReturnDash.StepIn(job, g))
+        {
+            // A caster with a melee combo ready: into reach for it, if a spot there is safe.
+            var near = tr + mr + (r.RestNear + r.RestFar) / 2;
+            var spot = Ring(target.Position, near, near, 16).Where(p => Rules(p, 3) && Ok(p))
+                .OrderBy(p => Vector3.Distance(Flat(p), Flat(me.Position))).Select(p => (Vector3?)p).FirstOrDefault();
+            if (spot != null) { reason = "in reach for the melee combo"; return spot; }
+            if (Rules(me.Position, r.TargetRange)) { reason = "in range (no safe spot in melee reach)"; return null; }
         }
         else if (Rules(me.Position, r.TargetRange)) { reason = "in range"; return null; }
         var stand = melee ? (r.RestNear + r.RestFar) / 2 : Math.Max(0.5f, Math.Min(r.TargetRange - 0.5f, r.TargetRange * 0.8f));

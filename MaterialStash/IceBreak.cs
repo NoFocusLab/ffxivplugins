@@ -90,7 +90,7 @@ public sealed unsafe class IceBreak : IDisposable
     /// <summary>Another Material Stash job is running (the break waits for it).</summary>
     private bool OthersBusy =>
         plugin.Runner.Busy || plugin.Bell.Busy || plugin.Saddle.Busy || plugin.Storeroom.Busy || plugin.Wardrobe.Busy ||
-        plugin.Cleanup.Desynthing || plugin.AfterAr.Busy || (plugin.Scrips.Busy && !plugin.Scrips.Earning);
+        plugin.Cleanup.Desynthing || plugin.Gear.Busy || plugin.AfterAr.Busy || (plugin.Scrips.Busy && !plugin.Scrips.Earning);
 
     // ------------------------------------------------------------------ control
 

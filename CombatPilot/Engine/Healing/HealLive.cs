@@ -104,7 +104,22 @@ public sealed class HealCredits
     /// <summary>After a group tool, no other off-GCD group tool for this long (s): most have no direct heal to count.</summary>
     public const double GroupGap = 2;
 
-    private readonly List<(string Key, double Hp, double From, double Until)> credits = new();
+    /// <summary>After this many heals in a row that gave a member nothing, they're left out of healing...</summary>
+    public const int MissesToSkip = 2;
+    /// <summary>...for this long (s), then one heal tries again.</summary>
+    public const double SkipFor = 6;
+
+    private sealed class Credit
+    {
+        public string Key = "";
+        public double Hp, From, Until;
+        /// <summary>Their HP since the press: the lowest seen, and the biggest climb from it.</summary>
+        public double Low = double.MaxValue, Rise;
+    }
+
+    private readonly List<Credit> credits = new();
+    private readonly Dictionary<string, int> misses = new();
+    private readonly Dictionary<string, double> skipUntil = new();
     private readonly List<(string Key, string Status, double Until)> effects = new();
     private double groupUntil = double.MinValue;
 
@@ -120,7 +135,7 @@ public sealed class HealCredits
             ?? kit.Upkeep.FirstOrDefault(u => u.Action == d.Action)?.Status;
         foreach (var m in on)
         {
-            if (hp > 0) credits.Add((m.Key, hp, m.Hp, now + cast + Shows));
+            if (hp > 0) credits.Add(new Credit { Key = m.Key, Hp = hp, From = m.Hp, Until = now + cast + Shows });
             if (lasting != null) effects.Add((m.Key, lasting, now + cast + Shows));
         }
     }
@@ -128,6 +143,7 @@ public sealed class HealCredits
     /// <summary>Count what's on its way into the state (before planning), and hold a second group tool for a moment.</summary>
     public void Apply(HealState s, HealKitDef kit, double now)
     {
+        SkipUnhealable(s, now);
         credits.RemoveAll(c => now > c.Until || s.Members.FirstOrDefault(m => m.Key == c.Key) is not { Dead: false } m || m.Hp >= c.From + 0.5 * c.Hp);
         foreach (var m in s.Members)
             m.Hp = Math.Min(m.MaxHp, m.Hp + credits.Where(c => c.Key == m.Key).Sum(c => c.Hp));
@@ -140,6 +156,31 @@ public sealed class HealCredits
     }
 
     /// <summary>
+    /// Someone the game lets you target but not heal: swallowed or held by a boss. In the owner's Dec 26 White Mage run
+    /// (Abyssos: The Fifth Circle, Devour) four Regens and a Tetragrammaton went out on a swallowed Samurai and did nothing.
+    /// No status says so, so it goes by the HP: two heals in a row without the HP climbing, and they're left out for a while.
+    /// </summary>
+    private void SkipUnhealable(HealState s, double now)
+    {
+        foreach (var c in credits)
+        {
+            if (s.Members.FirstOrDefault(m => m.Key == c.Key) is not { Dead: false, IsMe: false } m) continue;
+            c.Rise = Math.Max(c.Rise, m.Hp - c.Low);
+            c.Low = Math.Min(c.Low, m.Hp);
+            // What it could give at most (they may be nearly full): any clear part of that means it landed.
+            var could = Math.Min(c.Hp, m.MaxHp - c.Low);
+            if (c.Rise >= 0.25 * could && c.Rise > 0) misses.Remove(c.Key);
+            else if (now > c.Until && could > 0.1 * m.MaxHp && (misses[c.Key] = misses.GetValueOrDefault(c.Key) + 1) >= MissesToSkip)
+            {
+                skipUntil[c.Key] = now + SkipFor;
+                misses[c.Key] = MissesToSkip - 1; // the next try alone decides
+            }
+        }
+        foreach (var m in s.Members.Where(m => m.Dead)) { misses.Remove(m.Key); skipUntil.Remove(m.Key); }
+        s.Members.RemoveAll(m => !m.IsMe && skipUntil.TryGetValue(m.Key, out var until) && now < until);
+    }
+
+    /// <summary>
     /// A group heal, regen or barrier of yours that something else pressed (Mit Planner's plan, or you): counted the same.
     /// In the owner's Dec 26 run a second Helios Conjunction went out 2.5 s after the plan's, whose regen wasn't showing yet.
     /// </summary>
@@ -148,7 +189,7 @@ public sealed class HealCredits
         if (e.Kind == "aoe") Pressed(new HealDecision(e.Action, null, null, "", e.Gcd, true), kit, s, cast, now);
     }
 
-    public void Clear() { credits.Clear(); effects.Clear(); groupUntil = double.MinValue; }
+    public void Clear() { credits.Clear(); effects.Clear(); misses.Clear(); skipUntil.Clear(); groupUntil = double.MinValue; }
 }
 
 /// <summary>

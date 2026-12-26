@@ -57,7 +57,7 @@ public sealed unsafe class BagWatchdog : IDisposable
     private static AgentInterface* Agent() => AgentModule.Instance()->GetAgentByInternalId(AgentId.Inventory);
 
     private bool OurRunGoing =>
-        plugin.Runner.Busy || plugin.Scrips.Busy || plugin.TurnIns.Busy || plugin.AfterAr.Busy;
+        plugin.Runner.Busy || plugin.Scrips.Busy || plugin.TurnIns.Busy || plugin.AfterAr.Busy || plugin.Gear.Busy;
 
     private static void Log(string msg) => Plugin.Log.Info($"[Stash/Bags] {msg}");
 

@@ -74,6 +74,9 @@ public sealed partial class JobBinding
     /// <summary>MP a raise costs on this job (0: no raise). Kept in reserve when the job's toggle says so.</summary>
     public int RaiseMpCost { get; private set; }
     public string RaiseName { get; private set; } = "";
+    /// <summary>The raise's action id, and Vercure's (Red Mage's hard cast for Dualcast); 0: none.</summary>
+    public uint RaiseId { get; private set; }
+    public uint VercureId { get; private set; }
     /// <summary>Job-file names that didn't match any action.</summary>
     public List<string> Unresolved { get; } = new();
 

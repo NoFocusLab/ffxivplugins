@@ -199,6 +199,14 @@ public sealed partial class GameState
         catch (Exception) { return true; }
     }
 
+    /// <summary>[Assumption] a dash to the target lands at the edge of its hitbox, on the line from you to it.</summary>
+    public static Vector3 DashLanding(IGameObject me, IGameObject target)
+    {
+        var dir = target.Position - me.Position;
+        var dist = dir.Length();
+        return dist > target.HitboxRadius && dist > 0.01f ? target.Position - dir / dist * target.HitboxRadius : me.Position;
+    }
+
     private static double? DurationOf(JobBinding job, string status)
     {
         foreach (var a in job.Def.Actions)
@@ -394,10 +402,7 @@ public sealed partial class GameState
             if (a.Def.MovesToTarget)
             {
                 if (!s.HasTarget || target == null) continue;
-                // [Assumption] you land at the edge of the target's hitbox on the line from you to it.
-                var dir = target.Position - me.Position;
-                var dist = dir.Length();
-                land = dist > target.HitboxRadius && dist > 0.01f ? target.Position - dir / dist * target.HitboxRadius : me.Position;
+                land = DashLanding(me, target);
             }
             else if (a.Def.Moves is "back" or "forward" && a.Def.MoveDistance > 0)
                 land = me.Position + facing * (float)(a.Def.Moves == "back" ? -a.Def.MoveDistance : a.Def.MoveDistance);

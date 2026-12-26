@@ -204,6 +204,14 @@ public static class CuratedFights
             ["Shockwave"] = MechanicType.Raidwide,
         }),
 
+        // The Windward Wilds (normal), Guardian Arkveld. Not a tank buster. cactbot's "Guardian Resonance" lines are mostly the
+        // wide line that follows a dash (BMR SiegeflightFollowup, 43836 / 45070: dodged) and once the towers (43853 / 43854).
+        // The mechanics library matched the name to the large tower and tagged every one of them.
+        [1300] = new(new Dictionary<string, MechanicType>
+        {
+            ["Guardian Resonance"] = MechanicType.Mechanic,
+        }),
+
         // The Windward Wilds (Extreme), Guardian Arkveld. Guardian Resonance: BMR "tankbuster tower",
         // one tower per tank (public kills: both tanks, about 75% of max HP each; the small towers hit the others for 25%). Roar / Forged Fury: BMR Raidwide.
         [1306] = new(new Dictionary<string, MechanicType>

@@ -149,6 +149,7 @@ public sealed class FightSim
             TargetEngaged = true,
             TargetTtk = tid == 0 ? 999 : Ttk(tid, now),
             Position = new PositionInfo { Omni = true },
+            PlayerMoving = fight.In(fight.Moving, now),
         };
         foreach (var (name, v) in w.Statuses)
         {

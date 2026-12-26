@@ -75,6 +75,24 @@ public static class PartnerCases
         Knock("two 10 s apart aren't a chain: the first", new[] { 11.5 }, 15, 25);
         var (pushes, ignores) = KnockGuard.Parse("# note 1\n35015 35411\r\n-28931\n");
         if (!pushes.SetEquals(new uint[] { 35015, 35411 }) || !ignores.SetEquals(new uint[] { 28931 })) { o.WriteLine("  FAIL knockback case: list"); fails++; }
+        // Red Mage's Verraise: instant only.
+        void Raise(string name, RaiseStep want, bool dual = false, bool swift = false, bool forGcd = true, double gcd = 0.3,
+            bool ready = true, bool moving = false, bool canHit = true, double since = 5)
+        {
+            var got = RdmRaise.Next(dual, swift, forGcd, gcd, ready, moving, canHit, since);
+            o.WriteLine($"  {(got == want ? "ok  " : "FAIL")} raise case: {name}{(got == want ? "" : $" (got {got})")}");
+            if (got != want) fails++;
+        }
+        Raise("Dualcast up: Verraise", RaiseStep.Raise, dual: true);
+        Raise("Swiftcast up: Verraise", RaiseStep.Raise, swift: true);
+        Raise("Dualcast up in a weave: nothing to do", RaiseStep.None, dual: true, forGcd: false);
+        Raise("neither, in a weave: Swiftcast", RaiseStep.Swiftcast, forGcd: false, gcd: 1.5);
+        Raise("neither, next GCD due: the cast that gives Dualcast goes", RaiseStep.None);
+        Raise("neither, GCD idle: Swiftcast", RaiseStep.Swiftcast, gcd: 0);
+        Raise("a cast just ended: wait for Dualcast to show", RaiseStep.Wait, since: 0.1);
+        Raise("Swiftcast down, nothing to hit: Vercure", RaiseStep.Cure, gcd: 0, ready: false, canHit: false);
+        Raise("Swiftcast down, in a fight: the rotation", RaiseStep.None, gcd: 0, ready: false);
+        Raise("Swiftcast down, moving: nothing", RaiseStep.None, gcd: 0, ready: false, canHit: false, moving: true);
         return fails > 0 || !mine;
     }
 }

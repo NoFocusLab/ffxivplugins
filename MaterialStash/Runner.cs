@@ -20,7 +20,7 @@ namespace MaterialStash;
 public sealed unsafe class Runner : IDisposable
 {
     private enum Phase { Idle, Select, OpenMenu, OpenInventory, Work, CloseInventory, Quit, BackToList }
-    public enum RunMode { Stash, Scan, Tidy, Sell, Cleanup, Furnish, Fetch }
+    public enum RunMode { Stash, Scan, Tidy, Sell, Cleanup, Furnish, Fetch, Gear }
 
     private sealed class CrystalOp
     {
@@ -61,6 +61,11 @@ public sealed unsafe class Runner : IDisposable
     public Storeroom? Storeroom { get; set; }
     private bool furnish => mode == RunMode.Furnish;
     private bool fetch => mode == RunMode.Fetch;
+    /// <summary>Set by the plugin: the Gear tab's run (this does its steps at the bell).</summary>
+    public GearCleanup? Gear { get; set; }
+    /// <summary>A gear run, including its listing part.</summary>
+    private bool gearRun;
+    private readonly HashSet<(InventoryType, int)> gearSkip = new();
     /// <summary>Fetch runs: item (NQ id) -> how many still to take out of the retainers.</summary>
     private readonly Dictionary<uint, int> fetchNeed = new();
     private int fetched;
@@ -171,8 +176,9 @@ public sealed unsafe class Runner : IDisposable
         listed = 0; usedMarketSlots.Clear(); noPrice.Clear();
         cleanRan = m == RunMode.Cleanup; cleanPulled = cleanVendored = cleanDiscarded = 0; pulledSlots.Clear(); ctx = null;
         sellTried.Clear();
+        gearRun = m == RunMode.Gear && Gear != null; gearSkip.Clear();
         sellAfter = planner.Only == null && (m == RunMode.Stash && config.AutoSell && config.SellAfterStash && selling.AnythingToSell())
-                    || m == RunMode.Cleanup; // clean-up always lists its market items afterwards, on any retainer with room
+                    || m == RunMode.Gear || m == RunMode.Cleanup; // clean-up always lists its market items afterwards, on any retainer with room
         collectSell = false;
         PruneCarry(me);
         queue.Clear();
@@ -194,15 +200,17 @@ public sealed unsafe class Runner : IDisposable
             RunMode.Cleanup => Cleanup == null ? new List<ulong>() : CleanupVisits(me),
             RunMode.Furnish => Storeroom == null ? new List<ulong>() : FurnishVisits(me),
             RunMode.Fetch => FetchVisits(me),
+            RunMode.Gear => GearVisits(me),
             _ => collectSell ? holders : planner.RetainersToVisit().Concat(holders.Where(h => !planner.RetainersToVisit().Contains(h))).ToList(),
         };
         if (list.Count == 0 && m == RunMode.Fetch) { Status = "None of those items are on your retainers (as far as the records show)."; return; }
-        if (list.Count == 0 && sellAfter && selling.InBags().Count > 0 && NextSellRetainer(me) is var first && first != 0)
+        if (list.Count == 0 && sellAfter && AnyToList() && NextSellRetainer(me) is var first && first != 0)
         { mode = RunMode.Sell; sellAfter = false; list = new List<ulong> { first }; }
         if (list.Count == 0)
         {
             Status = m == RunMode.Tidy ? "Already tidy (as far as the records show: Scan all to refresh)."
                 : m == RunMode.Cleanup ? "Nothing approved in the Clean-up tab yet."
+                : m == RunMode.Gear ? "No retainer has room for that gear."
                 : m == RunMode.Furnish ? "No indoor furnishings on your retainers (as far as the records show)."
                 : "Nothing to stash (or nowhere to put it: check the overflow order).";
             return;
@@ -211,11 +219,11 @@ public sealed unsafe class Runner : IDisposable
         Set(Phase.Select);
         report = mode == RunMode.Scan ? null : new RunReport
         {
-            Title = mode switch { RunMode.Tidy => "Tidy", RunMode.Sell => "Sell", RunMode.Cleanup => "Clean-up", RunMode.Furnish => "Furnishings", RunMode.Fetch => "Take materials out", _ => "Stash" },
+            Title = gearRun ? "Gear" : mode switch { RunMode.Tidy => "Tidy", RunMode.Sell => "Sell", RunMode.Cleanup => "Clean-up", RunMode.Furnish => "Furnishings", RunMode.Fetch => "Take materials out", _ => "Stash" },
             DuringAutoRetainer = duringAr,
         };
         retainerBefore = null;
-        Status = mode switch { RunMode.Scan => "Scanning retainers...", RunMode.Tidy => "Tidying...", RunMode.Sell => "Selling...", RunMode.Cleanup => "Cleaning up...", RunMode.Furnish => "Taking furnishings out...", RunMode.Fetch => "Taking materials out...", _ => "Stashing..." };
+        Status = mode switch { RunMode.Scan => "Scanning retainers...", RunMode.Tidy => "Tidying...", RunMode.Sell => "Selling...", RunMode.Cleanup => "Cleaning up...", RunMode.Furnish => "Taking furnishings out...", RunMode.Fetch => "Taking materials out...", RunMode.Gear => "Putting gear away...", _ => "Stashing..." };
     }
 
     private List<ulong> TidyList(CharacterData me, IReadOnlyCollection<ulong>? extra)
@@ -330,7 +338,7 @@ public sealed unsafe class Runner : IDisposable
         if (tracker.Me() is { } me) PruneCarry(me);
         var sold = listed > 0 || mode == RunMode.Sell
             ? $" Listed {listed} stack(s) on the market." + (noPrice.Count > 0 ? $" No price data for: {string.Join(", ", noPrice)}." : "") +
-              (selling.InBags().Count > 0 ? " Some to-sell items are still in your bags (no free market slots?)." : "")
+              (AnyToList() ? " Some to-sell items are still in your bags (no free market slots?)." : "")
             : "";
         if (scanOnly)
         {
@@ -356,7 +364,10 @@ public sealed unsafe class Runner : IDisposable
             Status = $"Stashed {stacksMoved} stack(s)" + (crystalsMoved > 0 ? $" and {crystalsMoved:N0} crystals" : "") +
                      $" on {visited.Count} retainer(s)." + (noRoom > 0 ? $" {noRoom} stack(s) had nowhere to go." : "");
         }
-        if (mode == RunMode.Sell && stacksMoved > 0) Status += sold;
+        if (gearRun)
+            Status = $"Gear at the bell: {stacksMoved} put on retainers, {cleanVendored} sold to the vendor." + sold +
+                     (refused.Count > 0 ? $" Refused by the game: {string.Join(", ", refused.Take(8))}." : "");
+        else if (mode == RunMode.Sell && stacksMoved > 0) Status += sold;
         if (fetch)
         {
             var left = FetchLeft;
@@ -455,15 +466,20 @@ public sealed unsafe class Runner : IDisposable
                 pass++;
                 foreach (var id in again) queue.Enqueue(id);
             }
+            else if (mode == RunMode.Gear && pass < 2 && tracker.Me() is { } gm && GearVisits(gm) is { Count: > 0 } more)
+            {
+                pass++;
+                foreach (var id in more) queue.Enqueue(id);
+            }
             // Stash done: on to the selling retainer, if auto-sell is on.
-            else if (sellAfter && tracker.Me() is { } sm && selling.InBags().Count > 0 && NextSellRetainer(sm) is var sr && sr != 0)
+            else if (sellAfter && tracker.Me() is { } sm && AnyToList() && NextSellRetainer(sm) is var sr && sr != 0)
             {
                 sellAfter = false;
                 mode = RunMode.Sell;
                 queue.Enqueue(sr);
             }
             // Selling: that retainer's market filled up with items left over -> the next retainer with room.
-            else if (mode == RunMode.Sell && tracker.Me() is { } sm2 && selling.InBags().Count > 0 && NextSellRetainer(sm2) is var sr2 && sr2 != 0)
+            else if (mode == RunMode.Sell && tracker.Me() is { } sm2 && AnyToList() && NextSellRetainer(sm2) is var sr2 && sr2 != 0)
             {
                 queue.Enqueue(sr2);
             }
@@ -474,7 +490,7 @@ public sealed unsafe class Runner : IDisposable
         var me = tracker.Me();
         var index = me?.Order.IndexOf(current) ?? -1;
         if (index < 0) { phaseStart = DateTime.UtcNow; return; } // gone from the list; next one
-        Status = $"{(scanOnly ? "Scanning" : tidy ? $"Tidying (lap {laps})" : sell ? "Selling" : clean ? "Cleaning up" : furnish ? "Furnishings" : fetch ? "Taking materials out" : "Stashing")}: {tracker.NameOf(current)}...";
+        Status = $"{(scanOnly ? "Scanning" : tidy ? $"Tidying (lap {laps})" : sell ? "Selling" : clean ? "Cleaning up" : mode == RunMode.Gear ? "Putting gear away" : furnish ? "Furnishings" : fetch ? "Taking materials out" : "Stashing")}: {tracker.NameOf(current)}...";
         GameUi.Fire(list, 2, index);
         Set(Phase.OpenMenu);
         next = DateTime.UtcNow.AddSeconds(0.8);
@@ -555,6 +571,12 @@ public sealed unsafe class Runner : IDisposable
         if (clean)
         {
             if (CleanupStep()) { phaseStart = DateTime.UtcNow; return; }
+            Set(Phase.CloseInventory);
+            return;
+        }
+        if (mode == RunMode.Gear)
+        {
+            if (GearStep()) { phaseStart = DateTime.UtcNow; return; }
             Set(Phase.CloseInventory);
             return;
         }
@@ -752,10 +774,10 @@ public sealed unsafe class Runner : IDisposable
             if (ms != null && ms->ItemId == 0) { dst = i; break; }
         }
         if (dst < 0) return false; // market full
-        foreach (var s in Tracker.Stacks(Tracker.Bags, id => selling.SellableQty(id, 1) > 0))
+        foreach (var s in gearRun ? Gear!.Waiting(GearAction.Market) : Tracker.Stacks(Tracker.Bags, id => selling.SellableQty(id, 1) > 0))
         {
             if (skipStacks.Contains((s.Type, s.Slot))) continue;
-            var allowed = selling.SellableQty(s.ItemId, s.Qty);
+            var allowed = gearRun ? s.Qty : selling.SellableQty(s.ItemId, s.Qty);
             if (allowed <= 0 || Items.IsRelic(s.ItemId)) continue;
             if (Tracker.Spiritbound(s.Type, s.Slot)) { noPrice.Add((Items.Info(s.ItemId)?.Name ?? $"#{s.ItemId}") + " (spiritbound)"); skipStacks.Add((s.Type, s.Slot)); continue; }
             var price = selling.ListPrice(s.ItemId);
@@ -763,6 +785,7 @@ public sealed unsafe class Runner : IDisposable
             var qty = Math.Min(allowed, Math.Max(1, config.MaxPerListing));
             im->MoveToRetainerMarket(s.Type, (ushort)s.Slot, InventoryType.RetainerMarket, (ushort)dst, (uint)qty, (uint)Math.Min(price, uint.MaxValue));
             usedMarketSlots.Add(dst);
+            if (gearRun) skipStacks.Add((s.Type, s.Slot)); // one go each
             listed++;
             selling.Listed(s.ItemId, qty);
             report?.Listings.Add(new RunReport.Listing(tracker.NameOf(current), s.ItemId, qty, price));
@@ -843,78 +866,7 @@ public sealed unsafe class Runner : IDisposable
         var im = InventoryManager.Instance();
         if (cu == null || me == null || im == null) return false;
 
-        if (ctx is { } c)
-        {
-            if (Items.IsRelic(c.Item)) // before any confirm, discard or retainer sale below
-            {
-                pulledSlots.Remove((c.Type, c.Slot));
-                refused.Add($"{Items.Info(c.Item)?.Name} (relic)");
-                ctx = null;
-                GameUi.Close("ContextMenu");
-                return true;
-            }
-            var yn = GameUi.Get("SelectYesno");
-            if (yn != null) { yn->FireCallbackInt(0); next = DateTime.UtcNow.AddSeconds(0.8); return true; }
-            var num = GameUi.Get("InputNumeric");
-            if (num != null)
-            {
-                var have = im->GetInventorySlot(c.Type, c.Slot);
-                num->FireCallbackInt(have == null ? 1 : (int)have->Quantity);
-                next = DateTime.UtcNow.AddSeconds(0.8);
-                return true;
-            }
-            var slot = im->GetInventorySlot(c.Type, c.Slot);
-            if (slot == null || slot->ItemId != c.Item)
-            {
-                pulledSlots.Remove((c.Type, c.Slot));
-                if (c.Discard) cleanDiscarded++; else cleanVendored++;
-                ctx = null;
-                GameUi.Close("ContextMenu");
-                return true;
-            }
-            var name = Items.Info(c.Item)?.Name ?? $"#{c.Item}";
-            if (++ctxTries > 6)
-            {
-                pulledSlots.Remove((c.Type, c.Slot));
-                refused.Add(name);
-                ctx = null;
-                GameUi.Close("ContextMenu");
-                return true;
-            }
-            var owner = AddonId("InventoryLarge", "Inventory", "InventoryExpansion");
-            if (c.Discard)
-            {
-                if (ctxTries % 3 == 1) AgentInventoryContext.Instance()->DiscardItem(slot, c.Type, c.Slot, owner);
-                next = DateTime.UtcNow.AddSeconds(0.8);
-                return true;
-            }
-            var menu = GameUi.Get("ContextMenu");
-            if (menu != null)
-            {
-                var index = -1;
-                foreach (var want in new[] { "Have Retainer Sell Items", "Sell" })
-                {
-                    for (var i = 7; i < menu->AtkValuesCount && index < 0; i++)
-                        if (GameUi.Str(menu, i).Equals(want, StringComparison.OrdinalIgnoreCase)) index = i - 8;
-                    if (index >= 0) break;
-                }
-                if (index < 0)
-                {
-                    GameUi.Dump("ContextMenu", $"clean-up: no retainer-sell option for {name} (retainer inventory open: {Tracker.RetainerInventoryOpen})");
-                    menu->FireCallbackInt(-1);
-                    pulledSlots.Remove((c.Type, c.Slot));
-                    refused.Add(name + " (no sell option)");
-                    ctx = null;
-                    return true;
-                }
-                GameUi.Fire(menu, 0, index, 0);
-                next = DateTime.UtcNow.AddSeconds(1);
-                return true;
-            }
-            AgentInventoryContext.Instance()->OpenForItemSlot(c.Type, c.Slot, 0, owner);
-            next = DateTime.UtcNow.AddSeconds(0.8);
-            return true;
-        }
+        if (ctx is { } c) return SellOrDiscardStep(im, c);
 
         // A stack pulled out this run that goes to the vendor or the bin.
         foreach (var (t, sl) in pulledSlots)
@@ -954,6 +906,128 @@ public sealed unsafe class Runner : IDisposable
         }
         return false;
     }
+
+    /// <summary>Selling a bag stack through the open retainer, or discarding it, one step at a time. Always true: it's work.</summary>
+    private bool SellOrDiscardStep(InventoryManager* im, (InventoryType Type, int Slot, uint Item, bool Discard) c)
+    {
+        if (Items.IsRelic(c.Item)) // before any confirm, discard or retainer sale below
+        {
+            pulledSlots.Remove((c.Type, c.Slot));
+            refused.Add($"{Items.Info(c.Item)?.Name} (relic)");
+            ctx = null;
+            GameUi.Close("ContextMenu");
+            return true;
+        }
+        var yn = GameUi.Get("SelectYesno");
+        if (yn != null) { yn->FireCallbackInt(0); next = DateTime.UtcNow.AddSeconds(0.8); return true; }
+        var num = GameUi.Get("InputNumeric");
+        if (num != null)
+        {
+            var have = im->GetInventorySlot(c.Type, c.Slot);
+            num->FireCallbackInt(have == null ? 1 : (int)have->Quantity);
+            next = DateTime.UtcNow.AddSeconds(0.8);
+            return true;
+        }
+        var slot = im->GetInventorySlot(c.Type, c.Slot);
+        if (slot == null || slot->ItemId != c.Item)
+        {
+            pulledSlots.Remove((c.Type, c.Slot));
+            if (c.Discard) cleanDiscarded++; else cleanVendored++;
+            ctx = null;
+            GameUi.Close("ContextMenu");
+            return true;
+        }
+        var name = Items.Info(c.Item)?.Name ?? $"#{c.Item}";
+        if (++ctxTries > 6)
+        {
+            pulledSlots.Remove((c.Type, c.Slot));
+            refused.Add(name);
+            ctx = null;
+            GameUi.Close("ContextMenu");
+            return true;
+        }
+        var owner = AddonId("InventoryLarge", "Inventory", "InventoryExpansion");
+        if (c.Discard)
+        {
+            if (ctxTries % 3 == 1) AgentInventoryContext.Instance()->DiscardItem(slot, c.Type, c.Slot, owner);
+            next = DateTime.UtcNow.AddSeconds(0.8);
+            return true;
+        }
+        var menu = GameUi.Get("ContextMenu");
+        if (menu != null)
+        {
+            var index = -1;
+            foreach (var want in new[] { "Have Retainer Sell Items", "Sell" })
+            {
+                for (var i = 7; i < menu->AtkValuesCount && index < 0; i++)
+                    if (GameUi.Str(menu, i).Equals(want, StringComparison.OrdinalIgnoreCase)) index = i - 8;
+                if (index >= 0) break;
+            }
+            if (index < 0)
+            {
+                GameUi.Dump("ContextMenu", $"clean-up: no retainer-sell option for {name} (retainer inventory open: {Tracker.RetainerInventoryOpen})");
+                menu->FireCallbackInt(-1);
+                pulledSlots.Remove((c.Type, c.Slot));
+                refused.Add(name + " (no sell option)");
+                ctx = null;
+                return true;
+            }
+            GameUi.Fire(menu, 0, index, 0);
+            next = DateTime.UtcNow.AddSeconds(1);
+            return true;
+        }
+        AgentInventoryContext.Instance()->OpenForItemSlot(c.Type, c.Slot, 0, owner);
+        next = DateTime.UtcNow.AddSeconds(0.8);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ gear on you (Gear tab)
+
+    /// <summary>Retainers a gear run opens: where pieces go, and any one to sell through.</summary>
+    private List<ulong> GearVisits(CharacterData me)
+    {
+        if (Gear == null) return new List<ulong>();
+        var to = Gear.Waiting(GearAction.Retainer).Where(s => !gearSkip.Contains((s.Type, s.Slot))).Select(s => planner.Best(s.ItemId)).ToHashSet();
+        var list = me.Order.Where(r => to.Contains(r)).ToList();
+        if (list.Count == 0 && Gear.Waiting(GearAction.Sell).Any(s => !gearSkip.Contains((s.Type, s.Slot)))) list.Add(me.Order[0]);
+        return list;
+    }
+
+    /// <summary>One step at the open retainer: sell a piece through it, else put one on it. Only pieces the Gear tab's run hands over.</summary>
+    private bool GearStep()
+    {
+        var me = tracker.Me();
+        var im = InventoryManager.Instance();
+        if (Gear == null || me == null || im == null) return false;
+        if (ctx is { } c) return SellOrDiscardStep(im, c);
+        foreach (var s in Gear.Waiting(GearAction.Sell))
+        {
+            if (!gearSkip.Add((s.Type, s.Slot))) continue; // one go each
+            ctx = (s.Type, s.Slot, s.ItemId % 1_000_000, false);
+            ctxTries = 0;
+            return true;
+        }
+        foreach (var s in Gear.Waiting(GearAction.Retainer))
+        {
+            if (gearSkip.Contains((s.Type, s.Slot)) || planner.Best(s.ItemId) != current || FindSlot(s.ItemId) is not { } dst) continue;
+            if (lastMove is { } lm && lm.Type == s.Type && lm.Slot == s.Slot && lm.Item == s.ItemId)
+            {
+                if (++sameMoveCount >= 3) { gearSkip.Add((s.Type, s.Slot)); refused.Add(Items.Info(s.ItemId)?.Name ?? $"#{s.ItemId}"); continue; }
+            }
+            else { sameMoveCount = 0; stacksMoved++; }
+            lastMove = (s.Type, s.Slot, s.ItemId, s.Qty);
+            me.CleanupApproved.Remove(s.ItemId); // an older Clean-up approval mustn't take it out again
+            im->MoveItemSlot(s.Type, (ushort)s.Slot, dst.Type, (ushort)dst.Slot, true);
+            next = DateTime.UtcNow.AddSeconds(Math.Max(0.6, config.StepDelay));
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Something left to list: the gear run's own pieces, else the to-sell items in your bags.</summary>
+    private bool AnyToList() => gearRun
+        ? Gear!.Waiting(GearAction.Market).Any(s => !skipStacks.Contains((s.Type, s.Slot)))
+        : selling.InBags().Count > 0;
 
     /// <summary>An empty bag slot this run hasn't just filled.</summary>
     private (InventoryType Type, int Slot)? EmptyBagSlot()

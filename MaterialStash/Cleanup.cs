@@ -225,6 +225,15 @@ public sealed unsafe class Cleanup : IDisposable
         return (long)(prices.Average() * MarketTax);
     }
 
+    /// <summary>The same judgement for one piece of gear on you (the Gear tab). Adds what it needs prices for to "ask".</summary>
+    public CleanLine? JudgeGear(uint key, CharacterData me, bool spiritbound, HashSet<uint> ask)
+    {
+        if (Fact(key) is not { } f) return null;
+        if (f.Marketable && !spiritbound) ask.Add(f.Id);
+        if (f.Desynth) foreach (var d in Regain.DesynthResults(f.Id)) if (!Items.IsCrystal(d)) ask.Add(d);
+        return Judge(0, key, 1, 1, f, me, me.Dresser.Select(i => i % 1_000_000).ToHashSet(), spiritbound ? 1 : 0, true);
+    }
+
     private CleanLine Judge(ulong rid, uint key, int qty, int stacks, Facts f, CharacterData me, HashSet<uint> inDresser, int bound, bool boundKnown)
     {
         var notes = new List<string>();
@@ -462,8 +471,28 @@ public sealed unsafe class Cleanup : IDisposable
 
     public void StartDesynth()
     {
+        desynthOnly = null;
+        BeginDesynth();
+    }
+
+    /// <summary>Exactly these pieces, each checked with "blocked" right before it goes (null = go ahead). For the Gear tab.</summary>
+    public void StartDesynth(List<Tracker.Stack> only, Func<Tracker.Stack, string?> blocked)
+    {
+        desynthOnly = only;
+        desynthBlocked = blocked;
+        BeginDesynth();
+    }
+
+    private List<Tracker.Stack>? desynthOnly;
+    private Func<Tracker.Stack, string?> desynthBlocked = _ => null;
+
+    private List<Tracker.Stack> ToDesynth() =>
+        desynthOnly == null ? Desynthable() : desynthOnly.Where(s => !desynthSkip.Contains(s.ItemId) && desynthBlocked(s) == null).ToList();
+
+    private void BeginDesynth()
+    {
         desynthSkip.Clear(); desynthRefused.Clear(); desynthDone = 0; desynthCur = null; desynthTries = 0; desynthDumped = false;
-        if (Desynthable().Count == 0) { Status = "Nothing approved for desynthesis in your bags."; return; }
+        if (ToDesynth().Count == 0) { Status = "Nothing approved for desynthesis in your bags."; return; }
         Desynthing = true;
         Status = "Desynthesizing...";
     }
@@ -533,7 +562,7 @@ public sealed unsafe class Cleanup : IDisposable
 
         if (desynthCur == null)
         {
-            var nextStack = Desynthable().FirstOrDefault();
+            var nextStack = ToDesynth().FirstOrDefault();
             if (nextStack.ItemId == 0) { EndDesynth(); return; }
             var s = im->GetInventorySlot(nextStack.Type, nextStack.Slot);
             desynthCur = (nextStack.Type, nextStack.Slot, nextStack.ItemId % 1_000_000, s == null ? 1 : (int)s->Quantity);
@@ -546,6 +575,7 @@ public sealed unsafe class Cleanup : IDisposable
         var item = im->GetInventorySlot(cur.Type, cur.Slot);
         if (item == null || item->ItemId == 0) { desynthCur = null; return; }
         if (Items.IsRelic(item->ItemId)) { DesynthSkip(cur, "relic: never desynthesized"); return; } // whatever is in the slot now
+        if (desynthOnly != null && !ToDesynth().Any(s => s.Type == cur.Type && s.Slot == cur.Slot)) { DesynthSkip(cur, "no longer allowed"); return; }
         // AutoRetainer's route: the Salvage agent's SalvageItem for the slot, then its confirmation.
         AgentSalvage.Instance()->SalvageItem(item);
         ConfirmSalvage();

@@ -1132,6 +1132,10 @@
    "planNever": true
   }
  ],
+ "travel": {
+  "action": "Shield Charge",
+  "keep": 0
+ },
  "bar": [
   "Parting Blow",
   "Tempered Release",

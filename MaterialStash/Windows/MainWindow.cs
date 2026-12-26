@@ -53,6 +53,8 @@ public sealed class MainWindow : Window
         if (ImGui.BeginTabItem("Scrip goals")) { DrawScrips(me); ImGui.EndTabItem(); }
         if (ImGui.BeginTabItem("Selling")) { DrawSelling(me); ImGui.EndTabItem(); }
         if (ImGui.BeginTabItem("Clean-up")) { DrawCleanup(me); ImGui.EndTabItem(); }
+        if (ImGui.BeginTabItem("Gear", showGear ? ImGuiTabItemFlags.SetSelected : ImGuiTabItemFlags.None)) { DrawGear(me); ImGui.EndTabItem(); }
+        showGear = false;
         if (ImGui.BeginTabItem("Keep on me")) { DrawKeep(); ImGui.EndTabItem(); }
         if (ImGui.BeginTabItem("Rules")) { DrawRules(); ImGui.EndTabItem(); }
         ImGui.EndTabBar();
@@ -1166,6 +1168,188 @@ public sealed class MainWindow : Window
         }
         ImGui.SameLine();
         if (ImGui.Button("Cancel")) { discardAsk = new List<CleanLine>(); ImGui.CloseCurrentPopup(); }
+        ImGui.EndPopup();
+    }
+
+    // ================================================================ gear on you
+
+    private bool showGear, openGearConfirm;
+
+    /// <summary>/stash gear: open on the Gear tab.</summary>
+    public void ShowGear() { IsOpen = true; showGear = true; }
+
+    private static readonly GearAction[] GearOrder =
+        { GearAction.Market, GearAction.Sell, GearAction.Desynth, GearAction.Retainer, GearAction.Armoury, GearAction.TurnIn, GearAction.Keep };
+
+    private void DrawGear(CharacterData me)
+    {
+        var g = plugin.Gear;
+        g.Refresh(me);
+        ImGui.TextWrapped("Old gear in your bags and armoury, with a suggestion for each piece. Tick what you agree with, then press the button: " +
+                          "it shows the final list and asks once more. Materia is taken out first. Nothing happens to a piece you haven't ticked.");
+
+        if (g.Busy)
+        {
+            if (ImGui.Button("Stop")) g.Stop();
+            ImGui.SameLine();
+            ImGui.TextColored(Warn, g.Status);
+            return;
+        }
+
+        if (GearSettings()) { C.Save(); g.Refresh(me, force: true); }
+
+        var ready = g.ApprovedRows();
+        var why = g.CantStart();
+        if (ready.Count == 0 || why != null) ImGui.BeginDisabled();
+        if (ImGui.Button($"Do the ticked ones ({ready.Count})...")) openGearConfirm = true;
+        if (ready.Count == 0 || why != null) ImGui.EndDisabled();
+        if (why != null) { ImGui.SameLine(); ImGui.TextColored(Warn, why); }
+        if (g.Status.Length > 0) ImGui.TextWrapped(g.Status);
+        GearConfirm(ready);
+
+        foreach (var action in GearOrder)
+        {
+            var rows = g.Rows.Where(r => r.Action == action).OrderByDescending(r => r.Value).ToList();
+            if (rows.Count == 0) continue;
+            var canTick = action is not (GearAction.Keep or GearAction.TurnIn);
+            var ticked = canTick ? $", {rows.Count(g.Approved)} ticked" : "";
+            if (!ImGui.CollapsingHeader($"{GearCleanup.Label(action)}: {rows.Count}{ticked}###gear{(int)action}", ImGuiTreeNodeFlags.DefaultOpen)) continue;
+            ImGui.PushID((int)action);
+            if (canTick)
+            {
+                if (ImGui.SmallButton("Tick all")) foreach (var r in rows) g.Approve(r, true);
+                ImGui.SameLine();
+                if (ImGui.SmallButton("Clear")) foreach (var r in rows) g.Approve(r, false);
+                ImGui.SameLine();
+            }
+            ImGui.SetNextItemWidth(200);
+            if (ImGui.BeginCombo("##all", "Change all of these to..."))
+            {
+                foreach (var a in GearOrder)
+                    if (a != action && rows.Any(r => r.Choices.Contains(a)) && ImGui.Selectable(GearCleanup.Label(a)))
+                    {
+                        foreach (var r in rows) g.Pick(r, a);
+                        g.Refresh(me, force: true);
+                    }
+                ImGui.EndCombo();
+            }
+            GearTable(rows, canTick, me);
+            ImGui.PopID();
+        }
+        if (g.Rows.Count == 0) ImGui.TextColored(Dim, "No gear on you matches.");
+        if (g.LeftOut.Count > 0)
+            ImGui.TextWrapped("Left out: " + string.Join(", ", g.LeftOut.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Value} {kv.Key}")) + ".");
+    }
+
+    private bool GearSettings()
+    {
+        var changed = false;
+        if (!ImGui.CollapsingHeader("Which gear, and what to suggest")) return false;
+        var level = C.GearMaxLevel;
+        ImGui.SetNextItemWidth(110);
+        if (ImGui.InputInt("Highest level to wear it (0 = any)", ref level)) { C.GearMaxLevel = Math.Clamp(level, 0, 999); changed = true; }
+        var ilvl = C.GearMaxItemLevel;
+        ImGui.SetNextItemWidth(110);
+        if (ImGui.InputInt("Highest item level (0 = any)", ref ilvl, 5, 50)) { C.GearMaxItemLevel = Math.Clamp(ilvl, 0, 9999); changed = true; }
+        var arm = C.GearArmoury;
+        if (ImGui.Checkbox("Include the armoury", ref arm)) { C.GearArmoury = arm; changed = true; }
+        changed |= GearChoice("Gear that can't be turned in", C.GearDo, "Whatever is worth most",
+            new[] { GearAction.Desynth, GearAction.Sell, GearAction.Retainer, GearAction.Armoury }, a => C.GearDo = a);
+        changed |= GearChoice("Relics", C.GearRelics, GearCleanup.Label(GearAction.Keep),
+            new[] { GearAction.Retainer, GearAction.Armoury }, a => C.GearRelics = a);
+        ImGui.TextColored(Dim, "Always left out: anything in a gearset, level 1 gear, soul crystals and your keep-on-me list. Relics are never sold or desynthesized.");
+        return changed;
+    }
+
+    private static bool GearChoice(string label, GearAction now, string keepLabel, GearAction[] others, Action<GearAction> set)
+    {
+        var changed = false;
+        ImGui.SetNextItemWidth(210);
+        if (!ImGui.BeginCombo(label, now == GearAction.Keep ? keepLabel : GearCleanup.Label(now))) return false;
+        if (ImGui.Selectable(keepLabel, now == GearAction.Keep)) { set(GearAction.Keep); changed = true; }
+        foreach (var a in others)
+            if (ImGui.Selectable(GearCleanup.Label(a), now == a)) { set(a); changed = true; }
+        ImGui.EndCombo();
+        return changed;
+    }
+
+    private void GearTable(List<GearRow> rows, bool canTick, CharacterData me)
+    {
+        var g = plugin.Gear;
+        if (!ImGui.BeginTable("##gear", 6, ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.SizingStretchProp)) return;
+        ImGui.TableSetupColumn("OK", ImGuiTableColumnFlags.WidthFixed, 28);
+        ImGui.TableSetupColumn("Item", ImGuiTableColumnFlags.WidthStretch, 2.2f);
+        ImGui.TableSetupColumn("Level", ImGuiTableColumnFlags.WidthFixed, 80);
+        ImGui.TableSetupColumn("Value", ImGuiTableColumnFlags.WidthFixed, 70);
+        ImGui.TableSetupColumn("What to do", ImGuiTableColumnFlags.WidthFixed, 190);
+        ImGui.TableSetupColumn("Why", ImGuiTableColumnFlags.WidthStretch, 3f);
+        ImGui.TableHeadersRow();
+        foreach (var r in rows)
+        {
+            ImGui.PushID($"{r.Type}:{r.Slot}");
+            ImGui.TableNextRow();
+            ImGui.TableNextColumn();
+            if (canTick)
+            {
+                var on = g.Approved(r);
+                if (ImGui.Checkbox("##ok", ref on)) g.Approve(r, on);
+            }
+            ImGui.TableNextColumn();
+            ImGui.TextUnformatted(r.Name);
+            ItemMenu(r.ItemId, r.Name);
+            ImGui.TextColored(Dim, (r.InArmoury ? "armoury" : "bags") + (r.Materia > 0 ? $", {r.Materia} materia" : ""));
+            ImGui.TableNextColumn();
+            ImGui.TextUnformatted($"{r.Level} (i{r.ItemLevel})");
+            ImGui.TableNextColumn();
+            ImGui.TextUnformatted(r.Value > 0 ? $"{r.Value:N0}" : "-");
+            ImGui.TableNextColumn();
+            ImGui.SetNextItemWidth(-1);
+            if (ImGui.BeginCombo("##do", GearCleanup.Label(r.Action)))
+            {
+                foreach (var a in r.Choices)
+                    if (ImGui.Selectable(GearCleanup.Label(a) + (a == r.Suggested ? "  (suggested)" : ""), a == r.Action) && a != r.Action)
+                    {
+                        g.Pick(r, a);
+                        g.Refresh(me, force: true);
+                    }
+                ImGui.EndCombo();
+            }
+            ImGui.TableNextColumn();
+            ImGui.TextWrapped(r.Action == r.Suggested ? r.Why : $"your choice (suggested: {GearCleanup.Label(r.Suggested)})");
+            if (r.Notes.Count > 0)
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, Dim);
+                ImGui.TextWrapped(string.Join("; ", r.Notes));
+                ImGui.PopStyleColor();
+            }
+            ImGui.PopID();
+        }
+        ImGui.EndTable();
+    }
+
+    private List<GearRow> gearAsk = new();
+
+    /// <summary>The final list. Only what is shown here is done.</summary>
+    private void GearConfirm(List<GearRow> ready)
+    {
+        if (openGearConfirm) { gearAsk = ready; ImGui.OpenPopup("##gearconfirm"); openGearConfirm = false; }
+        if (!ImGui.BeginPopup("##gearconfirm")) return;
+        var gone = gearAsk.Count(r => GearRule.Destroys(r.Action));
+        if (gone > 0) ImGui.TextColored(Warn, $"{gone} of these {gearAsk.Count} will be gone for good (sold or desynthesized).");
+        var materia = gearAsk.Where(r => !r.Relic).Sum(r => r.Materia);
+        if (materia > 0) ImGui.TextUnformatted($"{materia} materia taken out first.");
+        if (ImGui.BeginChild("##gearlist", new Vector2(460, Math.Min(360, 30 + gearAsk.Count * 22)), true))
+            foreach (var group in gearAsk.GroupBy(r => r.Action).OrderBy(x => Array.IndexOf(GearOrder, x.Key)))
+            {
+                ImGui.TextColored(GearRule.Destroys(group.Key) ? Warn : Good, $"{GearCleanup.Label(group.Key)} ({group.Count()})");
+                foreach (var r in group) ImGui.BulletText($"{r.Name}, level {r.Level}{(r.InArmoury ? ", armoury" : "")}");
+            }
+        ImGui.EndChild();
+        if (gearAsk.Any(r => r.Action is GearAction.Retainer or GearAction.Sell or GearAction.Market))
+            ImGui.TextColored(Dim, "Ends at a summoning bell (goes to one if needed).");
+        if (ImGui.Button("Do it")) { plugin.Gear.Start(gearAsk); ImGui.CloseCurrentPopup(); }
+        ImGui.SameLine();
+        if (ImGui.Button("Cancel")) ImGui.CloseCurrentPopup();
         ImGui.EndPopup();
     }
 

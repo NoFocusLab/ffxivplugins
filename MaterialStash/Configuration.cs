@@ -288,6 +288,18 @@ public class Configuration : IPluginConfiguration
     /// <summary>Your verdict per item (NQ id), instead of the suggested one.</summary>
     public Dictionary<uint, Verdict> CleanupVerdicts { get; set; } = new();
 
+    // ---- gear on you (Gear tab)
+    /// <summary>Only gear that needs this level or lower to wear (0 = no limit).</summary>
+    public int GearMaxLevel { get; set; } = 90;
+    /// <summary>Only gear of this item level or lower (0 = no limit).</summary>
+    public int GearMaxItemLevel { get; set; } = 0;
+    /// <summary>List the armoury too, not just the bags.</summary>
+    public bool GearArmoury { get; set; } = true;
+    /// <summary>What to suggest: Keep = whichever is worth the most, else always this action.</summary>
+    public GearAction GearDo { get; set; } = GearAction.Keep;
+    /// <summary>What to suggest for relics: Keep (leave them), Retainer or Armoury.</summary>
+    public GearAction GearRelics { get; set; } = GearAction.Retainer;
+
     // ---- scrip goals
     public List<ScripGoal> ScripGoals { get; set; } = new();
     /// <summary>Crafting plugin: 0 = Vulcan (GatherBuddy Reborn: gathers what's missing, then crafts), 1 = Artisan.</summary>
