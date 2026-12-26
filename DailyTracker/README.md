@@ -44,6 +44,10 @@ BossMod stays on: queue again, or press **Put BossMod Reborn back**. It uses `/x
 the middle keeps watching the same quests.
 - [Verify] in game: the swap, and that Questionable starts after it.
 
+### Stopping when done
+Questionable carries on to other quests after the queued ones. Daily Tracker stops it as soon as every queued
+daily is complete.
+
 ### Switching class
 Questionable doesn't change class for society dailies, so a crafter or gatherer society's quest (or a combat
 society's quest while you're on a crafter) stalls. With **Switch class for each daily** on (default):
