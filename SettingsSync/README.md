@@ -90,8 +90,13 @@ Off until you set it up, once for all PCs:
 
 ## Off-screen windows
 
-Window positions saved in plugin settings come along with the sync, so a position from a PC with a
-bigger screen can land off this one. Settings Sync checks every open plugin window (any plugin,
+Window positions saved in plugin settings come along with the sync. Settings tab > Screen: **Sync window
+positions** (on by default, set per PC). Off = this PC's positions stay as they are: a pull doesn't change them
+and a push doesn't send them, while the rest of each file still syncs. They're recognised by name (position,
+offset, anchor, window...), so a plugin that names them otherwise still follows. The first time a file arrives
+on a PC it comes whole.
+
+With it on, a position from a PC with a bigger screen can land off this one. Settings Sync checks every open plugin window (any plugin,
 Dalamud's too) and moves one whose title bar is off the screen to the middle, so you can drag it where
 you want. Settings tab > Screen: **Check windows now**, and **Check automatically, every N seconds**
 (on, 15 s by default; off = button only). It also checks once shortly after the game starts. A window

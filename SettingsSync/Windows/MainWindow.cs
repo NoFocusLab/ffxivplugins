@@ -465,6 +465,9 @@ public sealed class MainWindow : Window
 
         ImGui.Separator();
         ImGui.TextUnformatted("Screen");
+        changed |= Box("Sync window positions", C.SyncWindowPositions, v => C.SyncWindowPositions = v,
+            "Off = windows stay where they are on this PC: positions saved in plugin settings are neither taken from " +
+            "other PCs nor sent to them. Set it on each PC.");
         ImGui.TextColored(Dim, "Windows whose title bar is off the screen (e.g. a position synced from a bigger screen) are moved to the middle.");
         if (ImGui.SmallButton("Check windows now")) plugin.Rescue.RequestCheck();
         ImGui.SameLine();

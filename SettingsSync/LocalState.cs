@@ -15,6 +15,8 @@ public sealed class PluginInfo
     public bool On { get; set; }
 }
 
+public sealed record Alias(string Local, string Remote);
+
 /// <summary>One line in the activity list: a push, pull, restore or conflict choice.</summary>
 public sealed class ActivityEntry
 {
@@ -44,6 +46,11 @@ public sealed class LocalState
     /// <summary>While the first sync is open: files you chose "keep this PC's copy" for, allowed up once.</summary>
     public HashSet<string> AllowedPushes { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, string> BaseShas { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>
+    /// Files that differ from GitHub only by this PC's own window positions: the SHA here counts as the
+    /// SHA on GitHub for as long as the file stays as it is.
+    /// </summary>
+    public Dictionary<string, Alias> Aliases { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public DateTime? LastPush { get; set; }
     public DateTime? LastPull { get; set; }
     public string? LastPullFrom { get; set; }
@@ -67,6 +74,7 @@ public sealed class LocalState
                 {
                     s.BaseShas = new Dictionary<string, string>(s.BaseShas, StringComparer.OrdinalIgnoreCase);
                     s.PendingShas = new Dictionary<string, string>(s.PendingShas, StringComparer.OrdinalIgnoreCase);
+                    s.Aliases = new Dictionary<string, Alias>(s.Aliases, StringComparer.OrdinalIgnoreCase);
                     s.PluginInfo = new Dictionary<string, PluginInfo>(s.PluginInfo, StringComparer.OrdinalIgnoreCase);
                     s.AllowedPushes = new HashSet<string>(s.AllowedPushes, StringComparer.OrdinalIgnoreCase);
                     if (s.LastCommit != null) s.FirstSyncDone = true;

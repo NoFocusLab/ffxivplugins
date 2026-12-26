@@ -297,6 +297,26 @@ public sealed class Syncer : IDisposable
         File.Move(tmp, full, true);
     }
 
+    /// <summary>A pulled file may be written with this PC's window positions instead of GitHub's.</summary>
+    private void WritePulled(string key, string sha, byte[] data)
+    {
+        var rel = LocalRel(key);
+        var full = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
+        var write = KeepsPositions(key) && File.Exists(full) ? WindowPositions.Keep(data, ReadShared(full)) : data;
+        WriteLocal(rel, write);
+        SetAlias(key, GitSha(write), sha);
+        State.BaseShas[key] = sha;
+    }
+
+    private bool KeepsPositions(string key) =>
+        !cfg.SyncWindowPositions && GroupOf(key) == SyncGroups.Plugins && key.EndsWith(".json", StringComparison.OrdinalIgnoreCase);
+
+    private void SetAlias(string key, string localSha, string remoteSha)
+    {
+        if (localSha == remoteSha) State.Aliases.Remove(key);
+        else State.Aliases[key] = new Alias(localSha, remoteSha);
+    }
+
     private void SaveState()
     {
         try { State.Save(ownDir); } catch (Exception e) { Plugin.Log.Warning(e, "Settings Sync: couldn't save state"); }
@@ -315,7 +335,7 @@ public sealed class Syncer : IDisposable
             try
             {
                 var src = PendingFile(rel);
-                if (File.Exists(src)) { WriteLocal(LocalRel(rel), File.ReadAllBytes(src)); State.BaseShas[rel] = sha; applied++; }
+                if (File.Exists(src)) { WritePulled(rel, sha, File.ReadAllBytes(src)); applied++; }
             }
             catch (Exception e) { Plugin.Log.Warning(e, $"Settings Sync: couldn't apply pulled {rel}"); }
         }
@@ -465,6 +485,16 @@ public sealed class Syncer : IDisposable
             var l = local.TryGetValue(rel, out var lf) ? lf.Sha : null;
             var r = remote.GetValueOrDefault(rel);
             var b = State.BaseShas.GetValueOrDefault(rel);
+            if (l != null && State.Aliases.TryGetValue(rel, out var alias) && alias.Local == l)
+            {
+                if (KeepsPositions(rel)) l = alias.Remote;
+                else
+                {
+                    // Position syncing was switched back on: the file hasn't changed since, so take GitHub's.
+                    State.Aliases.Remove(rel);
+                    if (b == alias.Remote) b = State.BaseShas[rel] = l;
+                }
+            }
             if (l == r) { if (l != null) State.BaseShas[rel] = l; continue; }
             // Another PC's plugin that isn't installed here: nothing to push or compare, it's listed as missing.
             if (l == null && rel.StartsWith(DalamudSetup.PluginPrefix, StringComparison.Ordinal) && State.BaseShas.GetValueOrDefault(rel) == r) continue;
@@ -472,6 +502,8 @@ public sealed class Syncer : IDisposable
             if (l == null) { if (b != r) pulls.Add(rel); continue; }           // new on GitHub; if b == r deleted here: leave it
             if (l == b) pulls.Add(rel);
             else if (r == b) pushes.Add(rel);
+            else if (KeepsPositions(rel) && await OnlyPositionsDiffer(lf!, r, ct)) { SetAlias(rel, lf!.Sha, r); State.BaseShas[rel] = r; }
+            else if (KeepsPositions(rel) && b != null && await OnlyPositionsDiffer(lf!, b, ct)) pulls.Add(rel);
             else conflicts.Add(new Conflict(rel, l, r, lf!.Modified, remoteFrom));
         }
 
@@ -519,7 +551,7 @@ public sealed class Syncer : IDisposable
                     State.BaseShas[rel] = remote[rel];
                 }
                 else if (GroupOf(rel) == SyncGroups.Dalamud) Stage(rel, remote[rel], data[rel]);   // applied after the game closes
-                else if (mode == SyncMode.Startup) { WriteLocal(LocalRel(rel), data[rel]); State.BaseShas[rel] = remote[rel]; }
+                else if (mode == SyncMode.Startup) WritePulled(rel, remote[rel], data[rel]);
                 else Stage(rel, remote[rel], data[rel]);
             }
             State.LastPull = DateTime.Now;
@@ -541,6 +573,26 @@ public sealed class Syncer : IDisposable
                 else if (pulledData.TryGetValue(key, out var d)) { seedData[key] = d; pushes.Add(key); }
             }
 
+        // Window positions stay this PC's own: upload its files with GitHub's positions, and not at all
+        // when nothing else in them changed.
+        var outgoing = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        var ownShas = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var rel in pushes.ToList())
+        {
+            if (!KeepsPositions(rel) || seedData.ContainsKey(rel) || !local.TryGetValue(rel, out var mine) ||
+                !remote.TryGetValue(rel, out var theirs)) continue;
+            var bytes = Bytes(mine);
+            var send = WindowPositions.Keep(bytes, await gh.GetBlob(theirs, ct));
+            if (GitSha(send) == theirs)
+            {
+                pushes.Remove(rel);
+                SetAlias(rel, GitSha(bytes), theirs);
+                State.BaseShas[rel] = theirs;
+                State.AllowedPushes.Remove(rel);
+            }
+            else { outgoing[rel] = send; ownShas[rel] = GitSha(bytes); }
+        }
+
         // ---- pushes
         if (pushes.Count > 0)
         {
@@ -549,7 +601,8 @@ public sealed class Syncer : IDisposable
             var texts = new List<KeyValuePair<string, string>>();
             foreach (var rel in pushes)
             {
-                var bytes = seedData.TryGetValue(rel, out var seeded) ? seeded : Bytes(local[rel]);   // re-read: may have changed since the scan
+                var bytes = seedData.TryGetValue(rel, out var seeded) ? seeded
+                    : outgoing.TryGetValue(rel, out var kept) ? kept : Bytes(local[rel]);   // re-read: may have changed since the scan
                 local[rel] = local.TryGetValue(rel, out var cur) ? cur with { Sha = GitSha(bytes) }
                                                                  : new LocalFile(rel, "", GitSha(bytes), bytes.Length, DateTime.Now, bytes);
                 if (AsText(bytes) is { } text) texts.Add(new(RepoPath(rel), text));
@@ -563,7 +616,8 @@ public sealed class Syncer : IDisposable
             var fixes = new List<KeyValuePair<string, string?>>();
             foreach (var rel in pushes)
                 if (stored.GetValueOrDefault(RepoPath(rel)) != local[rel].Sha)
-                    fixes.Add(new(RepoPath(rel), await gh.CreateBlob(seedData.TryGetValue(rel, out var sd) ? sd : Bytes(local[rel]), ct)));
+                    fixes.Add(new(RepoPath(rel), await gh.CreateBlob(seedData.TryGetValue(rel, out var sd) ? sd
+                        : outgoing.TryGetValue(rel, out var od) ? od : Bytes(local[rel]), ct)));
             if (fixes.Count > 0)
             {
                 Plugin.Log.Warning($"Settings Sync: {fixes.Count} file(s) re-uploaded as exact copies");
@@ -576,7 +630,13 @@ public sealed class Syncer : IDisposable
                 Status = "The other PC pushed at the same moment; comparing again...";
                 return false;
             }
-            foreach (var rel in pushes) { State.BaseShas[rel] = local[rel].Sha; State.AllowedPushes.Remove(rel); }
+            foreach (var rel in pushes)
+            {
+                State.BaseShas[rel] = local[rel].Sha;
+                State.AllowedPushes.Remove(rel);
+                if (ownShas.TryGetValue(rel, out var own)) SetAlias(rel, own, local[rel].Sha);
+                else State.Aliases.Remove(rel);
+            }
             State.LastCommit = commit;
             State.LastPush = DateTime.Now;
             State.Log("Push", $"{pushes.Count} file(s): {Summary(pushes)}");
@@ -604,6 +664,13 @@ public sealed class Syncer : IDisposable
         if (heldBack > 0) Status += $" {heldBack} file(s) from this PC held back until you confirm the first sync.";
         HeldBack = heldBack;
         return true;
+    }
+
+    /// <summary>Is this PC's file the same as that version on GitHub, window positions aside?</summary>
+    private async Task<bool> OnlyPositionsDiffer(LocalFile file, string sha, CancellationToken ct)
+    {
+        var mine = Bytes(file);
+        return ReferenceEquals(WindowPositions.Keep(await gh.GetBlob(sha, ct), mine), mine);
     }
 
     private void UpdateMissing(Dictionary<string, string> remote, Dictionary<string, LocalFile> local)
@@ -768,6 +835,7 @@ public sealed class Syncer : IDisposable
             foreach (var f in old)
             {
                 var key = KeyOf(f.Path)!;
+                State.Aliases.Remove(key);
                 if (local.TryGetValue(LocalRel(key), out var lf)) State.BaseShas[key] = lf.Sha;
             }
             State.Log("Restore", $"{what} as of {snapshot.When:g}");

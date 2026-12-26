@@ -56,6 +56,12 @@ public class Configuration : IPluginConfiguration
     public List<string> IgnoredMissing { get; set; } = new();
 
     /// <summary>
+    /// Off = window positions saved inside plugin settings files stay as they are on this PC: a pull doesn't
+    /// change them and a push doesn't send them (see <see cref="WindowPositions"/>).
+    /// </summary>
+    public bool SyncWindowPositions { get; set; } = true;
+
+    /// <summary>
     /// Automatically move any plugin window that's off the screen (e.g. a position synced from a bigger
     /// screen) to the middle, every <see cref="RescueIntervalSeconds"/>. Off = only the "Check windows now"
     /// button (plus one check shortly after the game starts).
