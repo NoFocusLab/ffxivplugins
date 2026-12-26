@@ -15,8 +15,6 @@ import collections, glob, gzip, json, re, statistics, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-logs_repo, out = Path(sys.argv[1]), Path(sys.argv[2])
-healers = logs_repo / "fflogs" / "healers"
 
 # FFLogs encounter -> (territory, cactbot timeline). AAC Heavyweight (Savage, zone 73), patch 7.4-7.55, by id;
 # the Dawntrail extremes (several FFLogs zones) by encounter name.
@@ -28,7 +26,7 @@ BY_NAME = {"enuo": (1362, "07-dt/trial/enuo-ex"), "doomtrain": (1308, "07-dt/tri
 TYPES = {128: "physical", 1024: "magical"}
 
 
-def default_zones():
+def default_zones(healers):
     zs = ["73"]
     for zj in sorted(healers.glob("*/zone.json")):
         z = json.loads(zj.read_text(encoding="utf-8"))
@@ -38,29 +36,18 @@ def default_zones():
     return zs
 
 
-zones = sys.argv[3].split(",") if len(sys.argv) > 3 else default_zones()
-
-
 def where(zone, enc, name):
     if zone == "73":
         return ENCOUNTERS.get(enc)
     return next((v for k, v in BY_NAME.items() if k in (name or "").lower()), None)
 
-# Damage type per ability id, from the logs' damage-taken tables.
-ability_type = {}
-for zone in zones:
-    for f in glob.glob(str(healers / zone / "logs" / "*.json.gz")):
-        d = json.load(gzip.open(f))
-        for e in d.get("tables", {}).get("taken", {}).get("data", {}).get("entries", []):
-            ability_type.setdefault(e["guid"], TYPES.get(e.get("type"), "other"))
-
-bundle = zipfile.ZipFile(ROOT / "MitPlanner" / "Timelines" / "cactbot.zip")
 LINE = re.compile(r'^\s*(\d+(?:\.\d+)?)\s+"([^"]*)"')
 
 
 def keys_for(path):
     """(time, label) -> "label#occurrence", counting occurrences in file order as Timeline.Parse does."""
     counts, out = collections.Counter(), {}
+    bundle = zipfile.ZipFile(ROOT / "MitPlanner" / "Timelines" / "cactbot.zip")
     for raw in bundle.read(f"timelines/{path}.txt").decode("utf-8").splitlines():
         line = re.split(r'#(?=(?:[^"]*"[^"]*")*[^"]*$)', raw)[0].strip()
         if re.match(r'^\d+(?:\.\d+)?\s+label\s+"', line):
@@ -74,33 +61,50 @@ def keys_for(path):
     return out
 
 
-fights = {}
-for zone, enc, info in [(z, e, i) for z in zones
-                        for e, i in json.loads((healers / z / "analysis.json").read_text(encoding="utf-8"))["encounters"].items()]:
-    w = where(zone, enc, info.get("name"))
-    if not w:
-        continue
-    territory, path = w
-    keys = keys_for(path)
-    f = fights.setdefault(str(territory), {"name": info["name"], "hits": {}})
-    if info["name"] not in f["name"]:
-        f["name"] += " / " + info["name"]
-    for r in info.get("mechanics", []):
-        tl = r.get("timeline")
-        if not tl or r.get("raw") is None:
-            continue
-        key = keys.get((round(tl["t"], 1), tl["label"]))
-        if not key:
-            continue
-        hit = {"raw": round(r["raw"], 3), "targets": r["n"], "tankOnly": bool(r["tank_only"]),
-               "type": ability_type.get(int(r["id"], 16), "other"), "logs": r["logs"]}
-        have = f["hits"].get(key)
-        if have is None or hit["raw"] > have["raw"]:  # several abilities on one line: the biggest
-            f["hits"][key] = hit
+def main():
+    logs_repo, out = Path(sys.argv[1]), Path(sys.argv[2])
+    healers = logs_repo / "fflogs" / "healers"
+    zones = sys.argv[3].split(",") if len(sys.argv) > 3 else default_zones(healers)
 
-result = {
-    "source": "FFLogs top public kills (savage and extreme), median share of max HP before mitigation",
-    "fights": fights,
-}
-out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-print(f"{sum(len(f['hits']) for f in fights.values())} hits in {len(fights)} fights -> {out}")
+    # Damage type per ability id, from the logs' damage-taken tables.
+    ability_type = {}
+    for zone in zones:
+        for f in glob.glob(str(healers / zone / "logs" / "*.json.gz")):
+            d = json.load(gzip.open(f))
+            for e in d.get("tables", {}).get("taken", {}).get("data", {}).get("entries", []):
+                ability_type.setdefault(e["guid"], TYPES.get(e.get("type"), "other"))
+
+    fights = {}
+    for zone, enc, info in [(z, e, i) for z in zones
+                            for e, i in json.loads((healers / z / "analysis.json").read_text(encoding="utf-8"))["encounters"].items()]:
+        w = where(zone, enc, info.get("name"))
+        if not w:
+            continue
+        territory, path = w
+        keys = keys_for(path)
+        f = fights.setdefault(str(territory), {"name": info["name"], "hits": {}})
+        if info["name"] not in f["name"]:
+            f["name"] += " / " + info["name"]
+        for r in info.get("mechanics", []):
+            tl = r.get("timeline")
+            if not tl or r.get("raw") is None:
+                continue
+            key = keys.get((round(tl["t"], 1), tl["label"]))
+            if not key:
+                continue
+            hit = {"raw": round(r["raw"], 3), "targets": r["n"], "tankOnly": bool(r["tank_only"]),
+                   "type": ability_type.get(int(r["id"], 16), "other"), "logs": r["logs"]}
+            have = f["hits"].get(key)
+            if have is None or hit["raw"] > have["raw"]:  # several abilities on one line: the biggest
+                f["hits"][key] = hit
+
+    result = {
+        "source": "FFLogs top public kills (savage and extreme), median share of max HP before mitigation",
+        "fights": fights,
+    }
+    out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{sum(len(f['hits']) for f in fights.values())} hits in {len(fights)} fights -> {out}")
+
+
+if __name__ == "__main__":
+    main()
