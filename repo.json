@@ -445,7 +445,7 @@
     "Author": "NoFocusLab",
     "Name": "Tank Stance Manager",
     "InternalName": "TankStanceManager",
-    "AssemblyVersion": "0.3.0.1",
+    "AssemblyVersion": "0.4.0.0",
     "Description": "MT mode keeps tank stance on at all times. OT mode toggles tank stance to hold your enmity inside a configurable band of the main tank's enmity (default 75%-90%), and turns it on if you are pushed to #3. Supports PLD, WAR, DRK, GNB.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/NoFocusLab/ffxivplugins",
@@ -462,9 +462,9 @@
     "Punchline": "Keeps tank stance on as MT, or holds an enmity band as OT.",
     "AcceptsFeedback": true,
     "IconUrl": "https://raw.githubusercontent.com/NoFocusLab/ffxivplugins/main/TankStanceManager/images/icon.png",
-    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/TankStanceManager-v0.3.0.1/TankStanceManager.zip",
-    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/TankStanceManager-v0.3.0.1/TankStanceManager.zip",
-    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/TankStanceManager-v0.3.0.1/TankStanceManager.zip"
+    "DownloadLinkInstall": "https://github.com/NoFocusLab/ffxivplugins/releases/download/TankStanceManager-v0.4.0.0/TankStanceManager.zip",
+    "DownloadLinkUpdate": "https://github.com/NoFocusLab/ffxivplugins/releases/download/TankStanceManager-v0.4.0.0/TankStanceManager.zip",
+    "DownloadLinkTesting": "https://github.com/NoFocusLab/ffxivplugins/releases/download/TankStanceManager-v0.4.0.0/TankStanceManager.zip"
   },
   {
     "Author": "NoFocusLab",
