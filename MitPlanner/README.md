@@ -235,7 +235,7 @@ Display > **Preview** runs the timeline from 0 anywhere (no syncing, no auto-use
 so you can check plans and callout placement before queueing.
 
 ## Where the timelines and tags come from
-Three layers, later ones win:
+Four layers. Your edits win, then the curated list, cactbot, hit sizes (below) and the library:
 1. **cactbot triggers** (automatic, every fight): a mechanic is tagged when
    cactbot's trigger for that ability calls it out as a tank buster, raid-wide,
    stack, or a movement mechanic (spread, knockback, get out/in...). About 280
@@ -257,7 +257,10 @@ Three layers, later ones win:
    markers: The Cinder Drift, Castrum Marinum, The Cloud Deck, a few fights from Combat Recorder logs,
    and the current tier (patch 7.55): AAC Heavyweight M1-M4 (Savage) and the Dawntrail extremes, whose
    busters cactbot only calls from head markers (so before this the first pull had no buster plan).
-3. **Your edits** in the Plan tab's type column.
+3. **Mechanics library** (`MitPlanner/Data/mechanics.json`): what each ability does, read from
+   BossMod Reborn's fight modules (BSD 3-Clause, see `THIRD_PARTY_NOTICES.md`). It only fills lines
+   nothing else tagged, and skips enrage lines. A tank-buster or stack marker seen in game overrides it.
+4. **Your edits** in the Plan tab's type column.
 
 **Updates:** every Tuesday a GitHub job re-bundles the timelines from cactbot.
 If anything changed, Mit Planner's version goes up by one in the last digit

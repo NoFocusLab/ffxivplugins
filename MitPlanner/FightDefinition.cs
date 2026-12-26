@@ -16,5 +16,8 @@ public sealed record FightDefinition(
     IReadOnlyDictionary<uint, MechanicType>? MarkerKinds = null,    // head marker id -> type (cactbot triggers)
     int SyncLevel = 0)                                              // duty's level sync (0 = none)
 {
+    /// <summary>Labels tagged by the mechanics library: a head marker seen in game may still correct these.</summary>
+    public HashSet<string> LibraryLabels { get; } = new(System.StringComparer.Ordinal);
+
     public string Display => $"{Name}  [{Category}]";
 }

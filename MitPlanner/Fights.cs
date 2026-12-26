@@ -15,8 +15,8 @@ namespace MitPlanner;
 /// Every fight cactbot has a timeline for, from the bundle built by
 /// .github/scripts/sync_cactbot.py (refreshed weekly by CI). Only the small index is read at
 /// startup; each fight's timeline is unpacked and parsed the first time it's needed.
-/// Default tags = cactbot trigger responses, then <see cref="CuratedFights"/> on top, then your
-/// own edits in game (Configuration.TagOverrides) on top of that.
+/// Default tags = cactbot trigger responses, then <see cref="CuratedFights"/> on top, then hit sizes and
+/// <see cref="MechanicsLibrary"/> for what's still untagged. Learned tags and your own edits go on top in game.
 /// </summary>
 public static class Fights
 {
@@ -46,6 +46,7 @@ public static class Fights
                 : ReadEntry($"timelines/{fight.Path}.txt"));
             AddNameTags(fight, t);
             AddHitTags(fight, t);
+            AddLibraryTags(fight, t);
             Cache[fight.TerritoryId] = t;
             return t;
         }
@@ -112,6 +113,47 @@ public static class Fights
         catch (Exception ex)
         {
             Plugin.Log.Warning(ex, $"Hit-size tagging failed for {fight.Name}");
+        }
+    }
+
+    // ================================================================ mechanics library
+
+    private const string LibraryResource = "MitPlanner.Data.mechanics.json";
+    private static readonly Lazy<MechanicsLibrary> LibraryLazy = new(LoadLibrary);
+
+    private static MechanicsLibrary LoadLibrary()
+    {
+        try
+        {
+            using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(LibraryResource)
+                ?? throw new FileNotFoundException($"Missing embedded {LibraryResource}");
+            using var reader = new StreamReader(stream);
+            return MechanicsLibrary.Parse(reader.ReadToEnd());
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Warning(ex, "Mechanics library: couldn't load it; lines cactbot left untagged stay untagged.");
+            return MechanicsLibrary.Empty;
+        }
+    }
+
+    /// <summary>Last, so it only fills lines that nothing else tagged.</summary>
+    private static void AddLibraryTags(FightDefinition fight, Timeline timeline)
+    {
+        try
+        {
+            var duty = Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(fight.TerritoryId)?.ContentFinderCondition.RowId ?? 0;
+            var added = LibraryLazy.Value.Tags(timeline, duty, fight.DefaultTags.ContainsKey);
+            foreach (var (label, type) in added)
+            {
+                fight.DefaultTags[label] = type;
+                fight.LibraryLabels.Add(label);
+            }
+            if (added.Count > 0) Plugin.Log.Info($"{fight.Name}: {added.Count} tags from the mechanics library");
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Warning(ex, $"Library tagging failed for {fight.Name}");
         }
     }
 

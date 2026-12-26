@@ -179,6 +179,13 @@ public static class CuratedFights
             ["Netherwrath Near/Netherwrath Far"] = MechanicType.Mechanic,
         }),
 
+        // Dancing Mad (Ultimate). Light of Judgment hits everyone (BMR RaidwideCast, range 100; cactbot bigAoe).
+        // cactbot's buster warning for the Hyperdrives that follow fires on this cast, which tagged it a buster.
+        [1363] = new(new Dictionary<string, MechanicType>
+        {
+            ["Light of Judgment"] = MechanicType.Raidwide,
+        }),
+
         // The Unmaking (Extreme), Enuo. Weight of Nothing (cactbot tankCleave on the targeted tank) is already tagged.
 
         // Hell on Rails (Extreme), Doomtrain. Lightning Burst: cactbot "Car3/Car4 Tankbuster" (marker 0157), BMR

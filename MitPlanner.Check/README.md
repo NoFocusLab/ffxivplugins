@@ -10,6 +10,8 @@ dotnet run --project MitPlanner.Check -c Release -- check --md       # same, as 
 dotnet run --project MitPlanner.Check -c Release -- check --all      # + every Dawntrail savage/extreme
 dotnet run --project MitPlanner.Check -c Release -- check --verbose --fight 1327   # every hit and note
 dotnet run --project MitPlanner.Check -c Release -- check --no-weights   # estimates by type only
+dotnet run --project MitPlanner.Check -c Release -- check --every        # every bundled fight
+dotnet run --project MitPlanner.Check -c Release -- check --no-library   # without the mechanics library's tags
 ```
 
 Hit sizes come from the plugin's bundled table (`MitPlanner/Data/hitweights.json`, see "Hit sizes" in Mit

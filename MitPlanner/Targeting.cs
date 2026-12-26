@@ -93,7 +93,7 @@ public sealed unsafe class Targeting : IDisposable
     /// <summary>
     /// Learn which timeline line a head-marker mechanic is: when an enemy ability hits a player who
     /// had a marker cactbot calls a tank buster (or stack) in the last 10 s, that line gets the tag.
-    /// Only fills lines that are untagged or plain "mechanic"; your own tags always win.
+    /// Only fills lines that are untagged, plain "mechanic" or tagged by the mechanics library; your own tags always win.
     /// </summary>
     private void OnAbilityResolved(uint actionId, uint[] targets)
     {
@@ -110,7 +110,9 @@ public sealed unsafe class Targeting : IDisposable
         var key = Configuration.TagKey(fight.TerritoryId, ev.Label);
         if (config.TagOverrides.ContainsKey(key) || config.LearnedTags.ContainsKey(key)) return;
         var current = config.TagFor(fight, ev.Label);
-        if (current is not (MechanicType.Other or MechanicType.Mechanic)) return;
+        // A marker seen in game beats the mechanics library's reading, not the other sources.
+        var fromLibrary = fight.LibraryLabels.Contains(ev.Label) && current != kind;
+        if (current is not (MechanicType.Other or MechanicType.Mechanic) && !fromLibrary) return;
 
         config.LearnedTags[key] = kind;
         config.Save();

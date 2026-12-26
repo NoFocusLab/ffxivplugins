@@ -26,6 +26,7 @@
     <Compile Include="../MitPlanner/CuratedFights.cs" Link="Core/CuratedFights.cs" />
     <Compile Include="../MitPlanner/Coverage.cs" Link="Core/Coverage.cs" />
     <Compile Include="../MitPlanner/DpsKit.cs" Link="Core/DpsKit.cs" />
+    <Compile Include="../MitPlanner/MechanicsLibrary.cs" Link="Core/MechanicsLibrary.cs" />
     <Compile Include="../MitPlanner/HitWeights.cs" Link="Core/HitWeights.cs" />
   </ItemGroup>
 </Project>

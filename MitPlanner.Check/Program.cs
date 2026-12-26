@@ -35,7 +35,7 @@ public static class Program
         var weightsPath = args.SkipWhile(a => a != "--weights").Skip(1).FirstOrDefault();
         if (cmd != "check")
         {
-            Console.Error.WriteLine("Usage: check [--md] [--all] [--verbose] [--fight <territory>] [--weights <hitweights.json> | --no-weights]");
+            Console.Error.WriteLine("Usage: check [--md] [--all] [--every] [--no-library] [--verbose] [--fight <territory>] [--weights <hitweights.json> | --no-weights]");
             return 2;
         }
 
@@ -54,6 +54,9 @@ public static class Program
             .Select(f => (f.Fight, CurrentTier.Contains(f.Fight.TerritoryId)))
             .OrderBy(f => f.Item2 ? Array.IndexOf(CurrentTier, f.Fight.TerritoryId) : 100)
             .ThenByDescending(f => f.Fight.TerritoryId);
+        if (args.Contains("--every")) todo = fights.Select(f => (f.Fight, CurrentTier.Contains(f.Fight.TerritoryId)));
+        var library = args.Contains("--no-library") ? MechanicsLibrary.Empty
+            : MechanicsLibrary.Parse(File.ReadAllText(Path.Combine(root, "MitPlanner", "Data", "mechanics.json")));
         if (only != null) todo = todo.Where(f => f.Fight.TerritoryId.ToString() == only);
 
         var failures = new List<string>();
@@ -69,6 +72,11 @@ public static class Program
             foreach (var (label, type) in derived) fight.DefaultTags[label] = type;
             if (verbose && derived.Count > 0)
                 Console.WriteLine($"{fight.Name}: tagged from hit sizes: {string.Join(", ", derived.Select(d => $"{d.Key} = {d.Value}"))}");
+            // As the plugin, but without game data: no duty, so names are matched only in modules that share an id.
+            var fromLibrary = library.Tags(timeline, 0, fight.DefaultTags.ContainsKey);
+            foreach (var (label, type) in fromLibrary) fight.DefaultTags[label] = type;
+            if (verbose && fromLibrary.Count > 0)
+                Console.WriteLine($"{fight.Name}: tagged from the library: {string.Join(", ", fromLibrary.Select(d => $"{d.Key} = {d.Value}"))}");
             var ctx = new PlanContext(Tag, 3f, new OfflineEnv(data), Level, PartyMakeup.Unknown,
                 weights.Has(fight.TerritoryId) ? e => weights.For(fight.TerritoryId, timeline, e) : null);
             var nBusters = PlanGenerator.FirstPass(ctx, timeline, MechanicType.TankBuster).Count +
