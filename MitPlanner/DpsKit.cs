@@ -84,6 +84,9 @@ public static class Traits
     {
         DpsKits.RadiantAegis when level >= 88 => 2, // Enhanced Radiant Aegis
         25754 when level >= 82 => 2,                // Oblation (the sheet already says 2)
+        7432 or 16556 when level >= 88 => 2,        // Enhanced Divine Benison, Enhanced Celestial Intersection
+        3570 when level >= 98 => 2,                 // Enhanced Tetragrammaton
+        3614 => level >= 98 ? 3 : level >= 78 ? 2 : 1, // Enhanced Essential Dignity (I, II)
         _ => sheetCharges,
     };
 }

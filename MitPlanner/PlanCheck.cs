@@ -11,18 +11,22 @@ public sealed record PlanConflict(
     float ReadyAt,        // when it's actually available again
     TimelineEvent? BlockedBy,   // the earlier planned use that's still on cooldown
     float RecastSeconds,
-    int MaxCharges);
+    int MaxCharges,
+    string? Gauge = null);        // out of this healing gauge (Aetherflow, ...) rather than on cooldown
 
 /// <summary>
 /// QC for a plan: walks each cooldown's planned uses in fight order and simulates its recharge
 /// (including charges, which recharge one at a time) to find uses that come too soon.
+/// Healing gauges (Aetherflow, Addersgall, Lilies) are counted the same way across every action that spends them.
 /// Uses estimated fight time, so checks across a phase change are estimates too.
 /// </summary>
 public static partial class PlanCheck
 {
-    public static Dictionary<Guid, PlanConflict> Run(Timeline timeline, IEnumerable<PlanEntry> plan, IReadOnlyList<CatalogEntry> catalog, IPlanEnv env)
+    public static Dictionary<Guid, PlanConflict> Run(Timeline timeline, IEnumerable<PlanEntry> plan, IReadOnlyList<CatalogEntry> catalog, IPlanEnv env,
+        bool keepReserve = false)
     {
         var conflicts = new Dictionary<Guid, PlanConflict>();
+        plan = plan as IReadOnlyCollection<PlanEntry> ?? plan.ToList();
 
         foreach (var byAction in plan.GroupBy(p => TankMits.RecastKey(p.ActionId)))
         {
@@ -39,7 +43,7 @@ public static partial class PlanCheck
             var uses = byAction
                 .GroupBy(p => p.EventKey)
                 .Select(g => g.First())
-                .Select(p => (Entry: p, Event: timeline.Events.FirstOrDefault(e => e.Key == p.EventKey)))
+                .Select(p => (Entry: p, Event: timeline.Find(p.EventKey)))
                 .Where(u => u.Event != null)
                 .Select(u => (u.Entry, Event: u.Event!, At: u.Event!.FightTime - env.PressBefore(u.Entry)))
                 .OrderBy(u => u.At)
@@ -71,7 +75,42 @@ public static partial class PlanCheck
             }
         }
 
+        foreach (var spend in plan.Where(p => HealerKits.Gauge(p.ActionId) != null && catalog.Any(c => c.ActionId == p.ActionId))
+                     .GroupBy(p => HealerKits.Gauge(p.ActionId)!))
+            CheckGauge(timeline, spend.Key, spend, env, keepReserve ? spend.Key.Reserve : 0, conflicts);
+
         return conflicts;
+    }
+
+    /// <summary>Walks one gauge's planned spends in fight order. <paramref name="reserve"/>: stacks that must be left after each.</summary>
+    private static void CheckGauge(Timeline timeline, HealerGauge gauge, IEnumerable<PlanEntry> plan, IPlanEnv env, int reserve,
+        Dictionary<Guid, PlanConflict> conflicts)
+    {
+        var uses = plan.GroupBy(p => (p.EventKey, p.ActionId)).Select(g => g.First())
+            .Select(p => (Entry: p, Event: timeline.Find(p.EventKey)))
+            .Where(u => u.Event != null)
+            .Select(u => (u.Entry, Event: u.Event!, At: u.Event!.FightTime - env.PressBefore(u.Entry)))
+            .OrderBy(u => u.At).ToList();
+        var stacks = gauge.Start;
+        var next = gauge.Every; // when the next stack (or the refill) comes
+        TimelineEvent? last = null;
+        foreach (var use in uses)
+        {
+            while (next <= use.At + 0.001f)
+            {
+                stacks = gauge.RefillAll ? gauge.Max : Math.Min(gauge.Max, stacks + 1);
+                next += gauge.Every;
+            }
+            if (stacks <= reserve)
+            {
+                conflicts.TryAdd(use.Entry.Id, new PlanConflict(use.Entry, use.At, next, last, gauge.Every, gauge.Max, gauge.Name));
+                continue; // it doesn't go out, so it spends nothing
+            }
+            // A full gauge isn't filling: its timer starts with this spend.
+            if (stacks == gauge.Max && !gauge.RefillAll) next = use.At + gauge.Every;
+            stacks--;
+            last = use.Event;
+        }
     }
 
     private static void Advance(ref int charges, ref float rechargeStart, int max, float recast, float t)

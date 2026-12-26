@@ -96,6 +96,20 @@ public sealed class Timeline
     public string Name { get; private init; } = "";
     public IReadOnlyList<TimelineEvent> Events { get; private init; } = Array.Empty<TimelineEvent>();
 
+    private Dictionary<string, TimelineEvent>? byKey;
+
+    /// <summary>The line a plan entry belongs to ("Stamp#2"), or null. Looked up once per entry per frame, so indexed.</summary>
+    public TimelineEvent? Find(string key)
+    {
+        if (byKey == null)
+        {
+            var map = new Dictionary<string, TimelineEvent>(StringComparer.Ordinal);
+            foreach (var e in Events) map.TryAdd(e.Key, e);
+            byKey = map;
+        }
+        return byKey.GetValueOrDefault(key);
+    }
+
     private static readonly Regex LineRx = new(
         @"^(?<time>\d+(?:\.\d+)?)\s+""(?<label>[^""]*)""(?<rest>.*)$", RegexOptions.Compiled);
     private static readonly Regex LogSyncRx = new(@"\bSystemLogMessage\s*\{(?<body>[^}]*)\}", RegexOptions.Compiled);

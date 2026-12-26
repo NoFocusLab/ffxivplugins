@@ -12,12 +12,25 @@ public readonly record struct AbilityStatus(
 
 public static unsafe class ActionState
 {
+    /// <summary>
+    /// The live form of an ability (upgrades included), but not a follow-up its button has turned into: with the bell
+    /// out, Liturgy of the Bell's button is the one that sets it off, which has no cooldown to speak of.
+    /// </summary>
+    private static uint Own(ActionManager* am, uint baseActionId)
+    {
+        var id = am->GetAdjustedActionId(baseActionId);
+        return id != baseActionId && HealerKits.IsFollowUp(id) ? baseActionId : id;
+    }
+
+    /// <summary>The button has turned into a follow-up: pressing it now would do something else.</summary>
+    public static bool TurnedInto(uint baseActionId) => Adjusted(baseActionId) is var id && id != baseActionId && HealerKits.IsFollowUp(id);
+
     public static AbilityStatus Get(uint baseActionId)
     {
         var am = ActionManager.Instance();
         if (am == null) return default;
 
-        var id = am->GetAdjustedActionId(baseActionId);
+        var id = Own(am, baseActionId);
         var total = am->GetRecastTime(ActionType.Action, id);
         var elapsed = am->GetRecastTimeElapsed(ActionType.Action, id);
         var remainingAll = total > 0 ? total - elapsed : 0;
@@ -56,13 +69,22 @@ public static unsafe class ActionState
     {
         var am = ActionManager.Instance();
         if (am == null) return float.PositiveInfinity;
-        var id = am->GetAdjustedActionId(baseActionId);
+        var id = Own(am, baseActionId);
         if (!am->IsRecastTimerActive(ActionType.Action, id)) return float.PositiveInfinity;
         return am->GetRecastTimeElapsed(ActionType.Action, id);
     }
 
     /// <summary>Same request a hotbar button sends; targeting is resolved by the game.</summary>
     public static bool Use(uint baseActionId) => Use(baseActionId, 0xE000_0000);
+
+    /// <summary>The game would take it but for a running GCD or cast (range, MP, gauge and level are fine).</summary>
+    public static bool Castable(uint baseActionId, ulong targetObjectId)
+    {
+        var am = ActionManager.Instance();
+        if (am == null) return false;
+        var target = targetObjectId != 0 ? targetObjectId : Plugin.ObjectTable.LocalPlayer?.GameObjectId ?? 0xE000_0000;
+        return am->GetActionStatus(ActionType.Action, am->GetAdjustedActionId(baseActionId), target, false, false) == 0;
+    }
 
     /// <summary>The live action a base ID turns into right now (upgrades, Eukrasia, a placed Earthly Star).</summary>
     public static uint Adjusted(uint baseActionId)

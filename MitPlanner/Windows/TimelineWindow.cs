@@ -152,8 +152,8 @@ public sealed class TimelineWindow : Window
                 ImGui.Image(tex.Handle, new Vector2(ImGui.GetTextLineHeight() + 2));
                 var conflict = conflicts.ContainsKey(p.Id);
                 if (ImGui.IsItemHovered())
-                    ImGui.SetTooltip($"{ability.Name} ({p.LeadSeconds:0.#}s early{(p.AutoUse && config.AllowAutoUse ? ", auto" : "")})" +
-                                     (conflict ? "\nPlan conflict: won't be off cooldown in time" : ""));
+                    ImGui.SetTooltip($"{ability.Name} ({(p.LeadSeconds < 0 ? $"{-p.LeadSeconds:0.#}s after the hit" : $"{p.LeadSeconds:0.#}s early")}{(p.AutoUse && config.AllowAutoUse ? ", auto" : "")})" +
+                                     (conflict ? "\nPlan conflict: won't be ready in time" : ""));
                 if (conflict) { ImGui.SameLine(0, 1); ImGui.TextColored(Style.Warning, "!"); }
             }
         }

@@ -1,6 +1,6 @@
 # MitPlanner.Check
 
-Offline check of Mit Planner's generated **tank and DPS** plans. It links the plugin's own planning code
+Offline check of Mit Planner's generated **tank, healer and DPS** plans. It links the plugin's own planning code
 (`Timeline.cs`, `PlanGenerator.cs`, `PlanCheck.cs`, `TankKit.cs`, `Coverage.cs`, `CuratedFights.cs`, ...)
 and runs it on the bundled cactbot timelines, with no game and no Dalamud.
 
@@ -27,6 +27,13 @@ unknown party and once with regen healers only, and every DPS job's Default plan
   heavy mits on plain busters count as a spare reserve, not a reason. For a DPS job: a raid-wide left without
   one of its party mits although that could have been planned.
 
+Healer plans (`HealerCoverage.cs`) are built for WHM, SCH, AST and SGE at level 100 and at sync levels 90 to 50, and fail when:
+- a cooldown is double-booked, or Aetherflow, Addersgall or Lilies are spent that aren't there;
+- something is pressed without what has to go first (Divine Caress without Temperance, Consolation without Seraph), a
+  Fey Blessing falls while Seraph is out, two GCDs collide, a heal comes before its hit or a mit after it;
+- a hit is left short of a mit, a buster without a tank shield, or a big hit without a heal, although one still fitted.
+`--no-presses` builds them without the top healers' table.
+
 Warnings (not failures): a current-tier fight with no buster tagged, or a curated label that no longer
 matches the timeline (cactbot renamed a line in the weekly sync).
 
@@ -37,4 +44,4 @@ Missed 0 means the recasts can't cover every hit; the generator's notes (`--verb
 
 Data: `mit_actions.json` (levels, recasts, charges) is built from the public game data by
 `tools/build_mit_data.py`; durations are in `MitPlanner/TankKit.cs` (`TankMits`). Re-run the builder
-after a patch that changes tank cooldowns.
+after a patch that changes tank or healer cooldowns.

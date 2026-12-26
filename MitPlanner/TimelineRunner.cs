@@ -332,5 +332,5 @@ public sealed unsafe class TimelineRunner : IDisposable
             .FirstOrDefault();
     }
 
-    public TimelineEvent? FindByKey(string key) => Timeline?.Events.FirstOrDefault(e => e.Key == key);
+    public TimelineEvent? FindByKey(string key) => Timeline?.Find(key);
 }

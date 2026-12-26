@@ -17,7 +17,8 @@ public sealed record Prompt(
     bool Skipped,           // condition says this one isn't for you (e.g. buster on the other tank)
     TargetCheck? Target,    // who the mechanic targets, when the entry has a condition
     string? SendTo,         // OT Sent Mits: name of the player it'll be cast on; healers: "on Tank", "at arena center"
-    bool Placed = false);   // Earthly Star placed; SecondsToPress now counts to the detonation
+    bool Placed = false,    // Earthly Star placed; SecondsToPress now counts to the detonation
+    bool CostsGcd = false); // goes in a GCD slot, not between two GCDs
 
 /// <summary>
 /// Watches the plan against the running timeline: which cooldowns are coming due, whether you
@@ -38,6 +39,7 @@ public sealed class PlanTracker : IDisposable
         public DateTime DoneAt;
         public DateTime LastAutoPress = DateTime.MinValue;
         public int AutoPresses;
+        public DateTime? ClaimedAt;     // since when it has kept GCD slots for itself
     }
 
     /// <summary>Re-press an auto-use cooldown if it hasn't gone off within this long.</summary>
@@ -49,6 +51,15 @@ public sealed class PlanTracker : IDisposable
     private readonly ArenaCenter arena;
     private readonly Dictionary<Guid, State> states = new();
     private readonly List<Prompt> active = new();
+
+    /// <summary>A planned GCD keeps the slots at most this long (s): a refused spell mustn't stop everything else.</summary>
+    private const double ClaimSeconds = 6;
+
+    /// <summary>
+    /// A planned GCD (Eukrasian Prognosis, Afflatus Rapture...) is being pressed now: Combat Pilot leaves the next GCD
+    /// slot to it (IPC "MitPlanner.GcdClaimed").
+    /// </summary>
+    public bool GcdClaimed { get; private set; }
 
     public IReadOnlyList<Prompt> Active => active;
 
@@ -97,7 +108,7 @@ public sealed class PlanTracker : IDisposable
         var now = runner.Now;
         foreach (var entry in plan)
         {
-            if (runner.FindByKey(entry.EventKey) is not { } ev || ev.Time < now) continue;
+            if (runner.FindByKey(entry.EventKey) is not { } ev || ev.Time + entry.OpenAfterHit() < now) continue;
             if (states.TryGetValue(entry.Id, out var st) && (st.Done || st.Placed)) continue;
             var due = Math.Max(0, ev.Time - Timing.PressBefore(entry) - now);
             if (due <= horizon) yield return (entry.ActionId, due);
@@ -107,6 +118,8 @@ public sealed class PlanTracker : IDisposable
     private void OnUpdate(IFramework framework)
     {
         active.Clear();
+        GcdClaimed = false;
+        WatchMoving();
         if (!runner.Running || runner.Fight == null || !config.PlanEnabled) return;
 
         var plan = CurrentPlan();
@@ -120,13 +133,14 @@ public sealed class PlanTracker : IDisposable
 
             var ability = ActionCatalog.Find(entry.ActionId);
             var isGcd = ability?.IsGcd ?? Timing.IsGcd(entry.ActionId);
+            var costsGcd = isGcd || HealerKits.AlsoRollsGcd(entry.ActionId);
             var matures = HealerKits.MatureSeconds(entry.ActionId) > 0;
             // Press early enough to finish LeadSeconds before the hit (cast time, Eukrasia first,
             // GCD room and Earthly Star's maturing included: see Timing).
             var pressAt = ev.Time - Timing.PressBefore(entry);
             var finishAt = ev.Time - entry.LeadSeconds;
             var showFrom = pressAt - config.CalloutHeadsUp;
-            if (now < showFrom || now > ev.Time + 1f) continue;
+            if (now < showFrom || now > ev.Time + 1f + entry.OpenAfterHit()) continue;
 
             if (!states.TryGetValue(entry.Id, out var st)) { st = new State(); states[entry.Id] = st; }
             var status = ActionState.Get(entry.ActionId);
@@ -181,19 +195,31 @@ public sealed class PlanTracker : IDisposable
             // Auto-use: only with both switches on, from the press time until the mechanic lands, never in preview.
             // Press, then press again every 0.25s until it actually goes off. The game queues
             // off-GCD abilities during animation lock (and a GCD in the last part of the GCD),
-            // so a repeat press while queued is harmless. GCD spells only when allowed per entry.
+            // so a repeat press while queued is harmless.
+            // GCD spells: only when allowed on the entry, or while Combat Pilot is Live, which then leaves them the slot
+            // (the owner, Dec 25 2026: healer plans may press GCD shields when healing Live).
+            // A heal for after the hit waits until someone is hurt.
             // Never auto-press when the condition says it isn't for you, or we can't tell yet.
             if (!st.Done && applies && config.AllowAutoUse && entry.AutoUse && !runner.Preview &&
-                (!isGcd || entry.AllowGcdAutoUse) && !place.Unresolved &&
-                now >= pressAt && now <= ev.Time &&
-                (DateTime.UtcNow - st.LastAutoPress).TotalSeconds >= AutoRetrySeconds)
+                (!costsGcd || entry.AllowGcdAutoUse || CombatPilotLive()) && !place.Unresolved &&
+                now >= pressAt && now <= ev.Time + entry.OpenAfterHit() &&
+                (entry.LeadSeconds >= 0 || matures && !st.Placed || PartyHurt()) &&
+                !(moving && Timing.CastSeconds(entry.ActionId) > 0))
             {
-                st.LastAutoPress = DateTime.UtcNow; // throttles retries even when the game refuses a press
-                if (Press(entry, st, status, isGcd, matures, now >= finishAt, sendTarget, place))
+                if (costsGcd && !(status.OnCooldown && !isGcd) && ActionState.Castable(HealerKits.PressId(entry.ActionId), place.ObjectId))
                 {
-                    st.AutoPresses++;
-                    if (st.AutoPresses > 1)
-                        Plugin.Log.Debug($"[MitPlanner] Auto-use retry #{st.AutoPresses - 1} for {entry.EventKey} / action {entry.ActionId}");
+                    st.ClaimedAt ??= DateTime.UtcNow;
+                    GcdClaimed |= (DateTime.UtcNow - st.ClaimedAt.Value).TotalSeconds < ClaimSeconds;
+                }
+                if ((DateTime.UtcNow - st.LastAutoPress).TotalSeconds >= AutoRetrySeconds)
+                {
+                    st.LastAutoPress = DateTime.UtcNow; // throttles retries even when the game refuses a press
+                    if (Press(entry, st, status, isGcd, matures, now >= finishAt, sendTarget, place))
+                    {
+                        st.AutoPresses++;
+                        if (st.AutoPresses > 1)
+                            Plugin.Log.Debug($"[MitPlanner] Auto-use retry #{st.AutoPresses - 1} for {entry.EventKey} / action {entry.ActionId}");
+                    }
                 }
             }
 
@@ -204,10 +230,48 @@ public sealed class PlanTracker : IDisposable
             var notReady = status.OnCooldown && !st.Done && !isGcd && !st.Placed;
             active.Add(new Prompt(entry, ev, ability,
                 (st.Placed ? finishAt : pressAt) - now, ev.Time - now, st.Done, notReady, st.AutoPresses,
-                !applies && !targetUnknown && !st.Done, target, sendName, st.Placed));
+                !applies && !targetUnknown && !st.Done, target, sendName, st.Placed, costsGcd));
         }
 
         active.Sort((a, b) => a.SecondsToPress.CompareTo(b.SecondsToPress));
+    }
+
+    private Dalamud.Plugin.Ipc.ICallGateSubscriber<bool>? pilotLive;
+    private bool pilotLiveSeen;
+    private DateTime pilotLiveAt = DateTime.MinValue;
+
+    /// <summary>Combat Pilot is Live: it's healing for you, and leaves a planned GCD its slot.</summary>
+    private bool CombatPilotLive()
+    {
+        if ((DateTime.UtcNow - pilotLiveAt).TotalSeconds < 0.5) return pilotLiveSeen;
+        pilotLiveAt = DateTime.UtcNow;
+        try { pilotLiveSeen = (pilotLive ??= Plugin.PluginInterface.GetIpcSubscriber<bool>("CombatPilot.Live")).InvokeFunc(); }
+        catch (Exception) { pilotLiveSeen = false; } // not loaded
+        return pilotLiveSeen;
+    }
+
+    /// <summary>Someone in the party is under 90%. True when there's no party list to read (Duty Support).</summary>
+    private static bool PartyHurt()
+    {
+        if (Plugin.PartyList.Length < 2) return true;
+        foreach (var m in Plugin.PartyList)
+            if (m.CurrentHP > 0 && m.MaxHP > 0 && m.CurrentHP < m.MaxHP * 0.9f) return true;
+        return false;
+    }
+
+    private System.Numerics.Vector3 lastPos;
+    private DateTime lastPosAt = DateTime.MinValue;
+    private bool moving;
+
+    /// <summary>Walking breaks a cast, so a cast spell waits until you stand still.</summary>
+    private void WatchMoving()
+    {
+        if (Plugin.ObjectTable.LocalPlayer is not { } me) return;
+        var since = (DateTime.UtcNow - lastPosAt).TotalSeconds;
+        if (since < 0.1) return;
+        moving = since < 0.6 && System.Numerics.Vector3.Distance(me.Position, lastPos) / since > 0.5;
+        lastPos = me.Position;
+        lastPosAt = DateTime.UtcNow;
     }
 
     /// <summary>Did it go off? Off-GCDs: went on cooldown (or spent a charge) after the callout began.
@@ -268,6 +332,7 @@ public sealed class PlanTracker : IDisposable
         }
 
         if (!isGcd && status.OnCooldown) return false;
+        if (ActionState.TurnedInto(entry.ActionId)) return false;
 
         // Sage: Eukrasia first; once it's up, Diagnosis/Prognosis is the Eukrasian version.
         var pressId = HealerKits.PressId(entry.ActionId);

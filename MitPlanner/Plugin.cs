@@ -86,12 +86,14 @@ public sealed class Plugin : IDalamudPlugin
     // "MitPlanner.UpcomingHits": for Combat Pilot's heal planner. The tank busters and raid-wides (stacks too)
     //   landing in the next 15 s on the running timeline, five floats each: [seconds until it lands, kind
     //   (1 buster, 2 raid-wide), raw share of max HP (hit table, else the type's estimate), how many it hit in
-    //   the table (0: unknown), your plan has an entry for it (1/0)]. Empty when no timeline runs.
+    //   the table (0: unknown), your plan has an entry before it (1/0)]. Empty when no timeline runs.
     private Dalamud.Plugin.Ipc.ICallGateProvider<float[]>? upcomingHitsIpc;
     // "MitPlanner.PlannedUses": the plan's cooldowns still to press in the next 185 s (longer than any healer
     //   recast), two floats each: [action id, seconds until its press time]. Combat Pilot's healing and the Heal
     //   Board leave a cooldown alone when it wouldn't be back in time. Empty when no plan runs.
     private Dalamud.Plugin.Ipc.ICallGateProvider<float[]>? plannedUsesIpc;
+    // "MitPlanner.GcdClaimed": the plan is pressing a GCD spell now; Combat Pilot leaves the next GCD slot to it.
+    private Dalamud.Plugin.Ipc.ICallGateProvider<bool>? gcdClaimedIpc;
     private Dalamud.Plugin.Ipc.ICallGateProvider<float>? timelineTimeIpc;
     private Dalamud.Plugin.Ipc.ICallGateProvider<uint>? territoryIpc;
 
@@ -107,6 +109,8 @@ public sealed class Plugin : IDalamudPlugin
         upcomingHitsIpc.RegisterFunc(UpcomingHits);
         plannedUsesIpc = PluginInterface.GetIpcProvider<float[]>("MitPlanner.PlannedUses");
         plannedUsesIpc.RegisterFunc(() => Tracker.StillToPress(185).SelectMany(u => new[] { (float)u.ActionId, u.In }).ToArray());
+        gcdClaimedIpc = PluginInterface.GetIpcProvider<bool>("MitPlanner.GcdClaimed");
+        gcdClaimedIpc.RegisterFunc(() => Tracker.GcdClaimed);
         timelineTimeIpc = PluginInterface.GetIpcProvider<float>("MitPlanner.TimelineTime");
         timelineTimeIpc.RegisterFunc(() => Runner.Running && !Runner.Preview && Runner.Timeline != null ? Runner.Now : -1f);
         territoryIpc = PluginInterface.GetIpcProvider<uint>("MitPlanner.FightTerritory");
@@ -138,7 +142,7 @@ public sealed class Plugin : IDalamudPlugin
         if (!Configuration.AllowAutoUse) return float.MaxValue;
         var due = float.MaxValue;
         foreach (var p in Tracker.Active)
-            if (!p.Done && !p.Skipped && !p.NotReady && p.Entry.AutoUse && p.SecondsToPress > -2)
+            if (!p.Done && !p.Skipped && !p.NotReady && !p.CostsGcd && p.Entry.AutoUse && p.SecondsToPress > -2)
                 due = Math.Min(due, Math.Max(0, p.SecondsToPress));
         return due;
     }
@@ -147,7 +151,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         if (!Runner.Running || Runner.Preview || Runner.Fight is not { } fight || Runner.Timeline is not { } tl) return Array.Empty<float>();
         var now = Runner.Now;
-        var planned = new System.Collections.Generic.HashSet<string>(Tracker.CurrentPlan()?.Select(p => p.EventKey) ?? Enumerable.Empty<string>());
+        var planned = new System.Collections.Generic.HashSet<string>(Tracker.CurrentPlan()?.Where(p => p.LeadSeconds >= 0).Select(p => p.EventKey) ?? Enumerable.Empty<string>());
         var list = new System.Collections.Generic.List<float>();
         foreach (var e in Runner.Upcoming(40, e => e.Time >= now && e.Time <= now + 15))
         {

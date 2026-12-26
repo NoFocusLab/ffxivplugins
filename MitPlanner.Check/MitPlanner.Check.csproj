@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Offline check for Mit Planner's tank plans: the plugin's own plan generator, cooldown check and
+    Offline check for Mit Planner's plans: the plugin's own plan generator, cooldown check and
     coverage code (the same source files, linked) run against every bundled fight timeline. Used by CI.
-    No Dalamud, no game: tank action data comes from mit_actions.json (tools/build_mit_data.py, from
+    No Dalamud, no game: action data comes from mit_actions.json (tools/build_mit_data.py, from
     the public game data). Usage: README.md here.
   -->
   <PropertyGroup>
@@ -28,5 +28,8 @@
     <Compile Include="../MitPlanner/DpsKit.cs" Link="Core/DpsKit.cs" />
     <Compile Include="../MitPlanner/MechanicsLibrary.cs" Link="Core/MechanicsLibrary.cs" />
     <Compile Include="../MitPlanner/HitWeights.cs" Link="Core/HitWeights.cs" />
+    <Compile Include="../MitPlanner/HealerPresses.cs" Link="Core/HealerPresses.cs" />
+    <Compile Include="../MitPlanner/PlanGenerator.Healer.cs" Link="Core/PlanGenerator.Healer.cs" />
+    <Compile Include="../MitPlanner/HealerCoverage.cs" Link="Core/HealerCoverage.cs" />
   </ItemGroup>
 </Project>

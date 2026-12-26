@@ -191,10 +191,11 @@ public sealed class ConfigWindow : Window
             }
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip(isHealer
-                    ? "Tank busters: up to two off-GCD shields on the tank, when a tank is targeted\n" +
-                      "(none back in time: the GCD shield, as a callout).\n" +
-                      "Raid-wides: one party mit each; ground heals at the arena center\n" +
-                      "(none back in time: the GCD party shield, as a callout)."
+                    ? "Mits by how hard each hit lands: 1 on a light raid-wide, 2 from 60% of max HP, 3 from 100%,\n" +
+                      "starting from what top healers press there. A party heal right after big hits.\n" +
+                      "Tank busters: 1 or 2 shields on the tank, when a tank is targeted.\n" +
+                      "GCD shields on the heaviest hits, or when nothing else is back.\n" +
+                      "Aetherflow, Addersgall and Lilies are counted."
                     : DpsKits.For(jobId) != null
                     ? "Raid-wides: your party mits (Feint / Addle / ranged 15%, then your job's extra)\n" +
                       "on every raid-wide they're back for. Busters are left to tanks and healers."
@@ -361,11 +362,13 @@ public sealed class ConfigWindow : Window
             ImGui.SameLine();
             var lead = p.LeadSeconds;
             ImGui.SetNextItemWidth(60);
-            if (ImGui.DragFloat("##lead", ref lead, 0.1f, 0f, 30f, "%.1fs")) { p.LeadSeconds = lead; Edited(); }
+            if (ImGui.DragFloat("##lead", ref lead, 0.1f, -10f, 30f, "%.1fs")) { p.LeadSeconds = lead; Edited(); }
             if (ImGui.IsItemHovered())
             {
-                var extra = Timing.Extra(p.ActionId);
-                ImGui.SetTooltip(extra > 0.05f
+                var extra = Timing.Extra(p);
+                ImGui.SetTooltip(p.LeadSeconds < 0
+                    ? $"A heal for after the hit: lands {-p.LeadSeconds:0.0}s after it. Auto-use skips it if nobody is under 90%."
+                    : extra > 0.05f
                     ? $"Done {p.LeadSeconds:0.0}s before the hit. Pressed {Timing.PressBefore(p):0.0}s before:\n" +
                       $"+{extra:0.0}s for its cast time, a GCD that goes first (Eukrasia), one GCD of room\n" +
                       "(the GCD may still be rolling), or Earthly Star maturing."
@@ -409,8 +412,8 @@ public sealed class ConfigWindow : Window
                 if (ImGui.Checkbox("GCD auto", ref gcd)) { p.AllowGcdAutoUse = gcd; Edited(); }
                 if (ImGui.IsItemHovered())
                     ImGui.SetTooltip("This is a GCD spell" + (HealerKits.Prereq(p.ActionId) != 0 ? " (with Eukrasia first)" : "") + ".\n" +
-                                     "Off: callout only. On: auto-use presses it too, which can cut off a spell\n" +
-                                     "you're casting or delay your rotation.");
+                                     "Off: auto-use presses it only while Combat Pilot is Live (it leaves the GCD free for it);\n" +
+                                     "otherwise it's a callout. On: always pressed, which can cut off a spell you're casting.");
             }
             ImGui.SameLine();
             if (ImGui.SmallButton("x")) remove = p;
@@ -418,8 +421,11 @@ public sealed class ConfigWindow : Window
             if (conflicts.TryGetValue(p.Id, out var c))
             {
                 ImGui.SameLine();
-                ImGui.TextColored(Style.Warning, $"! not back until {Style.ClockWithSeconds(c.ReadyAt)}");
-                if (ImGui.IsItemHovered())
+                ImGui.TextColored(Style.Warning, c.Gauge != null ? $"! no {c.Gauge} left" : $"! not back until {Style.ClockWithSeconds(c.ReadyAt)}");
+                if (ImGui.IsItemHovered() && c.Gauge != null)
+                    ImGui.SetTooltip($"Planned at {Style.ClockWithSeconds(c.PlannedAt)}, but earlier entries spend all of your {c.Gauge}.\n" +
+                                     $"The next comes at about {Style.ClockWithSeconds(c.ReadyAt)}. Move it, or pick something that doesn't cost {c.Gauge}.");
+                else if (ImGui.IsItemHovered())
                 {
                     var by = c.BlockedBy != null ? $"{c.BlockedBy.Label} #{c.BlockedBy.Occurrence}" : "an earlier use";
                     var charges = c.MaxCharges > 1 ? $" ({c.MaxCharges} charges, {c.RecastSeconds:0}s each)" : $" ({c.RecastSeconds:0}s cooldown)";

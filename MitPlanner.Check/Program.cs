@@ -11,11 +11,13 @@ using System.Text.RegularExpressions;
 namespace MitPlanner.Check;
 
 /// <summary>
-/// Offline check of Mit Planner's generated tank plans (see README.md). For every fight checked and
+/// Offline check of Mit Planner's generated plans (see README.md). For every fight checked and
 /// every tank job, both tanks' Default plans are generated with the plugin's own code, then:
 ///   - the cooldown check (PlanCheck) must find no conflicts: nothing double-booked, recasts and charges respected;
 ///   - coverage: no buster is left without a heavy mit (Big/Rampart) when one could have been planned,
 ///     and no raid-wide without Reprisal / party mit when one could have been planned.
+/// Healer plans (HealerCoverage): at 100 and at the older sync levels, no double-booked cooldown or gauge stack, nothing
+/// pressed without what has to go first, heals after their hit, and no hit short of mits that were available.
 /// Exit code 1 if anything fails. Current-tier fights with no buster tagged are reported as warnings.
 /// </summary>
 public static class Program
@@ -63,6 +65,9 @@ public static class Program
         var warnings = new List<string>();
         var table = new List<string[]>();
         var dpsTable = new List<string[]>();
+        var healerTable = new List<string[]>();
+        var pressesPath = Path.Combine(root, "MitPlanner", "Data", "healerpresses.json");
+        var presses = args.Contains("--no-presses") ? HealerPresses.Empty : HealerPresses.Parse(File.ReadAllText(pressesPath));
         foreach (var (fight, current) in todo)
         {
             var timeline = Timeline.Parse(fight.Name, fights.First(f => f.Fight == fight).Text);
@@ -77,8 +82,8 @@ public static class Program
             foreach (var (label, type) in fromLibrary) fight.DefaultTags[label] = type;
             if (verbose && fromLibrary.Count > 0)
                 Console.WriteLine($"{fight.Name}: tagged from the library: {string.Join(", ", fromLibrary.Select(d => $"{d.Key} = {d.Value}"))}");
-            var ctx = new PlanContext(Tag, 3f, new OfflineEnv(data), Level, PartyMakeup.Unknown,
-                weights.Has(fight.TerritoryId) ? e => weights.For(fight.TerritoryId, timeline, e) : null);
+            var ctx = new PlanContext(Tag, 3f, new OfflineEnv(data, Level), Level, PartyMakeup.Unknown,
+                weights.Has(fight.TerritoryId) ? e => weights.For(fight.TerritoryId, timeline, e) : null, presses);
             var nBusters = PlanGenerator.FirstPass(ctx, timeline, MechanicType.TankBuster).Count +
                            PlanGenerator.FirstPass(ctx, timeline, MechanicType.SharedTankBuster).Count;
             if (nBusters == 0 && current) warnings.Add($"{fight.Name} ({fight.TerritoryId}): no mechanic tagged as a tank buster.");
@@ -134,6 +139,38 @@ public static class Program
                 });
             }
 
+            foreach (var job in HealerKits.Jobs)
+                foreach (var level in HealerLevels)
+                {
+                    var abbr = Abbr(job);
+                    var catalog = data.Catalog(abbr, level);
+                    var hctx = ctx with { Level = level, Env = new OfflineEnv(data, level) };
+                    var result = PlanGenerator.Generate(hctx, fight, timeline, job, TankRole.MainTank, catalog);
+                    var who = $"{fight.Name} ({fight.TerritoryId}) {abbr}{(level == Level ? "" : $" at {level}")}";
+                    foreach (var c in PlanCheck.Run(timeline, result.Plan, catalog, hctx.Env).Values)
+                        failures.Add($"{who}: {catalog.First(x => x.ActionId == c.Entry.ActionId).Name} on {c.Entry.EventKey} at {c.PlannedAt:0.0}s, " +
+                                     (c.Gauge != null ? $"no {c.Gauge} left" : $"back only at {c.ReadyAt:0.0}s"));
+                    var report = HealerCoverage.Analyze(hctx, fight, timeline, HealerKits.For(job)!, result.Plan, catalog);
+                    failures.AddRange(report.Problems.Select(p => $"{who}: {p}"));
+                    if (level != Level) continue;
+                    if (verbose)
+                    {
+                        Console.WriteLine($"--- {who}");
+                        foreach (var row in report.Rows)
+                            Console.WriteLine($"  {row.Event.FightTime,7:0.0}s {row.Event.Key,-36} {row.Size,4:0%} {row.Layers}/{row.Wanted}  {string.Join(", ", row.Up)}" +
+                                              (row.Heals.Count > 0 ? $"  | after: {string.Join(", ", row.Heals)}" : ""));
+                        foreach (var n in result.Notes) Console.WriteLine($"  [note] {n}");
+                    }
+                    var hits = report.Rows.Where(r => !r.Buster).ToList();
+                    var tb = report.Rows.Where(r => r.Buster).ToList();
+                    healerTable.Add(new[]
+                    {
+                        current ? fight.Name : fight.Name + " (older)", abbr,
+                        Of(tb, r => r.Layers > 0), Of(hits, r => r.Layers > 0), Of(hits, r => r.Layers >= r.Wanted),
+                        $"{report.BurstsHealed}/{report.Bursts}", report.GcdPresses.ToString(), result.Plan.Count.ToString(),
+                    });
+                }
+
             // DPS: every raid-wide gets the job's party mits as often as their recasts allow.
             foreach (var job in DpsKits.Jobs)
             {
@@ -171,11 +208,19 @@ public static class Program
         Print(table, md, new[] { "Fight", "Tank", "MT busters with Big/Rampart", "OT busters (shared)", "Raid-wides with Reprisal + party mit", "Missed" });
         Console.WriteLine();
         Print(dpsTable, md, new[] { "Fight", "DPS", "Raid-wides with the role party mit", "Job extra", "Missed" });
+        Console.WriteLine();
+        Print(healerTable, md, new[] { "Fight", "Healer", "Busters shielded", "Raid-wides covered", "Raid-wides fully covered for their size", "Big hits healed after", "GCDs", "Presses" });
         foreach (var w in warnings) Console.WriteLine($"WARN {w}");
         foreach (var f in failures) Console.WriteLine($"FAIL {f}");
-        Console.WriteLine(failures.Count == 0 ? $"{table.Count} fight x tank and {dpsTable.Count} fight x DPS checks: PASS" : $"{failures.Count} failure(s)");
+        Console.WriteLine(failures.Count == 0 ? $"{table.Count} fight x tank, {dpsTable.Count} fight x DPS and {healerTable.Count} fight x healer checks: PASS" : $"{failures.Count} failure(s)");
         return failures.Count == 0 ? 0 : 1;
     }
+
+    /// <summary>Healer plans are also built at these sync levels (ultimates, older savage), where kits and charges differ.</summary>
+    private static readonly int[] HealerLevels = { Level, 90, 80, 70, 60, 50 };
+
+    private static string Of(List<HealerRow> rows, Func<HealerRow, bool> ok) =>
+        rows.Count == 0 ? "-" : $"{100 * rows.Count(ok) / rows.Count}% ({rows.Count(ok)}/{rows.Count})";
 
     private static string Pct(List<CoverageRow> rows, PlanContext ctx) =>
         rows.Count == 0 ? "-" : $"{100 * rows.Count(r => r.Covered) / rows.Count}% ({rows.Count(r => r.Covered)}/{rows.Count}){Share(rows, r => r.Covered, ctx)}";
@@ -207,6 +252,7 @@ public static class Program
         19 => "PLD", 21 => "WAR", 32 => "DRK", 37 => "GNB",
         20 => "MNK", 22 => "DRG", 30 => "NIN", 34 => "SAM", 39 => "RPR", 41 => "VPR",
         23 => "BRD", 31 => "MCH", 38 => "DNC", 25 => "BLM", 27 => "SMN", 35 => "RDM", 42 => "PCT",
+        24 => "WHM", 28 => "SCH", 33 => "AST", 40 => "SGE",
         _ => job.ToString(),
     };
 
@@ -278,6 +324,9 @@ public static class Program
         public float recast { get; set; }
         public int charges { get; set; } = 1;
         public bool canTargetParty { get; set; }
+        public float cast { get; set; }
+        public bool gcd { get; set; }
+        public bool ground { get; set; }
     }
 
     private sealed class ActionData
@@ -287,7 +336,8 @@ public static class Program
 
         public IReadOnlyList<CatalogEntry> Catalog(string job, int level) => ByJob[job]
             .Where(a => a.level <= level)
-            .Select(a => new CatalogEntry(a.id, UpgradeName(a, level), 0, a.level, Traits.Recast(a.id, level, a.recast), a.canTargetParty))
+            .Select(a => new CatalogEntry(a.id, UpgradeName(a, level), 0, a.level, Traits.Recast(a.id, level, a.recast), a.canTargetParty,
+                IsGcd: a.gcd, CastSeconds: a.cast, IsGround: a.ground))
             .ToList();
 
         // Display names at the planned level (the IDs stay the base ones, as in game).
@@ -309,12 +359,16 @@ public static class Program
         };
     }
 
-    /// <summary>Game data from the file: charges from the sheet, tank mits are instant (press time = lead).</summary>
+    /// <summary>Game data from the file: charges from the sheet, press times as Timing.cs has them, at base speed.</summary>
     private sealed class OfflineEnv : IPlanEnv
     {
         private readonly ActionData data;
-        public OfflineEnv(ActionData data) => this.data = data;
-        public int MaxCharges(uint actionId) => data.ById.TryGetValue(actionId, out var a) ? Traits.Charges(actionId, Level, Math.Max(1, a.charges)) : 1;
-        public float PressBefore(PlanEntry entry) => entry.LeadSeconds;
+        private readonly int level;
+        public OfflineEnv(ActionData data, int level) { this.data = data; this.level = level; }
+        public int MaxCharges(uint actionId) => data.ById.TryGetValue(actionId, out var a) ? Traits.Charges(actionId, level, Math.Max(1, a.charges)) : 1;
+        public float PressBefore(PlanEntry entry) => data.ById.TryGetValue(entry.ActionId, out var a)
+            ? HealerKits.PressBefore(a.id, entry.LeadSeconds, a.cast, HealerKits.Prereq(a.id) != 0 ? data.ById[HealerKits.Eukrasia].recast : 0,
+                a.gcd || HealerKits.AlsoRollsGcd(a.id), 2.5f)
+            : entry.LeadSeconds;
     }
 }

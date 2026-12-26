@@ -64,6 +64,27 @@ public static class Fights
     private static readonly Lazy<HitWeights> WeightsLazy = new(LoadWeights);
     public static HitWeights Weights => WeightsLazy.Value;
 
+    private const string PressesResource = "MitPlanner.Data.healerpresses.json";
+    private static readonly Lazy<HealerPresses> PressesLazy = new(LoadPresses);
+    /// <summary>What top healers press on each big hit (bundled table); healer plans start from it.</summary>
+    public static HealerPresses Presses => PressesLazy.Value;
+
+    private static HealerPresses LoadPresses()
+    {
+        try
+        {
+            using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(PressesResource)
+                ?? throw new FileNotFoundException($"Missing embedded {PressesResource}");
+            using var reader = new StreamReader(stream);
+            return HealerPresses.Parse(reader.ReadToEnd());
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Warning(ex, "Healer presses: no table; healer plans go by hit size alone.");
+            return HealerPresses.Empty;
+        }
+    }
+
     private static HitWeights LoadWeights()
     {
         var path = Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), HitWeightsFile);

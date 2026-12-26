@@ -3,6 +3,9 @@ What each version changed and why, moved here from the README. It's long: search
 version instead of reading it through. New notes go at the top of the list. The README describes how
 Combat Pilot works now; where an older note disagrees with a newer one, the newer one holds.
 
+- **Makes room for Mit Planner's planned GCDs (0.48.2).** Healers, Live: while Mit Planner (0.14+) presses a planned GCD
+  shield or heal (Eukrasian Prognosis, Afflatus Rapture, Macrocosmos...), the next GCD slot is left to it instead of racing it
+  for the slot (IPC `MitPlanner.GcdClaimed`, at most 6 s per press). Weaves go on as usual. Not tried in game yet.
 - **Warrior** (and Marauder): patch 7.55 data from the official job guide.
 - **Summoner** (0.17.0, first version): level 100, single target. Demis, primals, Energy Drain,
   Necrotize, Searing Light, Lucid Dreaming. Swiftcast is never planned (held for raises; EchoSim never

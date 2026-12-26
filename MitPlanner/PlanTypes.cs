@@ -17,8 +17,14 @@ public class PlanEntry
     /// <summary>Base action ID (upgrades like Vengeance -> Damnation resolve automatically).</summary>
     public uint ActionId { get; set; }
 
-    /// <summary>Press this many seconds before the mechanic lands.</summary>
+    /// <summary>Press this many seconds before the mechanic lands. Negative: after it (a heal for its damage).</summary>
     public float LeadSeconds { get; set; } = 3f;
+
+    /// <summary>A press for after the hit can still go out this long past its time (s).</summary>
+    public const float AfterWindow = 4f;
+
+    /// <summary>Seconds past the hit until which it's still worth pressing (0 for one that goes before it).</summary>
+    public float OpenAfterHit() => LeadSeconds < 0 ? AfterWindow - LeadSeconds : 0;
 
     /// <summary>Let the plugin press it at the planned time (also needs the global switch).</summary>
     public bool AutoUse { get; set; } = false;

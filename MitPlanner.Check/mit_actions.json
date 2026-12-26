@@ -369,6 +369,520 @@
    "canTargetParty": false
   }
  ],
+ "WHM": [
+  {
+   "id": 16536,
+   "name": "Temperance",
+   "level": 80,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 7433,
+   "name": "Plenary Indulgence",
+   "level": 70,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 37011,
+   "name": "Divine Caress",
+   "level": 100,
+   "recast": 1.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 25862,
+   "name": "Liturgy of the Bell",
+   "level": 90,
+   "recast": 180.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": true
+  },
+  {
+   "id": 3569,
+   "name": "Asylum",
+   "level": 52,
+   "recast": 90.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": true
+  },
+  {
+   "id": 7432,
+   "name": "Divine Benison",
+   "level": 66,
+   "recast": 30.0,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 25861,
+   "name": "Aquaveil",
+   "level": 86,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 16534,
+   "name": "Afflatus Rapture",
+   "level": 76,
+   "recast": 2.5,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": true,
+   "ground": false
+  },
+  {
+   "id": 133,
+   "name": "Medica II",
+   "level": 50,
+   "recast": 2.5,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 2.0,
+   "gcd": true,
+   "ground": false
+  },
+  {
+   "id": 3570,
+   "name": "Tetragrammaton",
+   "level": 60,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  }
+ ],
+ "SCH": [
+  {
+   "id": 25868,
+   "name": "Expedient",
+   "level": 90,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 188,
+   "name": "Sacred Soil",
+   "level": 50,
+   "recast": 30.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": true
+  },
+  {
+   "id": 16545,
+   "name": "Summon Seraph",
+   "level": 80,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 16546,
+   "name": "Consolation",
+   "level": 80,
+   "recast": 30.0,
+   "charges": 2,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 16538,
+   "name": "Fey Illumination",
+   "level": 40,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 16537,
+   "name": "Whispering Dawn",
+   "level": 20,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 186,
+   "name": "Succor",
+   "level": 35,
+   "recast": 2.5,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 2.0,
+   "gcd": true,
+   "ground": false
+  },
+  {
+   "id": 25867,
+   "name": "Protraction",
+   "level": 86,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 7434,
+   "name": "Excogitation",
+   "level": 62,
+   "recast": 45.0,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 185,
+   "name": "Adloquium",
+   "level": 30,
+   "recast": 2.5,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 2.0,
+   "gcd": true,
+   "ground": false
+  },
+  {
+   "id": 16543,
+   "name": "Fey Blessing",
+   "level": 76,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 3583,
+   "name": "Indomitability",
+   "level": 52,
+   "recast": 30.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 189,
+   "name": "Lustrate",
+   "level": 45,
+   "recast": 1.0,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  }
+ ],
+ "AST": [
+  {
+   "id": 3613,
+   "name": "Collective Unconscious",
+   "level": 58,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 16559,
+   "name": "Neutral Sect",
+   "level": 80,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 37031,
+   "name": "Sun Sign",
+   "level": 100,
+   "recast": 1.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 25874,
+   "name": "Macrocosmos",
+   "level": 90,
+   "recast": 180.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 3601,
+   "name": "Aspected Helios",
+   "level": 40,
+   "recast": 2.5,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 1.5,
+   "gcd": true,
+   "ground": false
+  },
+  {
+   "id": 25873,
+   "name": "Exaltation",
+   "level": 86,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 16556,
+   "name": "Celestial Intersection",
+   "level": 74,
+   "recast": 30.0,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 3595,
+   "name": "Aspected Benefic",
+   "level": 34,
+   "recast": 2.5,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 0.0,
+   "gcd": true,
+   "ground": false
+  },
+  {
+   "id": 16553,
+   "name": "Celestial Opposition",
+   "level": 60,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 7439,
+   "name": "Earthly Star",
+   "level": 62,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": true
+  },
+  {
+   "id": 3614,
+   "name": "Essential Dignity",
+   "level": 15,
+   "recast": 40.0,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  }
+ ],
+ "SGE": [
+  {
+   "id": 24298,
+   "name": "Kerachole",
+   "level": 50,
+   "recast": 30.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 24310,
+   "name": "Holos",
+   "level": 76,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 24311,
+   "name": "Panhaima",
+   "level": 80,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 24288,
+   "name": "Physis",
+   "level": 20,
+   "recast": 60.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 24290,
+   "name": "Eukrasia",
+   "level": 30,
+   "recast": 2.5,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": true,
+   "ground": false
+  },
+  {
+   "id": 24292,
+   "name": "Eukrasian Prognosis",
+   "level": 30,
+   "recast": 1.5,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": true,
+   "ground": false
+  },
+  {
+   "id": 24305,
+   "name": "Haima",
+   "level": 70,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 24303,
+   "name": "Taurochole",
+   "level": 62,
+   "recast": 45.0,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 24291,
+   "name": "Eukrasian Diagnosis",
+   "level": 30,
+   "recast": 1.5,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 0.0,
+   "gcd": true,
+   "ground": false
+  },
+  {
+   "id": 24299,
+   "name": "Ixochole",
+   "level": 52,
+   "recast": 30.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 24318,
+   "name": "Pneuma",
+   "level": 90,
+   "recast": 120.0,
+   "charges": 1,
+   "canTargetParty": false,
+   "cast": 1.5,
+   "gcd": false,
+   "ground": false
+  },
+  {
+   "id": 24296,
+   "name": "Druochole",
+   "level": 45,
+   "recast": 1.0,
+   "charges": 1,
+   "canTargetParty": true,
+   "cast": 0.0,
+   "gcd": false,
+   "ground": false
+  }
+ ],
  "BLM": [
   {
    "id": 7560,

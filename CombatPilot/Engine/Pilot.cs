@@ -272,6 +272,7 @@ public sealed unsafe class Pilot : IDisposable
 
         // A heal you clicked on the Heal Board waits for this kind of slot: Cooldown Grid presses it, nothing else goes in.
         if (Mode == PilotMode.Live && !Paused && BoardHeal(g, forGcd)) return;
+        if (Mode == PilotMode.Live && !Paused && PlannedGcd(forGcd)) return;
 
         // You clicked something on the bar: it goes in this slot if it fits, before any planning.
         if (Queued is { } q && Mode == PilotMode.Live && !Paused)
@@ -366,6 +367,7 @@ public sealed unsafe class Pilot : IDisposable
         if (forGcd && g.GcdRemaining > config.QueueWindow) return;
         if (!forGcd && (g.GcdRemaining <= config.QueueWindow || g.GcdRemaining < Sim.OgcdLock + 0.05)) return;
         if (BoardHeal(g, forGcd)) return; // clicked while this was being planned
+        if (PlannedGcd(forGcd)) return;
 
         Plugin.Log.Debug($"[Pilot] {(forGcd ? "GCD" : "weave")}: {d.Label}  plan {string.Join(" > ", d.Path.Take(6))}");
         if (d.Error != null)
@@ -421,6 +423,17 @@ public sealed unsafe class Pilot : IDisposable
         Status = "LIVE - your Heal Board click goes next";
         return true;
     }
+
+    /// <summary>Mit Planner's healer plan is pressing a GCD shield or heal: true when this slot is its.</summary>
+    private bool PlannedGcd(bool forGcd)
+    {
+        if (!forGcd || Job?.Def.Heals == null || !mit.GcdClaimed()) return false;
+        planning = null;
+        stallSince = null;
+        Status = "LIVE - Mit Planner's planned GCD goes next";
+        return true;
+    }
+
     private Dalamud.Plugin.Ipc.ICallGateSubscriber<ulong[]>? boardIpc;
     private ulong boardNoted;
 

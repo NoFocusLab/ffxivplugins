@@ -64,6 +64,15 @@ public sealed class MitBridge
         catch (Exception) { return null; }
     }
 
+    private Dalamud.Plugin.Ipc.ICallGateSubscriber<bool>? gcdClaimed;
+
+    /// <summary>Mit Planner is pressing a planned GCD (a shield, Afflatus Rapture): the next GCD slot is its.</summary>
+    public bool GcdClaimed()
+    {
+        try { return (gcdClaimed ??= Plugin.PluginInterface.GetIpcSubscriber<bool>("MitPlanner.GcdClaimed")).InvokeFunc(); }
+        catch (Exception) { return false; } // not loaded, or older than 0.14
+    }
+
     public float PressDueIn()
     {
         try { return pressDueIn.InvokeFunc(); }

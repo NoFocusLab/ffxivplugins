@@ -65,17 +65,29 @@ dropdown on the Plan tab (also on the timeline window, between pulls) picks the 
 
 ## Healers
 Starter plan / Default for WHM, SCH, AST and SGE:
-- **Tank busters:** up to two off-GCD shields or mits, cast on the tank, only when the buster
-  targets a tank (*If a tank is targeted*). None back in time: the GCD shield instead.
-- **Raid-wides** (and stacks in raids): one party mit each, the first in the list that's back.
-  None back in time: the GCD party shield instead.
+- **The other healer counts for nothing:** the plan covers each hit with your own kit, as Combat Pilot's live healing does.
+- **By how hard a hit lands** (see Hit sizes): a raid-wide (or a stack in raids) gets one mit, shield or regen, two from
+  60% of max HP, three from 100%. A use that's still up counts. Two-minute cooldowns only go on hits of 60%+. With no
+  size in the table, hits count 1.5 times the usual estimate in ultimates, 1.2 in savage and extremes, 0.8 elsewhere.
+- **What top healers press comes first:** on the current savage and extreme fights, what at least half of the top
+  FFLogs kills press on a hit goes in before anything else (`Data/healerpresses.json`, built by
+  `tools/build_healer_presses.py`). The rest is filled by size.
+- **Heals after big hits:** a party heal 1.5 s after a hit (or the last of a quick burst) of 50%+ of max HP, a second from
+  120%. Auto-use skips it when nobody is under 90%. An entry with a negative lead time is one of these. Earthly Star is
+  placed so that it's charged by then and set off after the hit.
+- **Tank busters:** one shield on the tank, two from 90%, plus the GCD shield from 150% or when nothing else is back,
+  and a heal on the tank after 100%+. Only when the buster targets a tank.
+- **GCD shields** (Concitation, Eukrasian Prognosis, Helios Conjunction, Macrocosmos) go on hits of 100%+, and on a hit
+  that would have nothing.
+- **Aetherflow, Addersgall and Lilies are counted**, one Aetherflow and one Addersgall always left for healing nobody
+  planned. A plan that spends more than you have shows a warning, like a cooldown that isn't back.
 - **Timing:** each entry is set for when it should be *done*, 3 s before the hit by default
   (Display tab; per entry in the plan). Cast time is added on top, one GCD for a button that
-  has to go first (Sage: Eukrasia), one GCD of room for GCD spells (the GCD may still be
+  has to go first (Sage: Eukrasia), one GCD of room for GCD spells before a hit (the GCD may still be
   rolling), and 10 s for Earthly Star to mature before it's detonated.
-- **GCD spells** (Adloquium, Eukrasian Diagnosis/Prognosis, Aspected Benefic/Helios, Succor)
-  are callouts only unless you tick **GCD auto** on the entry: auto-pressing a GCD can cut off
-  a cast or delay your rotation.
+- **GCD spells** are pressed by auto-use while Combat Pilot (0.48.2+) is Live: it leaves them the next GCD (IPC
+  `MitPlanner.GcdClaimed`). Otherwise they're callouts, unless you tick **GCD auto** on the entry: that can cut off a
+  cast or delay your rotation.
 - **Placement:** ground heals (Asylum, Liturgy of the Bell, Sacred Soil, Earthly Star) can go
   **on the tank**, **on me**, **on the boss**, or at the **arena center**; single-target
   spells **on the tank** or **on me**. "The tank" = whoever the mechanic targets if that's a
@@ -87,15 +99,15 @@ Starter plan / Default for WHM, SCH, AST and SGE:
 - **Unplanned buster markers:** a tank-buster marker on a tank and nothing planned covers it:
   the first off-GCD tank shield that's ready, on that tank.
 
-| Job | Busters (off-GCD) | Busters (GCD) | Raid-wides (off-GCD) | Raid-wides (GCD) |
+| Job | Before raid-wides | GCD | After | On the tank |
 |---|---|---|---|---|
-| WHM | Divine Benison, Aquaveil | none | Temperance, Liturgy of the Bell, Asylum | none |
-| SCH | Protraction, Excogitation | Adloquium | Sacred Soil, Expedient, Fey Illumination | Succor/Concitation |
-| AST | Exaltation, Celestial Intersection | Aspected Benefic | Collective Unconscious, Earthly Star | Aspected Helios/Helios Conjunction |
-| SGE | Haima, Taurochole | Eukrasian Diagnosis | Kerachole, Physis II, Holos, Panhaima | Eukrasian Prognosis |
+| WHM | Temperance, Plenary Indulgence, Divine Caress, Liturgy of the Bell, Asylum | none | Afflatus Rapture, Medica II/III | Divine Benison, Aquaveil; Tetragrammaton after |
+| SCH | Expedient, Sacred Soil, Summon Seraph + Consolation, Fey Illumination, Whispering Dawn | Succor/Concitation | Fey Blessing, Indomitability | Protraction, Excogitation, Adloquium; Lustrate after |
+| AST | Collective Unconscious, Neutral Sect + Sun Sign | Macrocosmos, Aspected Helios/Helios Conjunction | Celestial Opposition, Earthly Star | Exaltation, Celestial Intersection, Aspected Benefic; Essential Dignity after |
+| SGE | Kerachole, Holos, Panhaima, Physis II | Eukrasian Prognosis | Ixochole, Pneuma | Haima, Taurochole, Eukrasian Diagnosis; Druochole after |
 
-Aetherflow (SCH) and Addersgall (SGE) aren't visible to the cooldown check: keep stacks for
-Sacred Soil, Excogitation, Kerachole and Taurochole.
+Left to you or Combat Pilot: Assize (damage first), cards, Horoscope, Dissipation, Recitation, Deployment Tactics,
+Seraphism, Philosophia, Benediction.
 
 **Cooldowns kept free for the plan (0.12.3):** IPC `MitPlanner.PlannedUses` lists the plan's cooldowns still to press
 and when. Combat Pilot's healing and Cooldown Grid's smart heal click leave one alone when it wouldn't be back in time.

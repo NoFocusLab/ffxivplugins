@@ -20,7 +20,8 @@ public static partial class PlanGenerator
             var timeline = Fights.Load(fight);
             hit = e => weights.For(fight.TerritoryId, timeline, e);
         }
-        return new PlanContext(label => config.TagFor(fight, label), config.HealerLeadSeconds, GameEnv.Instance, level, party, hit);
+        return new PlanContext(label => config.TagFor(fight, label), config.HealerLeadSeconds, GameEnv.Instance, level, party, hit,
+            Fights.Presses);
     }
 
     public static Result Generate(Configuration config, FightDefinition fight, Timeline timeline,
@@ -41,12 +42,12 @@ public static partial class PlanGenerator
         if (HealerKits.For(jobId) is { } healer)
         {
             var hplan = config.PlanFor(fight.TerritoryId, jobId);
-            bool HasH(uint id) => catalog.Any(c => c.ActionId == id);
+            var draft = new HealerDraft(ctx, timeline, healer, catalog, hplan);
             foreach (var ev in types.SelectMany(ty => FirstPass(ctx, timeline, ty)).Where(e => e.Label == label))
             {
                 if (hplan.Any(p => p.EventKey == ev.Key)) continue;
                 var before = hplan.Count;
-                AddHealerBusterMits(ctx, hplan, timeline, catalog, null, healer, HasH, ev);
+                AddHealerBusterMits(ctx, fight, draft, ev);
                 foreach (var entry in hplan.Skip(before))
                     added.Add($"{catalog.FirstOrDefault(c => c.ActionId == entry.ActionId)?.Name ?? entry.ActionId.ToString()} @ {Label(ev)}");
             }
