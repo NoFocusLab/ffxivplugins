@@ -184,12 +184,20 @@ public sealed class GitHub : IDisposable
         return (string)b!["sha"]!;
     }
 
-    /// <summary>Entries: path -> blob sha, or null to delete that path from the base tree.</summary>
-    public Task<string> CreateTree(string? baseTree, IEnumerable<KeyValuePair<string, string?>> entries, CancellationToken ct) =>
-        CreateTreeRaw(baseTree, entries.Select(e => new Dictionary<string, object?>
-        {
-            ["path"] = e.Key, ["mode"] = "100644", ["type"] = "blob", ["sha"] = e.Value,
-        }), ct);
+    /// <summary>
+    /// Entries: path -> blob sha, or null to delete that path from the base tree. Sent a few hundred at a
+    /// time, each on top of the last, because GitHub times out (502) on very large tree requests.
+    /// </summary>
+    public async Task<string> CreateTree(string? baseTree, IEnumerable<KeyValuePair<string, string?>> entries, CancellationToken ct)
+    {
+        var tree = baseTree;
+        foreach (var batch in entries.Chunk(500))
+            tree = await CreateTreeRaw(tree, batch.Select(e => new Dictionary<string, object?>
+            {
+                ["path"] = e.Key, ["mode"] = "100644", ["type"] = "blob", ["sha"] = e.Value,
+            }), ct);
+        return tree!;
+    }
 
     /// <summary>
     /// Text files go inside the tree request itself (GitHub makes the blobs), in batches of a few MB, so

@@ -822,14 +822,22 @@ public sealed class Syncer : IDisposable
                                       (plugin == null || PluginOf(LocalRel(k)).Equals(plugin, StringComparison.OrdinalIgnoreCase));
             var old = (await gh.GetTreeFiles(await gh.GetCommitTree(snapshot.Sha, ct), ct)).Where(f => Mine(f.Path)).ToList();
             var now = head.Files.Where(f => Mine(f.Path)).ToList();
-            var entries = old.Select(f => new KeyValuePair<string, string?>(f.Path, f.Sha))
-                .Concat(now.Where(n => old.All(o => o.Path != n.Path)).Select(n => new KeyValuePair<string, string?>(n.Path, null)))
+            // Send GitHub only what differs: thousands of files in one request make it answer 502.
+            var current = now.ToDictionary(f => f.Path, f => f.Sha, StringComparer.Ordinal);
+            var wanted = old.Select(f => f.Path).ToHashSet(StringComparer.Ordinal);
+            var entries = old.Where(f => current.GetValueOrDefault(f.Path) != f.Sha)
+                .Select(f => new KeyValuePair<string, string?>(f.Path, f.Sha))
+                .Concat(now.Where(n => !wanted.Contains(n.Path)).Select(n => new KeyValuePair<string, string?>(n.Path, null)))
                 .ToList();
-            if (entries.Count == 0) { Status = "Nothing to restore."; return; }
-            var tree = await gh.CreateTree(head.TreeSha, entries, ct);
-            var msg = $"Restore from {cfg.MachineName}: {what} as of {snapshot.When:g}";
-            var commit = await gh.CreateCommit(msg, tree, head.CommitSha, ct);
-            if (!await gh.MoveBranch(cfg.Branch, commit, false, ct)) { Status = "The other PC pushed at the same moment; try again."; return; }
+            if (old.Count == 0 && entries.Count == 0) { Status = "Nothing to restore."; return; }
+            // No difference on GitHub: skip the new snapshot, but still give this PC those versions below.
+            if (entries.Count > 0)
+            {
+                var tree = await gh.CreateTree(head.TreeSha, entries, ct);
+                var msg = $"Restore from {cfg.MachineName}: {what} as of {snapshot.When:g}";
+                var commit = await gh.CreateCommit(msg, tree, head.CommitSha, ct);
+                if (!await gh.MoveBranch(cfg.Branch, commit, false, ct)) { Status = "The other PC pushed at the same moment; try again."; return; }
+            }
             // Treat this PC's copies of the restored files as unchanged, so the sync pulls the restored versions.
             var local = ScanLocal();
             foreach (var f in old)
