@@ -73,7 +73,7 @@ public static class HealerCoverage
             if (up.Count == 0 && kit.Tools.FirstOrDefault(t => t.Use == HealerUse.Tank && (!t.Gcd || size >= PlanGenerator.GcdFrom) && Draft().Add(t, ev, after: false)) is { } missed)
                 problems.Add($"{ev.Key} (tank buster) left without {Name(missed.Id)} although it was available");
         }
-        var bursts = PlanGenerator.HealerBursts(ctx, fight, party).Where(b => b.Size >= 0.5f).ToList();
+        var bursts = PlanGenerator.HealerBursts(ctx, fight, party).Where(b => b.Size >= PlanGenerator.HealFrom).ToList();
         bool Healed(TimelineEvent ev) => plan.Any(p => p.EventKey == ev.Key && kit.ById(p.ActionId)?.Use == HealerUse.PartyHeal);
         foreach (var (ev, size) in bursts.Where(b => !Healed(b.Last)))
             if (kit.Of(HealerUse.PartyHeal, false).FirstOrDefault(t => Draft().Add(t, ev, after: true)) is { } missed)

@@ -45,7 +45,8 @@ GCD = {"Cure", "Cure II", "Cure III", "Medica", "Medica II", "Medica III", "Rege
        "Succor", "Concitation", "Manifestation", "Accession", "Benefic", "Benefic II", "Helios",
        "Aspected Benefic", "Aspected Helios", "Helios Conjunction", "Diagnosis", "Prognosis",
        "Eukrasian Diagnosis", "Eukrasian Prognosis", "Eukrasian Prognosis II"}
-# Most extreme content first: savage from the last floor down, then extremes newest first.
+MIN_LOGS = 3       # a job with fewer kills of a hit says too little about it
+# Most extreme content first: savage from the last floor down, then extremes newest first (the ones not listed: by territory).
 ORDER = ["1327", "1325", "1323", "1321", "1362", "1306", "1308", "1296", "1271"]
 
 
@@ -123,7 +124,7 @@ def main():
     result = {"source": "FFLogs top public kills (savage and extreme): what the healer pressed around each big hit",
               "fights": {}}
     unknown = collections.Counter()
-    for territory in ORDER:
+    for territory in ORDER + sorted(set(fights) - set(ORDER), key=int, reverse=True):
         hits = weights[territory]["hits"]
         moments_out = []
         for enc, part in sorted(fights[territory]["parts"].items()):
@@ -157,7 +158,7 @@ def main():
                 main_hit = max((hits[k] for _, k in g), key=lambda h: h["raw"])
                 jobs = {}
                 for job in JOBS.values():
-                    if not saw[i][job]:
+                    if saw[i][job] < MIN_LOGS:
                         continue
                     rows = []
                     for (j, when, ability), v in presses[i].items():

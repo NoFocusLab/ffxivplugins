@@ -868,6 +868,385 @@
     }
    }
   },
+  "1196": {
+   "name": "Valigarmanda",
+   "hits": {
+    "Skyruin (fire phase)#1": {
+     "raw": 0.326,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Triscourge#1": {
+     "raw": 0.302,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Charring Cataclysm#1": {
+     "raw": 0.418,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Mountain Fire 1#1": {
+     "raw": 0.47,
+     "targets": 1,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 15
+    },
+    "Mountain Fire 2#1": {
+     "raw": 0.472,
+     "targets": 1,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 15
+    },
+    "Mountain Fire 3#1": {
+     "raw": 0.456,
+     "targets": 1,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 15
+    },
+    "Mountain Fire 4#1": {
+     "raw": 0.466,
+     "targets": 1,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 15
+    },
+    "Mountain Fire 5#1": {
+     "raw": 0.468,
+     "targets": 1,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 15
+    },
+    "Mountain Fire 6#1": {
+     "raw": 0.474,
+     "targets": 1,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 15
+    },
+    "Scourge of Fire 2#1": {
+     "raw": 0.413,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Scourge of Fire 3#1": {
+     "raw": 0.418,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Charring Cataclysm#2": {
+     "raw": 0.419,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Scourge of Thunder#1": {
+     "raw": 0.269,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Disaster Zone#1": {
+     "raw": 0.348,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Ruin Foretold#1": {
+     "raw": 0.369,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Calamitous Cry#1": {
+     "raw": 0.218,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Calamitous Cry#3": {
+     "raw": 0.219,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 13
+    },
+    "Tulidisaster (damage) 1#1": {
+     "raw": 0.28,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Tulidisaster (damage) 2#1": {
+     "raw": 0.304,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Tulidisaster (damage) 3#1": {
+     "raw": 0.326,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Skyruin (ice phase)#1": {
+     "raw": 0.3,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    }
+   }
+  },
+  "1201": {
+   "name": "Zoraal Ja",
+   "hits": {
+    "--sync--#2": {
+     "raw": 0.107,
+     "targets": 1,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 15
+    },
+    "Actualize#1": {
+     "raw": 0.388,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Regicidal Rage#1": {
+     "raw": 0.538,
+     "targets": 2,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 15
+    },
+    "Dawn Of An Age#1": {
+     "raw": 0.396,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Chasm Of Vollok#2": {
+     "raw": 0.366,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Actualize#2": {
+     "raw": 0.395,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Actualize#3": {
+     "raw": 0.391,
+     "targets": 8,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 15
+    },
+    "Bitter Whirlwind (1)#1": {
+     "raw": 0.569,
+     "targets": 1.0,
+     "tankOnly": true,
+     "type": "magical",
+     "logs": 8
+    }
+   }
+  },
+  "1243": {
+   "name": "Queen Eternal",
+   "hits": {
+    "Retribute#1": {
+     "raw": 0.389,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "Retribute#2": {
+     "raw": 0.384,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "Retribute#3": {
+     "raw": 0.384,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "Virtual Shift#1": {
+     "raw": 0.738,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "Aeroquell#1": {
+     "raw": 0.407,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "Legitimate Force#1": {
+     "raw": 0.474,
+     "targets": 2,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 5
+    },
+    "Legitimate Force#2": {
+     "raw": 0.51,
+     "targets": 1.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 4
+    },
+    "World Shatter#1": {
+     "raw": 0.334,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "Prosecution of War 1#1": {
+     "raw": 0.894,
+     "targets": 1.0,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 8
+    },
+    "Prosecution of War 2#1": {
+     "raw": 0.978,
+     "targets": 1.0,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 8
+    },
+    "Royal Domain#1": {
+     "raw": 0.419,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "Virtual Shift#2": {
+     "raw": 0.737,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "Legitimate Force Right/Left#1": {
+     "raw": 0.5,
+     "targets": 2.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 4
+    },
+    "Burst#1": {
+     "raw": 0.003,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "Gravity Pillar#1": {
+     "raw": 0.369,
+     "targets": 2.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "Gravity Ray#1": {
+     "raw": 0.317,
+     "targets": 2.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "Burst#2": {
+     "raw": 0.018,
+     "targets": 4.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "World Shatter#2": {
+     "raw": 0.335,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "Prosecution of War 1#2": {
+     "raw": 0.961,
+     "targets": 1,
+     "tankOnly": true,
+     "type": "physical",
+     "logs": 7
+    },
+    "Authority Eternal#2": {
+     "raw": 0.616,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "Radical Shift (rotate)#1": {
+     "raw": 0.558,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "Radical Shift (spread)#1": {
+     "raw": 0.177,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    },
+    "World Shatter#4": {
+     "raw": 0.443,
+     "targets": 8.0,
+     "tankOnly": false,
+     "type": "magical",
+     "logs": 8
+    }
+   }
+  },
   "1271": {
    "name": "Zelenia",
    "hits": {

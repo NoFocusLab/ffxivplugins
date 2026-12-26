@@ -90,6 +90,28 @@ public sealed class HitWeights
         return best;
     }
 
+    private static readonly Regex Number = new(@"\s+\d+$", RegexOptions.Compiled);
+    private static string Family(string label) => Number.Replace(Base(label), "");
+
+    /// <summary>
+    /// The size of a hit that isn't in the table, from the ones of that fight that are: the median of the hits with its
+    /// name ("Triscourge" #1 measured, #2 not: top kills end sooner than the timeline), else of its kind, from three hits
+    /// on. Null when the fight has nothing to go by. An estimate by type alone made the unseen repeats of light hits look
+    /// twice as hard as the seen ones, and they took the cooldowns.
+    /// </summary>
+    public float? Near(uint territory, TimelineEvent ev, MechanicType type)
+    {
+        if (!fights.TryGetValue(territory, out var map)) return null;
+        var buster = type.IsBuster();
+        if (!buster && type is not (MechanicType.Raidwide or MechanicType.Stack)) return null;
+        var kind = map.Where(h => buster ? h.Value.TankOnly : !h.Value.TankOnly && h.Value.Targets >= (type == MechanicType.Stack ? 3 : 6)).ToList();
+        var name = Family(ev.Label);
+        var same = kind.Where(h => Family(h.Key[..h.Key.LastIndexOf('#')]) == name).ToList();
+        if (same.Count == 0 && (kind.Count < 3 || type == MechanicType.Stack)) return null;
+        var sizes = (same.Count > 0 ? same : kind).Select(h => h.Value.Raw).OrderBy(r => r).ToList();
+        return (sizes[(sizes.Count - 1) / 2] + sizes[sizes.Count / 2]) / 2;
+    }
+
     /// <summary>
     /// Tags for heavy hits the table shows but cactbot left untagged: on 6+ players at 30%+ of max HP a raid-wide,
     /// on 3-5 players at 50%+ a stack, tanks only at 60%+ a tank buster (both tanks: shared). Only for labels with
@@ -134,6 +156,8 @@ public sealed class HitWeights
     /// The same, by how hard the content is [Estimate]. Normal content from the owner's Dec 26 2026 healer runs (three normal
     /// raids and a level 100 dungeon): raid-wides took 25-50% of max HP before shields, a stack about 45%, busters 20-40% of a
     /// tank's. The plain estimate (60% and 100%) had healers shielding and topping up a full party for them.
+    /// Extremes and unreals: the middle raid-wide of the eight Dawntrail extremes in the table is about 45% of max HP (half of them
+    /// 34-62%), so 50%. Their busters are 47-96%; those stay at 100%, the safe side for a tank.
     /// </summary>
     public static float Default(MechanicType type, FightDefinition fight)
     {
@@ -141,6 +165,7 @@ public sealed class HitWeights
         return Tier(fight) switch
         {
             Difficulty.Normal => type is MechanicType.TankBuster or MechanicType.SharedTankBuster or MechanicType.Raidwide ? 0.4f : size,
+            Difficulty.Hard when type == MechanicType.Raidwide && (fight.Path.EndsWith("-ex") || fight.Path.EndsWith("-un")) => 0.5f,
             var tier when !type.IsBuster() => size * (tier == Difficulty.Ultimate ? 1.5f : 1.2f),
             _ => size,
         };

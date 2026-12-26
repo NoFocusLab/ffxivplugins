@@ -3,7 +3,7 @@ private logs repo (fflogs/healers/<zone>/analysis.json from fflogs/analyze.py, p
 damage types). Output: one entry per timeline line, as Mit Planner keys them ("Killer Voice#1").
 
 Usage: python tools/build_hit_weights.py <ffxiv-combat-logs checkout> MitPlanner/Data/hitweights.json [zones]
-  zones: comma-separated FFLogs zone ids (default: 73 plus every pulled zone with Dawntrail extremes)
+  zones: comma-separated FFLogs zone ids (default: 73 plus every pulled zone with extremes)
 
 'raw' is the median share of max HP a hit takes before mitigation and shields, over the top kills
 (FFLogs: (amount + absorbed) / multiplier / max HP). 'type' is physical / magical / other.
@@ -17,12 +17,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 # FFLogs encounter -> (territory, cactbot timeline). AAC Heavyweight (Savage, zone 73), patch 7.4-7.55, by id;
-# the Dawntrail extremes (several FFLogs zones) by encounter name.
+# the extremes (several FFLogs zones) by encounter name.
 ENCOUNTERS = {"101": (1321, "07-dt/raid/r9s"), "102": (1323, "07-dt/raid/r10s"), "103": (1325, "07-dt/raid/r11s"),
               "104": (1327, "07-dt/raid/r12s"), "105": (1327, "07-dt/raid/r12s")}
-BY_NAME = {"enuo": (1362, "07-dt/trial/enuo-ex"), "doomtrain": (1308, "07-dt/trial/doomtrain-ex"),
-           "arkveld": (1306, "07-dt/trial/arkveld-ex"), "necron": (1296, "07-dt/trial/necron-ex"),
-           "zelenia": (1271, "07-dt/trial/zelenia-ex")}
+# FFLogs name (part of it) -> cactbot file, for every extreme with a timeline. Territories come from the bundle's index.
+EXTREMES = {k: k.replace(" ", "-") for k in (
+    "enuo", "doomtrain", "arkveld", "necron", "zelenia", "valigarmanda", "zoraal ja", "queen eternal",
+    "zodiark", "hydaelyn", "endsinger", "barbariccia", "rubicante", "golbez", "zeromus",
+    "titania", "innocence", "hades", "varis", "susano", "lakshmi", "shinryu", "byakko", "tsukuyomi", "suzaku", "seiryu",
+    "ravana", "thordan", "sephirot", "sophia", "zurvan")} | {
+    "ruby weapon": "ruby_weapon", "emerald weapon": "emerald_weapon", "diamond weapon": "diamond_weapon",
+    "warrior of light": "wol"}
+
+
+def extremes():
+    index = json.loads(zipfile.ZipFile(ROOT / "MitPlanner" / "Timelines" / "cactbot.zip").read("index.json"))
+    files = {f["path"].rsplit("/", 1)[1]: (f["territory"], f["path"]) for f in index if f["path"].endswith("-ex")}
+    return {name: files[file + "-ex"] for name, file in EXTREMES.items()}
+
+
+BY_NAME = extremes()
 TYPES = {128: "physical", 1024: "magical"}
 
 

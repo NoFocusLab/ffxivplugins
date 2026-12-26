@@ -27,12 +27,14 @@ public sealed record PartyMakeup(bool Known, bool ShieldHealer, bool RegenHealer
 /// <param name="TagFor">Mechanic type of a timeline label (your edits > learned > curated > cactbot).</param>
 /// <param name="Level">The level the plan is for (duty sync or your level): durations and upgrades.</param>
 /// <param name="Hit">How hard a timeline line hits (from hitweights.json), or null: weights then use <see cref="HitWeights.Default"/>.</param>
+/// <param name="Near">The size of a line that isn't in the table, from its fight's other hits (<see cref="HitWeights.Near"/>), or null.</param>
 /// <param name="Presses">What top healers press on each big hit (healerpresses.json), or null.</param>
 public sealed record PlanContext(Func<string, MechanicType> TagFor, float HealerLeadSeconds, IPlanEnv Env, int Level, PartyMakeup Party,
-    Func<TimelineEvent, HitInfo?>? Hit = null, HealerPresses? Presses = null)
+    Func<TimelineEvent, HitInfo?>? Hit = null, HealerPresses? Presses = null,
+    Func<TimelineEvent, float?>? Near = null)
 {
-    /// <summary>Share of max HP the hit takes before mitigation (data, else an [Estimate] by type).</summary>
-    public float Weight(TimelineEvent e) => Hit?.Invoke(e)?.Raw ?? HitWeights.Default(TagFor(e.Label));
+    /// <summary>Share of max HP the hit takes before mitigation (data, else its fight's other hits, else an [Estimate] by type).</summary>
+    public float Weight(TimelineEvent e) => Hit?.Invoke(e)?.Raw ?? Near?.Invoke(e) ?? HitWeights.Default(TagFor(e.Label));
 
     public DamageKind Kind(TimelineEvent e) => Hit?.Invoke(e)?.Kind ?? DamageKind.Unknown;
 }

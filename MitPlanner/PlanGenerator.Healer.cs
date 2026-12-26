@@ -8,8 +8,9 @@ namespace MitPlanner;
 /// Healer Default plans. They assume the other healer covers nothing (the owner, Dec 25 2026: as in live healing).
 ///   - Party hits get layers by size: one under 60% of max HP, two from 60%, three from 100%. A use still up counts.
 ///   - What at least half of the top healers press on a hit goes in first, hardest hits first; the rest is filled from
-///     the kit in its order. Long cooldowns only go on hits of 60%+.
+///     the kit in its order. Long cooldowns go on hits of 60%+; from savage and extreme up, what they leave goes on bare hits.
 ///   - Party heals go right after a big hit (or a burst of them): one from 50% of max HP, a second from 120%.
+///     From savage and extreme up, light hits within 15s of each other add up to that.
 ///   - Tank busters: one shield, two from 90%, plus the GCD shield from 150% or when nothing else is back, and a heal
 ///     on the tank after 100%+.
 ///   - GCD shields go on hits of 100%+, and on hits of 50%+ with nothing else: under that they cost damage for a hit
@@ -27,15 +28,19 @@ public static partial class PlanGenerator
     private const float AfterSeconds = 1.5f;
     /// <summary>Hits closer than this are one burst; the heal comes after the last.</summary>
     private const float BurstGap = 3f;
+    /// <summary>Light hits within this long of each other add up: three of 30% in 17s need a heal although no one of them does.</summary>
+    private const float WearSeconds = 15f;
+    /// <summary>A party heal goes after a burst from this size on.</summary>
+    public const float HealFrom = 0.5f;
     private const float Consensus = 0.5f;
     /// <summary>A hit under this share of max HP isn't worth a GCD.</summary>
     public const float GcdFrom = 0.5f;
 
-    /// <summary>How hard a hit lands, as a share of max HP: the table, else by type and how hard the content is [Estimate].</summary>
+    /// <summary>How hard a hit lands, as a share of max HP: the table, else its fight's other hits, else by type and how hard the content is [Estimate].</summary>
     public static float HealerSize(PlanContext ctx, FightDefinition fight, TimelineEvent ev)
     {
         if (ctx.Hit?.Invoke(ev) is { } hit) return hit.Raw;
-        return HitWeights.Default(ctx.TagFor(ev.Label), fight);
+        return ctx.Near?.Invoke(ev) ?? HitWeights.Default(ctx.TagFor(ev.Label), fight);
     }
 
     /// <summary>
@@ -60,7 +65,10 @@ public static partial class PlanGenerator
     public static List<TimelineEvent> HealerBusters(PlanContext ctx, Timeline timeline) =>
         OncePerHit(FirstPass(ctx, timeline, MechanicType.TankBuster).Concat(FirstPass(ctx, timeline, MechanicType.SharedTankBuster)));
 
-    /// <summary>Hits in quick succession, healed after the last one: that hit, and their sizes added up.</summary>
+    /// <summary>
+    /// Hits in quick succession, healed after the last one: that hit, and their sizes added up. In savage, extremes and harder,
+    /// light bursts too small for a heal count towards the next one within <see cref="WearSeconds"/>.
+    /// </summary>
     public static List<(TimelineEvent Last, float Size)> HealerBursts(PlanContext ctx, FightDefinition fight, List<TimelineEvent> hits)
     {
         var bursts = new List<(TimelineEvent Last, float Size)>();
@@ -70,6 +78,11 @@ public static partial class PlanGenerator
             if (bursts.Count > 0 && ev.FightTime - bursts[^1].Last.FightTime < BurstGap) bursts[^1] = (ev, bursts[^1].Size + size);
             else bursts.Add((ev, size));
         }
+        if (HitWeights.Tier(fight) != HitWeights.Difficulty.Normal)
+            for (var i = 1; i < bursts.Count; i++)
+                if (bursts[i].Size < HealFrom && bursts[i - 1].Size < HealFrom &&
+                    bursts[i].Last.FightTime - bursts[i - 1].Last.FightTime <= WearSeconds)
+                    bursts[i] = (bursts[i].Last, bursts[i].Size + bursts[i - 1].Size);
         return bursts;
     }
 
@@ -197,7 +210,7 @@ public static partial class PlanGenerator
         var bareBusters = busters.Where(ev => AddHealerBusterMits(ctx, fight, draft, ev) == 0).ToList();
 
         // 3. Heals after big hits.
-        AddHeals(0.5f, 1);
+        AddHeals(HealFrom, 1);
         AddHeals(1.2f, 2);
 
         // 4. More layers on the heavy ones, then GCD shields.
@@ -212,6 +225,11 @@ public static partial class PlanGenerator
 
         // What went in since can have moved a press by a stagger, so something may fit now that didn't.
         while (MoreLayers()) { }
+
+        // 5. Savage, extremes and harder: a hit that still has nothing gets a long cooldown nothing heavier could use.
+        if (HitWeights.Tier(fight) != HitWeights.Difficulty.Normal)
+            foreach (var (ev, _) in bySize.Where(h => draft.Layers(h.Event) == 0))
+                kit.Of(HealerUse.Party, gcd: false).Any(t => draft.Add(t, ev, after: false));
 
         bool MoreLayers()
         {

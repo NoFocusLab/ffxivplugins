@@ -83,7 +83,8 @@ public static class Program
             if (verbose && fromLibrary.Count > 0)
                 Console.WriteLine($"{fight.Name}: tagged from the library: {string.Join(", ", fromLibrary.Select(d => $"{d.Key} = {d.Value}"))}");
             var ctx = new PlanContext(Tag, 3f, new OfflineEnv(data, Level), Level, PartyMakeup.Unknown,
-                weights.Has(fight.TerritoryId) ? e => weights.For(fight.TerritoryId, timeline, e) : null, presses);
+                weights.Has(fight.TerritoryId) ? e => weights.For(fight.TerritoryId, timeline, e) : null, presses,
+                weights.Has(fight.TerritoryId) ? e => weights.Near(fight.TerritoryId, e, Tag(e.Label)) : null);
             var nBusters = PlanGenerator.FirstPass(ctx, timeline, MechanicType.TankBuster).Count +
                            PlanGenerator.FirstPass(ctx, timeline, MechanicType.SharedTankBuster).Count;
             if (nBusters == 0 && current) warnings.Add($"{fight.Name} ({fight.TerritoryId}): no mechanic tagged as a tank buster.");

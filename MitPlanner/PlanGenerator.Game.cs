@@ -15,13 +15,15 @@ public static partial class PlanGenerator
         // Hit sizes (settings-folder file, see Fights.Weights) when there are some for this fight; else estimates by type.
         var weights = Fights.Weights;
         System.Func<TimelineEvent, HitInfo?>? hit = null;
+        System.Func<TimelineEvent, float?>? near = null;
         if (weights.Has(fight.TerritoryId))
         {
             var timeline = Fights.Load(fight);
             hit = e => weights.For(fight.TerritoryId, timeline, e);
+            near = e => weights.Near(fight.TerritoryId, e, config.TagFor(fight, e.Label));
         }
         return new PlanContext(label => config.TagFor(fight, label), config.HealerLeadSeconds, GameEnv.Instance, level, party, hit,
-            Fights.Presses);
+            Fights.Presses, near);
     }
 
     public static Result Generate(Configuration config, FightDefinition fight, Timeline timeline,

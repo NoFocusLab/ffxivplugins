@@ -67,15 +67,17 @@ dropdown on the Plan tab (also on the timeline window, between pulls) picks the 
 Starter plan / Default for WHM, SCH, AST and SGE:
 - **The other healer counts for nothing:** the plan covers each hit with your own kit, as Combat Pilot's live healing does.
 - **By how hard a hit lands** (see Hit sizes): a raid-wide (or a stack in raids) gets one mit, shield or regen, two from
-  60% of max HP, three from 100%. A use that's still up counts. Two-minute cooldowns only go on hits of 60%+. With no
-  size in the table, party hits count 1.5 times the usual estimate in ultimates and 1.2 in savage, extremes and unreals.
+  60% of max HP, three from 100%. A use that's still up counts. Two-minute cooldowns go on hits of 60%+; from savage and
+  extreme up, one that nothing heavier could use goes on a hit that would have nothing. A hit that isn't in the table
+  takes the size of the fight's other hits of that name or kind. In a fight with no table, party hits count 1.5 times the
+  usual estimate in ultimates and 1.2 in savage; raid-wides in extremes and unreals count as 50% of max HP.
   In normal content, raid-wides and busters count as 40% of max HP (measured in normal raids and a dungeon, Dec 26 2026).
 - **One hit, one mit:** where a timeline has "Clawful (cast)" and "Clawful (damage)", only the line where it lands is planned.
-- **What top healers press comes first:** on the current savage and extreme fights, what at least half of the top
+- **What top healers press comes first:** on the current savage and the Dawntrail extremes, what at least half of the top
   FFLogs kills press on a hit goes in before anything else (`Data/healerpresses.json`, built by
   `tools/build_healer_presses.py`). The rest is filled by size.
 - **Heals after big hits:** a party heal 1.5 s after a hit (or the last of a quick burst) of 50%+ of max HP, a second from
-  120%. Auto-use skips it when nobody is under 90% (a heal on the tank: when that tank isn't). An entry with a negative lead time is one of these. Earthly Star is
+  120%. From savage and extreme up, light hits within 15 s of each other add up to that. Auto-use skips it when nobody is under 90% (a heal on the tank: when that tank isn't). An entry with a negative lead time is one of these. Earthly Star is
   placed so that it's charged by then and set off after the hit.
 - **Tank busters:** one shield on the tank, two from 90%, plus the GCD shield from 150% (from 50% when nothing else is back),
   and a heal on the tank after 100%+. Only when the buster targets a tank.
@@ -142,8 +144,8 @@ All starter plans (tank, healer, DPS) weigh each hit by how hard it lands, so wh
 everything the heavy hits keep their mits:
 - **With data:** a table bundled with the plugin lists, per fight and timeline line, the median share of max HP
   the hit takes before mitigation over top public FFLogs kills, how many players it hits, and its damage type.
-  Current savage (M9S to M12S) and the Dawntrail extremes (Zelenia, Necron, Arkveld, Doomtrain, Enuo), from
-  about 32 top kills per fight (fewer for hits some groups never take). Built by `tools/build_hit_weights.py`.
+  Current savage (M9S to M12S) and all eight Dawntrail extremes, from
+  about 32 top kills per fight (15 for Valigarmanda and Zoraal Ja, 8 for Queen Eternal; fewer for hits some groups never take). Built by `tools/build_hit_weights.py`.
   A `hitweights.json` in Mit Planner's settings folder overrides it. The plugin log says at startup which loaded.
 - **With data, untagged heavy hits get tags:** tanks only at 60%+ of max HP = tank buster (both tanks: shared),
   6+ players at 30%+ = raid-wide, 3 to 5 players at 50%+ = stack. Only for lines cactbot left untagged or called
