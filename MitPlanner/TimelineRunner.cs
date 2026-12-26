@@ -99,6 +99,9 @@ public sealed unsafe class TimelineRunner : IDisposable
 
     private void Restart(float at)
     {
+        // A boss seal message can arrive just before the combat flag: don't count the time out of combat
+        // from the previous fight against this clock.
+        outOfCombatSince = DateTime.MinValue;
         clockBase = at;
         lastTick = at;
         clock.Restart();
@@ -309,6 +312,25 @@ public sealed unsafe class TimelineRunner : IDisposable
     }
 
     // ================================================================ queries
+
+    /// <summary>
+    /// In a dungeon, on the way to a boss: the clock isn't in any boss's section, so the next lines in the
+    /// timeline (the first boss's, even once it's dead) aren't what's coming.
+    /// </summary>
+    public bool BetweenBosses
+    {
+        get
+        {
+            if (Timeline == null || Preview) return false;
+            float? first = null;
+            foreach (var e in Timeline.Events)
+                if (e is { Sync: SyncKind.SystemLog, LogId: 0x7DC, Time: > 0 } && (first == null || e.Time < first))
+                    first = e.Time;
+            if (first is not { } start) return false;
+            var now = Running ? Now : 0;
+            return now < start && !Timeline.Events.Any(e => !e.Hidden && e.Time < start);
+        }
+    }
 
     /// <summary>The next visible mechanics, including any that landed in the last second.</summary>
     public IEnumerable<TimelineEvent> Upcoming(int count, Func<TimelineEvent, bool>? filter = null)

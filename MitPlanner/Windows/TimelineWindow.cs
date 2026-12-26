@@ -99,6 +99,11 @@ public sealed class TimelineWindow : Window
                     ImGui.SetTooltip(locked ? "Plan that runs (switch between pulls)." : "Plan that runs in this fight. Edit plans in /mitplan.");
             }
         }
+        if (runner.BetweenBosses)
+        {
+            ImGui.TextDisabled("Waiting for the next boss. The timeline starts when its arena seals.");
+            return;
+        }
         if (!runner.Running) { ImGui.SameLine(); ImGui.TextDisabled("Waiting for the pull..."); }
 
         var events = runner.Upcoming(config.UpcomingCount,
