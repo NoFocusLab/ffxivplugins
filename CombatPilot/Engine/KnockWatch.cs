@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.ClientState.Objects.Types;
+using Shared;
 
 namespace CombatPilot.Engine;
 
@@ -32,7 +33,7 @@ public sealed class KnockWatch
         foreach (var o in Plugin.ObjectTable)
         {
             // Hidden casters (invisible copies of the boss) cast most of them, so hostile or not doesn't matter.
-            if (o is not IBattleNpc n || n.IsDead || !n.IsCasting) continue;
+            if (o is not IBattleNpc n || n.IsDead || !n.IsCastingSafe()) continue;
             var id = n.CastActionId;
             if (ignores.Contains(id) || !(pushes.Contains(id) || Marked(id))) continue;
             if (sheet.GetRowOrDefault(id) is not { } row) continue;

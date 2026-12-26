@@ -3,6 +3,11 @@ What each version changed and why, moved here from the README. It's long: search
 version instead of reading it through. New notes go at the top of the list. The README describes how
 Combat Pilot works now; where an older note disagrees with a newer one, the newer one holds.
 
+- **No more stops of about 9 s in fights with helper enemies (0.48.3).** In Abyssos: The Eighth Circle (Astrologian, Dec 26)
+  nothing was pressed for about 9 s, four times. The fight spawns enemies with no cast data, reading their cast bar threw
+  an error every frame, and each error ended the whole tick. Those enemies are now skipped (`Shared/CastBar.cs`, also in
+  Mit Planner 0.14.2, whose timeline stopped syncing in the same moments), and an error in the healing watch no longer
+  stops the rotation. Any job could have hit it. Not tried in game yet.
 - **Makes room for Mit Planner's planned GCDs (0.48.2).** Healers, Live: while Mit Planner (0.14+) presses a planned GCD
   shield or heal (Eukrasian Prognosis, Afflatus Rapture, Macrocosmos...), the next GCD slot is left to it instead of racing it
   for the slot (IPC `MitPlanner.GcdClaimed`, at most 6 s per press). Weaves go on as usual. Not tried in game yet.

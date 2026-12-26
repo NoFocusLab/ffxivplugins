@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.48.2.0</Version>
+    <Version>0.48.3.0</Version>
     <Author>NoFocusLab</Author>
     <Name>Combat Pilot</Name>
     <Punchline>Your own damage rotation: plans a few GCDs ahead from what's happening now and re-plans every GCD.</Punchline>
@@ -13,5 +13,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Jobs\*.json" LogicalName="CombatPilot.Jobs.%(Filename).json" />
     <EmbeddedResource Include="Engine\knockbacks.txt" LogicalName="CombatPilot.knockbacks.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\CastBar.cs" Link="Shared\CastBar.cs" />
   </ItemGroup>
 </Project>

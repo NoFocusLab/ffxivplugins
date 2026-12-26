@@ -132,6 +132,21 @@ public sealed unsafe class Pilot : IDisposable
         catch (Exception ex) { Plugin.Log.Error(ex, "Combat Pilot tick failed"); }
     }
 
+    private DateTime healErrorAt = DateTime.MinValue;
+
+    /// <summary>Healing's look at the fight. An error in it must never stop the rest: the damage and heals still go out.</summary>
+    private void WatchHealing(bool inCombat, bool flying)
+    {
+        try { Heal.Tick(Job!, LastState, inCombat, mit, flying, config.HealShadow); }
+        catch (Exception ex)
+        {
+            if ((DateTime.UtcNow - healErrorAt).TotalSeconds < 10) return; // it can fail every frame: one log line is enough
+            healErrorAt = DateTime.UtcNow;
+            Plugin.Log.Error(ex, "Healing watch failed; the rotation carries on");
+            Log.Note($"healing watch failed: {ex.GetType().Name}");
+        }
+    }
+
     private void Tick()
     {
         rsr.Tick();
@@ -190,7 +205,7 @@ public sealed unsafe class Pilot : IDisposable
         if (Mode == PilotMode.Live && !Paused && !Opener.Active && !Sequence.Running && Job.Def.Job == "DNC" &&
             Partner.Update(me, inCombat, GameState.Read(Job).GcdRemaining, Log.Note)) return;
         var flying = Mode == PilotMode.Live && !Paused;
-        if (config.HealShadow || flying) Heal.Tick(Job, LastState, inCombat, mit, flying, config.HealShadow);
+        if (config.HealShadow || flying) WatchHealing(inCombat, flying);
         if (flying && !inCombat && !Opener.Active && HealBetweenPulls(me)) return;
         if (Job.Def.Job == "AST" && (Mode != PilotMode.Live || Paused)) StarShadow(inCombat);
         if (!inCombat && !Opener.Active && !MayEngage()) { EndFight(); return; }
@@ -692,7 +707,7 @@ public sealed unsafe class Pilot : IDisposable
         double? best = null;
         foreach (var o in Plugin.ObjectTable)
         {
-            if (o is not Dalamud.Game.ClientState.Objects.Types.IBattleNpc n || n.IsDead || !n.IsCasting) continue;
+            if (o is not Dalamud.Game.ClientState.Objects.Types.IBattleNpc n || n.IsDead || !Shared.CastBar.IsCastingSafe(n)) continue;
             // Hidden casters (sub-kind 11: invisible copies of the boss that cast most area attacks) count too.
             if ((n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) == 0 && (byte)n.BattleNpcKind != 11) continue;
             if (sheet.GetRowOrDefault(n.CastActionId) is not { } row) continue;

@@ -10,6 +10,7 @@ using Dalamud.Hooking;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
+using Shared;
 using ObjectKind = Dalamud.Game.ClientState.Objects.Enums.ObjectKind;
 
 namespace MitPlanner;
@@ -168,7 +169,7 @@ public sealed unsafe class TimelineRunner : IDisposable
         foreach (var obj in Plugin.ObjectTable)
         {
             if (obj.ObjectKind != ObjectKind.BattleNpc || obj is not IBattleChara npc) continue;
-            if (!npc.IsCasting) { castsSeen.RemoveWhere(c => c.Entity == npc.EntityId); continue; }
+            if (!npc.IsCastingSafe()) { castsSeen.RemoveWhere(c => c.Entity == npc.EntityId); continue; }
 
             if (castsSeen.Add((npc.EntityId, npc.CastActionId)))
                 TrySync(npc.CastActionId, SyncKind.StartsUsing, npc.EntityId);

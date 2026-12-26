@@ -8,6 +8,7 @@ using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.ClientState.Objects.Types;
 using FFXIVClientStructs.FFXIV.Client.Game;
+using Shared;
 
 namespace CombatPilot.Engine.Healing;
 
@@ -400,7 +401,7 @@ public sealed unsafe class HealShadow
         var bossHp = 8.0 * (tanks.Count > 0 ? tanks.Max(m => m.MaxHp) : me.MaxHp);
         foreach (var o in Plugin.ObjectTable)
         {
-            if (o is not IBattleNpc n || n.IsDead || !n.IsCasting || n.CastActionId == 0) continue;
+            if (o is not IBattleNpc n || n.IsDead || !n.IsCastingSafe() || n.CastActionId == 0) continue;
             if ((n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) == 0) continue;
             if (System.Numerics.Vector3.Distance(n.Position, me.Position) > 50) continue;
             var left = Math.Max(0, n.TotalCastTime - n.CurrentCastTime);
@@ -422,7 +423,7 @@ public sealed unsafe class HealShadow
         var sheet = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>();
         foreach (var m in s.Members)
         {
-            if (m.IsMe || m.Dead || Plugin.ObjectTable.SearchById(m.ObjectId) is not IBattleChara { IsCasting: true } c || c.CastActionId == 0) continue;
+            if (m.IsMe || m.Dead || Plugin.ObjectTable.SearchById(m.ObjectId) is not IBattleChara c || !c.IsCastingSafe() || c.CastActionId == 0) continue;
             if (sheet.GetRowOrDefault(c.CastActionId) is not { } row || CureHp(c.CastActionId) is not (> 0 and var hp)) continue;
             casts.Casting(m.Job, c.CastActionId, row.Name.ExtractText(), hp, Reached(s, row, m, c.CastTargetObjectId), Math.Max(0, c.TotalCastTime - c.CurrentCastTime), now);
         }

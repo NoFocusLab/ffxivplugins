@@ -182,7 +182,7 @@ public sealed unsafe class Targeting : IDisposable
         {
             foreach (var obj in Plugin.ObjectTable)
             {
-                if (obj.ObjectKind != ObjectKind.BattleNpc || obj is not IBattleChara npc || !npc.IsCasting) continue;
+                if (obj.ObjectKind != ObjectKind.BattleNpc || obj is not IBattleChara npc || !Shared.CastBar.IsCastingSafe(npc)) continue;
                 if (!ev.IdPattern.IsMatch(npc.CastActionId.ToString("X"))) continue;
 
                 var target = Plugin.ObjectTable.SearchById(npc.CastTargetObjectId);

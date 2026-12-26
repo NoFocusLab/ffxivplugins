@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.14.1.0</Version>
+    <Version>0.14.2.0</Version>
     <Author>NoFocusLab</Author>
     <Name>Mit Planner</Name>
     <Punchline>Boss timeline with countdowns, plus a per-job cooldown plan that tells you what to press and when.</Punchline>
@@ -17,5 +17,8 @@
     <EmbeddedResource Include="Data\mechanics.json" LogicalName="MitPlanner.Data.mechanics.json" />
     <EmbeddedResource Include="Data\healerpresses.json" LogicalName="MitPlanner.Data.healerpresses.json" />
     <EmbeddedResource Include="Routes\*.json" LogicalName="MitPlanner.Routes.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\CastBar.cs" Link="Shared\CastBar.cs" />
   </ItemGroup>
 </Project>
