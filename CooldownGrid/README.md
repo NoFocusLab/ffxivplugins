@@ -31,7 +31,26 @@ Commands: `/cdgrid` (settings), `/cdgrid lock`, `/cdgrid unlock`, `/cdgrid show`
 
    Support for tanks: Provoke, Interject, Low Blow, Arm's Length, Sprint,
    Limit Break. Shirk lives in OT Sent Mits: it always goes to the other tank,
-   whichever group you put it in (0.4.1 moves it there in existing layouts). Every other class starts with Sprint + Limit Break in Support.
+   whichever group you put it in (0.4.1 moves it there in existing layouts).
+
+**DPS** start with self-heals in **Defensive (self)**, party mitigations in **Defensive (group)**, and Sprint and
+Limit Break (plus Arm's Length for melee and physical ranged) in Support. 0.13.0 adds any of the self-heals,
+mitigations and Arm's Length you haven't placed to jobs you've already set up.
+
+| | Defensive (self) | Defensive (group) |
+|---|---|---|
+| MNK | Riddle of Earth, Second Wind, Bloodbath | Feint |
+| SAM | Third Eye/Tengentsu, Second Wind, Bloodbath | Feint |
+| RPR | Arcane Crest, Second Wind, Bloodbath | Feint |
+| DRG, NIN, VPR | Second Wind, Bloodbath | Feint |
+| BRD | Second Wind | Troubadour |
+| MCH | Second Wind | Tactician, Dismantle |
+| DNC | Curing Waltz, Second Wind | Shield Samba |
+| BLM, SMN | | Addle |
+| RDM | | Addle, Magick Barrier |
+| PCT | | Addle, Tempera Coat, Tempera Grassa |
+
+Crafters, gatherers and Blue Mage start with Sprint + Limit Break in Support.
 
 **Healers** (WHM, SCH, AST, SGE) start with a **Tank** group: clicking casts on the tank
 who's tanking (the one enemies are attacking), no targeting needed.
@@ -69,8 +88,7 @@ plugins' windows opened from it follow Dalamud's "Hide plugin UI during cutscene
 - Yellow number bottom-right: current charges (for Limit Break: filled bars).
 
 ## Notes
-- The ability list comes from game data, so every combat job works; the four
-  tanks have starter layouts so far.
+- The ability list comes from game data, so every combat job works.
 - Targeting works like a hotbar: self abilities hit you; targeted ones
   (Provoke, Interject...) use your current target. Exceptions: anything in OT
   Sent Mits, and Shirk anywhere, go to the other tank in the party.

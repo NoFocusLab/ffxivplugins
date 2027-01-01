@@ -160,6 +160,13 @@ public sealed unsafe class BarsWindow : Window
                 (p.Mover.Status.Length > 0 ? $"\nNow: {p.Mover.Status}" : "")))
         { c.Follow = !c.Follow; changed = true; if (!c.Follow) p.Mover.StopFollow(); }
 
+        Next();
+        if (Controls.Switch("sprint", "Sprint out", c.SprintOut,
+                "Standing in an AoE, Sprint when walking won't get you out in time and Sprint will (needs BossMod).\n" +
+                "Held when your Mit Planner plan has Sprint within the next minute. Turn off for fights where you save it." +
+                (p.SprintWhy.Length > 0 ? $"\nLast: {p.SprintWhy}" : "")))
+        { c.SprintOut = !c.SprintOut; changed = true; }
+
         if (job.Def.Travel is { } home)
         {
             Next();

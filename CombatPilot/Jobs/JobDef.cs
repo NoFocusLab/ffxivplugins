@@ -291,6 +291,10 @@ public sealed class StatusDef
     /// last Lemure Shroud). Live reads the real status.
     /// </summary>
     public string? EndsWithout { get; set; }
+    /// <summary>Simulator: granted when the last stack is used (Hyperphantasia: Rainbow Bright). Live reads the real status.</summary>
+    public Grant? WhenUsedUp { get; set; }
+    /// <summary>[Estimate] potency counted against a plan for each stack still unused at its end, or left to run out.</summary>
+    public double LostPerStack { get; set; }
     public int MaxStacks { get; set; } = 0;
     /// <summary>While up, every damaging weaponskill adds this potency and uses a stack (Bunshin's shadow).</summary>
     public double ExtraPerWeaponskill { get; set; }
@@ -331,6 +335,14 @@ public sealed class WindowHold
     public string LostWith { get; set; } = "";
     /// <summary>The window has to open at least this long (s) before that [Estimate]: room for both weaves.</summary>
     public double Room { get; set; } = 4;
+}
+
+public sealed class PressWith
+{
+    /// <summary>The cooldown to go out right after.</summary>
+    public string Action { get; set; } = "";
+    /// <summary>Wait when that one is ready, or back within this long (s).</summary>
+    public double Within { get; set; } = 20;
 }
 
 public sealed class ActionDef
@@ -511,6 +523,11 @@ public sealed class ActionDef
     /// Aspect Mastery III at 35: Umbral Ice III halves fire casts, Astral Fire III halves ice casts).
     /// </summary>
     public List<CastTimeWith> CastTimeWith { get; set; } = new();
+    /// <summary>
+    /// GCD length multipliers while a status is up, first match wins (Pictomancer: Inspiration, inside
+    /// Starry Muse, 25% shorter for aetherhue spells and Star Prism; not Holy in White or Comet in Black).
+    /// </summary>
+    public List<CastTimeWith> RecastWith { get; set; } = new();
     /// <summary>The hard cast (no instant boost) is only for when no melee GCD reaches (Paladin's Holy Spirit).</summary>
     public bool CastOnlyAtRange { get; set; }
     /// <summary>Potency under a status, first match wins (Holy Spirit: Divine Might 500, then Requiescat 700).</summary>
@@ -527,6 +544,8 @@ public sealed class ActionDef
     public List<string> AllyOrder { get; set; } = new();
     /// <summary>Kept for a buff window that comes before it would be lost (the Balance and the Spear for Divination).</summary>
     public WindowHold? HoldFor { get; set; }
+    /// <summary>Goes out right after another cooldown, in a party: waits for it when it is ready or nearly back (Radiant Finale: Battle Voice).</summary>
+    public PressWith? With { get; set; }
     /// <summary>AllyTarget: goes on yourself when no one else is there (solo).</summary>
     public bool AllySelfIfAlone { get; set; }
     /// <summary>

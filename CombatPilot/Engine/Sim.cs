@@ -33,6 +33,17 @@ public sealed class Sim
     public PositionInfo? Pos;
     /// <summary>Boss downtime (no damage lands): from, until.</summary>
     public List<(double From, double Until)> Downtime = new();
+
+    /// <summary>Seconds between two times with the boss there to be hit.</summary>
+    public double Uptime(double from, double to)
+    {
+        var up = to - from;
+        foreach (var (f, u) in Downtime) up -= Math.Max(0, Math.Min(to, u) - Math.Max(from, f));
+        return Math.Max(0, up);
+    }
+
+    /// <summary>How many of the next `seconds` the boss is there for.</summary>
+    public double Present(double seconds) => Downtime.Count == 0 ? seconds : Uptime(T, T + seconds);
     /// <summary>Per recast group: time spent sitting at full charges (wasted cooldown).</summary>
     public Dictionary<int, double> Idle = new();
     public double Damage;
@@ -43,6 +54,8 @@ public sealed class Sim
     public double LastGcdAt = -10;
     /// <summary>Cast time of the last action applied (0 = instant).</summary>
     public double LastCast;
+    /// <summary>The last action's <see cref="RecastMult"/>, judged before it used anything up.</summary>
+    public double LastRecastMult = 1;
     /// <summary>Your GCD / 2.5: cast times shrink with spell speed like the GCD (Ruin III 1.5 -> 1.40 at 2.34).</summary>
     public double SpeedScale = 1;
     /// <summary>Rolls chance grants (the simulator's world). Null in the look-ahead: expected values instead.</summary>
@@ -199,6 +212,14 @@ public sealed class Sim
     public Boost? BoostFor(BoundAction a, bool combo = false) =>
         a.Def.Boosts.FirstOrDefault(b => Has(b.Status) && (!b.ComboOnly || combo));
 
+    /// <summary>What a status up right now does to this action's GCD length (1: nothing).</summary>
+    public double RecastMult(BoundAction a)
+    {
+        foreach (var c in a.Def.RecastWith)
+            if (StacksOf(c.Status) >= c.MinStacks) return c.Mult;
+        return 1;
+    }
+
     /// <summary>Cast time if pressed now (0 = instant).</summary>
     public double CastFor(BoundAction a)
     {
@@ -276,9 +297,13 @@ public sealed class Sim
     }
 
     /// <summary>Seconds of new ticking a DoT of `duration` adds at time t over one with `had` left, on an enemy dying at `dies`.</summary>
-    private static double Ticking(double t, double duration, double had, double dies)
+    private double Ticking(double t, double duration, double had, double dies)
     {
-        if (dies >= NoDeath || double.IsInfinity(dies)) return Math.Max(0, duration - had);
+        // Ticks don't land while the boss is away.
+        var lasts = dies >= NoDeath || double.IsInfinity(dies);
+        if (Downtime.Count > 0)
+            return lasts ? Uptime(t + had, t + duration) : Uptime(Math.Min(t + had, dies), Math.Min(t + duration, dies));
+        if (lasts) return Math.Max(0, duration - had);
         return Math.Max(0, Math.Min(t + duration, dies) - Math.Min(t + had, dies));
     }
 
@@ -312,6 +337,7 @@ public sealed class Sim
         var freeCharge = d.UsesCharge != null && d.UsesCharge.FreeWith.Any(Has);
         var boost = BoostFor(a, combo);
         LastCast = CastFor(a);
+        LastRecastMult = RecastMult(a);
         // A boost at the action's own level-100 potency only changes the cast (Swiftcast, Firestarter):
         // below 100 it keeps the potency at your level.
         if (boost is { Bonus: > 0 }) potency += boost.Bonus;
@@ -390,7 +416,13 @@ public sealed class Sim
         }
         if (stackUsed != null && stackUsed != d.FreeWith) UseStack(stackUsed);
         if (boost is { Consume: true }) UseStack(boost.Status);
-        foreach (var c in d.ConsumesStack) UseStack(c);
+        foreach (var c in d.ConsumesStack)
+        {
+            var had = Has(c);
+            UseStack(c);
+            if (had && !Has(c) && job.Def.Statuses.TryGetValue(c, out var spent) && spent.WhenUsedUp is { Status: not null } w &&
+                w.MinLevel <= job.Level) Grant(w, job);
+        }
         if (d.StackCost.Count > 0 && d.GaugeCost == 0 && d.FreeWith != null && Has(d.FreeWith)) UseStack(d.FreeWith);
         else foreach (var cost in d.StackCost) for (var i = 0; i < cost.Stacks; i++) UseStack(cost.Status);
         // Shadows (Bunshin): an extra hit on each damaging weaponskill (not ninjutsu). Blood Weapon:

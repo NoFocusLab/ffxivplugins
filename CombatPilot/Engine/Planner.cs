@@ -43,6 +43,11 @@ public sealed class PlannerSettings
     public int ReservedWeaves;
     /// <summary>Burst actions held by the bar's toggle.</summary>
     public HashSet<string> Held = new();
+    /// <summary>Your raid buffs (their press) and when they wait for the party's burst, seconds from now (see BurstHolds).</summary>
+    public HashSet<string> RaidBuffs = new();
+    public (double From, double Until)? PartyHold;
+    /// <summary>What each second your raid buff sits ready costs the party, in your potency (RaidBuffs.LateCosts; empty: alone).</summary>
+    public Dictionary<string, double> LateCosts = new();
     public AoeMode Aoe = AoeMode.Auto;
     /// <summary>
     /// Positional finisher already chosen (and walked for) when the combo step before it went out:
@@ -108,6 +113,14 @@ public static class Planner
             start.MpRegenPerTick = job.Def.MpRegenPerTick;
             start.MpFloor = set.MpFloor;
             var root = new Node { Sim = start, NextIsGcd = forGcd };
+            // When every enemy is expected to be dead (all with a time to live): MP left after that does
+            // no damage (and refills between pulls), so it isn't worth anything at the plan's end.
+            allDeadAt = g.Enemies.Count > 0 && g.Enemies.All(e => e.Ttk < Sim.NoDeath) && g.TargetTtk < Sim.NoDeath
+                ? Math.Max(g.TargetTtk, g.Enemies.Max(e => e.Ttk)) : double.PositiveInfinity;
+            // Said first, so the log's "out:" list shows it.
+            foreach (var a in job.Actions)
+                if (start.Ready(a) && HeldForReturn(start, a, job, allDeadAt)) excluded.Add($"{a.Name} (held for the boss to come back)");
+                else if (start.Ready(a) && HeldForParty(start, a, set)) excluded.Add($"{a.Name} (held {set.PartyHold!.Value.Until - start.T:0} s for the party's burst)");
             if (!forGcd) root.WeavesLeft = Math.Max(0, WeavesBetween(Math.Max(0, start.LockUntil), start.GcdReadyAt) - set.ReservedWeaves);
             if (!forGcd && root.WeavesLeft == 0) { decision.Label = Skip; return decision; }
             // A proc that the next weaponskill throws away (Gunbreaker's Continuations) is free damage
@@ -129,11 +142,12 @@ public static class Planner
             horizonSec = HorizonSeconds > 0 ? HorizonSeconds : job.Def.HorizonFor(job.Level);
             fillRate = FillRate > 0 ? FillRate : job.Def.PotencyPerSecondFor(job.Level);
             horizonEnd = start.T + horizonSec;
-            // When every enemy is expected to be dead (all with a time to live): MP left after that does
-            // no damage (and refills between pulls), so it isn't worth anything at the plan's end.
-            allDeadAt = g.Enemies.Count > 0 && g.Enemies.All(e => e.Ttk < Sim.NoDeath) && g.TargetTtk < Sim.NoDeath
-                ? Math.Max(g.TargetTtk, g.Enemies.Max(e => e.Ttk)) : double.PositiveInfinity;
             idleFree = null;
+            lateCosts = null;
+            // Everything dead before the buff has done much: keep it for the next pack.
+            if (set.LateCosts.Count > 0 && allDeadAt > start.T + LateMinLife)
+                foreach (var a in job.Actions)
+                    if (a.CooldownGroup >= 0 && set.LateCosts.TryGetValue(a.Name, out var late)) (lateCosts ??= new())[a.CooldownGroup] = late;
             effectiveTerminal = EffectiveTerminalValues(start, g, job, set);
             var frontier = new List<Node> { root };
             var done = new List<Node>();
@@ -222,12 +236,86 @@ public static class Planner
     /// The window opens later, but before this would be lost: it's worth more there, and nothing is lost by waiting. (In
     /// the owner's Dec 24 run 4 of 13 cards met a Divination.) Not when the fight ends first.
     /// </summary>
-    private static bool KeptForWindow(Sim c, WindowHold w, JobBinding job)
+    private static bool KeptForWindow(Sim c, WindowHold w, JobBinding job, PlannerSettings set)
     {
         if (c.Has(w.Action) || !job.ByName.TryGetValue(w.Action, out var opens) || !job.ByName.TryGetValue(w.LostWith, out var loses)) return false;
         if (!c.Cd.TryGetValue(opens.CooldownGroup, out var o) || !c.Cd.TryGetValue(loses.CooldownGroup, out var l)) return false;
         var opensIn = o.Charges > 0 ? 0 : o.NextChargeIn;
+        if (set.RaidBuffs.Contains(w.Action) && set.PartyHold is { } h && c.T + opensIn >= h.From && c.T + opensIn < h.Until) opensIn = h.Until - c.T;
         return opensIn + w.Room <= (l.Charges > 0 ? 0 : l.NextChargeIn) && c.T + opensIn + w.Room < allDeadAt;
+    }
+
+    /// <summary>[Estimate] seconds the enemies must live after two cooldowns go out together for the wait to pay (half the buff).</summary>
+    private const double WithMinLife = 10;
+    /// <summary>This goes out together with another cooldown that's nearly back (Radiant Finale with Battle Voice), in a party, unless everything dies first.</summary>
+    public static bool WaitsFor(Sim c, PressWith w, JobBinding job, PlannerSettings set)
+    {
+        // Alone, your own damage decides. Held on the bar: it isn't coming, so don't wait for it.
+        if (set.LateCosts.Count == 0 || set.Held.Contains(w.Action) || !job.ByName.TryGetValue(w.Action, out var other) || !c.Cd.TryGetValue(other.CooldownGroup, out var cd)) return false;
+        var back = cd.Charges > 0 ? 0 : cd.NextChargeIn;
+        return back <= w.Within && c.T + back + WithMinLife < allDeadAt;
+    }
+
+    /// <summary>Cooldowns at least this long (seconds) are worth holding for the boss to come back.</summary>
+    private const double LongRecast = 45;
+    /// <summary>[Estimate] a burst that gets this much of its window on the boss goes out now.</summary>
+    private const double EnoughUptime = 0.75;
+
+    /// <summary>
+    /// What a press hands out that takes time to collect: damage buffs, and stacks (one GCD each). Lasts: how long
+    /// you have. Full: seconds of boss needed to get all of it. Enough: the share of Full that's fine to press for.
+    /// Empty: it all lands on the press, or the job file doesn't say.
+    /// </summary>
+    public static IEnumerable<(double Lasts, double Full, double Enough, bool Stacks)> BurstNeeds(BoundAction a, JobBinding job)
+    {
+        foreach (var gr in a.Def.Grants)
+        {
+            if (gr.Status == null || gr.MinLevel > job.Level || (gr.MaxLevel > 0 && job.Level > gr.MaxLevel) ||
+                !job.Def.Statuses.TryGetValue(gr.Status, out var sd)) continue;
+            // A buff that's spent a GCD at a time (Manafication) isn't all lost with the seconds, and what comes with it
+            // (stacks, procs) waits out the downtime: half of it landing is enough to press.
+            if (sd.DamageMult > 1 && !sd.Maintained && gr.Stacks > 1) yield return (gr.Duration, Math.Min(gr.Stacks * 2.5, gr.Duration), 0.5, false);
+            else if (sd.DamageMult > 1 && !sd.Maintained) yield return (Math.Min(gr.Duration, 30), Math.Min(gr.Duration, 30), EnoughUptime, false);
+            else if (gr.Stacks > 1) yield return (gr.Duration, Math.Min(gr.Stacks * 2.5, gr.Duration), 1, true);
+        }
+    }
+
+    /// <summary>
+    /// A cooldown whose payoff the boss would miss (leaving, or gone) waits for it to come back: stacks that would
+    /// run out unused, or a long cooldown's damage buff. With one charge it waits only when the wait costs less than
+    /// what pressing now would throw away: (wait / recast) of a use against the share the boss would miss.
+    /// Never when everything is expected dead (deadAt) before the boss would leave: there's no coming back to wait for.
+    /// </summary>
+    public static bool HeldForReturn(Sim c, BoundAction a, JobBinding job, double deadAt = double.PositiveInfinity)
+    {
+        if (c.Downtime.Count == 0 || a.CooldownGroup < 0 || !c.Cd.TryGetValue(a.CooldownGroup, out var cd)) return false;
+        if (deadAt <= c.Downtime.Where(d => d.Until > c.T).Select(d => d.From).DefaultIfEmpty(0).Min()) return false;
+        var share = 1.0;
+        var short_ = false;
+        foreach (var (lasts, full, enough, stacks) in BurstNeeds(a, job))
+        {
+            if (!stacks && (cd.MaxCharges > 1 || cd.RecastPerCharge < LongRecast)) continue;
+            var has = c.Uptime(c.T, c.T + lasts) / full;
+            if (has >= enough - 0.001) continue;
+            short_ = true;
+            share = Math.Min(share, has);
+        }
+        if (!short_) return false;
+        if (cd.MaxCharges > 1) return true; // charges bank: waiting loses nothing
+        var back = c.Downtime.Where(d => d.Until > c.T).Select(d => d.Until - c.T).DefaultIfEmpty(0).Min();
+        return back < (1 - share) * cd.RecastPerCharge;
+    }
+
+    /// <summary>
+    /// Your raid buff waits for the party's burst (BurstHolds). A dance is started early, so that its finish, which is what
+    /// buffs the party, lands on time. Enemies about to
+    /// die don't end the wait: most holds are add phases, and the boss comes back after them.
+    /// </summary>
+    public static bool HeldForParty(Sim c, BoundAction a, PlannerSettings set)
+    {
+        if (set.PartyHold is not { } h || !set.RaidBuffs.Contains(a.Name)) return false;
+        var lands = c.T + (a.Def.Sequence != null ? a.Def.WeaveFrom : 0);
+        return lands >= h.From && lands < h.Until;
     }
 
     private static bool Usable(Sim c, BoundAction a, JobBinding job, PlannerSettings set)
@@ -235,7 +323,9 @@ public static class Planner
         if (set.Held.Contains(a.Name) || !c.Ready(a) || !c.Allowed(a, job)) return false;
         if (a.Def.AllyTarget && set.NoPartner.Contains(a.Name)) return false;
         if (a.Def.PlanNever || (a.Def.PlanUntil > 0 && job.Level > a.Def.PlanUntil)) return false;
-        if (a.Def.HoldFor is { } w && KeptForWindow(c, w, job)) return false;
+        if (a.Def.With is { } with && WaitsFor(c, with, job, set)) return false;
+        if (a.Def.HoldFor is { } w && KeptForWindow(c, w, job, set)) return false;
+        if (HeldForReturn(c, a, job, allDeadAt) || HeldForParty(c, a, set)) return false;
         // True North against a target with no positionals does nothing (found by the simulator).
         if (a.Def.CostIfCanMove > 0 && c.Pos is { Omni: true }) return false;
         // True North: not while auto-move can reach both the rear and the flank safely within a GCD
@@ -313,7 +403,7 @@ public static class Planner
                     (!nearNow || job.Actions.Any(x => x.IsGcd && !x.Def.Ranged && !x.Def.RangedOk && Reaches(x, g, set)))) continue;
                 var c = at0.Clone();
                 c.Apply(a, job, Hits(a, g, set, c.T), set.CritDhFactor, set.CritFactor, Lives(a, g, c.T));
-                c.GcdReadyAt = t + a.GcdTimeAt(g.GcdLength);
+                c.GcdReadyAt = t + a.GcdTimeAt(g.GcdLength) * c.LastRecastMult;
                 c.LastGcdAt = t;
                 // Casting: no weaving until the cast (plus slide-cast margin) is done. Sequences
                 // (mudras): not until the last button.
@@ -462,7 +552,7 @@ public static class Planner
         c.SwapDots(a, job, best.Id);
         c.Path[^1] = a.Name + SpreadArrow + best.Name;
         if (first) c.FirstOnto = best.Id;
-        c.GcdReadyAt = t + a.GcdTimeAt(g.GcdLength);
+        c.GcdReadyAt = t + a.GcdTimeAt(g.GcdLength) * c.LastRecastMult;
         c.LastGcdAt = t;
         c.LockUntil = t + Math.Max(Math.Max(Sim.GcdLock, a.Def.WeaveFrom), c.LastCast > 0 ? c.LastCast + 0.1 : 0);
         return c;
@@ -536,7 +626,7 @@ public static class Planner
     {
         foreach (var burstName in job.Def.Burst)
         {
-            if (!job.ByName.TryGetValue(burstName, out var b) || b.IsGcd || set.Held.Contains(burstName)) continue;
+            if (!job.ByName.TryGetValue(burstName, out var b) || b.IsGcd || set.Held.Contains(burstName) || HeldForParty(s, b, set)) continue;
             if (!s.Cd.TryGetValue(b.CooldownGroup, out var cd) || (cd.Charges == 0 && cd.NextChargeIn > g.GcdLength + 0.5)) continue;
             foreach (var need in b.Def.Requires)
             {
@@ -595,6 +685,10 @@ public static class Planner
     [ThreadStatic] private static Dictionary<string, double>? effectiveTerminal;
     /// <summary>Recasts that may sit ready on this pack at no cost: every action on them is a GCD that an area filler beats.</summary>
     [ThreadStatic] private static HashSet<int>? idleFree;
+    /// <summary>Your raid buffs' cooldown groups and what a second of each sitting ready costs the party.</summary>
+    [ThreadStatic] private static Dictionary<int, double>? lateCosts;
+    /// <summary>[Estimate] seconds the enemies must have left for a late raid buff to count.</summary>
+    private const double LateMinLife = 20;
 
     /// <summary>
     /// A proc or stack is only worth something at the plan's end if the GCDs that use it beat what you'd
@@ -676,12 +770,14 @@ public static class Planner
         foreach (var (name, st) in s.Statuses)
         {
             var left = st.Until - s.T;
-            if (left <= 0 || !def.Statuses.TryGetValue(name, out var sd)) continue;
-            if (sd.DamageMult > 1 && !sd.Maintained) v += (sd.DamageMult - 1) * def.PotencyPerSecond * Math.Min(left, 30);
+            if (!def.Statuses.TryGetValue(name, out var sd)) continue;
+            if (sd.LostPerStack > 0) v -= sd.LostPerStack * st.Stacks;
+            if (left <= 0) continue;
+            if (sd.DamageMult > 1 && !sd.Maintained) v += (sd.DamageMult - 1) * def.PotencyPerSecond * s.Present(Math.Min(left, 30));
             // A proc or stack only counts as "still in hand" if there's time left to use it: one
             // about to run out is worth nothing (testing: an Inner Release stack ran out unused).
             var tv = effectiveTerminal != null && effectiveTerminal.TryGetValue(name, out var etv) ? etv : sd.TerminalValueFor(job.Level);
-            if (tv > 0 && left > ExpirySafety) v += tv * Math.Max(1, st.Stacks);
+            if (tv > 0 && s.Present(left) > ExpirySafety) v += tv * Math.Max(1, st.Stacks);
         }
 
         // Partway through a combo: the next step's combo bonus is still to come.
@@ -701,6 +797,7 @@ public static class Planner
             if (cd.RecastPerCharge < 5) continue;
             var worth = job.Actions.Where(a => a.CooldownGroup == group).Select(a => ActionWorth(a, job)).DefaultIfEmpty(0).Max();
             v -= idle * worth / Math.Max(1, cd.RecastPerCharge);
+            if (lateCosts != null && lateCosts.TryGetValue(group, out var late)) v -= idle * late;
         }
         return v;
     }
@@ -714,6 +811,9 @@ public static class Planner
             if (gr.Status != null && job.Def.Statuses.TryGetValue(gr.Status, out var sd))
             {
                 w += sd.TerminalValueFor(job.Level) * Math.Max(1, gr.Stacks);
+                // And what using up all its stacks hands out (Starry Muse's Hyperphantasia: Rainbow Bright).
+                // Any level, like the grants above.
+                if (sd.WhenUsedUp is { Status: { } up } && job.Def.Statuses.TryGetValue(up, out var usd)) w += usd.TerminalValueFor(job.Level);
                 // A damage window it opens is part of what it's worth (Kunai's Bane: +10% for 15 s;
                 // without this, a cooldown waiting on a setup looked cheap to leave idle).
                 if (sd.DamageMult > 1 && !sd.Maintained) w += (sd.DamageMult - 1) * job.Def.PotencyPerSecond * gr.Duration;

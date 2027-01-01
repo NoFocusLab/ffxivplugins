@@ -13,6 +13,20 @@ namespace CombatPilot.Engine;
 /// </summary>
 public static unsafe class Facing
 {
+    private static readonly TurnHold hold = new();
+    private static double Now => Environment.TickCount64 / 1000.0;
+
+    /// <summary>Something else just turned you away (a gaze): no turning back and no attacks for a moment.</summary>
+    public static bool Held => hold.Held(Now);
+
+    /// <summary>Every frame in a fight. True when a hold starts.</summary>
+    public static bool Watch(IGameObject me, IGameObject? target)
+    {
+        var am = ActionManager.Instance();
+        return am != null && hold.Update(Now, me.Position, me.Rotation,
+            target == null || target.GameObjectId == me.GameObjectId ? null : OffBy(me, target), am->AnimationLock);
+    }
+
     /// <summary>Angle between where you face and the target, 0-180.</summary>
     public static float OffBy(IGameObject me, IGameObject target)
     {
@@ -35,6 +49,7 @@ public static unsafe class Facing
         var am = ActionManager.Instance();
         if (me == null || target == null || am == null || target.GameObjectId == me.GameObjectId) return 0;
         var off = OffBy(me, target);
+        if (Held) return off;
         var pos = target.Position;
         am->AutoFaceTargetPosition(&pos);
         return off;
@@ -51,7 +66,7 @@ public static unsafe class Facing
     public static void Keep(IGameObject? target)
     {
         var me = Plugin.ObjectTable.LocalPlayer;
-        if (me == null || target == null || me.IsCasting || target.GameObjectId == me.GameObjectId) return;
+        if (me == null || target == null || me.IsCasting || Held || target.GameObjectId == me.GameObjectId) return;
         var now = DateTime.UtcNow;
         if ((now - lastKeep).TotalSeconds < 0.3) return;
         lastKeep = now;

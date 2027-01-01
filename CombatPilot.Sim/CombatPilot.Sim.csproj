@@ -27,6 +27,12 @@
     <Compile Include="../CombatPilot/Engine/TargetPick.cs" Link="Core/TargetPick.cs" />
     <Compile Include="../CombatPilot/Engine/KnockGuard.cs" Link="Core/KnockGuard.cs" />
     <Compile Include="../CombatPilot/Engine/ReturnDash.cs" Link="Core/ReturnDash.cs" />
+    <Compile Include="../CombatPilot/Engine/StandSpot.cs" Link="Core/StandSpot.cs" />
+    <Compile Include="../CombatPilot/Engine/TurnHold.cs" Link="Core/TurnHold.cs" />
+    <Compile Include="../CombatPilot/Engine/BossDowntime.cs" Link="Core/BossDowntime.cs" />
+    <Compile Include="../CombatPilot/Engine/BurstHolds.cs" Link="Core/BurstHolds.cs" />
+    <Compile Include="../CombatPilot/Engine/RaidBuffs.cs" Link="Core/RaidBuffs.cs" />
+    <Compile Include="../CombatPilot/Engine/SprintEscape.cs" Link="Core/SprintEscape.cs" />
     <Compile Include="../CombatPilot/Engine/RdmRaise.cs" Link="Core/RdmRaise.cs" />
     <Compile Include="../CombatPilot/Engine/GameState.cs" Link="Core/GameState.cs" />
     <Compile Include="../CombatPilot/Engine/PositionInfo.cs" Link="Core/PositionInfo.cs" />

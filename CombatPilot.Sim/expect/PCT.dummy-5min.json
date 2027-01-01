@@ -1,6 +1,6 @@
 {
  "job": "PCT",
- "_source": "EchoSim on the owner's gear (2.34 s, 31,120 DPS, ~292 potency/s at 106.7 damage per potency). Simulator at 10 min: ~268 potency/s [Estimate], about 8% short (Hyperphantasia/Inspiration's faster casts in Starry Muse and EchoSim's pre-pull Rainbow Drip aren't modelled).",
+ "_source": "EchoSim on the owner's gear (2.34 s, 31,120 DPS, ~292 potency/s at 106.7 damage per potency). Simulator at 10 min: ~268 potency/s [Estimate], about 8% short before 0.50.7 added Hyperphantasia/Inspiration's faster casts (+3% over 5 min); EchoSim's pre-pull Rainbow Drip isn't modelled.",
  "seconds": 300,
  "gcdLength": 2.34,
  "maxLostGcdSeconds": 1.5,

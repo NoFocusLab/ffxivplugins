@@ -43,6 +43,9 @@ Commands: `/mitplan` (settings), `/mitplan on` / `off` (run the plan), `/mitplan
 - **Adding cooldowns:** the "+ Add cooldown" list has a search box and can be
   sorted by cooldown length or A-Z (remembered).
 
+**Sprint** can be placed in a plan like any cooldown, for a mechanic you have to save it for. Combat Pilot's "Sprint out"
+leaves Sprint alone when the plan has it within the next minute.
+
 ## MT / OT
 Plans are kept separately for MT and OT (per fight, per job). The **Role: MT/OT**
 button on the timeline window (or `/mitplan mt|ot`) picks which one runs.

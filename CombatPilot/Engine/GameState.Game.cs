@@ -252,7 +252,8 @@ public sealed partial class GameState
         // The GCD length from a plain GCD's adjusted recast (skill/spell speed, haste), always: the
         // rolling timer is the last GCD's own length (Emerald Rite 1.4, Slipstream 3.3, a ninjutsu
         // 1.5), which isn't the GCD the next press will get.
-        var starter = job.Actions.FirstOrDefault(a => a.IsGcd && a.Def.ComboFrom == null && !a.IsAoe && a.Def.Sequence == null && a.Def.GcdTime <= 0);
+        // Not one a haste buff shortens (RecastWith): the planner applies that itself.
+        var starter = job.Actions.FirstOrDefault(a => a.IsGcd && a.Def.ComboFrom == null && !a.IsAoe && a.Def.Sequence == null && a.Def.GcdTime <= 0 && a.Def.RecastWith.Count == 0);
         if (starter != null)
         {
             var t = ActionManager.GetAdjustedRecastTime(ActionType.Action, starter.Id) / 1000.0;
@@ -327,6 +328,7 @@ public sealed partial class GameState
         // dummies, which don't carry the hostile flag).
         var target = Plugin.TargetManager.Target as IBattleChara;
         var starterId = starter?.Id ?? job.Actions.FirstOrDefault(a => a.IsGcd)?.Id ?? 0;
+        s.StarterId = starterId;
         if (target == null) s.TargetNote = "no target";
         else if (target.CurrentHp == 0 || !target.IsTargetable) s.TargetNote = "target is dead or untargetable";
         else if (!ActionManager.CanUseActionOnTarget(starterId, (GameObjectStruct*)target.Address)) s.TargetNote = "target can't be attacked";

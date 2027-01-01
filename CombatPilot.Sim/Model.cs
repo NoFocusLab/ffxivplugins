@@ -92,6 +92,9 @@ public sealed class FightTimeline
     /// <summary>Raid buffs every 120 s from this time (a typical party), when PartyBuffs is empty. 0 = none.</summary>
     public double StandardPartyBuffsFrom { get; set; }
 
+    /// <summary>Your raid buff waits for the party's burst (what BurstHolds does live): from, until.</summary>
+    public List<double[]> PartyHolds { get; set; } = new();
+
     public bool In(List<double[]> windows, double t) => windows.Any(w => w[0] <= t && t < w[1]);
 
     public static FightTimeline Load(string path) =>

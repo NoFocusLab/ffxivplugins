@@ -95,6 +95,10 @@ public sealed class FightSim
         if (Environment.GetEnvironmentVariable("SIM_SPREADDEPTH") is { } sd) Planner.SpreadDepth = int.Parse(sd);
         Planner.KeepMpValue = Environment.GetEnvironmentVariable("SIM_MPEND") == "1";
         set.WalkWithin = gcd;
+        set.RaidBuffs = job.Actions.Where(a => a.Def.Grants.Any(gr => gr.Status != null && RaidBuffs.ByName.ContainsKey(gr.Status))).Select(a => a.Name).Concat(BurstHolds.Along).ToHashSet();
+        // A fight with party buffs has a party: your own raid buff going out late costs it damage. Experiment: SIM_LATE scales it.
+        if (fight.PartyBuffs.Count > 0 || fight.StandardPartyBuffsFrom > 0)
+            set.LateCosts = RaidBuffs.LateCosts(job, RaidBuffs.FullPartyWithout(job.Def.Job) * (Environment.GetEnvironmentVariable("SIM_LATE") is { } lc ? double.Parse(lc) : 1));
         if (job.Def.Travel is { } tr) { set.ReserveAction = tr.Action; set.ReserveKeep = tr.Keep; }
     }
 
@@ -250,7 +254,7 @@ public sealed class FightSim
         }
         if (a.IsGcd)
         {
-            w.GcdReadyAt = now + a.GcdTimeAt(gcd);
+            w.GcdReadyAt = now + a.GcdTimeAt(gcd) * w.LastRecastMult;
             w.LastGcdAt = now;
             w.LockUntil = now + Math.Max(Math.Max(SimState.GcdLock, a.Def.WeaveFrom), w.LastCast > 0 ? w.LastCast + 0.1 : 0);
         }
@@ -315,6 +319,7 @@ public sealed class FightSim
                 if (pick != null) r.Errors.Add($"{w.T:0.0}s: policy picked {pick}, not usable");
                 if (!forGcd) { w.AdvanceTo(w.GcdReadyAt); continue; }
             }
+            set.PartyHold = fight.PartyHolds.Where(h => w.T < h[1] && w.T + 60 >= h[0]).Select(h => ((double, double)?)(Math.Max(0, h[0] - w.T), h[1] - w.T)).FirstOrDefault();
             var d = Planner.Decide(g, job, set, forGcd);
             if (d.Error != null) { r.Errors.Add($"{w.T:0.0}s: {d.Error}"); w.AdvanceTo(w.T + 0.1); continue; }
             if (d.Action == null)

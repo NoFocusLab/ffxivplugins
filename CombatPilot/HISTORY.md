@@ -3,6 +3,74 @@ What each version changed and why, moved here from the README. It's long: search
 version instead of reading it through. New notes go at the top of the list. The README describes how
 Combat Pilot works now; where an older note disagrees with a newer one, the newer one holds.
 
+- **Raid buffs no longer drift out of the party's two-minute burst (0.50.11).** The planner scored your raid buff by your own
+  damage only, so it let one slip whenever that was worth a little to you, and the slips added up. Now each second a ready
+  raid buff sits unused costs a plan what the rest of the party would lose (`Engine/RaidBuffs.cs`, [Estimate]: about 0.7 s
+  of your own damage in a full party, less in a small one, nothing alone or on enemies about to die). It covers all 12 raid
+  buffs, and Devilment for your dance partner. In a party two presses also wait for their partner when it's ready or under 20 s
+  away, unless it's held on the bar or the enemies die first: Radiant Finale (110 s) goes out right after Battle Voice, Devilment right after the dance
+  (new job-file field `with`). Simulated for 520 s, how far the fifth use had slipped, before and after (average of three GCD
+  speeds, 2.4 to 2.48): Technical Step 16 to 5 s, Monk 10 to 4, Pictomancer 9 to 4, Red Mage 8 to 3, Dragoon 7 to 3, Ninja
+  4 to 2; Radiant Finale 25 s early to 2 s late. Reaper, Summoner, Astrologian and Scholar were already within a second of
+  what their GCDs allow. Own damage +0.2% on average (-0.3% Ninja to +1.2% Bard, inside the simulator's noise). Below 100
+  Bard loses up to 1.6% of its own in exchange. Alone nothing changes.
+  Not tried in game.
+- **Your raid buff waits where parties hold theirs (0.50.10).** In four fights top groups keep their 2-minute raid buffs for
+  a reason the boss-downtime rule can't see: Guardian Arkveld (extreme; third burst at 271 s instead of 247), Red Hot and Deep
+  Blue (M10 savage; fourth, when the boss returns), Enuo (extreme; third, after the adds) and Zelenia (extreme; second, after
+  the adds). There Battle Litany, Brotherhood, Arcane Circle, Embolden, Technical Step, Searing Light, Starry Muse, Battle
+  Voice, Radiant Finale, Divination, Chain Stratagem and Dokumori wait for that moment, on Mit Planner's clock. The dance
+  starts early so its finish lands on time, and Devilment waits with it. Other cooldowns stay with the planner. Your own
+  party's learned times win over the table; the wait ends early when half of the party's other raid buffs are out, never
+  lasts over 45 s, and doesn't happen without another raid buff in the party. The party's buffs are expected at that time
+  too. Times: median Divination / Chain Stratagem press of 14-16 top FFLogs kills a fight. Simulated Arkveld, 11 jobs: the
+  buff goes out 0 to 3 s after the party's instead of about 25 s early, for -0.2% of your own damage on average (-1.0% Reaper to
+  +0.7% Red Mage, inside the simulator's noise). Radiant Finale is the exception: its 110 s recast has drifted ahead of the
+  hold by then. Not tried in game.
+- **Auto-move no longer stands just out of reach for lack of a spot (0.50.9).** In Dec 26 runs a melee stood 1-4 y out for
+  up to 10 s on safe ground with "no safe spot meets the rules". Three rules could cause that: the "stay near a party member"
+  distance when that member is off elsewhere (it now gives way to being on the target; AoEs and floor still never do), a dead
+  party member used as that anchor (skipped), and a target range under 2.3 y, which put every melee spot outside its own rule
+  (Dragoon had 2 y). The logs don't say which one hit, so "no spot" now counts what each rule turned down. Not tried in game.
+- **Monk's chakra as the game gives it (0.50.8).** Checked against a level-100 log (297 weaponskills): Leaping Opo always
+  opens a chakra, other weaponskills about 15% of the time (was planned as 30%), and Brotherhood adds one to every
+  weaponskill for its whole 20 s (the look-ahead counted it on one weaponskill only). This corrects the forecast; it isn't a
+  damage gain: with these rates in the simulated fight, the old and new planner do the same within 0.4%. The gap to EchoSim
+  (~6%) was mostly the estimate: the best rotation a search over the whole fight found is about 1.4% ahead of the planner. Saving Perfect
+  Balance for Riddle of Fire was tried and left out (-0.4% to +0.5%, no steady gain). The level-sweep floors were re-recorded
+  for Monk because the old ones assumed too much chakra, and the 4-enemy check allows up to 2.8 Shadow of the Destroyer a
+  minute (was 1.9; 5 presses in 2 minutes, same damage). Not tried in game.
+- **Pictomancer's faster casts in Starry Muse (0.50.7).** Starry Muse now gives 5 Hyperphantasia (from level 82) and
+  Inspiration: aetherhue spells cast and recast 25% faster and Star Prism recasts 25% faster. Holy in White and Comet in
+  Black use a stack but keep their speed (the official job guide lists only aetherhue spells and Star Prism). Rainbow Bright
+  now comes from using the fifth stack (from 92) instead of from Starry Muse itself, as in game, and the planner counts 400
+  potency against each stack it would leave unused [estimate]. Live, the GCD length is read from a spell Inspiration does
+  not shorten, so the haste is not applied twice. Simulator, level 100: single target 264.6 to 272.4 potency/s (+3%),
+  packs of 2 to 6 from +0.5% to +4.5%; level 90 single target +2%. Not tried in game.
+- **Plans around the boss leaving (0.50.6).** Combat Pilot now asks BossMod Reborn's fight module when the boss will go
+  untargetable and when it returns, and uses Mit Planner's timeline when BossMod has nothing. With that it holds a cooldown
+  whose buff or stacks the boss would mostly miss, when waiting costs less than pressing (a short wait against a long
+  recast), stops counting DoT ticks and damage buff time that fall while the boss is away, and names what it holds in the
+  fight log ("held for the boss to come back"). In 63 simulated 8-minute fights with three made-up downtime patterns the
+  average gain was 0 to 0.6%; most jobs moved 0 to 1% and a few gained up to 3.7%. Manafication is pressed when half its
+  GCDs land, which took Red Mage from losing up to 2.8% to at most 1% (what is left is Embolden waiting for the party,
+  whose damage the simulator does not count). With an enemy in front of you that can be hurt, "away now" from either source is
+  ignored, and a boss more than 5 s late to leave is no longer waited for; nothing is held when the boss should die before it
+  would leave. Not tried in game yet.
+- **Sprint out of AoEs (0.50.5).** New bar switch, "Sprint out", on by default. Standing in an AoE while Live, Combat Pilot takes
+  the distance to the nearest safe spot and BossMod's time until it goes off, and presses Sprint when walking won't make it and
+  Sprint will. Not when even Sprint is too late, and not when your Mit Planner plan has Sprint within the next minute (Mit Planner
+  0.14.6 lets a plan hold Sprint). The math goes in the fight log. BossMod Reborn 7.5.8.39 only gives the time of the soonest
+  danger zone anywhere, so with several zones it can think there is less time than there is. Not tried in game yet.
+- **Auto-move never walks to a friendly (0.50.4).** Targeting a party member by accident with auto-move on could walk you to them:
+  auto-move went by the last read of the fight, up to a GCD old, which still said there was an enemy to work on. It now asks the
+  game about the target you have now, and a walk already under way also stops if you target a friendly as combat ends.
+  Follow is unchanged. The cause is from reading the code; the logs do not record it. Not tried in game yet.
+- **Doesn't turn back into a gaze (0.50.3).** In Abyssos: The Eighth Circle (Dec 26, Dragoon, on 0.49.0) a gaze petrified you for
+  2.7 s. BossMod had turned you away only about 0.2 s before it hit. Combat Pilot knew nothing about gazes: it turns you to the
+  target within 0.3 s of facing away, and before every attack. The log doesn't show whether that is what made the turn late.
+  Now, when something else turns you 45 degrees or more away from the target while you stand still, Combat Pilot leaves your
+  facing alone and holds attacks for 0.7 s, and the fight log notes it. Heals and buffs still go out. Not tried in game yet.
 - **Red Mage walks in for its melee combo, and healers stop healing a swallowed player (0.50.2).** From the owner's Dec 26 runs.
   Red Mage (AAC Heavyweight M3): the enchanted combo was ready for 169 s and out of reach for 87 s of that, 60 s of it standing
   5-9 y out while auto-move said "in range". Auto-move now walks a Red Mage into melee reach once the combo can be pressed, if a spot there is

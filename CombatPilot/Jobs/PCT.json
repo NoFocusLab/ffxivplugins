@@ -5,7 +5,7 @@
  ],
  "patch": "7.55",
  "source": "Potencies from the game's tooltips, checked against EchoSim's per-hit damage on the owner's gear (106.7 damage per potency; Starry Muse 1.05; the hammers' critical direct hits); casts and recasts from the Action sheet; RSR's PCT rotation and the gauge (palette, paint, canvases, portraits); opener from EchoSim (31,120 DPS at 2.34 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Fire II in Red etc., Holy in White as filler only, no Tempera/Smudge). Motifs are 4 s GCDs (3 s cast); painted before the pull in the countdown. [Simplification] The creature muses are planned as 800 each and every second one gives a portrait (Mog of the Ages / Retribution of the Madeen planned as 1,050 on average); Hyperphantasia/Inspiration (faster casts in Starry Muse) aren't modelled; Rainbow Drip only with Rainbow Bright (instant) and EchoSim's hard-cast pre-pull Rainbow Drip is left out. Live fixes (0.22.3): Comet in Black is pressed by its own id (pressing it through Holy in White sent Rainbow Drip out instead, twice, and stalled the pilot); motifs are painted whenever there's nothing to hit. AoE (0.25.2): Fire II / Aero II / Water II in colour and Blizzard II / Stone II / Thunder II in the subtractive colours (same Aetherhues steps as the single-target ones).",
+ "dataPolicy": "Current patch only. Level 100 single target (no Fire II in Red etc., Holy in White as filler only, no Tempera/Smudge). Motifs are 4 s GCDs (3 s cast); painted before the pull in the countdown. [Simplification] The creature muses are planned as 800 each and every second one gives a portrait (Mog of the Ages / Retribution of the Madeen planned as 1,050 on average); Starry Muse gives 5 Hyperphantasia (from 82) and Inspiration: aetherhue spells cast and recast 25% faster, Star Prism recasts 25% faster, Holy and Comet keep their speed but use a stack (official job guide); the fifth stack gives Rainbow Bright (from 92); you are assumed to stay inside the painting; Rainbow Drip only with Rainbow Bright (instant) and EchoSim's hard-cast pre-pull Rainbow Drip is left out. Live fixes (0.22.3): Comet in Black is pressed by its own id (pressing it through Holy in White sent Rainbow Drip out instead, twice, and stalled the pilot); motifs are painted whenever there's nothing to hit. AoE (0.25.2): Fire II / Aero II / Water II in colour and Blizzard II / Stone II / Thunder II in the subtractive colours (same Aetherhues steps as the single-target ones).",
  "potencyPerSecond": 290,
  "mainStat": "Intelligence",
  "castsWhileMoving": false,
@@ -18,6 +18,18 @@
  "statuses": {
   "Starry Muse": {
    "damageMult": 1.05
+  },
+  "Hyperphantasia": {
+   "lostPerStack": 400,
+   "maxStacks": 5,
+   "whenUsedUp": {
+    "status": "Rainbow Bright",
+    "duration": 30,
+    "minLevel": 92
+   }
+  },
+  "Inspiration": {
+   "endsWithout": "Hyperphantasia"
   },
   "Aetherhues": {},
   "Aetherhues II": {},
@@ -62,7 +74,7 @@
    "terminalValue": 500
   },
   "Rainbow Bright": {
-   "terminalValue": 500
+   "terminalValue": 400
   },
   "Swiftcast": {
    "terminalValue": 100
@@ -74,6 +86,21 @@
  "actions": [
   {
    "name": "Fire in Red",
+   "castTimeWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "recastWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "consumesStack": [
+    "Hyperphantasia"
+   ],
    "potencyAt": {
     "1": 250,
     "54": 310,
@@ -116,6 +143,21 @@
   },
   {
    "name": "Aero in Green",
+   "castTimeWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "recastWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "consumesStack": [
+    "Hyperphantasia"
+   ],
    "potencyAt": {
     "5": 280,
     "54": 350,
@@ -155,6 +197,21 @@
   },
   {
    "name": "Water in Blue",
+   "castTimeWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "recastWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "consumesStack": [
+    "Hyperphantasia"
+   ],
    "potencyAt": {
     "15": 320,
     "54": 390,
@@ -200,6 +257,18 @@
   },
   {
    "name": "Blizzard in Cyan",
+   "castTimeWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "recastWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
    "potencyAt": {
     "60": 560,
     "74": 680,
@@ -225,6 +294,7 @@
     }
    ],
    "consumesStack": [
+    "Hyperphantasia",
     "Subtractive Palette"
    ],
    "boosts": [
@@ -242,6 +312,18 @@
   },
   {
    "name": "Stone in Yellow",
+   "castTimeWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "recastWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
    "potencyAt": {
     "60": 600,
     "74": 720,
@@ -264,6 +346,7 @@
     "Aetherhues"
    ],
    "consumesStack": [
+    "Hyperphantasia",
     "Subtractive Palette"
    ],
    "boosts": [
@@ -281,6 +364,18 @@
   },
   {
    "name": "Thunder in Magenta",
+   "castTimeWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "recastWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
    "potencyAt": {
     "60": 640,
     "74": 760,
@@ -303,6 +398,7 @@
     "Aetherhues II"
    ],
    "consumesStack": [
+    "Hyperphantasia",
     "Subtractive Palette"
    ],
    "boosts": [
@@ -322,6 +418,21 @@
   },
   {
    "name": "Fire II in Red",
+   "castTimeWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "recastWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "consumesStack": [
+    "Hyperphantasia"
+   ],
    "potencyAt": {
     "25": 120,
     "74": 150,
@@ -363,6 +474,21 @@
   },
   {
    "name": "Aero II in Green",
+   "castTimeWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "recastWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "consumesStack": [
+    "Hyperphantasia"
+   ],
    "potencyAt": {
     "35": 140,
     "74": 170,
@@ -401,6 +527,21 @@
   },
   {
    "name": "Water II in Blue",
+   "castTimeWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "recastWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "consumesStack": [
+    "Hyperphantasia"
+   ],
    "potencyAt": {
     "45": 170,
     "74": 190,
@@ -445,6 +586,18 @@
   },
   {
    "name": "Blizzard II in Cyan",
+   "castTimeWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "recastWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
    "potencyAt": {
     "60": 270,
     "74": 330,
@@ -470,6 +623,7 @@
     }
    ],
    "consumesStack": [
+    "Hyperphantasia",
     "Subtractive Palette"
    ],
    "boosts": [
@@ -487,6 +641,18 @@
   },
   {
    "name": "Stone II in Yellow",
+   "castTimeWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "recastWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
    "potencyAt": {
     "60": 290,
     "74": 350,
@@ -509,6 +675,7 @@
     "Aetherhues"
    ],
    "consumesStack": [
+    "Hyperphantasia",
     "Subtractive Palette"
    ],
    "boosts": [
@@ -526,6 +693,18 @@
   },
   {
    "name": "Thunder II in Magenta",
+   "castTimeWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "recastWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
    "potencyAt": {
     "60": 310,
     "74": 370,
@@ -548,6 +727,7 @@
     "Aetherhues II"
    ],
    "consumesStack": [
+    "Hyperphantasia",
     "Subtractive Palette"
    ],
    "boosts": [
@@ -567,6 +747,9 @@
   },
   {
    "name": "Holy in White",
+   "consumesStack": [
+    "Hyperphantasia"
+   ],
    "potencyAt": {
     "80": 460,
     "84": 500,
@@ -594,6 +777,9 @@
   },
   {
    "name": "Comet in Black",
+   "consumesStack": [
+    "Hyperphantasia"
+   ],
    "potencyAt": {
     "90": 830,
     "94": 940
@@ -928,14 +1114,29 @@
      "minLevel": 100
     },
     {
-     "status": "Rainbow Bright",
+     "status": "Hyperphantasia",
+     "stacks": 5,
      "duration": 30,
-     "minLevel": 92
+     "minLevel": 82
+    },
+    {
+     "status": "Inspiration",
+     "duration": 30,
+     "minLevel": 82
     }
    ]
   },
   {
    "name": "Star Prism",
+   "recastWith": [
+    {
+     "status": "Inspiration",
+     "mult": 0.75
+    }
+   ],
+   "consumesStack": [
+    "Hyperphantasia"
+   ],
    "potency": 1100,
    "ranged": true,
    "keepsCombo": true,

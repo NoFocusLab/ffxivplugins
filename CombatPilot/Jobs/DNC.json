@@ -603,6 +603,7 @@
   },
   {
    "name": "Devilment",
+   "with": { "action": "Technical Step" },
    "grants": [
     {
      "status": "Devilment",

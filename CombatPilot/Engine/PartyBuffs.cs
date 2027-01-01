@@ -8,9 +8,6 @@ using Dalamud.Game.ClientState.Objects.Types;
 
 namespace CombatPilot.Engine;
 
-/// <summary>A party raid buff: who brings it, how long it lasts, how often, and what it's worth.</summary>
-public sealed record RaidBuff(string Name, string Job, double Duration, double Cooldown, double Mult, bool OnTarget);
-
 /// <summary>
 /// Predicts when the party's 2-minute buffs will be up, so the planner can line bursts up with them.
 /// Each buff's last start is seen on the party (or on the target, for debuffs like Chain Stratagem);
@@ -19,27 +16,8 @@ public sealed record RaidBuff(string Name, string Job, double Duration, double C
 /// </summary>
 public sealed class PartyBuffTracker
 {
-    /// <summary>
-    /// [Estimate] Durations/cooldowns are Dawntrail values; multipliers are flat averages (crit and
-    /// direct-hit rate buffs converted to their average damage gain).
-    /// </summary>
-    public static readonly RaidBuff[] Table =
-    {
-        new("Battle Litany", "DRG", 20, 120, 1.04, false),
-        new("Brotherhood", "MNK", 20, 120, 1.05, false),
-        new("Arcane Circle", "RPR", 20, 120, 1.03, false),
-        new("Embolden", "RDM", 20, 120, 1.05, false),
-        new("Technical Finish", "DNC", 20, 120, 1.05, false),
-        new("Searing Light", "SMN", 20, 120, 1.05, false),
-        new("Starry Muse", "PCT", 20, 120, 1.05, false),
-        new("Radiant Finale", "BRD", 20, 110, 1.04, false),
-        new("Battle Voice", "BRD", 20, 120, 1.05, false),
-        new("Divination", "AST", 20, 120, 1.06, false),
-        new("Chain Stratagem", "SCH", 20, 120, 1.04, true),
-        new("Dokumori", "NIN", 20, 120, 1.05, true),
-    };
-
-    public static readonly Dictionary<string, RaidBuff> ByName = Table.ToDictionary(b => b.Name);
+    public static readonly RaidBuff[] Table = RaidBuffs.Table;
+    public static readonly Dictionary<string, RaidBuff> ByName = RaidBuffs.ByName;
 
     /// <summary>[Estimate] seconds into a fight the opener's buffs usually land.</summary>
     public const double OpenerDelay = 7;
@@ -47,14 +25,21 @@ public sealed class PartyBuffTracker
     public const double GiveUpAfter = 30;
 
     private readonly Dictionary<string, DateTime> lastStart = new();
+    /// <summary>The same starts on Mit Planner's timeline clock.</summary>
+    private readonly Dictionary<string, float> startedAt = new();
     private DateTime fightStart = DateTime.MinValue;
+    private DateTime? waitingSince;
 
     /// <summary>Party jobs (abbreviations) bringing buffs, refreshed every update.</summary>
     public List<string> PartyJobs { get; } = new();
+    /// <summary>What everyone else in the party counts for next to a DPS job (0: alone).</summary>
+    public double OthersWeight { get; private set; }
 
     public void StartFight()
     {
         lastStart.Clear();
+        startedAt.Clear();
+        waitingSince = null;
         fightStart = DateTime.UtcNow;
         learner.StartPull();
     }
@@ -76,12 +61,14 @@ public sealed class PartyBuffTracker
         territory = mit?.FightTerritory() ?? 0;
         timelineNow = mit?.TimelineTime() ?? -1;
         PartyJobs.Clear();
+        OthersWeight = 0;
         var now = DateTime.UtcNow;
         var holders = new List<IBattleChara>();
         foreach (var m in Plugin.PartyList)
         {
             var abbr = m.ClassJob.ValueNullable?.Abbreviation.ExtractText() ?? "";
             if (abbr.Length > 0) PartyJobs.Add(abbr);
+            if (abbr.Length > 0 && m.EntityId != Plugin.ObjectTable.LocalPlayer?.EntityId) OthersWeight += RaidBuffs.Weight(abbr);
             if (m.GameObject is IBattleChara bc) holders.Add(bc);
         }
         if (Plugin.ObjectTable.LocalPlayer is { } me && holders.All(h => h.GameObjectId != me.GameObjectId)) holders.Add(me);
@@ -96,7 +83,10 @@ public sealed class PartyBuffTracker
                 {
                     lastStart[buff.Name] = started;
                     if (territory != 0 && timelineNow >= 0)
-                        learner.Record(territory, buff.Name, timelineNow - (float)(now - started).TotalSeconds);
+                    {
+                        startedAt[buff.Name] = timelineNow - (float)(now - started).TotalSeconds;
+                        learner.Record(territory, buff.Name, startedAt[buff.Name]);
+                    }
                 }
             }
     }
@@ -104,11 +94,32 @@ public sealed class PartyBuffTracker
     /// <summary>Where each upcoming window's time came from (for the Pilot tab).</summary>
     public Dictionary<string, string> Basis { get; } = new();
 
+    /// <summary>What your raid buff is waiting for, for the Pilot tab ("" when it isn't).</summary>
+    public string HoldNote { get; private set; } = "";
+
+    /// <summary>
+    /// When your own raid buffs wait for the party's burst, seconds from now (see BurstHolds). own: your raid buffs' names;
+    /// ready: one of them is off cooldown (its wait is counted, and given up after BurstHolds.MaxWait).
+    /// </summary>
+    public (double From, double Until)? Hold(IReadOnlyCollection<string> own, bool ready)
+    {
+        HoldNote = "";
+        if (own.Count == 0 || territory == 0 || timelineNow < 0) return null;
+        var inHold = BurstHolds.At(territory, timelineNow) != null;
+        if (!inHold) waitingSince = null;
+        else if (ready) waitingSince ??= DateTime.UtcNow;
+        var waited = waitingSince is { } w ? (DateTime.UtcNow - w).TotalSeconds : 0;
+        var others = Table.Where(b => PartyJobs.Contains(b.Job) && !own.Contains(b.Name)).Select(b => b.Name).ToList();
+        var hold = BurstHolds.Wait(territory, timelineNow, others, (name, from) => learner.Next(territory, name, from), startedAt, waited);
+        if (hold is { } h) HoldNote = $"{string.Join(", ", own)} waits for the party's burst, {(h.From > 0 ? $"from {h.From:0} s to" : "for")} {h.Until:0} s";
+        return hold;
+    }
+
     /// <summary>
     /// Buff windows expected to start in the future (seconds from now), within <paramref name="ahead"/>.
     /// Buffs up right now aren't included: the game state already has them. Order of evidence:
     /// 1. this fight's learned schedule (your party's buff times on earlier pulls, by the synced
-    ///    timeline clock), 2. one cooldown after the last time it was seen, 3. the opener.
+    ///    timeline clock), 2. one cooldown after the last time it was seen (or when parties hold it to in this fight, see BurstHolds), 3. the opener.
     /// A window that would start during boss downtime is moved to when the boss is back
     /// ([Assumption] parties hold 2-minute buffs through downtime).
     /// </summary>
@@ -135,8 +146,13 @@ public sealed class PartyBuffTracker
             else if (lastStart.TryGetValue(buff.Name, out var last))
             {
                 next = (last - now).TotalSeconds + buff.Cooldown;
-                while (next < 0) next += buff.Cooldown; // missed one: assume it's on its normal cycle
                 basis = "cycle";
+                if (territory != 0 && timelineNow >= 0 && BurstHolds.At(territory, timelineNow + (float)next) is { } h)
+                {
+                    next = h.Until - timelineNow;
+                    basis = "top groups hold it";
+                }
+                while (next < 0) next += buff.Cooldown; // missed one: assume it's on its normal cycle
             }
             else if (fightTime < GiveUpAfter) { next = Math.Max(0.5, OpenerDelay - fightTime); basis = "opener"; }
             else continue;

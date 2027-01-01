@@ -96,6 +96,7 @@ public sealed class MainWindow : Window
         ImGui.TextDisabled(up.Count == 0
             ? "Party buffs: none expected (no buff jobs in party, or not seen yet)"
             : "Party buffs: " + string.Join(", ", up.OrderBy(u => u.From).Select(u => $"{u.Name} in {u.From:0}s ({p.Party.Basis.GetValueOrDefault(u.Name, "?")})")));
+        if (p.Party.HoldNote.Length > 0) ImGui.TextDisabled(p.Party.HoldNote);
         var terr = p.Mit.FightTerritory();
         if (terr != 0) ImGui.TextDisabled($"Learned burst schedule for this fight: {p.Party.Learner.PullsFor(terr)} pull(s) recorded (used once 2+ agree).");
         if (p.StatsNow() is { } st)

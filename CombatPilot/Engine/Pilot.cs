@@ -225,7 +225,12 @@ public sealed unsafe partial class Pilot : IDisposable
         if (flying && !inCombat && !Opener.Active && HealBetweenPulls(me)) return;
         if (flying && !inCombat && !Opener.Active && RaiseBetweenPulls(me)) return;
         if (Job.Def.Job == "AST" && (Mode != PilotMode.Live || Paused)) StarShadow(inCombat);
-        if (!inCombat && !Opener.Active && !MayEngage()) { EndFight(); moverStatus = Mover.Status; return; }
+        if (!inCombat && !Opener.Active && !MayEngage())
+        {
+            // Nothing below runs: end auto-move's walk here, or it carries on with a friendly targeted.
+            if (!following) Mover.Halt("");
+            EndFight(); moverStatus = Mover.Status; return;
+        }
         if (!wasInFight)
         {
             wasInFight = true;
@@ -255,10 +260,13 @@ public sealed unsafe partial class Pilot : IDisposable
         // (Moving during mudras and Ten Chi Jin is fine: since patch 7.1 movement doesn't cancel Ten Chi Jin.)
         Pull.Update(Plugin.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat]);
         followed = following;
+        if (Facing.Watch(me, Plugin.TargetManager.Target) && Mode == PilotMode.Live && !Paused)
+            Log.Note($"{Log.FightTime:0.0}s turned away from the target by something else (a gaze?): attacks held {TurnHold.HoldSeconds:0.0} s");
         dashBack.Track(Environment.TickCount64 / 1000.0, me.Position);
         if (!following) Mover.Update(me, Job, LastState, movePlan, rules, danger, Mode == PilotMode.Live && !Paused && config.AutoMove);
         moverStatus = Mover.Status;
         FeedBossMod(movePlan);
+        SprintOut(me, inCombat);
 
         var am = ActionManager.Instance();
         if (me.IsCasting) lastCastSeen = DateTime.UtcNow;
@@ -373,6 +381,13 @@ public sealed unsafe partial class Pilot : IDisposable
         set.Held.UnionWith(kept);
         // While the pack is gathered the potion waits too (the owner: no 2-minute burst or potions while walking).
         if (Pull.Gathering) { set.Held.Add(JobBinding.PotionName); pullNote = Pull.Why; } else pullNote = "";
+        // Your own raid buffs wait where parties hold theirs (Arkveld, M10 savage, Enuo, Zelenia).
+        var raid = Job.Actions.Where(a => a.Def.Grants.Any(gr => gr.Status != null && PartyBuffTracker.ByName.ContainsKey(gr.Status))).ToList();
+        set.RaidBuffs = raid.Select(a => a.Name).Concat(BurstHolds.Along).ToHashSet();
+        set.PartyHold = Party.Hold(raid.SelectMany(a => a.Def.Grants).Select(gr => gr.Status).OfType<string>().Where(PartyBuffTracker.ByName.ContainsKey).ToHashSet(),
+            raid.Any(a => g.Cooldowns.TryGetValue(a.CooldownGroup, out var cd) && cd.Charges > 0));
+        // And they go out on time: a second late is damage the others lose.
+        set.LateCosts = RaidBuffs.LateCosts(Job, Party.OthersWeight);
         var job = Job;
         LastState = g;
         var started = DateTime.UtcNow;
@@ -697,6 +712,58 @@ public sealed unsafe partial class Pilot : IDisposable
         return true;
     }
 
+    private DateTime sprintThink = DateTime.MinValue;
+    private Vector3 sprintPos;
+    private string sprintNoted = "";
+    /// <summary>What Sprint out of AoEs last worked out (the bar's tooltip).</summary>
+    public string SprintWhy { get; private set; } = "";
+
+    /// <summary>
+    /// Sprint out (bar toggle): standing in an AoE, from the moment BossMod shows it, work out whether walking
+    /// gets you out and press Sprint when only Sprint does (<see cref="SprintEscape"/>). Whoever is moving you.
+    /// </summary>
+    private void SprintOut(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter me, bool inCombat)
+    {
+        var now = DateTime.UtcNow;
+        if (now < sprintThink) return;
+        sprintThink = now.AddMilliseconds(100);
+        var moving = Vector3.Distance(me.Position, sprintPos) > 0.2f;
+        sprintPos = me.Position;
+        var am = ActionManager.Instance();
+        // Pyretic and the like: any action or step may be what kills.
+        if (!config.SprintOut || Mode != PilotMode.Live || Paused || !inCombat || am == null || me.CurrentHp == 0 ||
+            Mover.Bmr.Safe(me.Position) || Mover.Bmr.SpecialIn() < 3) { sprintNoted = ""; return; }
+        if (WayOut(me.Position) is not { } distance) return;
+        var (verdict, math) = SprintEscape.Decide(distance, danger.RunSpeed(), danger.HitIn(me.Position), moving,
+            am->GetActionStatus(ActionType.Action, SprintEscape.ActionId, me.GameObjectId) == 0, mit.PlannedIn(SprintEscape.ActionId));
+        if (verdict is SprintEscape.Verdict.Walk or SprintEscape.Verdict.Unknown) return;
+        var why = verdict switch
+        {
+            SprintEscape.Verdict.Sprint => "Sprint",
+            SprintEscape.Verdict.TooLate => "no Sprint, too late even with it",
+            SprintEscape.Verdict.Held => "Sprint held for the plan",
+            _ => "Sprint on cooldown",
+        };
+        SprintWhy = $"{why}: {math}";
+        if (verdict == SprintEscape.Verdict.Sprint && !am->UseAction(ActionType.Action, SprintEscape.ActionId, me.GameObjectId)) return;
+        if (sprintNoted == why) return;
+        sprintNoted = why;
+        Log.Note(SprintWhy);
+    }
+
+    /// <summary>Yalms to the nearest spot with floor that's out of the AoEs, half a yalm past the edge (null: none within 25 y).</summary>
+    private double? WayOut(Vector3 from)
+    {
+        for (var r = 1; r <= 25; r++)
+            for (var i = 0; i < 16; i++)
+            {
+                var a = i * Math.PI / 8;
+                var p = new Vector3(from.X + (float)(r * Math.Sin(a)), from.Y, from.Z + (float)(r * Math.Cos(a)));
+                if (Mover.Bmr.Safe(p) && GameState.FloorAt(p, from.Y)) return r + 0.5;
+            }
+        return null;
+    }
+
     private readonly ReturnDash dashBack = new();
     private bool followed;
     private DateTime dashTried = DateTime.MinValue, dashPressed = DateTime.MinValue;
@@ -939,6 +1006,7 @@ public sealed unsafe partial class Pilot : IDisposable
         // walks: stop it, then turn to the target, then press (it picks the walk up again next think).
         if (target != 0xE000_0000UL && Plugin.ObjectTable.SearchById(target) is { } tgo && !a.Def.AllyTarget && !allyDash)
         {
+            if (Facing.Held) { lastPressId = 0; return false; } // an attack would turn you back into a gaze
             Mover.PauseForAction(a.Name);
             lastOffBy = Facing.Face(tgo);
         }

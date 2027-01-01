@@ -100,6 +100,8 @@ public class Configuration : IPluginConfiguration
     public bool Follow { get; set; } = false;
     /// <summary>Use the job's dash to get back to the target when you're out of reach and heading in (<see cref="CombatPilot.Engine.ReturnDash"/>).</summary>
     public bool DashBack { get; set; } = false;
+    /// <summary>Sprint when only Sprint gets you out of an AoE in time (<see cref="CombatPilot.Engine.SprintEscape"/>).</summary>
+    public bool SprintOut { get; set; } = true;
     /// <summary>Who to follow (character name); empty = the tank.</summary>
     public string FollowName { get; set; } = "";
     /// <summary>Follow until within this of them (y).</summary>

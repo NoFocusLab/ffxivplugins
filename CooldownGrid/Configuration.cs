@@ -50,7 +50,7 @@ public class Configuration : IPluginConfiguration
     public static readonly Guid TankId = new("6f1c1d0a-0000-4000-8000-000000000005");
     public static readonly Guid OffenseId = new("6f1c1d0a-0000-4000-8000-000000000006");
 
-    public int Version { get; set; } = 3;
+    public int Version { get; set; } = 4;
 
     public List<CooldownGroup> Groups { get; set; } = new();
 
@@ -127,6 +127,21 @@ public class Configuration : IPluginConfiguration
                     Jobs[job] = Presets.For(job);
             Version = 3;
         }
+        if (Version < 4) MigrateDpsDefaults();
+    }
+
+    /// <summary>
+    /// v4: DPS jobs get self-heals and mitigations by default. Jobs already set up get only the ones
+    /// they haven't placed; nothing placed is moved or removed, and hidden Sprint/LB stay hidden.
+    /// </summary>
+    private void MigrateDpsDefaults()
+    {
+        foreach (var job in Presets.PhysicalDpsJobs.Concat(Presets.CasterDpsJobs))
+            if (Jobs.TryGetValue(job, out var list))
+                list.AddRange(Presets.For(job)
+                    .Where(p => !Presets.EveryoneIds.Contains(p.ActionId) && list.All(a => a.ActionId != p.ActionId))
+                    .ToList());
+        Version = 4;
     }
 
     private void MigrateShirk()

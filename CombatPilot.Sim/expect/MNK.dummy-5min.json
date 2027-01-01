@@ -1,6 +1,6 @@
 {
  "job": "MNK",
- "_source": "EchoSim on the owner's gear (1.96 s, 32,868 DPS incl. auto-attacks ~45 potency/s and a potion). Simulator at 10 min: 317.0 potency/s vs EchoSim ~389.5 total / ~344 without auto-attacks [Estimate]: about 8% short; chakra gain per weaponskill is an [Estimate].",
+ "_source": "EchoSim on the owner's gear (1.96 s, 32,868 DPS incl. auto-attacks and a potion): about 342 potency/s without them [Estimate: auto-attacks ~45-48]. Simulator at 10 min: 322.7 potency/s with the chakra rates measured in the owner's log (0.50.8). An offline search over the whole fight on the same rules finds about 327, so the planner is within about 2% of what these rules allow; the rest of the difference is the EchoSim conversion, not the rotation.",
  "seconds": 300,
  "gcdLength": 1.96,
  "maxLostGcdSeconds": 1.5,

@@ -864,6 +864,7 @@
   },
   {
    "name": "Radiant Finale",
+   "with": { "action": "Battle Voice" },
    "requires": [
     {
      "status": "Coda"

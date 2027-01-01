@@ -305,7 +305,7 @@ public static class Program
         {
             if (unit == "jobfiles") failed = CheckJobFiles(o);
             else if (unit == "healcases") failed = HealCases.Run(o);
-            else if (unit == "partnercases") failed = PartnerCases.Run(o) | ReturnCases.Run(o);
+            else if (unit == "partnercases") failed = PartnerCases.Run(o) | ReturnCases.Run(o) | TurnCases.Run(o) | SprintCases.Run(o) | DowntimeCases.Run(o) | BurstHoldCases.Run(o) | StandCases.Run(o);
             else if (unit.StartsWith("expect:")) failed = CheckExpectation(Path.Combine(ExpectDir(), unit[7..]), o);
             else { var p = unit.Split(':'); failed = LevelSweep.RunUnit(p[1], int.Parse(p[2]), o, metrics); }
         }

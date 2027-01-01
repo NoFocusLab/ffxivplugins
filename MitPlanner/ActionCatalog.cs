@@ -16,6 +16,7 @@ public static unsafe class ActionCatalog
 {
     // Cooldown group 58 is the shared GCD; everything else is a real cooldown.
     private const byte GcdGroup = 58;
+    private const uint SprintId = 3;
 
     private static uint cachedJob;
     private static int cachedLevel = -1;
@@ -120,6 +121,10 @@ public static unsafe class ActionCatalog
             entries.Add(new CatalogEntry(id, shown.Name.ExtractText(), shown.Icon, row.ClassJobLevel,
                 shown.Recast100ms / 10f, shown.CanTargetParty, IsGcd: true, CastSeconds: shown.Cast100ms / 10f, IsGround: shown.TargetArea));
         }
+
+        // Sprint: not a job's ability, but a plan can save it for a mechanic. Combat Pilot then leaves it alone.
+        if (sheet.GetRowOrDefault(SprintId) is { } sprint)
+            entries.Add(new CatalogEntry(SprintId, sprint.Name.ExtractText(), sprint.Icon, 1, 60, false));
 
         return entries.OrderBy(e => e.Level).ThenBy(e => e.Name).ToList();
     }

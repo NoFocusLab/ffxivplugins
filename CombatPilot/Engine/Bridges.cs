@@ -64,6 +64,23 @@ public sealed class MitBridge
         catch (Exception) { return null; }
     }
 
+    private readonly ICallGateSubscriber<float[]> plannedUses =
+        Plugin.PluginInterface.GetIpcSubscriber<float[]>("MitPlanner.PlannedUses");
+
+    /// <summary>Seconds until Mit Planner's plan next presses this action (null: not planned, or no plan running).</summary>
+    public double? PlannedIn(uint actionId)
+    {
+        try
+        {
+            var a = plannedUses.InvokeFunc(); // [action id, seconds] per use
+            double? soonest = null;
+            for (var i = 0; i + 1 < a.Length; i += 2)
+                if ((uint)a[i] == actionId && (soonest == null || a[i + 1] < soonest)) soonest = a[i + 1];
+            return soonest;
+        }
+        catch (Exception) { return null; }
+    }
+
     private Dalamud.Plugin.Ipc.ICallGateSubscriber<bool>? gcdClaimed;
 
     /// <summary>Mit Planner is pressing a planned GCD (a shield, Afflatus Rapture): the next GCD slot is its.</summary>
@@ -79,7 +96,15 @@ public sealed class MitBridge
         catch (Exception) { return float.MaxValue; }
     }
 
-    /// <summary>Upcoming boss downtime from Mit Planner's running timeline: (from, until) seconds from now.</summary>
+    private readonly ICallGateSubscriber<float> bossLeavesIn =
+        Plugin.PluginInterface.GetIpcSubscriber<float>("BossMod.Timeline.NextDowntimeIn");
+    private readonly ICallGateSubscriber<float> bossReturnsIn =
+        Plugin.PluginInterface.GetIpcSubscriber<float>("BossMod.Timeline.NextDowntimeEndIn");
+
+    /// <summary>
+    /// Upcoming boss downtime, (from, until) seconds from now: BossMod Reborn's fight module when it knows of one,
+    /// else Mit Planner's running timeline.
+    /// </summary>
     public List<(double From, double Until)> Downtime()
     {
         var list = new List<(double, double)>();
@@ -89,7 +114,13 @@ public sealed class MitBridge
             for (var i = 0; i + 1 < a.Length; i += 2) list.Add((a[i], a[i + 1]));
         }
         catch (Exception) { }
-        return list;
+        double leaves = float.MaxValue, returns = float.MaxValue;
+        try { leaves = bossLeavesIn.InvokeFunc(); returns = bossReturnsIn.InvokeFunc(); }
+        catch (Exception) { }
+        // The same "is it there" test as the downtime upkeep, less an enemy that takes no damage.
+        var here = Plugin.TargetManager.Target is Dalamud.Game.ClientState.Objects.Types.IBattleNpc t && !t.IsDead && t.IsTargetable &&
+                   (t.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) != 0 && !GameState.Invulnerable(t);
+        return BossDowntime.Pick(leaves, returns, list, here);
     }
 
     /// <summary>Mit Planner's synced timeline clock, or -1 (no timeline / Mit Planner not loaded).</summary>
@@ -164,6 +195,19 @@ public sealed class DangerBridge
     {
         try { var v = maxCast.InvokeFunc(); return v > 1e6 ? null : Math.Max(0, v); }
         catch (Exception) { return null; }
+    }
+
+    private readonly ICallGateSubscriber<Vector3, float> safeFor =
+        Plugin.PluginInterface.GetIpcSubscriber<Vector3, float>("BossMod.Hints.PositionSafeFor");
+
+    /// <summary>
+    /// Seconds until the zone over this spot goes off (null: none or unknown). BossMod without
+    /// "PositionSafeFor" (7.5.8.39) only says when the soonest zone anywhere goes off, so that's used.
+    /// </summary>
+    public double? HitIn(Vector3 p)
+    {
+        try { var v = safeFor.InvokeFunc(p); return v > 1e6 ? null : Math.Max(0, v); }
+        catch (Exception) { return NextZoneIn(); }
     }
 
     public bool? PositionSafe(Vector3 p)

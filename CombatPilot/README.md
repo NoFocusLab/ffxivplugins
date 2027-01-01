@@ -101,7 +101,8 @@ Technical Finish, Searing Light, Starry Muse, Radiant Finale, Battle Voice, Divi
 Stratagem, Dokumori). Each one seen is expected again one cooldown later; ones not seen yet are
 expected in the opener (~7 s in) and dropped if they haven't shown up 30 s into the fight. The
 planner scores damage inside those windows higher, so bursts line up when the buffs are close
-(within its look-ahead). [Estimate] durations, cooldowns and average multipliers. Solo/dummy: none.
+(within its look-ahead). Your own raid buff going out late counts as damage the others lose, so it
+stays on the two-minute rhythm. [Estimate] durations, cooldowns and average multipliers. Solo/dummy: none.
 
 **Per fight** (any fight Mit Planner runs a timeline for, e.g. the current tier: M9S-M12S, Hell on
 Rails (Extreme), The Unmaking (Extreme)):
@@ -110,7 +111,11 @@ Rails (Extreme), The Unmaking (Extreme)):
   expected time (last 8 pulls kept, `bursts.json`).
 - **Downtime rule:** a buff expected while the boss is untargetable is expected when it comes back
   ([Assumption] parties hold 2-minute buffs through downtime).
-- The Pilot tab shows each expected buff and its basis (learned / cycle / opener, after downtime).
+- **Held bursts:** in Arkveld, Enuo and Zelenia (extreme) and M10 savage, top groups keep one burst for later than the
+  2-minute rhythm (`Engine/BurstHolds.cs`). A party buff due in that stretch is expected at its end, and your own raid buff
+  waits for it. Your party's learned times win; an early party burst or 45 s of waiting ends it.
+- The Pilot tab shows each expected buff and its basis (learned / cycle / top groups hold it / opener, after downtime), and
+  what your own raid buff is waiting for.
 
 ## AoE vs single target
 Worked out per decision, for every job, from the enemies each AoE would actually hit:
@@ -247,11 +252,16 @@ Bar toggle, off by default. Priorities, in order:
 3. **Positionals** due in the next two GCDs (melee): rear/flank spot.
 4. **Your rules, per job** (Settings > Movement): stay within **X** y of a party member (by role,
    default Tank, or by name; tanks default to just the target), within **Y** y of the target (melee
-   and tanks 3, ranged/casters/healers 25). If an AoE around you would do **15%+** more than single
+   and tanks 3, ranged/casters/healers 25). If no safe spot keeps you near both, the party member
+   distance is dropped: being on the target comes first. If an AoE around you would do **15%+** more than single
    target, counting only enemies that live long enough and the walk (heavier for casters, who can't
    cast on the move), go within **Z** y of the pack's centre (default: the AoE's size).
 It never cuts a cast, hands back for 1.5 s when you move yourself, and gives up after 4 s.
 The Pilot tab shows what it's doing and why.
+
+**Sprint out** (its own bar toggle, on by default, works whoever is moving you): standing in an AoE, when walking to the
+nearest safe spot won't beat BossMod's timer and Sprint will, it presses Sprint. Held when your Mit Planner plan has
+Sprint within the next minute.
 
 ## Follow
 Its own bar toggle, off by default, apart from Auto-move. In dungeons and raids, while Live, it walks
@@ -266,12 +276,16 @@ included. The value of a guaranteed critical direct hit is worked out from your 
 Direct Hit stats (as the game shows them, so level sync counts), using the Allagan Studies formulas;
 the Pilot tab shows your rates and the result. A fixed value can be used instead (Settings).
 
-## Boss downtime (from Mit Planner)
-When Mit Planner is running a fight timeline (bundled cactbot or one it learned), Combat Pilot asks it
-for the upcoming untargetable windows (`MitPlanner.Downtime`). Damage planned inside a window counts
-as zero, so it won't start a burst just before the boss leaves, and it spends or holds procs around
-it. As Mit Planner's timelines get better (learned timelines now record downtime too), this improves
-with no change here. The Pilot tab shows the timeline clock and the downtime it sees.
+## Boss downtime (BossMod Reborn, else Mit Planner)
+Combat Pilot asks BossMod Reborn's fight module when the boss will go untargetable and return
+(`BossMod.Timeline.NextDowntimeIn` / `NextDowntimeEndIn`). Where it has nothing coming, it takes the windows
+from Mit Planner's running timeline (`MitPlanner.Downtime`). Inside a window, damage, DoT ticks and damage
+buff time count as zero. A cooldown whose stacks would run out unused, or a long cooldown whose damage buff
+the boss would mostly miss, waits for the boss when waiting costs less than pressing; the fight log names
+it. The times are the module's or timeline's predictions, so a phase pushed early or late can differ:
+with an enemy you can hurt targeted, "away now" is ignored, and a boss over 5 s late to leave isn't waited for.
+Nothing is held when everything should die before the boss leaves.
+The Pilot tab shows the timeline clock and the downtime it sees.
 
 ## Safety
 - Something usable but nothing pressed for 2 GCDs (or a planner error): **safe mode**, a fixed
@@ -283,7 +297,7 @@ A bar for your current job (`/pilot bar` shows/hides it):
 - **Switches** (iOS style): mode Off/Listen/Live, Running (pause), Engage Wait/Fighting/Any, Burst
   (off = held: the job file's burst list, Warrior: Inner Release and Infuriate; orange when held),
   AoE Off/Auto/Force, Spread DoTs (jobs with a single-target DoT), travel reserve (Warrior: keep 1
-  Onslaught), keep raise MP, opener on countdown, auto-move, follow, dash back, potions.
+  Onslaught), keep raise MP, opener on countdown, auto-move, follow, dash back, Sprint out, potions.
 - **Layout:** switches stacked vertically by default; the bar's Rows/Stack button flips it (per PC, e.g.
   a handheld PC). The Options button opens Settings.
 - **"Move to ally" dashes** (any dash the game lets you aim at a party member) clicked in Cooldown Grid

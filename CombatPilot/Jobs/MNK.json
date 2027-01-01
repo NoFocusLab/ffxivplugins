@@ -6,7 +6,7 @@
  ],
  "patch": "7.55",
  "source": "Potencies checked hit by hit against EchoSim on the owner's gear (84.4 damage per potency; Leaping Opo's guaranteed crit x1.40, Riddle of Fire 1.15, Brotherhood 1.05); the game's tooltips where they read cleanly; recasts from the Action sheet; RSR's MNK_Reborn and MonkRotation for the gauge reads (chakra, beast chakra, nadi, the three furies) and the Masterful Blitz button; opener from EchoSim (32,868 DPS at 1.96 s).",
- "dataPolicy": "Current patch only. Level 100 single target (no Arm of the Destroyer/Four-point Fury/Rockbreaker yet). Chakra is planned in tenths (gauge 0-50, 0-100 under Brotherhood): [Estimate] a weaponskill opens one about 30% of the time (+3), Leaping Opo always (guaranteed crit, +10), every weaponskill under Meditative Brotherhood (+7 more). Perfect Balance is planned two ways: three Opo-opo GCDs into Elixir Burst (Lunar), or one of each form into Rising Phoenix (Solar); both Nadi into Phantom Rush. [Assumption] a Masterful Blitz and Fire's Reply leave you in opo-opo form; Dragon Kick always grants Opo-opo's Fury. Live fix (0.22.2): the opo-opo actions only in Opo-opo form (or Perfect Balance, Formless Fist, no form); the live planner had been pressing Dragon Kick in Raptor/Coeurl form and skipping Demolish/Twin Snakes. AoE (0.25.1): Shadow of the Destroyer / Four-point Fury / Rockbreaker by form (each counts as its beast chakra under Perfect Balance), Enlightenment (line) for 5 chakra.",
+ "dataPolicy": "Current patch only. Level 100 single target (no Arm of the Destroyer/Four-point Fury/Rockbreaker yet). Chakra is planned in tenths (gauge 0-50, 0-100 under Brotherhood): measured in the owner's level-100 log (297 weaponskills): Leaping Opo always opens one (guaranteed crit, +10), any other weaponskill about 15% of the time (+2), and every weaponskill one more for all 20 s of Meditative Brotherhood (+10 on top; what party members add isn't planned). Perfect Balance is planned two ways: three Opo-opo GCDs into Elixir Burst (Lunar), or one of each form into Rising Phoenix (Solar); both Nadi into Phantom Rush. [Assumption] a Masterful Blitz and Fire's Reply leave you in opo-opo form; Dragon Kick always grants Opo-opo's Fury. Live fix (0.22.2): the opo-opo actions only in Opo-opo form (or Perfect Balance, Formless Fist, no form); the live planner had been pressing Dragon Kick in Raptor/Coeurl form and skipping Demolish/Twin Snakes. AoE (0.25.1): Shadow of the Destroyer / Four-point Fury / Rockbreaker by form (each counts as its beast chakra under Perfect Balance), Enlightenment (line) for 5 chakra.",
  "potencyPerSecond": 300,
  "mainStat": "Strength",
  "minHorizonGcds": 9,
@@ -74,7 +74,8 @@
    "damageMult": 1.05
   },
   "Meditative Brotherhood": {
-   "extraGauge": 7,
+   "extraGauge": 10,
+   "extraUsesStack": false,
    "byLevel": [
     {
      "maxLevel": 87,
@@ -201,7 +202,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     },
     {
@@ -350,7 +351,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     },
     {
@@ -418,7 +419,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     },
     {
@@ -472,7 +473,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     },
     {
@@ -527,7 +528,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     },
     {
@@ -597,7 +598,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     },
     {
@@ -653,7 +654,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     },
     {
@@ -718,7 +719,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     },
     {
@@ -785,7 +786,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     },
     {
@@ -834,7 +835,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     },
     {
@@ -883,7 +884,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     },
     {
@@ -943,7 +944,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     }
    ],
@@ -991,7 +992,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     }
    ]
@@ -1042,7 +1043,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     }
    ],
@@ -1095,7 +1096,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     }
    ]
@@ -1133,7 +1134,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     }
    ],
@@ -1177,7 +1178,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     }
    ]
@@ -1244,7 +1245,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     }
    ]
@@ -1307,7 +1308,7 @@
      "duration": 30
     },
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     }
    ]
@@ -1336,7 +1337,7 @@
    ],
    "grants": [
     {
-     "gauge": 3,
+     "gauge": 2,
      "minLevel": 38
     }
    ]

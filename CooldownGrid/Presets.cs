@@ -12,6 +12,10 @@ namespace CooldownGrid;
 ///   Defensive (group): Reprisal + party mit(s)
 ///   OT Sent Mits:      the job's "sent" ability + Shirk, both cast on the other tank
 ///   Support:           Provoke, Interject, Low Blow, Arm's Length, Sprint, Limit Break
+/// DPS:
+///   Defensive (self):  job self-heal (if it has one), Second Wind, Bloodbath (melee only)
+///   Defensive (group): Feint / Addle / job party mit(s)
+///   Support:           Arm's Length (melee and physical ranged), Sprint, Limit Break
 /// Every other class gets Sprint + Limit Break in Support.
 /// DRK's TBN and GNB's Heart of Corundum are both their Short and their sent ability, so they
 /// appear in Defensive (self) and in OT Sent Mits.
@@ -28,6 +32,17 @@ public static class Presets
     public const uint Shirk = 7537;
     private const uint Rampart = 7531, Reprisal = 7535, Provoke = 7533,
                        Interject = 7538, LowBlow = 7540, ArmsLength = 7548;
+
+    // Melee and physical ranged DPS (base classes included)
+    private const uint Pugilist = 2, Lancer = 4, Archer = 5, Monk = 20, Dragoon = 22, Bard = 23, Rogue = 29, Ninja = 30,
+                       Machinist = 31, Samurai = 34, Dancer = 38, Reaper = 39, Viper = 41;
+    public static readonly uint[] PhysicalDpsJobs =
+        { Pugilist, Lancer, Archer, Monk, Dragoon, Bard, Rogue, Ninja, Machinist, Samurai, Dancer, Reaper, Viper };
+    private const uint SecondWind = 7541, Bloodbath = 7542, Feint = 7549;
+
+    // Casters (base classes included; Arcanist is declared with the healers)
+    private const uint Thaumaturge = 7, BlackMage = 25, Summoner = 27, RedMage = 35, Pictomancer = 42, Addle = 7560;
+    public static readonly uint[] CasterDpsJobs = { Thaumaturge, BlackMage, Arcanist, Summoner, RedMage, Pictomancer };
 
     // Every class: Sprint (action 3) and Limit Break, in Support.
     private const uint Sprint = 3;
@@ -229,9 +244,44 @@ public static class Presets
                 24294, // Soteria
             }),
 
+        // ---- Melee DPS: own self-heal first, then the role heals. Feint goes with the party mits.
+        Monk or Pugilist => BuildMelee(7394),                 // Riddle of Earth (then Earth's Reply)
+        Samurai => BuildMelee(7498),                          // Third Eye -> Tengentsu
+        Reaper => BuildMelee(24404),                          // Arcane Crest
+        Dragoon or Lancer or Ninja or Rogue or Viper => BuildMelee(),
+
+        // ---- Physical ranged DPS (no Bloodbath).
+        Bard => BuildRanged(self: new[] { SecondWind }, group: new uint[] { 7405 }),              // Troubadour
+        Machinist => BuildRanged(self: new[] { SecondWind }, group: new uint[] { 16889, 2887 }),  // Tactician, Dismantle
+        Dancer => BuildRanged(self: new uint[] { 16015, SecondWind }, group: new uint[] { 16012 }), // Curing Waltz; Shield Samba
+        Archer => BuildRanged(self: new[] { SecondWind }, group: Array.Empty<uint>()),
+
+        // ---- Casters.
+        RedMage => BuildCaster(Addle, 25857),                 // Magick Barrier
+        Pictomancer => BuildCaster(Addle, 34685, 34686),      // Tempera Coat, then Tempera Grassa (party)
+        BlackMage or Thaumaturge or Summoner or Arcanist => BuildCaster(Addle),
+
         // Everyone else: Sprint + Limit Break in Support (LB is skipped for crafters/gatherers).
         _ => Everyone.Select(a => new Assignment { ActionId = a, GroupId = Configuration.SupportId }).ToList(),
     };
+
+    private static List<Assignment> BuildMelee(uint? jobHeal = null) =>
+        BuildDps(new uint?[] { jobHeal, SecondWind, Bloodbath }.OfType<uint>().ToArray(), new[] { Feint }, new[] { ArmsLength });
+
+    private static List<Assignment> BuildRanged(uint[] self, uint[] group) => BuildDps(self, group, new[] { ArmsLength });
+
+    private static List<Assignment> BuildCaster(params uint[] group) =>
+        BuildDps(Array.Empty<uint>(), group, Array.Empty<uint>());
+
+    private static List<Assignment> BuildDps(uint[] self, uint[] group, uint[] support) =>
+        new (Guid Group, uint[] Actions)[]
+            {
+                (Configuration.DefensiveSelfId, self),
+                (Configuration.DefensiveGroupId, group),
+                (Configuration.SupportId, support.Concat(Everyone).ToArray()),
+            }
+            .SelectMany(g => g.Actions.Select(a => new Assignment { ActionId = a, GroupId = g.Group }))
+            .ToList();
 
     private static List<Assignment> BuildHealer(uint[] tank, uint[] group, uint[] extra) =>
         new (Guid Group, uint[] Actions)[]

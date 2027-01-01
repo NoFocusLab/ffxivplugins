@@ -5,6 +5,7 @@ using System.Numerics;
 using CombatPilot.Jobs;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Ipc;
+using FFXIVClientStructs.FFXIV.Client.Game;
 
 namespace CombatPilot.Engine;
 
@@ -280,6 +281,14 @@ public sealed class Mover
         try { return pathRunning.InvokeFunc(); } catch (Exception) { return false; }
     }
 
+    /// <summary>
+    /// The game's own "can this be attacked", asked about the target you have now: the last read of the
+    /// fight can be a GCD old, and you may have clicked a friendly since.
+    /// </summary>
+    private static unsafe bool Friendly(IGameObject? target, uint starterId) =>
+        target != null && !ActionManager.CanUseActionOnTarget(starterId,
+            (FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)target.Address);
+
     public void Update(IGameObject me, JobBinding job, GameState? g, Decision? plan, MoveRules rules, DangerBridge danger, bool allowed)
     {
         var now = DateTime.UtcNow;
@@ -288,6 +297,8 @@ public sealed class Mover
         if (!allowed) RestoreCamera();
         if (!allowed || g == null || !g.HasTarget) { Halt(allowed ? "" : Status == "" ? "" : "off"); return; }
         var target = Plugin.TargetManager.Target;
+        // Auto-move never walks to a friendly (Follow is the toggle for that).
+        if (Friendly(target, g.StarterId)) { Halt("target can't be attacked"); return; }
         var hereSafe = SafeWithMargin(me.Position, 0);
         // BossMod's AI with somewhere to go: a mechanic, unless it's only following your target (AutoDuty
         // keeps the AI following; it was treated as a mechanic, so auto-move never ran in dungeons).
@@ -515,14 +526,21 @@ public sealed class Mover
         }
         else if (Rules(me.Position, r.TargetRange)) { reason = "in range"; return null; }
         var stand = melee ? (r.RestNear + r.RestFar) / 2 : Math.Max(0.5f, Math.Min(r.TargetRange - 0.5f, r.TargetRange * 0.8f));
-        var ringR = tr + stand + (melee ? mr : 0);
-        var candidates = Ring(target.Position, ringR, ringR, 16)
-            .Where(p => Rules(p, r.TargetRange) && Ok(p))
-            .OrderBy(p => Vector3.Distance(Flat(p), Flat(me.Position)))
-            .ToList();
-        if (candidates.Count == 0) { reason = "no safe spot meets the rules"; return null; }
-        reason = anchor != null && r.AnchorRange > 0 ? $"within {r.TargetRange:0}y of target and {r.AnchorRange:0}y of {anchor.Name}" : $"within {r.TargetRange:0}y of target";
-        return candidates[0];
+        var ringR = melee ? StandSpot.Radius(tr, stand, mr, r.TargetRange) : tr + stand;
+        var found = StandSpot.Pick(Ring(target.Position, ringR, ringR, 16), me.Position,
+            p => Vector3.Distance(Flat(p), Flat(target.Position)) - tr <= r.TargetRange,
+            p => anchor == null || r.AnchorRange <= 0 || Vector3.Distance(Flat(p), Flat(anchor.Position)) <= r.AnchorRange,
+            p => GameState.FloorAt(p, me.Position.Y) && SafeWithMargin(p, 0.5f),
+            p => !(danger.Zones() > 0 && !danger.DashSafe(me.Position, p, out var k) && k));
+        if (found.Spot == null) { reason = $"no safe spot meets the rules ({found.Why})"; return null; }
+        // The anchor is too far to satisfy and you're already on the target: stay, don't fidget.
+        if (found.LeftAnchor && (melee
+                ? d >= innerR - 0.05f && !(fromRing < r.RestNear - 0.5f && g.GcdRemaining > 0.8) && fromRing <= r.RestFar + 0.3f
+                : d - tr <= r.TargetRange)) { reason = "in range (the anchor is too far to keep to)"; return null; }
+        reason = anchor != null && r.AnchorRange > 0 && !found.LeftAnchor
+            ? $"within {r.TargetRange:0}y of target and {r.AnchorRange:0}y of {anchor.Name}"
+            : $"within {r.TargetRange:0}y of target{(found.LeftAnchor ? " (too far from the anchor to keep to it)" : "")}";
+        return found.Spot;
     }
 
     private static IGameObject? Anchor(IGameObject me, IGameObject target, MoveRules r)
@@ -530,7 +548,8 @@ public sealed class Mover
         if (r.Anchor == AnchorKind.Target) return null;
         foreach (var m in Plugin.PartyList)
         {
-            if (m.GameObject is not { } o || o.GameObjectId == me.GameObjectId) continue;
+            // A dead anchor isn't one to stay near.
+            if (m.GameObject is not { } o || o.GameObjectId == me.GameObjectId || m.CurrentHP == 0) continue;
             if (r.Anchor == AnchorKind.Name && m.Name.TextValue.Equals(r.AnchorName, StringComparison.OrdinalIgnoreCase)) return o;
             if (r.Anchor == AnchorKind.Role && (m.ClassJob.ValueNullable?.Role ?? 0) == r.AnchorRole switch
                 { AnchorRole.Tank => 1, AnchorRole.Melee => 2, AnchorRole.Ranged => 3, _ => 4 })
