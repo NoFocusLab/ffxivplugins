@@ -158,8 +158,10 @@ public static partial class PlanGenerator
         foreach (var ev in busters.Where(b => ctx.Hit?.Invoke(b) is { Raw: >= InvulnRaw }))
             shared.Add($"{Label(ev)} hits for about {ctx.Weight(ev) * 100:0}% of max HP before mits: decide who uses an invulnerability on it (never planned for you).");
 
-        if (kit.ShortUsesResource)
-            shared.Add($"{kit.Job}'s Short mit costs a resource (gauge/MP) that the cooldown check can't see; make sure you'll have it.");
+        if (kit.Job == "Paladin")
+            shared.Add("Sheltron/Intervention use 50 Oath. QC estimates Oath from zero at pull and auto-attacks during known uptime; actual gauge can differ.");
+        else if (kit.ShortUsesResource)
+            shared.Add("The Blackest Night costs 3000 MP. Combat Pilot reserves MP near its planned press; QC cannot predict damage-spell MP or the actual gauge.");
         if (ctx.Party.RegenOnly)
             shared.Add("No Scholar or Sage in the party: both tanks' party mits go on a raid-wide when the next one won't need them.");
 

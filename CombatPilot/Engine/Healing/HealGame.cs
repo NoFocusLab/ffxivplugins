@@ -81,29 +81,18 @@ public static unsafe class HealGame
     /// </summary>
     public static double? HeldFor(string action, HealKitDef? kit, List<PlannedUse> plan, Func<string, uint?> idOf, Func<string, double> gauge)
     {
-        if (plan.Count == 0 || idOf(action) is not { } raw) return null;
-        var am = ActionManager.Instance();
+        var am=ActionManager.Instance();
         if (am == null) return null;
-        var id = am->GetAdjustedActionId(raw);
-        var own = plan.Where(p => p.Id == raw || am->GetAdjustedActionId(p.Id) == id).Select(p => p.In).ToList();
-        if (own.Count > 0)
+        NativeHealRecast Native(uint id)
         {
-            var recast = ActionManager.GetAdjustedRecastTime(ActionType.Action, id) / 1000.0;
-            var max = Math.Max(1, (int)ActionManager.GetMaxCharges(id, 0));
-            if (recast > 3)
-            {
-                var active = am->IsRecastTimerActive(ActionType.Action, id);
-                var elapsed = active ? am->GetRecastTimeElapsed(ActionType.Action, id) : 0;
-                var charges = max > 1 ? (int)am->GetCurrentCharges(id) : active ? 0 : 1;
-                if (CooldownReserve.Short(max, charges, recast, active ? recast - elapsed % recast : recast, false, own) is { } s) return s;
-            }
+            var recast=ActionManager.GetAdjustedRecastTime(ActionType.Action,id)/1000.0;
+            var max=Math.Max(1,(int)ActionManager.GetMaxCharges(id,0));
+            var active=am->IsRecastTimerActive(ActionType.Action,id);
+            var elapsed=active ? am->GetRecastTimeElapsed(ActionType.Action,id):0;
+            var charges=max>1 ? (int)am->GetCurrentCharges(id) : active ? 0 : 1;
+            return new(recast,max,charges,active,elapsed);
         }
-        // The same healing gauge: a Lustrate now can cost the Sacred Soil the plan needs.
-        if (kit?.Entries.FirstOrDefault(e => e.Action == action)?.Gauge is not { } g || kit.Gauges.FirstOrDefault(x => x.Name == g) is not { } def) return null;
-        var spenders = kit.Entries.Where(e => e.Gauge == g).Select(e => idOf(e.Action)).OfType<uint>().Select(x => am->GetAdjustedActionId(x)).ToHashSet();
-        var uses = plan.Where(p => spenders.Contains(am->GetAdjustedActionId(p.Id))).Select(p => p.In).ToList();
-        // The gauge's own timer isn't read: the next one counts as a full interval away (the safe side).
-        return uses.Count == 0 ? null : CooldownReserve.Short(def.Max, (int)gauge(g), def.Every, def.Every, def.RefillAll, uses);
+        return HealPlanReservation.HeldFor(action,kit,plan,idOf,gauge,id=>am->GetAdjustedActionId(id),Native);
     }
 
     /// <summary>

@@ -19,7 +19,7 @@ public sealed record TankKit(
     uint Sent,         // the Short-style mit cast on the other tank (OT Sent Mits)
     uint Invuln,       // never auto-planned
     uint PartyMit,     // raid-wide party mitigation (with Reprisal, on this tank's raid-wide turn)
-    bool ShortUsesResource, // Sheltron (Oath gauge) / TBN (MP): QC can't see the resource
+    bool ShortUsesResource, // Sheltron/Intervention: Oath; TBN: MP
     uint[] Fillers);   // extra personal mits for a buster when neither Big nor Rampart is back (DRK: Dark Mind)
 
 public static class TankKits
@@ -98,6 +98,9 @@ public sealed record MitInfo(float Duration, float Reduction, bool Lasting = tru
 /// </summary>
 public static class TankMits
 {
+    public const int TbnMp = 3000;
+    public const int OathCost = 50;
+    public static bool SpendsOath(uint actionId) => actionId is 3542 or 7382;
     public const uint ShakeItOff = 7388;
 
     /// <summary>

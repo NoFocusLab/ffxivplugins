@@ -14,6 +14,56 @@ public sealed record HealSlot(HealDecision Do, bool Hold, double Wait = 0);
 /// One decision-maker for heals and damage: a heal takes the slot when the heal planner calls one, else damage does.
 /// Off-GCD heals go in weave slots and never clip the next GCD, except a single-target heal for someone about to die.
 /// </summary>
+public static class LiveHealReadiness
+{
+    public static Func<string,HealMember?,bool> Bind(Jobs.JobBinding job, HealKitDef kit, HealState s, int level,
+        Func<uint,int> levelOf, Func<uint,uint> adjusted, Func<Jobs.BoundAction,uint> buttonOf,
+        Func<uint,HealMember?,ulong?> targetFor, Func<uint,double> ownRecast, Func<uint,ulong,bool,uint> status)
+    {
+        var viaTargets=kit.Entries.Where(e=>e.Via!=null).Select(e=>e.Action)
+            .Concat(kit.Upkeep.Where(u=>u.Via!=null).Select(u=>u.Action)).ToHashSet();
+        var vias=kit.Entries.Select(e=>e.Via).Concat(kit.Upkeep.Select(u=>u.Via)).OfType<string>().ToHashSet();
+        var oneShot=kit.Entries.Where(e=>e.Ground||e.PreOnly).Select(e=>e.Action).ToHashSet();
+        return (name,who)=>
+        {
+            if(!job.ByName.TryGetValue(name,out var a)) return false;
+            if(vias.Contains(name) && s.Me?.Has(name)==true) return true;
+            if(oneShot.Contains(name) && adjusted(a.Id)!=a.Id) return false;
+            if(viaTargets.Contains(name)) return level>=levelOf(a.Id) && targetFor(a.Id,who)!=null;
+            var id=buttonOf(a);
+            if(a.PressId!=a.Id && id!=a.Id) return false;
+            if(targetFor(id,who) is not { } target) return false;
+            return HealReady.Check(a.IsGcd,a.IsGcd ? ownRecast(id):0,recast=>status(id,target,recast));
+        };
+    }
+}
+
+public static class HealSlotGate
+{
+    public static HealDecision? Resolve(HealSlot? slot,HealState s,bool forGcd,DateTime utc,ref (HealDecision D,DateTime At)? held,out bool hold)
+    {
+        hold=false;
+        if(slot is {Hold:true})
+        {
+            held=(slot.Do,utc.AddSeconds(slot.Wait));
+            hold=true;return null;
+        }
+        if(held is { } h)
+        {
+            if(slot!=null||utc>h.At.AddSeconds(1))held=null;
+            else if(h.D.Gcd!=forGcd)return null;
+            else if(utc<h.At){hold=true;return null;}
+            else
+            {
+                held=null;
+                var target=h.D.Target==null?null:s.Members.FirstOrDefault(m=>m.Key==h.D.Target.Key);
+                if((h.D.Target==null||target is {Dead:false})&&s.Ready(h.D.Action,target))return h.D with{Target=target};
+            }
+        }
+        return slot?.Do;
+    }
+}
+
 public static class HealArbiter
 {
     /// <summary>A weave needs this much of the GCD left (s).</summary>
@@ -24,11 +74,15 @@ public static class HealArbiter
     public const double AfterHit = 0.2;
     /// <summary>Eukrasia's own GCD (s).</summary>
     public const double ViaGcd = 1.0;
+    public static bool PlanClaimsGcd(bool forGcd,bool hasKit,Func<bool> claimed)=>forGcd&&hasKit&&claimed();
 
     /// <param name="gcdLeft">Seconds until the next GCD can go out.</param>
     /// <param name="idleFor">Seconds the GCD has been ready without anything pressed.</param>
     /// <param name="weaves">Off-GCD slots left before the next GCD, without the ones Mit Planner needs.</param>
     /// <param name="cast">Cast time of an action (s).</param>
+    public static double PreventionLead(double gcdRemaining, string? via, bool gcd, double cast) =>
+        gcd ? Math.Max(0, gcdRemaining) + (via != null ? 1.0 : 0) + cast + 0.65 : 0.65;
+
     public static HealSlot? Choose(HealState s, HealKitDef kit, bool gcdSlot, double gcdLeft, double idleFor, int weaves, Func<string, double> cast)
     {
         var danger = InDanger(s, kit);
@@ -41,20 +95,21 @@ public static class HealArbiter
             return wait > gcdLeft - WeaveRoom ? null : new HealSlot(o, wait > 0.05, wait);
         }
         // Someone about to die: the instant heal now, even if it pushes the GCD back a little.
-        if (danger && HealPlanner.Decide(s, kit, false) is { Target: { } who } save && save.After <= 0 && who.Frac < kit.Rules.Emergency &&
+        if (danger && HealPlanner.Decide(s, kit, false) is { Target: { } who } save && save.After <= 0 && who.Frac <= kit.Rules.Emergency &&
             kit.Entries.Any(e => e.Saves && e.Action == save.Action))
             return new HealSlot(save, false);
         if (HealPlanner.Decide(s, kit, true) is { } g)
         {
             // Started so that it finishes just after the hit, not before it.
-            var wait = g.After <= 0 ? 0 : g.After + AfterHit - gcdLeft - cast(g.Action) - (g.Via != null ? ViaGcd : 0);
+            var setup=g.Via!=null&&!(s.NativeViaUp?.Invoke(g)??s.Me?.Has(g.Via)==true)?ViaGcd:0;
+            var wait=g.After<=0?0:g.After+AfterHit-gcdLeft-cast(g.Action)-setup;
             return new HealSlot(g, wait > 0.05, Math.Max(0, wait));
         }
         return idleFor >= Idle && HealPlanner.Decide(s, kit, false) is { After: <= 0 } free ? new HealSlot(free, false) : null;
     }
 
     public static bool InDanger(HealState s, HealKitDef kit) =>
-        s.Members.Any(m => !m.Dead && m.MaxHp > 0 && m.Distance <= kit.Rules.Range && m.Frac < kit.Rules.Emergency);
+        s.Members.Any(m => !m.Dead && m.MaxHp > 0 && m.Distance <= kit.Rules.Range && m.Frac <= kit.Rules.Emergency);
 
     /// <summary>Lucid Dreaming gives 3850 MP over 21 s: from here on some of it would be lost.</summary>
     public const double LucidKeep = 8000;
@@ -206,21 +261,45 @@ public sealed class HealCasts
     private sealed class Cast
     {
         public uint Action;
-        public string Name = "";
+        public string Name = "", Display = "";
         public double Hp, EndsAt, SeenAt;
         /// <summary>Who it reaches, with their HP when it was first seen.</summary>
         public Dictionary<string, double> On = new();
     }
     private readonly Dictionary<string, Cast> casts = new();
 
-    /// <summary>Someone is casting a heal (call every tick while they do).</summary>
-    public void Casting(string by, uint action, string name, double hp, IEnumerable<HealMember> on, double left, double now)
+    /// <summary>Someone is casting a heal (call every tick while they do). The key is a stable actor
+    /// identifier, not a job name; display stays an anonymized job label.</summary>
+    public void Casting(string by, uint action, string name, double hp, IEnumerable<HealMember> on, double left, double now, string? display = null)
     {
-        if (hp <= 0) return;
-        if (!casts.TryGetValue(by, out var c) || c.Action != action || now > c.EndsAt + 0.3)
-            casts[by] = c = new Cast { Action = action, Name = name, Hp = hp, On = on.ToDictionary(m => m.Key, m => m.Hp) };
+        if (hp <= 0 || !double.IsFinite(hp) || left < -0.05 || !double.IsFinite(left)) { casts.Remove(by); return; }
+        left = Math.Max(0, left);
+        if (!casts.TryGetValue(by, out var c) || c.Action != action || now > c.EndsAt + 0.3 || now + left > c.EndsAt + 0.35)
+            casts[by] = c = new Cast { Action = action, Name = name, Display = display ?? by, Hp = hp };
+        // Recipients can move in or out of range while a cast is still on the bar; preserve only
+        // the first observed HP of members still reached. Do not credit the initial group blindly.
+        c.On = on.GroupBy(m => m.Key).ToDictionary(g => g.Key, g => c.On.GetValueOrDefault(g.Key, g.First().Hp));
         c.EndsAt = now + left;
         c.SeenAt = now;
+    }
+
+    /// <summary>Cast bar disappeared early: don't wait for the old forecast to time out.</summary>
+    public void Absent(string by, double now, bool dead = false)
+    {
+        if (casts.TryGetValue(by, out var c) && (dead || c.EndsAt > now + 0.6)) casts.Remove(by);
+    }
+
+    private static bool BeforeImpact(HealState s, HealMember m, Cast c, double now)
+    {
+        var horizon = Math.Max(0, c.EndsAt - now) + Shows;
+        bool Before(IncomingHit h) => h.In > 0 && h.In <= horizon;
+        // Normal incoming damage (timeline or learned cast) uses the existing weight threshold.
+        if (s.Incoming.Any(h => Before(h) && h.Weight >= HealPlanner.HitMinWeight &&
+            (h.Targets.Count > 0 ? h.Targets.Contains(m.Key) : !h.Buster || m.Role == HealRole.Tank))) return false;
+        // HitWatch.Aimed already identifies a worthwhile buster on a known tank, including a boss's
+        // first-seen cast with zero learned weight and no Incoming row. Its impact still comes first.
+        // Do not extend this uncertainty to other recipients of an AoE heal.
+        return !s.Aimed.Any(h => Before(h) && h.Buster && h.Targets.Contains(m.Key));
     }
 
     /// <summary>Count them into the state (before HealCredits). What they were, for the log.</summary>
@@ -233,10 +312,13 @@ public sealed class HealCasts
         foreach (var (by, c) in casts)
             foreach (var m in s.Members)
             {
-                if (m.Dead || !c.On.TryGetValue(m.Key, out var from) || m.Frac < kit.Rules.Emergency) continue;
-                if (now > c.EndsAt && m.Hp >= from + 0.5 * c.Hp) continue; // showing already
-                add[m] = add.GetValueOrDefault(m) + c.Hp;
-                if (!seen.Contains($"{by} {c.Name}")) seen.Add($"{by} {c.Name}");
+                if (m.Dead || !c.On.TryGetValue(m.Key, out var from) || m.Frac < kit.Rules.Emergency || !BeforeImpact(s, m, c, now)) continue;
+                // The cast may already be showing partly or somebody else healed them. Only count
+                // the still-missing portion once its cast ends; unknown overheal counts as zero.
+                var pending = now > c.EndsAt ? Math.Max(0, c.Hp - Math.Max(0, m.Hp - from)) : c.Hp;
+                if (pending <= 0) continue;
+                add[m] = add.GetValueOrDefault(m) + pending;
+                if (!seen.Contains($"{c.Display} {c.Name}")) seen.Add($"{c.Display} {c.Name}");
             }
         foreach (var (m, hp) in add) m.Hp = Math.Min(m.MaxHp, m.Hp + hp);
         return string.Join(", ", seen);

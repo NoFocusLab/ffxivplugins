@@ -43,6 +43,7 @@ public sealed partial class GameState
     public List<(double Mult, double From, double Until)> PartyBuffs = new();
     public Dictionary<int, CdState> Cooldowns = new();
     public bool HasTarget;
+    public bool PlayerCanAct = true;
     /// <summary>The action used to ask the game whether something can be attacked.</summary>
     public uint StarterId;
     /// <summary>You moved since the last read (a hard cast would be interrupted).</summary>

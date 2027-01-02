@@ -4,12 +4,6 @@ using Dalamud.Game.ClientState.Objects.SubKinds;
 
 namespace MitPlanner;
 
-/// <summary>Where a press goes: a party member to cast on, or a spot for a ground-targeted heal.</summary>
-public readonly record struct PressTarget(ulong ObjectId, Vector3? Location, string? Label, bool Unresolved = false)
-{
-    public static readonly PressTarget Default = new(0, null, null);
-}
-
 public static class Placement
 {
     public static readonly string[] GroundNames = { "On the tank", "On me", "On the boss", "Arena center" };
@@ -42,33 +36,11 @@ public static class Placement
     /// <summary>Resolve an entry's placement right now. Unresolved = it needs a spot nobody knows.</summary>
     public static PressTarget Resolve(PlanEntry entry, CatalogEntry? ability, TargetCheck? check, TimelineRunner runner, ArenaCenter arena)
     {
-        var placement = entry.Placement;
-        if (ability == null || placement == EntryPlacement.Default && !ability.IsGround) return PressTarget.Default;
         var me = Plugin.ObjectTable.LocalPlayer;
-        if (me == null) return PressTarget.Default;
-
-        if (ability.IsGround)
-        {
-            switch (placement)
-            {
-                case EntryPlacement.OnTank:
-                    return Tank(check, runner) is { } t ? new(0, t.Position, $"on {t.Name.TextValue}") : new(0, null, "on the tank (none found)", true);
-                case EntryPlacement.OnBoss:
-                    return runner.BossEntityId != 0 && Plugin.ObjectTable.SearchByEntityId(runner.BossEntityId) is { } b
-                        ? new(0, b.Position, "on the boss") : new(0, null, "on the boss (not seen yet)", true);
-                case EntryPlacement.ArenaCenter:
-                    return arena.Get() is { } c ? new(0, c, $"at arena center ({arena.Source})") : new(0, null, "at arena center (unknown: save one)", true);
-                default: // On me (and Default, which ground heals don't offer)
-                    return new(0, me.Position, "on you");
-            }
-        }
-
-        if (!ability.CanTargetAlly) return PressTarget.Default;
-        return placement switch
-        {
-            EntryPlacement.OnTank => Tank(check, runner) is { } t ? new(t.GameObjectId, null, $"on {t.Name.TextValue}") : new(0, null, "on the tank (none found)", true),
-            EntryPlacement.OnSelf => new(me.GameObjectId, null, "on you"),
-            _ => PressTarget.Default,
-        };
+        return PlacementProjection.Resolve(entry, ability, me == null ? null : PlanTracker.NativeActor(me),
+            () => Tank(check,runner) is { } t ? PlanTracker.NativeActor(t) : null,
+            () => runner.BossEntityId != 0 && Plugin.ObjectTable.SearchByEntityId(runner.BossEntityId) is { } b
+                ? new ProjectionActor(b.GameObjectId, b.EntityId, 0, 1, false, b.Position) : null,
+            arena.Get, () => arena.Source.ToString());
     }
 }

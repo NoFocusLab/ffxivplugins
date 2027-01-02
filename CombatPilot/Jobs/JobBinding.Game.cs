@@ -409,8 +409,11 @@ public sealed partial class JobBinding
             else if (Def.Job == "DRK")
             {
                 // Darkside lives on the gauge in Dawntrail. [Assumption] timer in milliseconds, like Dragoon's.
-                var left = Plugin.JobGauges.Get<DRKGauge>().DarksideTimeRemaining / 1000.0;
+                var drk = Plugin.JobGauges.Get<DRKGauge>();
+                var left = drk.DarksideTimeRemaining / 1000.0;
                 if (left > 0) statuses["Darkside"] = (left, 1);
+                // TBN broken: the next Edge/Flood spends this rather than MP.
+                if (drk.HasDarkArts) statuses["Dark Arts"] = (999, 1);
             }
             else if (Def.Job == "MNK")
             {

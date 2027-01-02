@@ -20,6 +20,9 @@ public static class MechanicTypes
 {
     public static bool IsBuster(this MechanicType t) => t is MechanicType.TankBuster or MechanicType.SharedTankBuster;
 
+    /// <summary>Hits the party: a raid-wide or a stack.</summary>
+    public static bool IsPartyHit(this MechanicType t) => t is MechanicType.Raidwide or MechanicType.Stack;
+
     /// <summary>Which tag wins when several apply (lower = stronger).</summary>
     public static int Rank(this MechanicType t) => t switch
     {

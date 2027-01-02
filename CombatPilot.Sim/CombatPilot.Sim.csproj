@@ -30,6 +30,8 @@
     <Compile Include="../CombatPilot/Engine/StandSpot.cs" Link="Core/StandSpot.cs" />
     <Compile Include="../CombatPilot/Engine/TurnHold.cs" Link="Core/TurnHold.cs" />
     <Compile Include="../CombatPilot/Engine/BossDowntime.cs" Link="Core/BossDowntime.cs" />
+    <Compile Include="../CombatPilot/Engine/RotationRecovery.cs" Link="Core/RotationRecovery.cs" />
+    <Compile Include="../Shared/MitTimelineWire.cs" Link="Shared/MitTimelineWire.cs" />
     <Compile Include="../CombatPilot/Engine/BurstHolds.cs" Link="Core/BurstHolds.cs" />
     <Compile Include="../CombatPilot/Engine/RaidBuffs.cs" Link="Core/RaidBuffs.cs" />
     <Compile Include="../CombatPilot/Engine/SprintEscape.cs" Link="Core/SprintEscape.cs" />
@@ -41,6 +43,13 @@
     <Compile Include="../CombatPilot/Engine/Healing/HealLive.cs" Link="Core/HealLive.cs" />
     <Compile Include="../CombatPilot/Engine/Healing/HitWatch.cs" Link="Core/HitWatch.cs" />
     <Compile Include="../CombatPilot/Jobs/JobBinding.cs" Link="Core/JobBinding.cs" />
+    <Compile Include="../MitPlanner/PlanProjection.cs" Link="MitPlanner/PlanProjection.cs" />
+    <Compile Include="../MitPlanner/ProjectionFacts.cs" Link="MitPlanner/ProjectionFacts.cs" />
+    <Compile Include="../MitPlanner/PlacementProjection.cs" Link="MitPlanner/PlacementProjection.cs" />
+    <Compile Include="../MitPlanner/PlanTypes.cs" Link="MitPlanner/PlanTypes.cs" />
+    <Compile Include="../MitPlanner/CatalogEntry.cs" Link="MitPlanner/CatalogEntry.cs" />
+    <Compile Include="../MitPlanner/HealerKit.cs" Link="MitPlanner/HealerKit.cs" />
+    <Compile Include="../MitPlanner/PlanCoverage.cs" Link="MitPlanner/PlanCoverage.cs" />
     <!-- heal-check: Mit Planner's timelines and hit table (pure files, no game access). -->
     <Compile Include="../MitPlanner/Timeline.cs" Link="MitPlanner/Timeline.cs" />
     <Compile Include="../MitPlanner/FightDefinition.cs" Link="MitPlanner/FightDefinition.cs" />

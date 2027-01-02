@@ -27,8 +27,68 @@ public static class Program
 
     private const int Level = 100;
 
+    private static bool CoverageCases()
+    {
+        IEnumerable<(string Name, float Left)> Status(string name, float left) => new[] { (name, left) };
+        bool Covers(uint action, bool done, float hit, params IEnumerable<(string Name, float Left)>[] on) => PlanCoverage.Confirmed(action, done, hit, on);
+        var ok = !Covers(7432, false, 2, Status("Divine Benison", 10)) &&
+                 !Covers(7432, true, 2, Status("Divine Benison", 1)) &&
+                 !Covers(7432, true, 2, Status("Divine Benison", 0)) &&
+                 !Covers(7432, true, 2, Status("", 0)) &&
+                 !Covers(16536, true, 2, Status("Temperance", 10), Status("", 0)) &&
+                 !Covers(16534, true, 2, Status("Afflatus Rapture", 10)) &&
+                  Covers(7432, true, 2, Status("Divine Benison", 10)) &&
+                  Covers(186, true, 2, Status("Galvanize", 10), Status("Galvanize", 12));
+        Console.WriteLine($"Observed mitigation coverage (8 cases): {(ok ? "PASS" : "FAIL")}");
+        return ok;
+    }
+
+    private sealed class ResourceTestEnv : IPlanEnv
+    {
+        public int MaxCharges(uint id) => 1;
+        public float PressBefore(PlanEntry p) => p.LeadSeconds;
+    }
+
+    private static bool OathCases()
+    {
+        var tl = Timeline.Parse("oath test", "10 \"Early\"\n30 \"First\"\n32 \"Second\"\n35 \"--untargetable--\"\n55 \"--targetable--\"\n60 \"After\"\n76 \"Enough\"");
+        var cat = new[] { new CatalogEntry(3542, "Sheltron", 0, 35, 5, false), new CatalogEntry(7382, "Intervention", 0, 62, 10, true) };
+        PlanEntry E(string label, uint id = 3542, TargetCondition condition = TargetCondition.Always) => new() { EventKey = label + "#1", ActionId = id, LeadSeconds = 0, Condition = condition };
+        var env = new ResourceTestEnv();
+        bool HasOath(PlanEntry[] es, PlanEntry e) => PlanCheck.Run(tl, es, cat, env).TryGetValue(e.Id, out var c) && c.Gauge == "Oath (estimate)";
+        var early = E("Early"); var first = E("First", 3542, TargetCondition.IfTargeted);
+        var sent = E("First", 7382, TargetCondition.IfNotTargeted); var second = E("Second", 7382);
+        var after = E("After"); var enough = E("Enough");
+        var ok = HasOath(new[] { early }, early) &&
+                 PlanCheck.Run(tl, new[] { first, sent }, cat, env).Count == 0 &&
+                 HasOath(new[] { first, second }, second) &&
+                 HasOath(new[] { first, after }, after) &&
+                 PlanCheck.Run(tl, new[] { first, enough }, cat, env).Count == 0 &&
+                 PlanCheck.Run(tl, new[] { early }, Array.Empty<CatalogEntry>(), env).Count == 0;
+        Console.WriteLine($"Paladin Oath planning (6 cases): {(ok ? "PASS" : "FAIL")}");
+        return ok;
+    }
+
+    private static bool PendingWindowCases()
+    {
+        var ok = true;
+        foreach (var headsUp in new[] { 0, 1, 3, 10 })
+        {
+            var assessed = Shared.PendingMitigation.AssessWindow(1.9, 4.9, headsUp, 0);
+            Console.WriteLine($"Pending 4.9s hit, 1.9s due, heads-up {headsUp}: {(assessed ? "PASS" : "FAIL")}");
+            ok &= assessed && Shared.PendingMitigation.DisplayWindow(1.9, headsUp) == (headsUp >= 3);
+            var raid = Shared.PendingMitigation.AssessWindow(1.5, 4.5, headsUp, 0);
+            Console.WriteLine($"Pending 4.5s raid, 1.5s due, heads-up {headsUp}: {(raid ? "PASS" : "FAIL")}");
+            ok &= raid && Shared.PendingMitigation.DisplayWindow(1.5, headsUp) == (headsUp >= 3);
+        }
+        ok &= !Shared.PendingMitigation.AssessWindow(8, 11, 0, 0);
+        return ok;
+    }
+
     public static int Main(string[] args)
     {
+        if (args.Contains("--pending-window-only")) return PendingWindowCases() ? 0 : 1;
+        if (!PendingWindowCases()) return 1;
         var cmd = args.FirstOrDefault(a => !a.StartsWith("--")) ?? "check";
         var md = args.Contains("--md");
         var all = args.Contains("--all");
@@ -41,6 +101,7 @@ public static class Program
             return 2;
         }
 
+        if (!CoverageCases() || !OathCases()) return 1;
         var root = FindRoot();
         var fights = LoadFights(root);
         var data = LoadActions(Path.Combine(root, "MitPlanner.Check", "mit_actions.json"));

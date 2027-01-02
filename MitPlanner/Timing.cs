@@ -25,6 +25,14 @@ public static unsafe class Timing
             prereq != 0 ? RecastSeconds(prereq) : 0, CostsGcd(entry.ActionId), GcdSeconds(entry.ActionId));
     }
 
+    /// <summary>What decides when a press is too late: its GCD room, its cast and the GCD that goes first.</summary>
+    public static PressTiming Deadline(PlanEntry entry)
+    {
+        var prereq = HealerKits.Prereq(entry.ActionId);
+        return new(HealerKits.GcdRoom(entry.LeadSeconds, CostsGcd(entry.ActionId), GcdSeconds(entry.ActionId)),
+            CastSeconds(entry.ActionId), prereq != 0 ? RecastSeconds(prereq) : 0);
+    }
+
     /// <summary>What <see cref="PressBefore"/> adds to the lead: cast time, GCDs that go first, GCD room, maturing time.</summary>
     public static float Extra(PlanEntry entry) => PressBefore(entry) - entry.LeadSeconds;
 

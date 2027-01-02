@@ -3,6 +3,13 @@ What each version changed and why, moved here from the README. It's long: search
 version instead of reading it through. New notes go at the top of the list. The README describes how
 Combat Pilot works now; where an older note disagrees with a newer one, the newer one holds.
 
+- **Healing and Mit Planner answer each hit once (0.51.0, with Mit Planner 0.15.0).** Mit Planner now says which planned press
+  answers which hit, on whom and until when (`MitPlanner.UpcomingHitsV3`), and Combat Pilot leaves that hit alone while the press
+  can still land. It takes over when the press is missed, its shield is gone, or someone is close to dying. A plan alone no
+  longer counts as protection. Also: a co-healer's cast counts only for whom it reaches and not before a hit that lands first;
+  Dark Knight keeps 3000 MP for a planned The Blackest Night within 15 s and spends Dark Arts as free; an invulnerable boss
+  isn't attacked and your opener waits a few seconds for a target that comes back; a stall no longer pauses Combat Pilot, it
+  keeps retrying and says so in chat. Your own pause now stays on when you change jobs. Tested offline only.
 - **Raid buffs no longer drift out of the party's two-minute burst (0.50.11).** The planner scored your raid buff by your own
   damage only, so it let one slip whenever that was worth a little to you, and the slips added up. Now each second a ready
   raid buff sits unused costs a plan what the rest of the party would lose (`Engine/RaidBuffs.cs`, [Estimate]: about 0.7 s

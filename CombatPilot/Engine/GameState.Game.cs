@@ -67,6 +67,9 @@ public sealed partial class GameState
         return false;
     }
 
+    /// <summary>One live damageability check for current target, enemy list, targeting and downtime upkeep.</summary>
+    internal static bool IsDamageable(IBattleChara n) => BossDowntime.Damageable(n.CurrentHp > 0 && !n.IsDead, n.IsTargetable, Invulnerable(n));
+
     /// <summary>
     /// Which enemies count, and for each AoE action which of them it would hit from where you
     /// stand now (shape and size from game data, hitboxes included), with their time to live.
@@ -86,10 +89,9 @@ public sealed partial class GameState
         var rows = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>();
         foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>())
         {
-            if (n.CurrentHp == 0 || !n.IsTargetable || Vector3.Distance(n.Position, me.Position) > 30) continue;
+            if (!IsDamageable(n) || Vector3.Distance(n.Position, me.Position) > 30) continue;
             var isTarget = s.HasTarget && n.GameObjectId == s.TargetId;
             if (!isTarget && !ActionManager.CanUseActionOnTarget(starterId, (GameObjectStruct*)n.Address)) continue;
-            if (Invulnerable(n)) continue;
             var inCombat = (n.StatusFlags & StatusFlags.InCombat) != 0;
             var dots = new Dictionary<string, double>();
             var reach = new HashSet<uint>();
@@ -219,9 +221,25 @@ public sealed partial class GameState
     private static DateTime lastPosAt = DateTime.MinValue, movingSeenAt = DateTime.MinValue;
     private static bool wasMoving;
 
+    public static bool PlayerAvailable() => PlayerFrameGate.Available(
+        Plugin.ObjectTable.LocalPlayer is { IsDead: false, CurrentHp: > 0 }, f => Plugin.Condition[f switch
+        {
+            PlayerFrameCondition.Mounted => Dalamud.Game.ClientState.Conditions.ConditionFlag.Mounted,
+            PlayerFrameCondition.BetweenAreas => Dalamud.Game.ClientState.Conditions.ConditionFlag.BetweenAreas,
+            PlayerFrameCondition.BetweenAreas51 => Dalamud.Game.ClientState.Conditions.ConditionFlag.BetweenAreas51,
+            PlayerFrameCondition.OccupiedInCutSceneEvent => Dalamud.Game.ClientState.Conditions.ConditionFlag.OccupiedInCutSceneEvent,
+            PlayerFrameCondition.WatchingCutscene => Dalamud.Game.ClientState.Conditions.ConditionFlag.WatchingCutscene,
+            PlayerFrameCondition.Occupied => Dalamud.Game.ClientState.Conditions.ConditionFlag.Occupied,
+            PlayerFrameCondition.OccupiedInEvent => Dalamud.Game.ClientState.Conditions.ConditionFlag.OccupiedInEvent,
+            PlayerFrameCondition.Crafting => Dalamud.Game.ClientState.Conditions.ConditionFlag.Crafting,
+            PlayerFrameCondition.Gathering => Dalamud.Game.ClientState.Conditions.ConditionFlag.Gathering,
+            PlayerFrameCondition.Jumping => Dalamud.Game.ClientState.Conditions.ConditionFlag.Jumping,
+            _ => throw new ArgumentOutOfRangeException(nameof(f))
+        }]);
+
     public static unsafe GameState Read(JobBinding job, PartyBuffTracker? party = null, MitBridge? mit = null, DangerBridge? danger = null, bool autoMove = false)
     {
-        var s = new GameState();
+        var s = new GameState { PlayerCanAct = PlayerAvailable() };
         var me = Plugin.ObjectTable.LocalPlayer;
         var am = ActionManager.Instance();
         if (me == null || am == null) return s;
@@ -330,7 +348,8 @@ public sealed partial class GameState
         var starterId = starter?.Id ?? job.Actions.FirstOrDefault(a => a.IsGcd)?.Id ?? 0;
         s.StarterId = starterId;
         if (target == null) s.TargetNote = "no target";
-        else if (target.CurrentHp == 0 || !target.IsTargetable) s.TargetNote = "target is dead or untargetable";
+        else if (target.CurrentHp == 0 || target.IsDead || !target.IsTargetable) s.TargetNote = "target is dead or untargetable";
+        else if (!IsDamageable(target)) s.TargetNote = "target is invulnerable";
         else if (!ActionManager.CanUseActionOnTarget(starterId, (GameObjectStruct*)target.Address)) s.TargetNote = "target can't be attacked";
         else
         {

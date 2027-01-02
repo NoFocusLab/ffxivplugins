@@ -89,6 +89,7 @@ public sealed unsafe partial class Pilot : IDisposable
 
     // Stall detection.
     private DateTime? stallSince;
+    private DateTime lastStallWarn = DateTime.MinValue, lastSafeRetry = DateTime.MinValue;
     private DateTime? safeSince;
 
     // What actually got used (observed from the recast timers).
@@ -172,9 +173,7 @@ public sealed unsafe partial class Pilot : IDisposable
         var cj = me.ClassJob.RowId;
         if (cj != jobId || me.Level != level || Job == null)
         {
-            // A stall pause belongs to the job it happened on: a new job starts unpaused (the owner, 2026-11-30:
-            // Pictomancer stalled and paused, then Red Mage "wouldn't run").
-            if (cj != jobId && jobId != 0 && Paused) SetPaused(false, "new job");
+            // Manual pause persists across jobs; a diagnostic stall no longer changes pause state.
             SafeMode = false; stallSince = safeSince = null;
             if (cj != jobId) Opener.Reset();
             jobId = cj;
@@ -203,48 +202,65 @@ public sealed unsafe partial class Pilot : IDisposable
 
         Opener.WatchCountdown(Plugin.Condition[ConditionFlag.InCombat]);
 
+        PlayerFrameGate.Dispatch<(bool InCombat, bool Following)>(GameState.PlayerAvailable(), () => PrepareFrame(me), Observe, context => AfterObserve(me, context), () =>
+        {
+            ResetStallTimers(); if (!Plugin.Condition[ConditionFlag.InCombat]) EndFight(); Mover.Halt("player cannot act");
+        });
+    }
+
+    private (bool InCombat, bool Following)? PrepareFrame(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter me)
+    {
+
         // Countdown: the opener's first action goes out at its prepull time (Live only).
         if (Mode == PilotMode.Live && !Paused && OpenerRunner.Countdown() != null)
         {
-            var g0 = GameState.Read(Job);
-            if (Opener.CheckCountdown(Job, config.TogglesFor(Job.Def.Job), g0) is { } first) Press(first, g0);
-            if (!Opener.Active) { Status = Opener.Status; return; }
+            var g0 = GameState.Read(Job!);
+            if (Opener.CheckCountdown(Job!, config.TogglesFor(Job!.Def.Job), g0) is { } first) Press(first, g0);
+            if (!Opener.Active) { Status = Opener.Status; return null; }
         }
 
         var inCombat = Plugin.Condition[ConditionFlag.InCombat];
         // Follow (bar toggle, apart from auto-move). Up here: between packs nothing below runs.
         var following = Following(me, inCombat);
         // Pet jobs: Carbuncle out at all times (resummoned after a death, a raise or a zone change).
-        if (Mode == PilotMode.Live && !Paused && config.KeepPetOut && !Opener.Active && PetUpkeep(me, inCombat)) return;
+        if (Mode == PilotMode.Live && !Paused && config.KeepPetOut && !Opener.Active && PetUpkeep(me, inCombat)) return null;
         if (Mode == PilotMode.Live && !Paused && config.FightBack && !Opener.Active) FightBack(me);
-        if (Mode == PilotMode.Live && !Paused && !Opener.Active && DowntimeUpkeep(me)) return;
-        if (Mode == PilotMode.Live && !Paused && !Opener.Active && !Sequence.Running && Job.Def.Job == "DNC" &&
-            Partner.Update(me, inCombat, GameState.Read(Job).GcdRemaining, Log.Note)) return;
+        if (Mode == PilotMode.Live && !Paused && (Plugin.TargetManager.Target is not Dalamud.Game.ClientState.Objects.Types.IBattleChara target || !GameState.IsDamageable(target)))
+            ClearDowntimeStall();
+        if (Mode == PilotMode.Live && !Paused && !Opener.Active && DowntimeUpkeep(me)) return null;
+        if (Mode == PilotMode.Live && !Paused && !Opener.Active && !Sequence.Running && Job!.Def.Job == "DNC" &&
+            Partner.Update(me, inCombat, GameState.Read(Job!).GcdRemaining, Log.Note)) return null;
         var flying = Mode == PilotMode.Live && !Paused;
         if (config.HealShadow || flying) WatchHealing(inCombat, flying);
-        if (flying && !inCombat && !Opener.Active && HealBetweenPulls(me)) return;
-        if (flying && !inCombat && !Opener.Active && RaiseBetweenPulls(me)) return;
-        if (Job.Def.Job == "AST" && (Mode != PilotMode.Live || Paused)) StarShadow(inCombat);
+        if (flying && !inCombat && !Opener.Active && HealBetweenPulls(me)) return null;
+        if (flying && !inCombat && !Opener.Active && RaiseBetweenPulls(me)) return null;
+        if (Job!.Def.Job == "AST" && (Mode != PilotMode.Live || Paused)) StarShadow(inCombat);
         if (!inCombat && !Opener.Active && !MayEngage())
         {
             // Nothing below runs: end auto-move's walk here, or it carries on with a friendly targeted.
             if (!following) Mover.Halt("");
-            EndFight(); moverStatus = Mover.Status; return;
+            EndFight(); moverStatus = Mover.Status; return null;
         }
         if (!wasInFight)
         {
             wasInFight = true;
             var place = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>()
                 .GetRowOrDefault(Plugin.ClientState.TerritoryType)?.PlaceName.ValueNullable?.Name.ExtractText() ?? "";
-            Log.Start(Job.Def.Job, Paused && Mode == PilotMode.Live ? "Paused" : Mode.ToString(), place);
+            Log.Start(Job!.Def.Job, Paused && Mode == PilotMode.Live ? "Paused" : Mode.ToString(), place);
             Party.StartFight();
         }
         Party.Update(mit);
 
-        Observe();
+        return (inCombat, following);
+    }
+
+    private void AfterObserve(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter me, (bool InCombat, bool Following) context)
+    {
+        var (inCombat, following) = context;
+
 
         // Auto-move (Live, not paused, bar toggle on): mechanics (BossMod) first, then positionals and your rules.
-        var rules = config.TogglesFor(Job.Def.Job).Move;
+        var rules = config.TogglesFor(Job!.Def.Job).Move;
         if (!rules.Initialized) { Mover.Defaults(rules, me.ClassJob.ValueNullable?.Role ?? 0); config.Save(); }
         // During the opener nothing is planned: give auto-move the opener's next GCDs and a fresh view.
         var movePlan = LastGcd;
@@ -253,8 +269,13 @@ public sealed unsafe partial class Pilot : IDisposable
             movePlan = Opener.Upcoming();
             if ((DateTime.UtcNow - openerStateAt).TotalSeconds > 0.25)
             {
-                LastState = GameState.Read(Job, Party, mit, danger, config.AutoMove);
+                LastState = GameState.Read(Job!, Party, mit, danger, config.AutoMove);
                 openerStateAt = DateTime.UtcNow;
+                if (Opener.TargetAvailability(inCombat, LastState, openerStateAt) == OpenerTargetAction.Stop)
+                {
+                    movePlan = null;
+                    if (!inCombat) { EndFight(); return; }
+                }
             }
         }
         // (Moving during mudras and Ten Chi Jin is fine: since patch 7.1 movement doesn't cancel Ten Chi Jin.)
@@ -263,142 +284,189 @@ public sealed unsafe partial class Pilot : IDisposable
         if (Facing.Watch(me, Plugin.TargetManager.Target) && Mode == PilotMode.Live && !Paused)
             Log.Note($"{Log.FightTime:0.0}s turned away from the target by something else (a gaze?): attacks held {TurnHold.HoldSeconds:0.0} s");
         dashBack.Track(Environment.TickCount64 / 1000.0, me.Position);
-        if (!following) Mover.Update(me, Job, LastState, movePlan, rules, danger, Mode == PilotMode.Live && !Paused && config.AutoMove);
+        if (!following) Mover.Update(me, Job!, LastState, movePlan, rules, danger, Mode == PilotMode.Live && !Paused && config.AutoMove);
         moverStatus = Mover.Status;
         FeedBossMod(movePlan);
         SprintOut(me, inCombat);
 
         var am = ActionManager.Instance();
         if (me.IsCasting) lastCastSeen = DateTime.UtcNow;
-        if (am == null || me.IsCasting) return;
+        PlayerFrameGate.DispatchSlots(am != null, me.IsCasting, () => TickSlots(me, inCombat));
+    }
+
+    private void TickSlots(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter me, bool inCombat)
+    {
 
         // Live, in combat, standing still: keep facing the target (auto-attacks, the next action).
         if (Mode == PilotMode.Live && !Paused && inCombat && !Mover.Moving) Facing.Keep(Plugin.TargetManager.Target);
 
         // A multi-button action in progress (mudras): finish it before anything else.
-        if (!Sequence.Running && Mode == PilotMode.Live && !Paused && inCombat && Job.IsDancing())
+        if (!Sequence.Running && Mode == PilotMode.Live && !Paused && inCombat && Job!.IsDancing())
         {
-            var gs = GameState.Read(Job);
+            var gs = GameState.Read(Job!);
             var dance = gs.Statuses.ContainsKey("Technical Step") ? "Technical Step" : "Standard Step";
-            if (Job.ByName.TryGetValue(dance, out var da) && da.Def.Sequence != null)
+            if (Job!.ByName.TryGetValue(dance, out var da) && da.Def.Sequence != null)
             {
                 Sequence.Resume(da, 1);
                 Log.Note($"took over a {dance} under way");
             }
         }
-        if (Sequence.Running)
+        GameState g = null!;
+        bool forGcd = false;
+        HashSet<string> kept = null!;
+        PlayerFrameGate.DispatchActions(SequenceRoute, PendingPlanRoute, PrepareSlot, ManualRoute,
+            RaiseRoute, HealRoute, OpenerRoute, ScheduleDamage);
+        bool SequenceRoute()
         {
-            if (Mode != PilotMode.Live || Paused) Sequence.Abort("paused");
-            else { planning = null; Sequence.Tick(Job, GameState.Read(Job)); return; }
-        }
-
-        // Planning runs off the game thread; its result is used on a later frame if still current.
-        if (planning != null)
-        {
-            if (!planning.IsCompleted) return;
-            var (d, forGcdPlanned, at) = planning.Result;
-            planning = null;
-            Act(d, forGcdPlanned, at);
-            return;
-        }
-        if (DateTime.UtcNow < nextPlan) return;
-        nextPlan = DateTime.UtcNow.AddMilliseconds(80);
-
-        var g = GameState.Read(Job, Party, mit, danger, config.AutoMove);
-        if (g.AnimationLock > 0.05) return;
-        if (KnockbackGuard(g, me)) return;
-        if (LimitBreakPending(g)) return;
-
-        var forGcd = g.GcdRemaining <= config.QueueWindow;
-        if (!forGcd && g.GcdRemaining < Sim.OgcdLock + 0.05) return; // too late to weave, too early to queue
-        if (!forGcd && weaveUsedThisWindow && Planner.WeavesBetween(0, g.GcdRemaining) == 0) return;
-
-        // A heal you clicked on the Heal Board waits for this kind of slot: Cooldown Grid presses it, nothing else goes in.
-        if (Mode == PilotMode.Live && !Paused && BoardHeal(g, forGcd)) return;
-        if (Mode == PilotMode.Live && !Paused && PlannedGcd(forGcd)) return;
-
-        // You clicked something on the bar: it goes in this slot if it fits, before any planning.
-        if (Queued is { } q && Mode == PilotMode.Live && !Paused)
-        {
-            if (DateTime.UtcNow > queuedUntil) { Queued = null; }
-            else if (q.IsGcd == forGcd)
+            if (Sequence.Running)
             {
-                if (Press(q, g, queued: true)) { Plugin.Log.Debug($"[Pilot] queued {q.Name} pressed"); Log.Note($"you queued {q.Name}"); Queued = null; }
-                return;
+                if (!PlayerFrameGate.Live(Mode == PilotMode.Live, Paused)) Sequence.Abort("paused");
+                else { planning = null; Sequence.Tick(Job!, GameState.Read(Job!)); return true; }
             }
+
+            return false;
         }
-
-        // Red Mage: a dead party member comes before damage and the opener.
-        if (RaiseSlot(g, me, forGcd)) return;
-
-        // Healers: a heal the party needs takes the slot; what's left goes to damage (and the opener).
-        if (HealSlot(g, forGcd)) return;
-        var kept = Mode == PilotMode.Live && !Paused ? Heal.Kept(Job, g) : new HashSet<string>();
-
-        // Opener: its steps instead of the planner, until it's done or off script.
-        if (Opener.Active)
+        bool PendingPlanRoute()
         {
-            var potionsOn = config.TogglesFor(Job.Def.Job).Potions && Job.ByName.ContainsKey(JobBinding.PotionName);
-            if (Opener.Next(Job, g, forGcd, potionsOn) is { } oa)
+            // Planning runs off the game thread; its result is used on a later frame if still current.
+            if (planning != null)
             {
-                if (!forGcd && kept.Contains(oa.Name)) { Opener.WeavePressed(); return; } // healing needs what it spends
-                if (g.UnsafeDash.Contains(oa.Id))
+                if (!planning.IsCompleted) return true;
+                var (d, forGcdPlanned, at) = planning.Result;
+                planning = null;
+                Act(d, forGcdPlanned, at);
+                return true;
+            }
+            return false;
+        }
+        bool PrepareSlot()
+        {
+            if (DateTime.UtcNow < nextPlan) return false;
+            nextPlan = DateTime.UtcNow.AddMilliseconds(80);
+
+            g = GameState.Read(Job!, Party, mit, danger, config.AutoMove);
+            if (g.AnimationLock > 0.05) { if (g.GcdRemaining <= 0.05) ResetStallTimers(); return false; }
+            if (KnockbackGuard(g, me)) return false;
+            if (LimitBreakPending(g)) return false;
+
+            forGcd = g.GcdRemaining <= config.QueueWindow;
+            if (!forGcd && g.GcdRemaining < Sim.OgcdLock + 0.05) return false; // too late to weave, too early to queue
+            if (!forGcd && weaveUsedThisWindow && Planner.WeavesBetween(0, g.GcdRemaining) == 0) return false;
+
+            // A heal you clicked on the Heal Board waits for this kind of slot: Cooldown Grid presses it, nothing else goes in.
+            if (Mode == PilotMode.Live && !Paused && BoardHeal(g, forGcd)) return false;
+            if (Mode == PilotMode.Live && !Paused && PlannedGcd(forGcd)) return false;
+
+            return true;
+        }
+        bool ManualRoute()
+        {
+            // You clicked something on the bar: it goes in this slot if it fits, before any planning.
+            if (Queued is { } q && PlayerFrameGate.Live(Mode == PilotMode.Live, Paused))
+            {
+                if (DateTime.UtcNow > queuedUntil) { Queued = null; }
+                else if (q.IsGcd == forGcd)
                 {
-                    Log.Note($"opener: held {oa.Name} ({g.UnsafeWhy.GetValueOrDefault(oa.Id, "unsafe")})");
-                    if (forGcd) Opener.SkipGcd(); else Opener.WeavePressed(); // skip it; the planner can use it later
-                    return;
+                    if (forGcd) ResetStallTimers(); // explicit user queue owns this slot
+                    if (Press(q, g, queued: true)) { Plugin.Log.Debug($"[Pilot] queued {q.Name} pressed"); Log.Note($"you queued {q.Name}"); Queued = null; }
+                    return true;
                 }
-                if (Press(oa, g) && !forGcd) Opener.WeavePressed();
-                return;
             }
-            if (Opener.Active) return;
-            Log.Note($"opener {Opener.Status}");
-        }
 
-        if (!forGcd && StarLive(g)) return;
-        if (!forGcd && RaidwideShield(g)) return;
-        if (!forGcd && DashBack(g)) return;
-        RefreshPotion();
-        var t = config.TogglesFor(Job.Def.Job);
-        var set = new PlannerSettings
+            return false;
+        }
+        bool RaiseRoute()
         {
-            HorizonGcds = Math.Clamp(Math.Max(config.HorizonGcds, Job.Def.MinHorizonGcds), 2, 12),
-            BeamWidth = Math.Clamp(config.BeamWidth, 8, 256),
-            CritDhFactor = config.CritDhFromStats && StatsNow()?.CritDhFactor is { } f ? f : config.CritDhFactor,
-            CritFactor = config.CritDhFromStats && StatsNow()?.CritFactor is { } cf ? cf : 1.35,
-            ReservedWeaves = !forGcd && mit.PressDueIn() <= g.GcdRemaining + 0.3f ? 1 : 0,
-            Held = t.HoldBurst || Pull.Gathering ? Job.Def.Burst.ToHashSet() : new HashSet<string>(),
-            Aoe = t.Aoe,
-            CommittedFinisher = forGcd ? committedFinisher : null,
-            ReserveAction = t.KeepTravel ? Job.Def.Travel?.Action : null,
-            ReserveKeep = Job.Def.Travel?.Keep ?? 0,
-            NoPull = config.NoPullWithAoe,
-            WalkWithin = g.GcdLength,
-            MpFloor = t.KeepRaiseMp && Job.RaiseMpCost > 0 ? Job.RaiseMpCost : 0,
-            NoPartner = Job.Actions.Where(a => a.Def.AllyTarget && PartnerFor(a) == null).Select(a => a.Name).ToHashSet(),
-            SpreadDots = t.SpreadDots,
-        };
-        set.Held.UnionWith(kept);
-        // While the pack is gathered the potion waits too (the owner: no 2-minute burst or potions while walking).
-        if (Pull.Gathering) { set.Held.Add(JobBinding.PotionName); pullNote = Pull.Why; } else pullNote = "";
-        // Your own raid buffs wait where parties hold theirs (Arkveld, M10 savage, Enuo, Zelenia).
-        var raid = Job.Actions.Where(a => a.Def.Grants.Any(gr => gr.Status != null && PartyBuffTracker.ByName.ContainsKey(gr.Status))).ToList();
-        set.RaidBuffs = raid.Select(a => a.Name).Concat(BurstHolds.Along).ToHashSet();
-        set.PartyHold = Party.Hold(raid.SelectMany(a => a.Def.Grants).Select(gr => gr.Status).OfType<string>().Where(PartyBuffTracker.ByName.ContainsKey).ToHashSet(),
-            raid.Any(a => g.Cooldowns.TryGetValue(a.CooldownGroup, out var cd) && cd.Charges > 0));
-        // And they go out on time: a second late is damage the others lose.
-        set.LateCosts = RaidBuffs.LateCosts(Job, Party.OthersWeight);
-        var job = Job;
-        LastState = g;
-        var started = DateTime.UtcNow;
-        var seen = Snapshot(g, job);
-        planning = Task.Run(() =>
+            // Red Mage: a dead party member comes before damage and the opener.
+            if (RaiseSlot(g, me, forGcd)) { if (forGcd) ResetStallTimers(); return true; }
+
+            return false;
+        }
+        bool HealRoute()
         {
-            var dec = Planner.Decide(g, job, set, forGcd);
-            dec.State = seen;
-            dec.MadeAt = started;
-            return (dec, forGcd, started);
-        });
+            // Healers: a heal the party needs takes the slot; what's left goes to damage (and the opener).
+            if (HealSlot(g, forGcd)) return true;
+            return false;
+        }
+        bool OpenerRoute()
+        {
+            kept = Mode == PilotMode.Live && !Paused ? Heal.Kept(Job!, g) : new HashSet<string>();
+
+            // A brief target clear/friendly target is not a phase change: the current opener GCD/weave
+            // index and its timeout are frozen during a bounded grace period. Long absence hands back.
+            var targetGate = Opener.TargetAvailability(inCombat, g, DateTime.UtcNow);
+            if (targetGate == OpenerTargetAction.Stop && !inCombat) { EndFight(); return true; }
+            if (targetGate == OpenerTargetAction.Hold) return true;
+            // Opener: its steps instead of the planner, until it's done or off script.
+            if (Opener.Active)
+            {
+                var potionsOn = config.TogglesFor(Job!.Def.Job).Potions && Job!.ByName.ContainsKey(JobBinding.PotionName);
+                if (Opener.Next(Job!, g, forGcd, potionsOn) is { } oa)
+                {
+                    if (!forGcd && (kept.Contains(oa.Name) || !TankMpAllows(oa, g))) { Opener.WeavePressed(); return true; } // healing or mitigation needs what it spends
+                    if (g.UnsafeDash.Contains(oa.Id))
+                    {
+                        Log.Note($"opener: held {oa.Name} ({g.UnsafeWhy.GetValueOrDefault(oa.Id, "unsafe")})");
+                        if (forGcd) Opener.SkipGcd(); else Opener.WeavePressed(); // skip it; the planner can use it later
+                        return true;
+                    }
+                    if (Press(oa, g) && !forGcd) Opener.WeavePressed();
+                    return true;
+                }
+                if (Opener.Active) return true;
+                Log.Note($"opener {Opener.Status}");
+            }
+
+            return false;
+        }
+        void ScheduleDamage()
+        {
+            if (!forGcd && StarLive(g)) return;
+            if (!forGcd && RaidwideShield(g)) return;
+            if (!forGcd && DashBack(g)) return;
+            RefreshPotion();
+            var t = config.TogglesFor(Job!.Def.Job);
+            var set = new PlannerSettings
+            {
+                HorizonGcds = Math.Clamp(Math.Max(config.HorizonGcds, Job!.Def.MinHorizonGcds), 2, 12),
+                BeamWidth = Math.Clamp(config.BeamWidth, 8, 256),
+                CritDhFactor = config.CritDhFromStats && StatsNow()?.CritDhFactor is { } f ? f : config.CritDhFactor,
+                CritFactor = config.CritDhFromStats && StatsNow()?.CritFactor is { } cf ? cf : 1.35,
+                ReservedWeaves = !forGcd && mit.PressDueIn() <= g.GcdRemaining + 0.3f ? 1 : 0,
+                Held = t.HoldBurst || Pull.Gathering ? Job!.Def.Burst.ToHashSet() : new HashSet<string>(),
+                Aoe = t.Aoe,
+                CommittedFinisher = forGcd ? committedFinisher : null,
+                ReserveAction = t.KeepTravel ? Job!.Def.Travel?.Action : null,
+                ReserveKeep = Job!.Def.Travel?.Keep ?? 0,
+                NoPull = config.NoPullWithAoe,
+                WalkWithin = g.GcdLength,
+                MpFloor = Math.Max(t.KeepRaiseMp && Job!.RaiseMpCost > 0 ? Job!.RaiseMpCost : 0, TankMpFloor()),
+                NoPartner = Job!.Actions.Where(a => a.Def.AllyTarget && PartnerFor(a) == null).Select(a => a.Name).ToHashSet(),
+                SpreadDots = t.SpreadDots,
+            };
+            set.Held.UnionWith(kept);
+            // While the pack is gathered the potion waits too (the owner: no 2-minute burst or potions while walking).
+            if (Pull.Gathering) { set.Held.Add(JobBinding.PotionName); pullNote = Pull.Why; } else pullNote = "";
+            // Your own raid buffs wait where parties hold theirs (Arkveld, M10 savage, Enuo, Zelenia).
+            var raid = Job!.Actions.Where(a => a.Def.Grants.Any(gr => gr.Status != null && PartyBuffTracker.ByName.ContainsKey(gr.Status))).ToList();
+            set.RaidBuffs = raid.Select(a => a.Name).Concat(BurstHolds.Along).ToHashSet();
+            set.PartyHold = Party.Hold(raid.SelectMany(a => a.Def.Grants).Select(gr => gr.Status).OfType<string>().Where(PartyBuffTracker.ByName.ContainsKey).ToHashSet(),
+                raid.Any(a => g.Cooldowns.TryGetValue(a.CooldownGroup, out var cd) && cd.Charges > 0));
+            // And they go out on time: a second late is damage the others lose.
+            set.LateCosts = RaidBuffs.LateCosts(Job!, Party.OthersWeight);
+            var job = Job!;
+            LastState = g;
+            var started = DateTime.UtcNow;
+            var seen = Snapshot(g, job);
+            planning = Task.Run(() =>
+            {
+                var dec = Planner.Decide(g, job, set, forGcd);
+                dec.State = seen;
+                dec.MadeAt = started;
+                return (dec, forGcd, started);
+            });
+
+        }
     }
 
     private Task<(Decision, bool, DateTime)>? planning;
@@ -409,20 +477,20 @@ public sealed unsafe partial class Pilot : IDisposable
         if (Job == null) return;
         if (forGcd) { LastGcd = d; pendingGcd = d; } else { LastWeave = d; pendingWeave = d; }
 
-        var live = Mode == PilotMode.Live && !Paused;
-        var g = GameState.Read(Job);
+        var live = PlayerFrameGate.Live(Mode == PilotMode.Live, Paused);
+        var g = GameState.Read(Job, Party, mit, danger, config.AutoMove);
         Status = (live ? (SafeMode ? "LIVE (safe mode)" : "LIVE") : Mode == PilotMode.Live ? "Paused" : "Listening") +
                  (g.HasTarget ? "" : $" - {g.TargetNote}") + (Opener.Active ? $" - {Opener.Status}" : "");
         if (!live) return;
 
-        if (g.AnimationLock > 0.05) return;
+        if (g.AnimationLock > 0.05) { if (g.GcdRemaining <= 0.05) ResetStallTimers(); return; }
         // Stale: the slot it was planned for is gone (a weave plan after the window closed, etc.).
-        if ((DateTime.UtcNow - plannedAt).TotalMilliseconds > 400) return;
+        if ((DateTime.UtcNow - plannedAt).TotalMilliseconds > 400) { if (forGcd) CheckStall(g); return; }
         if (forGcd && g.GcdRemaining > config.QueueWindow) return;
         if (!forGcd && (g.GcdRemaining <= config.QueueWindow || g.GcdRemaining < Sim.OgcdLock + 0.05)) return;
         if (BoardHeal(g, forGcd)) return; // clicked while this was being planned
         if (PlannedGcd(forGcd)) return;
-        if (Plugin.ObjectTable.LocalPlayer is { } self && RaiseSlot(g, self, forGcd)) return; // died while this was planned
+        if (Plugin.ObjectTable.LocalPlayer is { } self && RaiseSlot(g, self, forGcd)) { if (forGcd) ResetStallTimers(); return; } // died while this was planned
 
         Plugin.Log.Debug($"[Pilot] {(forGcd ? "GCD" : "weave")}: {d.Label}  plan {string.Join(" > ", d.Path.Take(6))}");
         if (d.Error != null)
@@ -437,14 +505,16 @@ public sealed unsafe partial class Pilot : IDisposable
         // A heal the damage plan spends (Afflatus Solace at 3 Lilies) goes on whoever is lowest, not always on you.
         if (d.Action != null && Job.Def.Heals != null && Heal.DumpTarget(d.Action) is > 0 and var lowest)
         {
-            if (Press(d.Action, g, onto: lowest) && forGcd) pressedGcd = d;
+            var accepted = Press(d.Action, g, onto: lowest);
+            if (forGcd) { if (accepted) pressedGcd = d; CheckStall(g, accepted); }
             return;
         }
         if (d.Action != null)
         {
             // Log the decision that actually pressed the GCD, not a later re-plan of the same slot
             // (Death Blossom was pressed by one plan, then logged against the next one).
-            if (Press(d.Action, g, onto: d.Onto) && forGcd)
+            var accepted = Press(d.Action, g, onto: d.Onto);
+            if (accepted && forGcd)
             {
                 pressedGcd = d;
                 // Pick the positional finisher now, while the walk is free (a whole GCD to get there),
@@ -459,6 +529,9 @@ public sealed unsafe partial class Pilot : IDisposable
                         committedFinisher = next.Name;
                 }
             }
+            // Every attempted automatic damage GCD reaches the watchdog, including an early
+            // resource/safety/target veto in Press. Don't double-press an accepted queued action.
+            if (forGcd) CheckStall(g, accepted);
             return;
         }
         if (forGcd) CheckStall(g);
@@ -476,7 +549,7 @@ public sealed unsafe partial class Pilot : IDisposable
         if (boardNoted != q[0]) { boardNoted = q[0]; Log.Note($"Heal Board: waiting for a slot for #{q[0]}"); }
         if (q[2] == 1 != forGcd) return false;
         planning = null;
-        stallSince = null;
+        ResetStallTimers();
         Status = "LIVE - your Heal Board click goes next";
         return true;
     }
@@ -484,9 +557,9 @@ public sealed unsafe partial class Pilot : IDisposable
     /// <summary>Mit Planner's healer plan is pressing a GCD shield or heal: true when this slot is its.</summary>
     private bool PlannedGcd(bool forGcd)
     {
-        if (!forGcd || Job?.Def.Heals == null || !mit.GcdClaimed()) return false;
+        if(!Healing.HealArbiter.PlanClaimsGcd(forGcd,Job?.Def.Heals!=null,mit.GcdClaimed))return false;
         planning = null;
-        stallSince = null;
+        ResetStallTimers();
         Status = "LIVE - Mit Planner's planned GCD goes next";
         return true;
     }
@@ -500,16 +573,17 @@ public sealed unsafe partial class Pilot : IDisposable
     /// </summary>
     private bool HealSlot(GameState g, bool forGcd)
     {
-        if (Job?.Def.Heals == null || Mode != PilotMode.Live || Paused) return false;
+        if (Job == null || !PlayerFrameGate.Heal(Job.Def.Heals != null, Mode == PilotMode.Live, Paused)) return false;
         LastState = g;
         // A cast heal (1.5-2 s) breaks when you're walking or have to leave an AoE before it ends.
         var cantCast = g.PlayerMoving || Mover.Moving || Planner.CastRoom(g) is < 1.5;
         var weaves = Planner.WeavesBetween(0, g.GcdRemaining) - (mit.PressDueIn() <= g.GcdRemaining + 0.3f ? 1 : 0);
-        if (Heal.Choose(Job, g, mit, g.InCombat, forGcd, weaves, cantCast, out var hold) is not { } d) return hold;
+        if (Heal.Choose(Job, g, mit, g.InCombat, forGcd, weaves, cantCast, out var hold) is not { } d)
+        { if (forGcd && hold) ResetStallTimers(); return hold; }
         if (d.Gcd) Mover.PauseForAction(d.Action);
-        if (!Heal.Press(Job, g, d, out var name, out var id)) return Heal.TooEarly;
+        if (!Heal.Press(Job, g, d, out var name, out var id)) { if (forGcd && Heal.TooEarly) ResetStallTimers(); return Heal.TooEarly; }
         if (d.Gcd) lastGcdPress = (name, id, DateTime.UtcNow);
-        stallSince = null;
+        ResetStallTimers();
         Status = $"LIVE - {Heal.Status}";
         Plugin.Log.Debug($"[Pilot] heal {name} (#{id}): {d.Reason}");
         return true;
@@ -581,14 +655,14 @@ public sealed unsafe partial class Pilot : IDisposable
     {
         if (Job == null || Job.Def.Downtime.Count == 0) return false;
         if ((DateTime.UtcNow - lastDowntimePress).TotalSeconds < 0.8 || me.IsCasting || me.IsDead) return false;
-        if (Plugin.TargetManager.Target is Dalamud.Game.ClientState.Objects.Types.IBattleNpc t && !t.IsDead && t.IsTargetable &&
+        if (Plugin.TargetManager.Target is Dalamud.Game.ClientState.Objects.Types.IBattleNpc t && GameState.IsDamageable(t) &&
             (t.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) != 0) return false;
         foreach (var f in new[] { ConditionFlag.Mounted, ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51, ConditionFlag.OccupiedInCutSceneEvent,
                      ConditionFlag.WatchingCutscene, ConditionFlag.Occupied, ConditionFlag.OccupiedInEvent, ConditionFlag.Crafting, ConditionFlag.Gathering,
                      ConditionFlag.Jumping })
             if (Plugin.Condition[f]) return false;
         var g = GameState.Read(Job);
-        if (g.AnimationLock > 0.05 || g.GcdRemaining > 0.05) return false;
+        if (g.HasTarget || g.AnimationLock > 0.05 || g.GcdRemaining > 0.05) return false;
         var sim = Sim.From(g);
         var inCombat = Plugin.Condition[ConditionFlag.InCombat];
         foreach (var d in Job.Def.Downtime)
@@ -890,7 +964,7 @@ public sealed unsafe partial class Pilot : IDisposable
         var enemies = g.Enemies.Where(e => e.InCombat && (e.OnUs || (inDuty && g.InCombat))).ToList();
         if (enemies.Count == 0) return;
         // Your target counts while it can be hurt: dead, untargetable or invulnerable, the next one is picked.
-        var current = g.HasTarget && (Plugin.TargetManager.Target is not Dalamud.Game.ClientState.Objects.Types.IBattleChara t || !GameState.Invulnerable(t)) ? g.TargetId : 0;
+        var current = g.HasTarget ? g.TargetId : 0;
         if (current != 0 && (current != pickedTarget || (DateTime.UtcNow - pickedAt).TotalSeconds < 3)) return;
 
         var tank = Plugin.PartyList.Select(m => m.GameObject).OfType<Dalamud.Game.ClientState.Objects.Types.IBattleChara>()
@@ -943,8 +1017,23 @@ public sealed unsafe partial class Pilot : IDisposable
 
     // ================================================================ pressing
 
+    private int TankMpFloor() => Job is { Def.Job: "DRK", Level: >= 70 } job
+        ? TankResourceReserve.MpFloor(job.Def.Job, job.Level, mit.PlannedIn(TankResourceReserve.Tbn)) : 0;
+
+    private bool TankMpAllows(BoundAction a, GameState g)
+    {
+        var floor = TankMpFloor();
+        return floor == 0 || TankResourceReserve.CanSpend(g.Mp, Sim.From(g).MpCostOf(a), floor);
+    }
+
     private bool Press(BoundAction a, GameState g, bool queued = false, ulong onto = 0)
     {
+        // The plan may have changed while the background beam was computing. Explicit manual queues
+        // remain the user's choice, but automated presses (including opener/safe mode) keep TBN MP.
+        if (!PlayerFrameGate.Press(g.PlayerCanAct, GameState.PlayerAvailable)) return false;
+        if (!queued && (!TankMpAllows(a, g) || g.UnsafeDash.Contains(a.Id) ||
+            (config.NoPullWithAoe && a.IsAoe && g.WouldPull.Contains(a.Id)) ||
+            (onto == 0 && (a.Potency > 0 || a.TargetsEnemy) && !g.HasTarget))) return false;
         var am = ActionManager.Instance();
         var now = DateTime.UtcNow;
         bool ok;
@@ -980,7 +1069,8 @@ public sealed unsafe partial class Pilot : IDisposable
         // A DoT spread: on that enemy, your own target stays as it is. Gone or dead since the plan: skip.
         if (onto != 0)
         {
-            if (Plugin.ObjectTable.SearchById(onto) is not Dalamud.Game.ClientState.Objects.Types.IBattleChara other || other.CurrentHp == 0 || !other.IsTargetable)
+            if (Plugin.ObjectTable.SearchById(onto) is not Dalamud.Game.ClientState.Objects.Types.IBattleChara other || other.CurrentHp == 0 || !other.IsTargetable ||
+                ((a.Potency > 0 || a.TargetsEnemy) && !GameState.IsDamageable(other)))
                 return false;
             target = onto;
             Plugin.Log.Debug($"[Pilot] {a.Name} spread onto {other.Name} (target unchanged)");
@@ -1015,7 +1105,8 @@ public sealed unsafe partial class Pilot : IDisposable
         if (!ok) NoteRefusal(a, id, target);
         else if (a.IsGcd) lastGcdPress = (a.Name, id, now);
         Plugin.Log.Debug($"[Pilot] press {a.Name} (#{id}) -> {(ok ? "ok" : "refused")}; gcd {g.GcdRemaining:0.00}s");
-        if (a.IsGcd) CheckStall(g);
+        // Act owns the watchdog for automatic damage GCDs, including every early refusal above.
+        // Safe-mode and manual/utility callers must not recursively start another fallback press.
         return ok;
     }
 
@@ -1121,55 +1212,82 @@ public sealed unsafe partial class Pilot : IDisposable
 
     public void PotionSettingsChanged() => nextPotionCheck = DateTime.MinValue;
 
-    /// <summary>Something usable sat unpressed for two GCDs: safe mode; two more: pause.</summary>
-    private void CheckStall(GameState g)
+    /// <summary>A damageable target with no GCD progress for two GCD lengths enters safe mode;
+    /// four more without confirmed progress issues a throttled diagnostic; manual pause remains independent.</summary>
+    private void CheckStall(GameState g, bool accepted = false)
     {
-        if (g.GcdRemaining > 0.05 || !g.HasTarget) { stallSince = null; return; }
-        if (SafeCandidates(g).Count == 0) { stallSince = null; return; } // nothing usable: holding is right
-        var now = DateTime.UtcNow;
-        stallSince ??= now;
-        if ((now - stallSince.Value).TotalSeconds < g.GcdLength * 2) return;
-        SafePress(g);
+        if (!g.HasTarget) { ClearDowntimeStall(); return; }
+        if (g.GcdRemaining > 0.05) { stallSince = null; return; }
+        var candidates = SafeCandidates(g);
+        var am = ActionManager.Instance();
+        var step = RotationStallGate.CheckReadyStall(ref stallSince, g, Job!, StallSettings(), candidates.Count > 0,
+            Facing.Held, Mover.Moving, SafeMode, DateTime.UtcNow,
+            am == null ? null : id => am->GetAdjustedActionId(id),
+            am == null ? null : (id, target) => am->GetActionStatus(ActionType.Action, id, target));
+        if (step == StallDecision.ResetAll) { ResetStallTimers(); return; }
+        if (step == StallDecision.TrySafeMode) SafePress(g, candidates, allowPress: !accepted);
     }
 
-    private void SafePress(GameState g)
+    private PlannerSettings StallSettings()
     {
+        var t = config.TogglesFor(Job!.Def.Job);
+        return new PlannerSettings { NoPull = config.NoPullWithAoe, Aoe = t.Aoe,
+            MpFloor = Math.Max(t.KeepRaiseMp ? Job.RaiseMpCost : 0, TankMpFloor()),
+            Held = t.HoldBurst || Pull.Gathering ? Job.Def.Burst.ToHashSet() : new() };
+    }
+
+    private void ResetStallTimers()
+    {
+        stallSince = safeSince = null;
+        lastStallWarn = lastSafeRetry = DateTime.MinValue;
+        SafeMode = false;
+    }
+
+    private void ClearDowntimeStall()
+    {
+        // An intentional hold is not a stalled rotation: no stale timeout or positional
+        // commitment should survive a boss disappearing. User pause state is not changed.
+        ResetStallTimers();
+        committedFinisher = null;
+    }
+
+    private void SafePress(GameState g, List<BoundAction>? candidates = null, bool allowPress = true)
+    {
+        if (!g.HasTarget) { ClearDowntimeStall(); return; }
+        candidates ??= SafeCandidates(g);
+        var am = ActionManager.Instance();
+        if (RotationStallGate.IntentionalHold(g, Job!, StallSettings(), candidates.Count > 0, Facing.Held, Mover.Moving,
+            am == null ? null : id => am->GetAdjustedActionId(id),
+            am == null ? null : (id, target) => am->GetActionStatus(ActionType.Action, id, target)))
+        { ResetStallTimers(); return; }
         var now = DateTime.UtcNow;
         if (!SafeMode)
         {
             SafeMode = true;
             safeSince = now;
-            Log.Note("safe mode");
-            Plugin.ChatGui.PrintError("[Combat Pilot] Planner stalled: safe mode (fixed priority).");
+            Log.Note(candidates.Count == 0 ? "safe mode: no legal fallback GCD" : "safe mode");
+            Plugin.ChatGui.PrintError(candidates.Count == 0 ? "[Combat Pilot] Planner stalled: no legal fallback GCD; watching for recovery." : "[Combat Pilot] Planner stalled: safe mode (fixed priority).");
         }
-        var pick = SafeCandidates(g).FirstOrDefault();
-        if (pick != null) { Log.SafeModePress(); Press(pick, g); }
-        if (safeSince is { } since && (now - since).TotalSeconds > g.GcdLength * 4 && g.GcdRemaining <= 0.05)
+        if (RotationStallGate.ShouldWarn(safeSince, g, now, lastStallWarn))
         {
-            SetPaused(true, "stalled in safe mode too, pausing; press the kill-switch key or /pilot resume");
-            Log.Note("paused after stall");
+            lastStallWarn = now;
+            Log.Note("persistent stall: waiting/retrying without overriding safety or user pause");
+            Plugin.ChatGui.PrintError("[Combat Pilot] Rotation still stalled; monitoring for recovery.");
         }
+        if (RotationStallGate.ShouldRetry(allowPress, now, lastSafeRetry) && candidates.FirstOrDefault() is { } pick)
+        { lastSafeRetry = now; Log.SafeModePress(); Press(pick, g); }
     }
 
     private List<BoundAction> SafeCandidates(GameState g)
     {
-        var list = new List<BoundAction>();
         var am = ActionManager.Instance();
-        if (am == null) return list;
-        foreach (var name in Job!.Def.SafeOrder)
-        {
-            if (!Job.ByName.TryGetValue(name, out var a) || a.Def.Sequence != null) continue;
-            var id = am->GetAdjustedActionId(a.PressId);
-            if (id != a.Id) continue;
-            if (!Planner.Reaches(a, g)) continue;
-            if (am->GetActionStatus(ActionType.Action, id, g.TargetId) != 0 && g.GcdRemaining <= 0.05) continue;
-            // No casts on the move or into a mechanic: safe mode started Communio while BossMod was
-            // walking you out (Reaper M1, 210 s), the cast broke and it went again 5 s later.
-            if (a.IsGcd && Sim.From(g).CastFor(a) is > 0 and var cast &&
-                (g.PlayerMoving || Mover.Moving || (Planner.CastRoom(g) is { } room && cast - 0.5 > room))) continue;
-            list.Add(a);
-        }
-        return list;
+        if (am == null || !g.HasTarget) return new();
+        var toggles = config.TogglesFor(Job!.Def.Job);
+        var set = new PlannerSettings { NoPull = config.NoPullWithAoe, Aoe = toggles.Aoe };
+        return RotationStallGate.SafeCandidates(g, Job, set, toggles.HoldBurst || Pull.Gathering,
+            Math.Max(toggles.KeepRaiseMp ? Job.RaiseMpCost : 0, TankMpFloor()), Mover.Moving,
+            pressId => am->GetAdjustedActionId(pressId),
+            (id, target) => am->GetActionStatus(ActionType.Action, id, target));
     }
 
     // ================================================================ watching what got used
@@ -1241,6 +1359,7 @@ public sealed unsafe partial class Pilot : IDisposable
                     SafeMode = false;
                     safeSince = null;
                 }
+                else if (SafeMode) safeSince = DateTime.UtcNow; // real progress restarts the bounded timeout
             }
             lastGcdAction = gcd->ActionId;
             lastGcdElapsed = gcd->Elapsed;

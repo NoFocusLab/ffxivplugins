@@ -94,6 +94,9 @@ Starter plan / Default for WHM, SCH, AST and SGE:
   (Display tab; per entry in the plan). Cast time is added on top, one GCD for a button that
   has to go first (Sage: Eukrasia), one GCD of room for GCD spells before a hit (the GCD may still be
   rolling), and 10 s for Earthly Star to mature before it's detonated.
+- **Late healer presses:** while Combat Pilot is Live, a healer mit for before a hit is pressed up to 1 s late (GCD spells:
+  after their GCD of room), then Combat Pilot takes the hit over. When the timeline jumps to a new phase past a press time, that second
+  starts at the jump. Without Combat Pilot Live it's pressed for as long as it can still land.
 - **GCD spells** are pressed by auto-use while Combat Pilot (0.48.2+) is Live: it leaves them the next GCD (IPC
   `MitPlanner.GcdClaimed`). Otherwise they're callouts, unless you tick **GCD auto** on the entry: that can cut off a
   cast or delay your rotation.

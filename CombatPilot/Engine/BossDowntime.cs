@@ -5,6 +5,9 @@ namespace CombatPilot.Engine;
 /// <summary>Turns BossMod Reborn's "boss leaves in / returns in" times into downtime windows.</summary>
 public static class BossDowntime
 {
+    /// <summary>Actual live damageability wins over a predicted downtime window.</summary>
+    public static bool Damageable(bool alive, bool targetable, bool invulnerable) => alive && targetable && !invulnerable;
+
     /// <summary>Windows further off than this are left to later (seconds).</summary>
     private const double LookAhead = 90;
     /// <summary>[Assumption] length used when the module names no return.</summary>

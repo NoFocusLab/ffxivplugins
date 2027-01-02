@@ -2,14 +2,6 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 
 namespace MitPlanner;
 
-/// <summary>Live cooldown/charge state for one ability.</summary>
-public readonly record struct AbilityStatus(
-    float Remaining,      // seconds until usable (next charge, for charge abilities)
-    int Charges,          // current charges (0 if not a charge ability)
-    int MaxCharges,       // 1 for normal abilities
-    bool OnCooldown,      // no use available right now because of cooldown
-    bool Usable);         // the game would accept a press right now
-
 public static unsafe class ActionState
 {
     /// <summary>
@@ -113,7 +105,7 @@ public static unsafe class ActionState
         var group = am->GetRecastGroup((int)ActionType.Action, id);
         if (group < 0) return false;
         var detail = am->GetRecastGroupDetail(group);
-        return detail != null && detail->IsActive && detail->ActionId == id && detail->Elapsed <= seconds;
+        return PlanProjection.GcdUsedWithin(detail != null ? new NativeGcdObservation(detail->IsActive,detail->ActionId,detail->Elapsed) : default,id,seconds);
     }
 
     /// <summary>The GCD (recast group 58, index 57) started in the last <paramref name="seconds"/>, by anything.</summary>
@@ -121,8 +113,15 @@ public static unsafe class ActionState
     {
         var am = ActionManager.Instance();
         if (am == null) return false;
-        var detail = am->GetRecastGroupDetail(57);
-        return detail != null && detail->IsActive && detail->Elapsed <= seconds;
+        return PlanProjection.GcdStartedWithin(CurrentGcd(),seconds);
+    }
+
+    public static NativeGcdObservation CurrentGcd()
+    {
+        var am=ActionManager.Instance();
+        if(am==null)return default;
+        var detail=am->GetRecastGroupDetail(57);
+        return detail!=null ? new(detail->IsActive,detail->ActionId,detail->Elapsed):default;
     }
 
     /// <summary>Use on a specific target (OT Sent Mits: cast on the MT without targeting them).</summary>

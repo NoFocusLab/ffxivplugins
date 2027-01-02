@@ -31,6 +31,17 @@ public sealed class Decision
     public DateTime MadeAt = DateTime.UtcNow;
 }
 
+/// <summary>DRK holds MP only near a pending planned TBN. Re-evaluated each live decision; no reserve
+/// out of sync, without a plan, or after the mitigation is pressed. A free Dark Arts spend costs no MP.</summary>
+public static class TankResourceReserve
+{
+    public const uint Tbn = 7393;
+    public const int TbnMp = 3000;
+    public const double Window = 15;
+    public static int MpFloor(string job, int level, double? due) => job == "DRK" && level >= 70 && due is >= 0 and <= Window ? TbnMp : 0;
+    public static bool CanSpend(double mp, int cost, int floor) => cost <= 0 || mp - cost >= floor;
+}
+
 public sealed class PlannerSettings
 {
     public int HorizonGcds = 6;
@@ -65,7 +76,7 @@ public sealed class PlannerSettings
     public HashSet<string> NoPartner = new();
     /// <summary>Seconds of walking that make True North unnecessary (about one GCD).</summary>
     public double WalkWithin = 2.5;
-    /// <summary>MP kept back (a raise's cost when the job's toggle is on).</summary>
+    /// <summary>MP kept back (raise toggle or imminent planned defensive use).</summary>
     public int MpFloor;
     /// <summary>Single-target DoTs may also go on other enemies fighting you (your target stays as it is).</summary>
     public bool SpreadDots = true;
@@ -104,6 +115,9 @@ public static class Planner
     public static Decision Decide(GameState g, JobBinding job, PlannerSettings set, bool forGcd)
     {
         var decision = new Decision { ForGcd = forGcd };
+        // A live unavailable target is not a rotation failure. Dedicated downtime upkeep, healing,
+        // raises and explicit queues run outside the damage planner; don't expend damage buffs here.
+        if (!g.HasTarget) { decision.Label = forGcd ? Hold : Skip; decision.Guard = "no damageable target"; return decision; }
         guardNote = null;
         excluded = new List<string>();
         try
@@ -349,6 +363,8 @@ public static class Planner
         {
             var t = Math.Max(s.GcdReadyAt, s.LockUntil);
             var any = false;
+            var recovered = false;
+            List<BoundAction>? relaxed = null;
             var at0 = s.Clone();
             at0.AdvanceTo(t);
             foreach (var a in job.Actions)
@@ -362,8 +378,11 @@ public static class Planner
                     any = true;
                     yield return After(n, spread, gcd: true);
                 }
-                if (!Usable(at0, a, job, set) || TooFew(a, g, set, at0.T)) continue;
-                if (RuledOut(s, at0, a, g, job, set, nearNow) is { } why) { if (nearNow) excluded?.Add($"{a.Name}: {why}"); continue; }
+                if (!Usable(at0, a, job, set)) continue;
+                // Optimization rules may conflict after downtime/expired steps. Collect a fallback
+                // only after every hard range, cast, safety and action requirement below has passed.
+                var optimization = TooFew(a, g, set, at0.T) ? "too few targets" : RuledOut(s, at0, a, g, job, set, nearNow);
+                if (!nearNow && optimization != null) continue;
                 if (nearNow && (!g.HasTarget || !Reaches(a, g, set))) { excluded?.Add($"{a.Name}: {(g.HasTarget ? "can't reach" : "no target")}"); continue; }
                 // A hard cast can't start while you're moving.
                 if (nearNow && g.PlayerMoving && at0.CastFor(a) > 0) { excluded?.Add($"{a.Name}: moving"); continue; }
@@ -389,18 +408,25 @@ public static class Planner
                     job.Actions.Any(x => x.IsGcd && !x.IsAoe && x.Def.Potency > a.Def.Potency && x.Def.Sequence == null &&
                                          Usable(at0, x, job, set) && Reaches(x, g, set)))
                 {
-                    excluded?.Add($"{a.Name}: 1-target filler");
+                    optimization ??= "1-target filler";
                     guardNote = $"held {a.Name}: hits 1 (target ttk {(g.TargetTtk >= 999 ? "none" : g.TargetTtk.ToString("0.0"))}s)";
-                    continue;
                 }
                 if (nearNow && a.Def.AoeOf != null && Hits(a, g, set, at0.T) <= 1 &&
                     a.Def.AoeOf.Split('|').Any(n => job.ByName.TryGetValue(n, out var x) && x != a && Usable(at0, x, job, set) && Reaches(x, g, set)))
                 {
-                    excluded?.Add($"{a.Name}: 1 target ({a.Def.AoeOf} instead)");
-                    continue;
+                    optimization ??= $"1 target ({a.Def.AoeOf} instead)";
                 }
                 if (a.Def.CastOnlyAtRange && at0.CastFor(a) > 0 &&
                     (!nearNow || job.Actions.Any(x => x.IsGcd && !x.Def.Ranged && !x.Def.RangedOk && Reaches(x, g, set)))) continue;
+                if (optimization != null)
+                {
+                    if (nearNow)
+                    {
+                        excluded?.Add($"{a.Name}: {optimization}");
+                        if (a.Potency > 0 && g.HasTarget) (relaxed ??= new()).Add(a);
+                    }
+                    continue;
+                }
                 var c = at0.Clone();
                 c.Apply(a, job, Hits(a, g, set, c.T), set.CritDhFactor, set.CritFactor, Lives(a, g, c.T));
                 c.GcdReadyAt = t + a.GcdTimeAt(g.GcdLength) * c.LastRecastMult;
@@ -411,8 +437,25 @@ public static class Planner
                 any = true;
                 yield return After(n, c, gcd: true);
             }
+            // If mutually conflicting optimization filters rejected every otherwise legal root damage GCD,
+            // give the beam those legal moves, not an infinite hold. Usable, Reaches (NoPull, danger),
+            // movement/cast room, resource and game action requirements were never relaxed.
+            if (!any && nearNow && g.HasTarget && relaxed is { Count: > 0 })
+            {
+                recovered = true;
+                guardNote = "rotation recovery: only optimization rules relaxed";
+                foreach (var a in relaxed)
+                {
+                    var c = at0.Clone();
+                    c.Apply(a, job, Hits(a, g, set, c.T), set.CritDhFactor, set.CritFactor, Lives(a, g, c.T));
+                    c.GcdReadyAt = t + a.GcdTimeAt(g.GcdLength) * c.LastRecastMult;
+                    c.LastGcdAt = t;
+                    c.LockUntil = t + Math.Max(Math.Max(Sim.GcdLock, a.Def.WeaveFrom), c.LastCast > 0 ? c.LastCast + 0.1 : 0);
+                    yield return After(n, c, gcd: true);
+                }
+            }
             // Holding the GCD: only worth considering when nothing reaches the target right now.
-            if (!any || (nearNow && !job.Actions.Any(a => a.IsGcd && Reaches(a, g, set) && !a.Def.Ranged && !a.Def.RangedOk)))
+            if (!recovered && (!any || (nearNow && !job.Actions.Any(a => a.IsGcd && Reaches(a, g, set) && !a.Def.Ranged && !a.Def.RangedOk))))
             {
                 var c = s.Clone();
                 c.AdvanceTo(t + g.GcdLength);

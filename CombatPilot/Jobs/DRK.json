@@ -48,6 +48,7 @@
   "Scorn": {
    "terminalValue": 950
   },
+  "Dark Arts": {},
   "Salted Earth": {}
  },
  "actions": [
@@ -299,6 +300,8 @@
   },
   {
    "name": "Edge of Darkness",
+   "mpCostWith": [{ "status": "Dark Arts", "mult": 0 }],
+   "consumes": ["Dark Arts"],
    "upgradedTo": "Edge of Shadow",
    "potency": 300,
    "grants": [
@@ -312,6 +315,8 @@
   },
   {
    "name": "Edge of Shadow",
+   "mpCostWith": [{ "status": "Dark Arts", "mult": 0 }],
+   "consumes": ["Dark Arts"],
    "potency": 460,
    "grants": [
     {
@@ -324,6 +329,8 @@
   },
   {
    "name": "Flood of Darkness",
+   "mpCostWith": [{ "status": "Dark Arts", "mult": 0 }],
+   "consumes": ["Dark Arts"],
    "minHits": 2,
    "byLevel": [{ "maxLevel": 39, "set": { "minHits": 0 } }],
    "potency": 100,
@@ -340,6 +347,8 @@
   },
   {
    "name": "Flood of Shadow",
+   "mpCostWith": [{ "status": "Dark Arts", "mult": 0 }],
+   "consumes": ["Dark Arts"],
    "minHits": 2,
    "potency": 160,
    "grants": [

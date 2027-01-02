@@ -28,6 +28,10 @@ public sealed class MitBridge
 
     private readonly ICallGateSubscriber<float[]> upcomingHits =
         Plugin.PluginInterface.GetIpcSubscriber<float[]>("MitPlanner.UpcomingHits");
+    private readonly ICallGateSubscriber<string[]> upcomingHitsV3 =
+        Plugin.PluginInterface.GetIpcSubscriber<string[]>("MitPlanner.UpcomingHitsV3");
+    private readonly ICallGateSubscriber<string[]> upcomingHitsV2 =
+        Plugin.PluginInterface.GetIpcSubscriber<string[]>("MitPlanner.UpcomingHitsV2");
 
     /// <summary>
     /// Hits coming on Mit Planner's running timeline in the next 15 s, weighed by how hard they land (its hit
@@ -36,16 +40,14 @@ public sealed class MitBridge
     /// </summary>
     public List<Healing.IncomingHit> UpcomingHits()
     {
-        var list = new List<Healing.IncomingHit>();
-        try
-        {
-            // [in s, kind (1 buster, 2 raid-wide), raw share of max HP, targets, your plan covers it (0/1)] per hit.
-            var a = upcomingHits.InvokeFunc();
-            for (var i = 0; i + 4 < a.Length; i += 5)
-                list.Add(new Healing.IncomingHit { In = a[i], Buster = a[i + 1] == 1, Weight = a[i + 2], Planned = a[i + 4] > 0 });
-            return list;
-        }
+        // Prefer versioned per-recipient evidence. Never promote legacy plan-only booleans to confirmation.
+        try { return Healing.TimelineHitWire.Version3(upcomingHitsV3.InvokeFunc()); }
         catch (Exception) { }
+        try { return Healing.TimelineHitWire.Versioned(upcomingHitsV2.InvokeFunc()); }
+        catch (Exception) { }
+        try { return Healing.TimelineHitWire.Legacy(upcomingHits.InvokeFunc()); }
+        catch (Exception) { }
+        var list = new List<Healing.IncomingHit>();
         try
         {
             var b = nextMechanic.InvokeFunc(1);
@@ -118,8 +120,8 @@ public sealed class MitBridge
         try { leaves = bossLeavesIn.InvokeFunc(); returns = bossReturnsIn.InvokeFunc(); }
         catch (Exception) { }
         // The same "is it there" test as the downtime upkeep, less an enemy that takes no damage.
-        var here = Plugin.TargetManager.Target is Dalamud.Game.ClientState.Objects.Types.IBattleNpc t && !t.IsDead && t.IsTargetable &&
-                   (t.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) != 0 && !GameState.Invulnerable(t);
+        var here = Plugin.TargetManager.Target is Dalamud.Game.ClientState.Objects.Types.IBattleNpc t && GameState.IsDamageable(t) &&
+                   (t.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.Hostile) != 0;
         return BossDowntime.Pick(leaves, returns, list, here);
     }
 

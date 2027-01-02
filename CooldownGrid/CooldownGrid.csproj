@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.13.0.0</Version>
+    <Version>0.13.1.0</Version>
     <Author>NoFocusLab</Author>
     <Name>Cooldown Grid</Name>
     <Punchline>Clickable cooldown grids, grouped into Defensive (self), Defensive (group), Support, and your own groups.</Punchline>
@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Heal Board smart click: Combat Pilot's heal planner and healer kits, reused unchanged. -->
+    <Compile Include="..\Shared\MitTimelineWire.cs" Link="Shared\MitTimelineWire.cs" />
     <Compile Include="..\CombatPilot\Engine\Healing\HealModel.cs" Link="HealBoard\CombatPilot\HealModel.cs" />
     <Compile Include="..\CombatPilot\Engine\Healing\HealGame.cs" Link="HealBoard\CombatPilot\HealGame.cs" />
     <EmbeddedResource Include="..\CombatPilot\Jobs\WHM.json" LogicalName="CooldownGrid.Heals.WHM.json" />

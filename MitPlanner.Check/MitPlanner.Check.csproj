@@ -20,6 +20,8 @@
     <Compile Include="../MitPlanner/CatalogEntry.cs" Link="Core/CatalogEntry.cs" />
     <Compile Include="../MitPlanner/PlanEnv.cs" Link="Core/PlanEnv.cs" />
     <Compile Include="../MitPlanner/PlanCheck.cs" Link="Core/PlanCheck.cs" />
+    <Compile Include="../MitPlanner/PlanCoverage.cs" Link="Core/PlanCoverage.cs" />
+    <Compile Include="../Shared/MitTimelineWire.cs" Link="Shared/MitTimelineWire.cs" />
     <Compile Include="../MitPlanner/PlanGenerator.cs" Link="Core/PlanGenerator.cs" />
     <Compile Include="../MitPlanner/TankKit.cs" Link="Core/TankKit.cs" />
     <Compile Include="../MitPlanner/HealerKit.cs" Link="Core/HealerKit.cs" />

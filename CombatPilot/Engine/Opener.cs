@@ -24,6 +24,7 @@ public sealed unsafe class OpenerRunner
     private int weave;
     private int offScript;
     private DateTime slotSince = DateTime.MaxValue;
+    private readonly OpenerTargetGate targetGate = new();
     private bool firedThisCountdown;
     private readonly HashSet<string> prepullDone = new();
     private readonly Dictionary<string, (int Count, DateTime Last)> prepullTries = new();
@@ -48,7 +49,7 @@ public sealed unsafe class OpenerRunner
             CancelHold = true;
             Status = "Countdown cancelled: not pulling";
             Plugin.ChatGui.Print("[Combat Pilot] Countdown cancelled: not pulling.");
-            if (Active) { Active = false; Plugin.Log.Debug("[Pilot] opener stopped: countdown cancelled"); }
+            if (Active) { Active = false; targetGate.Reset(); Plugin.Log.Debug("[Pilot] opener stopped: countdown cancelled"); }
         }
         lastCountdown = 0;
         if (inCombat) CancelHold = false;
@@ -102,6 +103,7 @@ public sealed unsafe class OpenerRunner
 
     public void Start(OpenerDef def)
     {
+        targetGate.Reset();
         Def = def;
         Active = true;
         Step = 0;
@@ -116,6 +118,7 @@ public sealed unsafe class OpenerRunner
     /// <summary>A new job: forget the old job's opener (its steps and status).</summary>
     public void Reset()
     {
+        targetGate.Reset();
         Active = false; Def = null; Step = 0; Status = "";
         firedThisCountdown = false; prepullDone.Clear(); prepullTries.Clear();
     }
@@ -123,9 +126,21 @@ public sealed unsafe class OpenerRunner
     public void Stop(string why)
     {
         if (!Active) return;
+        targetGate.Reset();
         Active = false;
         Status = $"Opener {why}";
         Plugin.Log.Debug($"[Pilot] opener stopped: {why}");
+    }
+
+    /// <summary>Preserve the current GCD and weave index over transient target loss, including its slot-age timer.
+    /// Hand back once the grace window expires, or when a fight that actually started ends.</summary>
+    public OpenerTargetAction TargetAvailability(bool inCombat, GameState g, DateTime now)
+    {
+        var action = targetGate.Check(Active, inCombat, g.HasTarget, now, g.GcdLength);
+        if (action == OpenerTargetAction.Stop) Stop(inCombat ? "target unavailable; normal rotation resumes on return" : "ended (fight over)");
+        else if (action == OpenerTargetAction.Hold) Status = $"Opener step {Step + 1}: waiting for target";
+        else if (targetGate.ResumedAfter > TimeSpan.Zero && slotSince != DateTime.MaxValue) slotSince += targetGate.ResumedAfter;
+        return action;
     }
 
     /// <summary>The opener's action for this slot, or null (nothing to press now).</summary>

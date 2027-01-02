@@ -9,26 +9,6 @@ using ObjectKind = Dalamud.Game.ClientState.Objects.Enums.ObjectKind;
 
 namespace MitPlanner;
 
-/// <summary>Who a mechanic is going to hit, and how we know.</summary>
-public enum TargetSource
-{
-    Unknown,
-    HeadMarker,   // a marker cactbot associates with this mechanic is on the player
-    CastTarget,   // the boss's cast bar for this ability names the player
-    Aggro,        // nothing more specific yet: whoever the boss is attacking
-}
-
-public readonly record struct TargetCheck(bool IsMe, TargetSource Source, ulong TargetObjectId = 0)
-{
-    public string Describe() => Source switch
-    {
-        TargetSource.HeadMarker => "marker",
-        TargetSource.CastTarget => "cast",
-        TargetSource.Aggro => "aggro",
-        _ => "unknown",
-    };
-}
-
 /// <summary>
 /// Answers "is this mechanic targeting me?" from head markers, cast targets, and aggro,
 /// most reliable first.

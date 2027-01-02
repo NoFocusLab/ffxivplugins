@@ -1,4 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text.Json;
+using Dalamud.Game.ClientState.Objects.Types;
+using Shared;
 using System.Linq;
 using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
@@ -21,6 +26,7 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static ITextureProvider TextureProvider { get; private set; } = null!;
     [PluginService] internal static IGameInteropProvider GameInterop { get; private set; } = null!;
     [PluginService] internal static IPartyList PartyList { get; private set; } = null!;
+    [PluginService] internal static IJobGauges JobGauges { get; private set; } = null!;
     [PluginService] internal static IChatGui ChatGui { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
 
@@ -86,8 +92,13 @@ public sealed class Plugin : IDalamudPlugin
     // "MitPlanner.UpcomingHits": for Combat Pilot's heal planner. The tank busters and raid-wides (stacks too)
     //   landing in the next 15 s on the running timeline, five floats each: [seconds until it lands, kind
     //   (1 buster, 2 raid-wide), raw share of max HP (hit table, else the type's estimate), how many it hit in
-    //   the table (0: unknown), your plan has an entry before it (1/0)]. Empty when no timeline runs.
+    //   the table (0: unknown), confirmed own healer mitigation on the relevant living targets (1/0)].
     private Dalamud.Plugin.Ipc.ICallGateProvider<float[]>? upcomingHitsIpc;
+    // Versioned companion: five strings per row (seconds, kind, raw share, sample targets, JSON map
+    // of anonymized actor key -> actual observed effect). Legacy endpoint retains its five floats.
+    private Dalamud.Plugin.Ipc.ICallGateProvider<string[]>? upcomingHitsV2Ipc;
+    // V3 is a separate structured JSON-row endpoint for exact event/target pending intent. Legacy and V2 unchanged.
+    private Dalamud.Plugin.Ipc.ICallGateProvider<string[]>? upcomingHitsV3Ipc;
     // "MitPlanner.PlannedUses": the plan's cooldowns still to press in the next 185 s (longer than any healer
     //   recast), two floats each: [action id, seconds until its press time]. Combat Pilot's healing and the Heal
     //   Board leave a cooldown alone when it wouldn't be back in time. Empty when no plan runs.
@@ -107,6 +118,10 @@ public sealed class Plugin : IDalamudPlugin
         downtimeIpc.RegisterFunc(Downtime);
         upcomingHitsIpc = PluginInterface.GetIpcProvider<float[]>("MitPlanner.UpcomingHits");
         upcomingHitsIpc.RegisterFunc(UpcomingHits);
+        upcomingHitsV2Ipc = PluginInterface.GetIpcProvider<string[]>("MitPlanner.UpcomingHitsV2");
+        upcomingHitsV2Ipc.RegisterFunc(UpcomingHitsV2);
+        upcomingHitsV3Ipc = PluginInterface.GetIpcProvider<string[]>("MitPlanner.UpcomingHitsV3");
+        upcomingHitsV3Ipc.RegisterFunc(UpcomingHitsV3);
         plannedUsesIpc = PluginInterface.GetIpcProvider<float[]>("MitPlanner.PlannedUses");
         plannedUsesIpc.RegisterFunc(() => Tracker.StillToPress(185).SelectMany(u => new[] { (float)u.ActionId, u.In }).ToArray());
         gcdClaimedIpc = PluginInterface.GetIpcProvider<bool>("MitPlanner.GcdClaimed");
@@ -147,25 +162,30 @@ public sealed class Plugin : IDalamudPlugin
         return due;
     }
 
-    private float[] UpcomingHits()
+    private IEnumerable<ProjectionHitRow> UpcomingHitRows()
     {
-        if (!Runner.Running || Runner.Preview || Runner.Fight is not { } fight || Runner.Timeline is not { } tl) return Array.Empty<float>();
+        if (!Runner.Running || Runner.Preview || Runner.Fight is not { } fight || Runner.Timeline is not { } tl) yield break;
         var now = Runner.Now;
-        var planned = new System.Collections.Generic.HashSet<string>(Tracker.CurrentPlan()?.Where(p => p.LeadSeconds >= 0).Select(p => p.EventKey) ?? Enumerable.Empty<string>());
-        var list = new System.Collections.Generic.List<float>();
-        foreach (var e in Runner.Upcoming(40, e => e.Time >= now && e.Time <= now + 15))
-        {
-            var t = Configuration.TagFor(fight, e.Label);
-            var kind = t is MechanicType.TankBuster or MechanicType.SharedTankBuster ? 1 : t is MechanicType.Raidwide or MechanicType.Stack ? 2 : 0;
-            if (kind == 0) continue;
-            var hit = Fights.Weights.For(fight.TerritoryId, tl, e);
-            list.Add(e.Time - now);
-            list.Add(kind);
-            list.Add(hit?.Raw ?? Fights.Weights.Near(fight.TerritoryId, e, t) ?? HitWeights.Default(t, fight));
-            list.Add(hit?.Targets ?? 0);
-            list.Add(planned.Contains(e.Key) ? 1 : 0);
-        }
-        return list.ToArray();
+        foreach (var row in PlanProjection.Rows(Runner.Upcoming(int.MaxValue), fight, now, e => Configuration.TagFor(fight,e.Label),
+            e => Fights.Weights.For(fight.TerritoryId,tl,e), (e,t) => Fights.Weights.Near(fight.TerritoryId,e,t), Tracker.ConfirmedEffects))
+            yield return row;
+    }
+
+    private float[] UpcomingHits() => PlanProjection.EncodeV1(UpcomingHitRows(),Tracker.PendingFor);
+
+    private string[] UpcomingHitsV2() => PlanProjection.EncodeV2(UpcomingHitRows());
+
+    private string[] UpcomingHitsV3() => UpcomingHitRows().Select(h =>
+    {
+        return PlanProjection.Encode(h.Event, h.Type, h.In, h.Kind, h.Raw, h.Targets, h.Effects, Tracker.PendingFor(h.Event), targets => MatchCast(h, targets));
+    }).ToArray();
+
+    private (string Actor, uint Action) MatchCast(ProjectionHitRow h, string[] targets)
+    {
+        if (Runner.Fight is not { } fight) return ("", 0);
+        var casts = Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => Shared.CastBar.IsCastingSafe(n)).Select(n =>
+            new CastObservation(n.GameObjectId, n.CastActionId, n.CastTargetObjectId, n.TotalCastTime - n.CurrentCastTime, true));
+        return PlanProjection.MatchCast(h.Event, h.In, targets, casts, Runner.Upcoming(int.MaxValue), Runner.Now, e => Configuration.TagFor(fight,e.Label));
     }
 
     private float NextMechanicIn(int type)
@@ -188,6 +208,8 @@ public sealed class Plugin : IDalamudPlugin
         pressDueIpc?.UnregisterFunc();
         downtimeIpc?.UnregisterFunc();
         upcomingHitsIpc?.UnregisterFunc();
+        upcomingHitsV2Ipc?.UnregisterFunc();
+        upcomingHitsV3Ipc?.UnregisterFunc();
         plannedUsesIpc?.UnregisterFunc();
         timelineTimeIpc?.UnregisterFunc();
         territoryIpc?.UnregisterFunc();

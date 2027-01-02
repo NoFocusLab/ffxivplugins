@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using CombatPilot.Engine;
 using CombatPilot.Engine.Healing;
 
 namespace CombatPilot.Sim;
@@ -62,6 +63,23 @@ public static class HealCases
             Check("...not once the raise is on them", !HealArbiter.KeepsSwiftcast(Fallen(1, 10, "Raise"), ast), "kept");
         }
 
+        // TBN reserve is independent of healer raise MP and vanishes without an imminent available plan.
+        {
+            int Floor(string job, int level, double? due) => TankResourceReserve.MpFloor(job, level, due);
+            Check("TBN 3k MP held with imminent plan only", Floor("DRK", 100, 3) == 3000 && Floor("DRK", 100, null) == 0 && Floor("DRK", 100, 16) == 0, "wrong reserve");
+            Check("TBN below level 70 does not reserve; other jobs untouched", Floor("DRK", 69, 0) == 0 && Floor("PLD", 100, 0) == 0, "wrong reserve");
+            Check("Edge spend cannot leave TBN short; reserve not a total spending ban", !TankResourceReserve.CanSpend(5000, 3000, 3000) && TankResourceReserve.CanSpend(6000, 3000, 3000), "wrong spend");
+            Check("free Dark Arts attack allowed even while recovering TBN MP", TankResourceReserve.CanSpend(2000, 0, 3000), "refused free action");
+            var drk = Data.Bind(Data.Job("DRK"), 100, out _);
+            var edge = drk.ByName["Edge of Shadow"];
+            var gs = new GameState { Mp = 3000 };
+            var state = CombatPilot.Engine.Sim.From(gs); state.MpFloor = 3000;
+            Check("normal Edge cannot spend reserved TBN MP", !state.Allowed(edge, drk), "allowed");
+            gs.Statuses["Dark Arts"] = (999, 1);
+            state = CombatPilot.Engine.Sim.From(gs); state.MpFloor = 3000;
+            Check("live Dark Arts status makes Edge MP-free", state.MpCostOf(edge) == 0 && state.Allowed(edge, drk), "not free");
+        }
+
         // Cooldowns Mit Planner needs. (max, charges, recast, next charge in, all at once, uses)
         {
             double? S(int max, int c, double recast, double next, params double[] uses) => CooldownReserve.Short(max, c, recast, next, false, uses);
@@ -119,6 +137,85 @@ public static class HealCases
         Check("sizes grow from 60 to 90 (published values between)", new[] { (60, 705.0, 593.0, 67.0), (70, 1400, 900, 90), (80, 2300, 1300, 110), (90, 3536, 1933, 132) }
             .Select(x => HealPlanner.FromStats(x.Item1, new HealStats(x.Item2, x.Item3, x.Item4)) ?? 0).Aggregate((Last: 0.0, Ok: true), (a, v) => (v, a.Ok && v > a.Last)).Ok, "not growing");
 
+        // Differential contract: reproduce the Jan 1 healthy-pending and listed-shield behavior.
+        {
+            var b = State(party);
+            b.Ready = (n, _) => n == "Aquaveil";
+            b.Incoming.Add(new IncomingHit { In = 4.9, Weight = 0.4, Taken = true, Buster = true, EventKey = "Buster#1", Planned = true, Targets = { "p3" }, Pending = { new("Buster#1", 7432, 1.9, true, true, true, new[] { "p3" }) } });
+            Check("differential: healthy buster planned Benison waits instead of Aquaveil", HealPlanner.Decide(b, kit, false) == null, Show(HealPlanner.Decide(b, kit, false)));
+            var bh = b.Incoming[0]; var bp = bh.Pending[0];
+            void BCheck(string label, Shared.PendingMitigation pending, bool hold)
+            {
+                bh.Pending[0] = pending;
+                Check(label, (HealPlanner.Decide(b, kit, false) == null) == hold, Show(HealPlanner.Decide(b, kit, false)));
+            }
+            BCheck("pending: deliberate manual plan waits", bp with { Auto = false }, true);
+            BCheck("pending: due now waits", bp with { DueIn = 0 }, true);
+            BCheck("pending: signed late deadline within grace waits", bp with { DueIn = -0.5 }, true);
+            BCheck("pending: missed signed deadline releases", bp with { DueIn = -1.1 }, false);
+            BCheck("pending: cancelled or ineligible releases", bp with { Eligible = false }, false);
+            BCheck("pending: wrong recipient releases", bp with { Recipients = new[] { "p1" } }, false);
+            BCheck("pending: adjacent event releases", bp with { EventKey = "Buster#2" }, false);
+            BCheck("pending: healthy scheduled owner remains despite fallback cast-window estimate (ownership contract)", bp with { DueIn = 3.9 }, true);
+            bh.Weight = 0.85;
+            BCheck("pending: healthy current HP retains owner despite unmitigated projected HP (ownership contract)", bp, true);
+            bh.Weight = 0.4;
+            BCheck("pending: healthy same exact hit restored", bp, true);
+            bh.CastActor = "ABC"; bh.CastAction = 123;
+            var aimed = new IncomingHit { FromCast = true, Unseen = true, Buster = true, In = 4.9, Targets = { "p3" }, CastActor = "ABC", CastAction = 123 };
+            b.Aimed.Add(aimed);
+            Check("pending: exact observed aimed cast holds", HealPlanner.Decide(b, kit, false) == null, Show(HealPlanner.Decide(b, kit, false)));
+            aimed.CastAction++;
+            Check("pending: adjacent observed cast never holds by time alone", HealPlanner.Decide(b, kit, false)?.Action == "Aquaveil", Show(HealPlanner.Decide(b, kit, false)));
+            b.Aimed.Clear();
+            var wire = new Shared.TimelineHitV3(bh.EventKey, bh.In, 1, 0.4, 1, new(), new[] { bp }, new[] { "p3" }, "ABC", 123);
+            var decoded = TimelineHitWire.Version3(new[] { System.Text.Json.JsonSerializer.Serialize(wire) }).Single();
+            Check("wire V3 preserves exact event and pending signed deadline", decoded.EventKey == bh.EventKey && decoded.Pending.Single().DueIn == bp.DueIn && decoded.CastAction == 123, "did not decode");
+            Check("wire V2 and legacy still have no pending proof", TimelineHitWire.Versioned(new[] { "4.9", "1", "0.4", "1", "{}" }).Single().Pending.Count == 0 &&
+                TimelineHitWire.Legacy(new float[] { 4.9f, 1, 0.4f, 1, 1 }).Single().Pending.Count == 0, "legacy promoted");
+            Check("wire V3 rejects wrong event and ineligible", TimelineHitWire.Version3(new[] { System.Text.Json.JsonSerializer.Serialize(wire with { Pending = new[] { bp with { EventKey = "other" }, bp with { Eligible = false } } }) }).Single().Pending.Count == 0, "bad evidence accepted");
+            Check("pending producer rejects cooldown beyond grace, absent recipient or known ineligibility", Shared.PendingMitigation.Create("x", 1, 1, 3, false, true, new[] { "p3" }, true, 2.1) == null &&
+                Shared.PendingMitigation.Create("x", 1, 1, 3, true, true, Array.Empty<string>(), true, 0) == null &&
+                Shared.PendingMitigation.Create("x", 1, 1, 3, true, true, new[] { "p3" }, false, 0) == null, "ineligible intent accepted");
+            Check("producer instant ready1.5/due1/hit3 can arrive within grace",Shared.PendingMitigation.Create("x",1,1,3,true,true,new[]{"p3"},true,1.5,arrivalLead:0)!=null,"rejected plausible instant");
+            Check("producer same timing with remaining 2s cast cannot land before impact",Shared.PendingMitigation.Create("x",1,1,3,true,true,new[]{"p3"},true,1.5,arrivalLead:2)==null,"accepted impossible arrival");
+            Check("producer readiness after impact cannot claim even inside grace",Shared.PendingMitigation.Create("x",1,.2,.5,true,true,new[]{"p3"},true,.8,arrivalLead:0)==null,"accepted impact miss");
+            Check("pending producer preserves manual and signed deadlines", Shared.PendingMitigation.Create("x", 1, -0.5, 3, false, true, new[] { "p3" }, true, 0) is { DueIn: -0.5, Auto: false } &&
+                Shared.PendingMitigation.Create("x", 1, -1.1, 3, true, true, new[] { "p3" }, true, 0) == null, "invalid deadline");
+            var sage = Data.Job("SGE").Heals!;
+            var rw = State(party);
+            rw.Ready = (n, _) => n is "Eukrasian Prognosis" or "Eukrasia";
+            rw.Incoming.Add(new IncomingHit { In = 4.5, Weight = 0.45, Taken = true, EventKey = "Raid#1", Planned = true, Pending = { new("Raid#1", 24298, 1.5, true, true, false, rw.Members.Select(m => m.Key).ToArray()) } });
+            Check("differential: healthy raidwide planned Kerachole waits instead of Eukrasian Prognosis", HealPlanner.Decide(rw, sage, true) == null, Show(HealPlanner.Decide(rw, sage, true)));
+            var unknown = State(party);
+            unknown.Ready = (n, _) => n == "Aquaveil";
+            unknown.Members[3].Statuses["Divine Benison"] = 10;
+            unknown.Aimed.Add(new IncomingHit { In = 4, Buster = true, Unseen = true, Taken = true, FromCast = true, Targets = { "p3" } });
+            Check("differential: healthy listed lasting Benison covers first-seen buster", HealPlanner.Decide(unknown, kit, false) == null, Show(HealPlanner.Decide(unknown, kit, false)));
+            unknown.Members[3].Statuses["Divine Benison"] = 2;
+            Check("listed shield expiring before first-seen hit releases fallback", HealPlanner.Decide(unknown, kit, false)?.Action == "Aquaveil", Show(HealPlanner.Decide(unknown, kit, false)));
+            unknown.Members[3].Statuses["Divine Benison"] = 10;
+            // Original Jan1 production oracle b08e936: Aquaveil's actual reactive Below=.60 is strict.
+            // Status-only Benison already covers the unknown buster; do not spend another shield at exactly .60.
+            unknown.Members[3].Hp=unknown.Members[3].MaxHp*.599;
+            Check("listed lasting shield HP59.9% keeps actual reactive fallback",HealPlanner.Decide(unknown,kit,false)?.Action=="Aquaveil",Show(HealPlanner.Decide(unknown,kit,false)));
+            unknown.Members[3].Hp=unknown.Members[3].MaxHp*.60;
+            Check("listed lasting shield HP60.0% waits (exact Jan1 baseline)",HealPlanner.Decide(unknown,kit,false)==null,Show(HealPlanner.Decide(unknown,kit,false)));
+            unknown.Members[3].Hp=unknown.Members[3].MaxHp*.601;
+            Check("listed lasting shield HP60.1% waits (exact Jan1 baseline)",HealPlanner.Decide(unknown,kit,false)==null,Show(HealPlanner.Decide(unknown,kit,false)));
+            unknown.Members[3].Hp=unknown.Members[3].MaxHp*.60;
+            unknown.Members[3].Statuses["Divine Benison"]=2;
+            Check("expired shield at exact60% still releases buster fallback",HealPlanner.Decide(unknown,kit,false)?.Action=="Aquaveil",Show(HealPlanner.Decide(unknown,kit,false)));
+            unknown.Members[3].Statuses.Remove("Divine Benison");
+            Check("absent shield at exact60% still releases buster fallback",HealPlanner.Decide(unknown,kit,false)?.Action=="Aquaveil",Show(HealPlanner.Decide(unknown,kit,false)));
+            var rh = rw.Incoming[0]; var rp = rh.Pending[0];
+            rh.Pending[0] = rp with { Recipients = new[] { "p3" } };
+            Check("pending raid mitigation lacking party coverage releases", HealPlanner.Decide(rw, sage, true)?.Action == "Eukrasian Prognosis", Show(HealPlanner.Decide(rw, sage, true)));
+            rh.Pending[0] = rp;
+            rw.PreventionLead = (_, _, _) => 3;
+            Check("pending raid mitigation owns healthy prevention despite fallback lead estimate (ownership contract)", HealPlanner.Decide(rw, sage, true)==null,Show(HealPlanner.Decide(rw, sage, true)));
+        }
+
         // A tank buster nothing covers: one mit or shield on the tank, off the GCD.
         {
             HealState Buster(Action<HealState> with, params (string, string, HealRole, double)[] who)
@@ -135,7 +232,24 @@ public static class HealCases
             Check("...not 8 s ahead", HealPlanner.Decide(Buster(s => s.Aimed.Add(Aim(8, 0.4))), kit, false) == null, "pressed");
             Check("...not with a shield of it on already", HealPlanner.Decide(Buster(s => { s.Aimed.Add(Aim(3, 0.4)); s.Members[3].Statuses["Divine Benison"] = 12; }), kit, false) == null, "pressed");
             Check("...not on an invulnerable tank", HealPlanner.Decide(Buster(s => { s.Aimed.Add(Aim(3, 0.4)); s.Members[3].Statuses["Hallowed Ground"] = 8; }), kit, false) == null, "pressed");
-            Check("...not when the plan covers it", HealPlanner.Decide(Buster(s => { s.Aimed.Add(Aim(3, 0.4)); s.Incoming.Add(new IncomingHit { In = 3.5, Buster = true, Weight = 0.8, Planned = true }); }), kit, false) == null, "pressed");
+            Check("...a planned flag alone cannot prevent a fallback shield", HealPlanner.Decide(Buster(s => { s.Aimed.Add(Aim(3, 0.4)); s.Incoming.Add(new IncomingHit { In = 3.5, Buster = true, Weight = 0.8, Planned = true }); }), kit, false)?.Action == "Divine Benison", "nothing");
+            var safeCovered = Buster(s => { s.Aimed.Add(Aim(3, 0.4)); s.Members[3].Statuses["Temperance"] = 10; s.Incoming.Add(new IncomingHit { In = 3.2, Buster = true, Weight = 0.4, Taken = true, Targets = { "p3" }, ConfirmedEffects = { ["p3"] = "Temperance" } }); });
+            Check("review: a confirmed cross-tool mit on the actual tank avoids duplicate shield when safe", HealPlanner.Decide(safeCovered, kit, false) == null, Show(HealPlanner.Decide(safeCovered, kit, false)));
+            var unknownSize = Buster(s => {
+                s.Aimed.Add(Aim(3, 0, true)); s.Members[3].Statuses["Temperance"] = 10;
+                s.Incoming = TimelineHitWire.Versioned(new[] { "3.2", "1", "0.5", "0", "{\"p3\":\"Temperance\"}" });
+            });
+            Check("review: first-seen buster plus unmeasured timeline default cannot prove safe HP", HealPlanner.Decide(unknownSize, kit, false)?.Action == "Divine Benison", "unknown weight suppressed fallback");
+            unknownSize.Incoming[0].WeightFromTable = true;
+            Check("review: observed cross-tool protection plus measured matching buster permits safe hold", HealPlanner.Decide(unknownSize, kit, false) == null, "redundant shield");
+            safeCovered.Aimed[0].Weight = 0.8;
+            Check("review: even confirmed cross-tool mitigation cannot veto a projected emergency", HealPlanner.Decide(safeCovered, kit, false)?.Action == "Divine Benison", "nothing");
+            safeCovered.Aimed[0].Weight = 0.4;
+            safeCovered.Members[3].Statuses["Temperance"] = 1;
+            Check("review: expired cross-tool evidence permits the shield", HealPlanner.Decide(safeCovered, kit, false)?.Action == "Divine Benison", "nothing");
+            var insufficient = Buster(s => { s.Aimed.Add(Aim(3, 0.85)); s.Members[3].Statuses["Aquaveil"] = 10; });
+            Check("review: existing Aquaveil cannot suppress a different shield for lethal buster", HealPlanner.Decide(insufficient, kit, false)?.Action == "Divine Benison", "nothing");
+            Check("...an expiring shield cannot cover the next hit", HealPlanner.Decide(Buster(s => { s.Aimed.Add(Aim(3, 0.4)); s.Members[3].Statuses["Divine Benison"] = 1; }), kit, false)?.Action == "Divine Benison", "nothing");
             Check("...once per hit", HealPlanner.Decide(Buster(s => { var a = Aim(3, 0.4); a.Guarded = true; s.Aimed.Add(a); }), kit, false) == null, "pressed");
             d = HealPlanner.Decide(Buster(s => s.Aimed.Add(Aim(3, 0, true))), kit, false);
             Check("a boss's first cast at the tank counts", d?.Action == "Divine Benison", Show(d));
@@ -251,6 +365,37 @@ public static class HealCases
             s2.Incoming.Add(new IncomingHit { In = 4, Weight = 0.45, Taken = true, Name = "Raid-wide" });
             d = HealPlanner.Decide(s2, kit, true);
             Check("4 s before it on a full party: no plain heal", d == null || d.Action != "Afflatus Rapture", Show(d));
+            var shieldParty = State(party);
+            shieldParty.Ready = (n, _) => n is "Eukrasian Prognosis" or "Eukrasia";
+            shieldParty.Incoming.Add(new IncomingHit { In = 4, Weight = 0.8, Taken = true, Planned = true });
+            var sageKit = Data.Job("SGE").Heals!;
+            d = HealPlanner.Decide(shieldParty, sageKit, true);
+            Check("a planned raid-wide flag alone does not suppress a needed barrier", d?.Action == "Eukrasian Prognosis", Show(d));
+            foreach (var m in shieldParty.Members) m.Statuses["Eukrasian Prognosis"] = 10;
+            Check("an observed barrier covering the hit prevents a duplicate", HealPlanner.Decide(shieldParty, sageKit, true) == null, "duplicate");
+            foreach (var m in shieldParty.Members) m.Statuses["Eukrasian Prognosis"] = 1;
+            Check("a barrier expiring before the hit permits a replacement", HealPlanner.Decide(shieldParty, sageKit, true)?.Action == "Eukrasian Prognosis", "nothing");
+            var cross = State(party);
+            cross.Ready = shieldParty.Ready;
+            var verified = new IncomingHit { In = 4, Weight = 0.45, Taken = true };
+            cross.Incoming.Add(verified);
+            foreach (var m in cross.Members) { m.Statuses["Holos"] = 12; verified.ConfirmedEffects[m.Key] = "Holos"; }
+            Check("review: confirmed other raidwide mit avoids safe duplicate proactive barrier", HealPlanner.Decide(cross, sageKit, true) == null, Show(HealPlanner.Decide(cross, sageKit, true)));
+            verified.Weight = 0.8;
+            Check("review: confirmed other raidwide mit cannot hide projected emergency", HealPlanner.Decide(cross, sageKit, true)?.Action == "Eukrasian Prognosis", "nothing");
+            verified.Weight = 0.45; cross.Members[1].Statuses["Holos"] = 1;
+            Check("review: if one required member's effect expires, keep proactive fallback", HealPlanner.Decide(cross, sageKit, true)?.Action == "Eukrasian Prognosis", "nothing");
+            cross.Members[1].Statuses["Holos"] = 12; verified.ConfirmedEffects.Clear(); verified.Planned = true;
+            Check("review: legacy plan-only is not confirmed evidence", HealPlanner.Decide(cross, sageKit, true)?.Action == "Eukrasian Prognosis", "nothing");
+            var legacy = TimelineHitWire.Legacy(new float[] { 4, 2, 0.45f, 4, 1 });
+            Check("review: wire legacy bit never becomes confirmed evidence", legacy.Count == 1 && legacy[0].Planned && legacy[0].ConfirmedEffects.Count == 0, "legacy promoted");
+            var v2 = TimelineHitWire.Versioned(new[] { "3.2", "1", "0.8", "1", "{\"p3\":\"Temperance\"}" });
+            Check("review: wire confirmed buster keeps exact actor and status", v2.Count == 1 && v2[0].WeightFromTable && v2[0].Targets.SequenceEqual(new[] { "p3" }) && v2[0].ConfirmedEffects["p3"] == "Temperance", "wrong identity");
+            var malformed = TimelineHitWire.Versioned(new[] { "4", "2", "0.45", "4", "bad json" });
+            Check("review: malformed evidence preserves hit timing without confirmation", malformed.Count == 1 && malformed[0].ConfirmedEffects.Count == 0, "bad fallback");
+            verified.In = 0.5; verified.Weight = 0.55; cross.Ready = (n, _) => n == "Prognosis";
+            foreach (var m in cross.Members) verified.ConfirmedEffects[m.Key] = "Holos";
+            Check("review: verified mitigation never suppresses the ordinary post-hit recovery", HealPlanner.Decide(cross, sageKit, true) is { Action: "Prognosis", AfterHit: true }, "post-hit recovery vetoed");
         }
         // 4. Live: which slot a heal takes from damage, and what's already on its way.
         {
@@ -488,6 +633,48 @@ public static class HealCases
             Check("...but not for one that's too small", d?.Target?.Key == "p2", Show(d));
             d = With(Party(1, 1, 0.55, 1, "Benefic II"), 20000, 0.5, 0.5, "p1");
             Check("...nor for one on somebody else", d?.Target?.Key == "p2", Show(d));
+            // Same-job co-healers are separate actors, not overwritten by the last cast.
+            var both = Party(1, 0.55, 0.55, 1, "Benefic II");
+            var two = new HealCasts();
+            two.Casting("sge1", 1, "Diagnosis", 20000, both.Members.Where(m => m.Key == "p1"), 1, 1, "SGE");
+            two.Casting("sge2", 1, "Diagnosis", 20000, both.Members.Where(m => m.Key == "p2"), 1, 1, "SGE");
+            two.Apply(both, ast, 1);
+            Check("two same-job co-healers keep independent recipients", both.Members[1].Frac > 0.79 && both.Members[2].Frac > 0.79, "one overwritten");
+            var moved = Party(1, 0.55, 0.55, 1, "Benefic II");
+            two.Casting("sge1", 1, "Diagnosis", 20000, moved.Members.Where(m => m.Key == "p2"), 0.8, 1.2, "SGE");
+            two.Absent("sge2", 1.2, dead: true);
+            two.Apply(moved, ast, 1.2);
+            Check("range/recipient changes and dead co-healer remove obsolete credit", Math.Abs(moved.Members[1].Frac - 0.55) < 0.001 && moved.Members[2].Frac > 0.79, "stale credit");
+            var interrupted = Party(1, 1, 0.55, 1, "Benefic II");
+            two.Absent("sge1", 1.3);
+            two.Apply(interrupted, ast, 1.3);
+            Check("early interruption removes forecast immediately", Math.Abs(interrupted.Members[2].Frac - 0.55) < 0.001, "stale forecast");
+            var incoming = Party(1, 1, 0.55, 1, "Benefic II");
+            incoming.Incoming.Add(new IncomingHit { In = 0.6, Weight = 0.75, Targets = { "p2" } });
+            two.Casting("sge1", 1, "Diagnosis", 20000, incoming.Members.Where(m => m.Key == "p2"), 1.2, 2, "SGE");
+            two.Apply(incoming, ast, 2);
+            Check("a co-healer cast landing after an incoming hit cannot pre-credit its HP", Math.Abs(incoming.Members[2].Frac - 0.55) < 0.001, "credited too early");
+            var aimedOnly = Party(0.55, 1, 0.55, 1, "Benefic II");
+            var watch = new HitWatch();
+            watch.Casting(2, 777, "p3", 0.6, 2, "unknown boss buster", boss: true);
+            aimedOnly.Aimed = watch.Aimed(2, new[] { "p3" });
+            aimedOnly.Incoming = watch.Incoming(2, aimedOnly.Members.Select(m => m.Key).ToList());
+            var co = new HealCasts();
+            co.Casting("sge1", 1, "Diagnosis", 20000, aimedOnly.Members.Where(m => m.Key is "p3" or "p2"), 1.2, 2, "SGE");
+            co.Apply(aimedOnly, ast, 2);
+            Check("review: first-seen aimed buster with no timeline prevents a late co-heal credit on only its target", aimedOnly.Incoming.Count == 0 && aimedOnly.Aimed.Count == 1 && aimedOnly.Aimed[0].Unseen && Math.Abs(aimedOnly.Members[3].Frac - 0.55) < 0.001 && aimedOnly.Members[2].Frac > 0.79, $"tank {aimedOnly.Members[3].Frac:0.00}, safe {aimedOnly.Members[2].Frac:0.00}");
+            var ampleTime = Party(0.55, 1, 0.55, 1, "Benefic II");
+            var watchLater = new HitWatch();
+            watchLater.Casting(2, 778, "p3", 3.5, 2, "later unknown boss buster", boss: true);
+            ampleTime.Aimed = watchLater.Aimed(2, new[] { "p3" });
+            ampleTime.Incoming = watchLater.Incoming(2, ampleTime.Members.Select(m => m.Key).ToList());
+            co.Clear(); co.Casting("sge1", 1, "Diagnosis", 20000, ampleTime.Members.Where(m => m.Key is "p2" or "p3"), 1.2, 2, "SGE");
+            co.Apply(ampleTime, ast, 2);
+            Check("review: first-seen aimed hit after completion and display permits co-heal credit", ampleTime.Aimed.Count == 1 && ampleTime.Members[3].Frac > 0.79 && ampleTime.Members[2].Frac > 0.79, "premature veto");
+            var partial = Party(1, 1, 0.675, 1, "Benefic II"); // 10k HP already seen from the 20k estimate
+            two.Casting("sge1", 1, "Diagnosis", 20000, incoming.Members.Where(m => m.Key == "p2"), 0.1, 3.1, "SGE");
+            two.Apply(partial, ast, 3.3);
+            Check("partly visible co-heal only credits its remaining HP", Math.Abs(partial.Members[2].Frac - 0.8) < 0.001, $"{partial.Members[2].Frac:0.00}");
             d = With(Party(1, 1, 0.55, 1, "Benefic II"), 20000, 1.1, 0.5, "p2");
             Check("...nor for one they broke off", d?.Target?.Key == "p2", Show(d));
             d = With(Party(1, 1, 0.2, 1, "Benefic II"), 40000, 0.5, 0.5, "p2");

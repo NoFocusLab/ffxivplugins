@@ -198,7 +198,7 @@ public sealed class Sim
         if (d.Requires.Any(c => !Meets(c, job))) return false;
         if (d.RequiresCombo && !(d.Follows(Combo) && ComboUntil > T) && !(d.ComboWith != null && Has(d.ComboWith))) return false;
         var mp = MpCostOf(a);
-        if (mp > 0 && Mp - mp < MpFloor) return false;
+        if (!TankResourceReserve.CanSpend(Mp, mp, MpFloor)) return false;
         if (d.UsesCharge is { } u && !u.FreeWith.Any(Has) && job.ByName.TryGetValue(u.Action, out var src) &&
             Cd.TryGetValue(src.CooldownGroup, out var sc) && sc.Charges <= 0) return false;
         if (d.GaugeCost > 0 && Gauge < d.GaugeCost && !(d.FreeWith != null && Has(d.FreeWith))) return false;

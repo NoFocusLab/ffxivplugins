@@ -150,11 +150,7 @@ public static partial class PlanGenerator
         private PlanEntry Make(uint id, TimelineEvent ev, float lead, bool tank)
         {
             var ability = catalog.First(c => c.ActionId == id);
-            var entry = Entry(ev, id, lead, tank && ctx.TagFor(ev.Label).IsBuster() ? TargetCondition.IfTankTargeted : TargetCondition.Always);
-            // Placement only means something for ground heals and spells cast on someone.
-            if (ability.IsGround) entry.Placement = EntryPlacement.ArenaCenter;
-            else if (tank && ability.CanTargetAlly) entry.Placement = EntryPlacement.OnTank;
-            return entry;
+            return HealerKits.Template(ability, ev, lead, tank, ctx.TagFor(ev.Label));
         }
 
         /// <summary>Only entries on the same cooldown or gauge can clash, so only those are checked (a plan has many).</summary>

@@ -79,7 +79,55 @@ public static partial class PlanCheck
                      .GroupBy(p => HealerKits.Gauge(p.ActionId)!))
             CheckGauge(timeline, spend.Key, spend, env, keepReserve ? spend.Key.Reserve : 0, conflicts);
 
+        CheckOath(timeline, plan.Where(p => TankMits.SpendsOath(p.ActionId) && catalog.Any(c => c.ActionId == p.ActionId)), env, conflicts);
         return conflicts;
+    }
+
+    /// <summary>Estimated Paladin Oath: 5 per auto-attack, conservatively one per 2.5s of known uptime.
+    /// Starts at zero; known untargetable spans generate none. Alternatives on the same event spend once.
+    /// No guarantee for actual weapon delay, missed auto-attacks, unsynced timelines or death.</summary>
+    private static void CheckOath(Timeline timeline, IEnumerable<PlanEntry> plan, IPlanEnv env, Dictionary<Guid, PlanConflict> conflicts)
+    {
+        var groups = plan.GroupBy(e => e.EventKey).SelectMany(g =>
+        {
+            var entries = g.ToList();
+            var alternatives = entries.Where(e => e.Condition is TargetCondition.IfTargeted or TargetCondition.IfNotTargeted).ToList();
+            var result = entries.Except(alternatives).Select(e => new List<PlanEntry> { e }).ToList();
+            // OT's mutually exclusive self/other alternatives spend once. Other simultaneous entries spend separately.
+            var self = alternatives.Where(e => e.Condition == TargetCondition.IfTargeted).ToList();
+            var other = alternatives.Where(e => e.Condition == TargetCondition.IfNotTargeted).ToList();
+            for (var i = 0; i < Math.Max(self.Count, other.Count); i++) result.Add(self.Skip(i).Take(1).Concat(other.Skip(i).Take(1)).ToList());
+            return result;
+        }).Select(es => (Entries: es, Event: timeline.Find(es[0].EventKey)))
+          .Where(u => u.Event != null).Select(u => (u.Entries, Event: u.Event!, At: u.Event!.FightTime - u.Entries.Max(env.PressBefore)))
+          .OrderBy(u => u.At).ToList();
+        if (groups.Count == 0) return;
+        var downtime = new List<(float From, float To)>();
+        float? from = null;
+        foreach (var e in timeline.Events.OrderBy(e => e.FightTime))
+            if (e.Label == "--untargetable--") from ??= e.FightTime;
+            else if (e.Label == "--targetable--" && from is { } start) { downtime.Add((start, e.FightTime)); from = null; }
+        if (from is { } remaining) downtime.Add((remaining, Math.Max(remaining, groups.Max(g => g.At))));
+        float Uptime(float at) => Math.Max(0, at - downtime.Sum(d => Math.Max(0, Math.Min(at, d.To) - Math.Max(0, d.From))));
+        float AtUptime(float active) { var at = active; foreach (var d in downtime) if (d.From < at) at += Math.Max(0, d.To - Math.Max(0, d.From)); return at; }
+        const float swing = 2.5f;
+        var oath = 0;
+        var lastTick = 0;
+        TimelineEvent? last = null;
+        foreach (var use in groups)
+        {
+            var tick = (int)Math.Floor(Uptime(use.At) / swing);
+            oath = Math.Min(100, oath + 5 * Math.Max(0, tick - lastTick));
+            lastTick = tick;
+            if (oath < TankMits.OathCost)
+            {
+                var readyAt = AtUptime((tick + (TankMits.OathCost - oath + 4) / 5) * swing);
+                foreach (var e in use.Entries) conflicts.TryAdd(e.Id, new PlanConflict(e, use.At, readyAt, last, 25, 2, "Oath (estimate)"));
+                continue;
+            }
+            oath -= TankMits.OathCost;
+            last = use.Event;
+        }
     }
 
     /// <summary>Walks one gauge's planned spends in fight order. <paramref name="reserve"/>: stacks that must be left after each.</summary>

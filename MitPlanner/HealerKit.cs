@@ -116,6 +116,16 @@ public static class HealerKits
     /// <summary>The healer jobs (no base class), for the offline checker.</summary>
     public static readonly uint[] Jobs = { 24, 28, 33, 40 };
 
+    /// <summary>Template shared with the generator: actual target condition, placement and AutoUse defaults.</summary>
+    public static PlanEntry Template(CatalogEntry ability, TimelineEvent ev, float lead, bool tank, MechanicType type)
+    {
+        var entry = new PlanEntry { EventKey = ev.Key, ActionId = ability.ActionId, LeadSeconds = lead,
+            Condition = tank && type.IsBuster() ? TargetCondition.IfTankTargeted : TargetCondition.Always, AutoUse = true };
+        if (ability.IsGround) entry.Placement = EntryPlacement.ArenaCenter;
+        else if (tank && ability.CanTargetAlly) entry.Placement = EntryPlacement.OnTank;
+        return entry;
+    }
+
     // ---- Gauges.
     // Aetherflow: 3 back at once, once a minute (pressed on cooldown [Assumption]). Lilies: none at the pull, and
     // they have no other use than healing, so nothing is kept back.
@@ -180,7 +190,10 @@ public static class HealerKits
     /// still be rolling; one after a hit doesn't, or it would go out before the damage it's meant to heal.
     /// </summary>
     public static float PressBefore(uint actionId, float lead, float cast, float prereqRecast, bool costsGcd, float gcd) =>
-        lead + cast + prereqRecast + MatureSeconds(actionId) + (costsGcd && lead >= 0 ? gcd : 0);
+        lead + cast + prereqRecast + MatureSeconds(actionId) + GcdRoom(lead, costsGcd, gcd);
+
+    /// <summary>The part of <see cref="PressBefore"/> that only waits for a rolling GCD: a press isn't late until it has passed.</summary>
+    public static float GcdRoom(float lead, bool costsGcd, float gcd) => costsGcd && lead >= 0 ? gcd : 0;
 
     /// <summary>GCD spells the catalog adds for healers (it normally lists cooldowns only).</summary>
     public static IEnumerable<uint> CatalogGcds(uint classJobId) =>

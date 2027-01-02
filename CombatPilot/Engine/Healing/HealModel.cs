@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Globalization;
+using System.Text.Json;
+using Shared;
 
 namespace CombatPilot.Engine.Healing;
 
@@ -51,11 +54,21 @@ public sealed class IncomingHit
     public double Weight;
     /// <summary>Weight is what actually comes off HP (a replay's look-ahead), not the raw hit.</summary>
     public bool Taken;
+    /// <summary>Raw timeline hit has a measured sample in its hit table (rather than a generic type/neighbor estimate).</summary>
+    public bool WeightFromTable;
     /// <summary>Who it hits (member keys); empty: the whole party (a raid-wide) or the tanks (a buster).</summary>
     public List<string> Targets = new();
     public string Name = "";
-    /// <summary>Mit Planner's plan already has your barrier or mitigation for it: only top-ups here, no barriers.</summary>
+    /// <summary>Legacy plan hint, never observed mitigation proof. Genuine V1 provenance may weakly reserve duplicate prevention only.</summary>
     public bool Planned;
+    /// <summary>Only the genuine legacy wire plan-intent bit carries this provenance; V2 never fabricates intent.</summary>
+    public bool LegacyPlanIntent;
+    /// <summary>Versioned evidence: actor key -> observed mitigation status. Legacy flags alone are unknown.</summary>
+    public Dictionary<string, string> ConfirmedEffects = new();
+    public string EventKey = "";
+    public string CastActor = "";
+    public uint CastAction;
+    public List<PendingMitigation> Pending = new();
     /// <summary>Seen on an enemy cast bar (Combat Pilot's HitWatch), weighed by how hard that action hit before.</summary>
     public bool FromCast;
     /// <summary>
@@ -73,6 +86,69 @@ public sealed class IncomingHit
     public bool Guarded;
     /// <summary>Share each member takes (Taken), when known per member (a raid-wide seen before); else Weight for all.</summary>
     public Dictionary<string, double>? Each;
+}
+
+/// <summary>IPC decoding is pure so the simulator verifies the exact live consumer. An unversioned flag
+/// never supplies observed evidence, regardless of which MitPlanner version sent it.</summary>
+public static class TimelineHitWire
+{
+    public static List<IncomingHit> Version3(string[] rows)
+    {
+        var list = new List<IncomingHit>();
+        foreach (var row in rows)
+        {
+            var w = JsonSerializer.Deserialize<TimelineHitV3>(row) ?? throw new FormatException("Missing V3 hit");
+            if (string.IsNullOrWhiteSpace(w.EventKey) || !double.IsFinite(w.In) || w.In < 0 || !double.IsFinite(w.Weight) || w.Weight <= 0 || w.Kind is not (1 or 2)) continue;
+            var h = new IncomingHit { EventKey = w.EventKey, In = w.In, Buster = w.Kind == 1, Weight = w.Weight,
+                WeightFromTable = w.Samples > 0 && double.IsFinite(w.Samples), CastActor = w.CastActor ?? "", CastAction = w.CastAction };
+            h.ConfirmedEffects = (w.ConfirmedEffects ?? new()).Where(kv => !string.IsNullOrWhiteSpace(kv.Key) && !string.IsNullOrWhiteSpace(kv.Value)).ToDictionary(kv => kv.Key, kv => kv.Value);
+            h.Targets = (w.Targets ?? Array.Empty<string>()).Where(k => !string.IsNullOrWhiteSpace(k)).Distinct().ToList();
+            h.Pending = (w.Pending ?? Array.Empty<PendingMitigation>()).Where(p => p != null && p.EventKey == h.EventKey && p.Eligible &&
+                (h.Buster || !p.SingleTarget) && p.ActionId != 0 && PendingMitigation.Owns(p.Phase,p.DueIn,h.In,p.Room) &&
+                p.Recipients != null && p.Recipients.Length > 0 && (!p.SingleTarget || p.Recipients.Length == 1)).ToList();
+            list.Add(h);
+        }
+        return list;
+    }
+
+    public static bool ExactCast(IncomingHit timeline, IncomingHit cast) =>
+        timeline.EventKey.Length > 0 && timeline.CastActor.Length > 0 && timeline.CastAction != 0 &&
+        timeline.CastActor == cast.CastActor && timeline.CastAction == cast.CastAction &&
+        timeline.Buster == cast.Buster && Math.Abs(timeline.In - cast.In) <= 1 &&
+        (!cast.Buster || timeline.Targets.Count == 1 && cast.Targets.Count == 1 && timeline.Targets[0] == cast.Targets[0]);
+
+    public static List<IncomingHit> Legacy(float[] rows)
+    {
+        var list = new List<IncomingHit>();
+        for (var i = 0; i + 4 < rows.Length; i += 5)
+            if (float.IsFinite(rows[i]) && rows[i] >= 0 && float.IsFinite(rows[i + 2]) && rows[i + 2] > 0 && rows[i + 1] is 1 or 2)
+                list.Add(new IncomingHit { In = rows[i], Buster = rows[i + 1] == 1, Weight = rows[i + 2], WeightFromTable = float.IsFinite(rows[i + 3]) && rows[i + 3] > 0, Planned = rows[i + 4] > 0, LegacyPlanIntent = rows[i + 4] > 0 });
+        return list;
+    }
+
+    public static List<IncomingHit> Versioned(string[] rows)
+    {
+        if (rows.Length % 5 != 0) throw new FormatException("Incomplete UpcomingHitsV2 data");
+        var list = new List<IncomingHit>();
+        for (var i = 0; i + 4 < rows.Length; i += 5)
+        {
+            if (!double.TryParse(rows[i], NumberStyles.Float, CultureInfo.InvariantCulture, out var at) || !double.IsFinite(at) || at < 0 ||
+                rows[i + 1] is not ("1" or "2") || !double.TryParse(rows[i + 2], NumberStyles.Float, CultureInfo.InvariantCulture, out var weight) ||
+                !double.IsFinite(weight) || weight <= 0) continue;
+            var hit = new IncomingHit { In = at, Buster = rows[i + 1] == "1", Weight = weight,
+                WeightFromTable = double.TryParse(rows[i + 3], NumberStyles.Float, CultureInfo.InvariantCulture, out var samples) && double.IsFinite(samples) && samples > 0 };
+            try
+            {
+                var effects = JsonSerializer.Deserialize<Dictionary<string, string>>(rows[i + 4]);
+                if (effects != null) hit.ConfirmedEffects = effects.Where(kv => !string.IsNullOrWhiteSpace(kv.Key) && !string.IsNullOrWhiteSpace(kv.Value))
+                    .ToDictionary(kv => kv.Key, kv => kv.Value);
+            }
+            catch (JsonException) { } // damaged evidence cannot suppress otherwise valid hit timing
+            if (hit.Buster && hit.ConfirmedEffects.Count == 1) hit.Targets.Add(hit.ConfirmedEffects.Keys.First());
+            list.Add(hit);
+        }
+        return list;
+    }
 }
 
 public sealed class HealState
@@ -93,6 +169,8 @@ public sealed class HealState
     public bool TankHoldsAggro;
     /// <summary>Can this action be used right now on this member (cooldown, gauge, level, range, line of sight)?</summary>
     public Func<string, HealMember?, bool> Ready = (_, _) => true;
+    public Func<HealDecision,bool>? NativeViaUp;
+    public Func<string, string?, bool, double> PreventionLead = (_, via, gcd) => gcd ? (via != null ? 1.65 : 0.65) : 0.65;
     /// <summary>
     /// <see cref="Ready"/> without the hold for Mit Planner's plan, when the plan holds something; null: nothing held.
     /// Only for <see cref="HealEntry.Saves"/> heals on someone about to die.
@@ -111,7 +189,8 @@ public sealed class HealState
     public Func<string, double> HealHp = _ => 0;
     /// <summary>Hits coming on the fight's timeline (empty when no timeline runs).</summary>
     public List<IncomingHit> Incoming = new();
-    /// <summary>Enemy casts at a tank worth a mit or shield (HitWatch.Aimed), first-time ones included. Only for <see cref="HealGuard"/>.</summary>
+    /// <summary>Enemy casts at a tank worth a mit or shield (HitWatch.Aimed), first-time ones included.
+    /// Also prevents premature co-healer HP credits when a targeted buster has no learned hit size.</summary>
     public List<IncomingHit> Aimed = new();
 }
 
@@ -403,6 +482,37 @@ public sealed record HealStats(double Mind, double Determination, double WeaponD
 /// <summary>A cooldown Mit Planner's plan has to press, and in how many seconds.</summary>
 public sealed record PlannedUse(uint Id, double In);
 
+public readonly record struct NativeHealRecast(double Recast, int Max, int Charges, bool Active, double Elapsed);
+
+public static class HealPlanReservation
+{
+    public static double? HeldFor(string action, HealKitDef? kit, List<PlannedUse> plan, Func<string,uint?> idOf,
+        Func<string,double> gauge, Func<uint,uint> adjusted, Func<uint,NativeHealRecast> native)
+    {
+        if (plan.Count == 0 || idOf(action) is not { } raw) return null;
+        var id = adjusted(raw);
+        var own = plan.Where(p => p.Id == raw || adjusted(p.Id) == id).Select(p => p.In).ToList();
+        if (own.Count > 0)
+        {
+            var status = native(id);
+            if (status.Recast > 3 &&
+                CooldownReserve.Short(status.Max,status.Charges,status.Recast,status.Active ? status.Recast-status.Elapsed%status.Recast : status.Recast,false,own) is { } s) return s;
+        }
+        if (kit?.Entries.FirstOrDefault(e => e.Action == action)?.Gauge is not { } g || kit.Gauges.FirstOrDefault(x => x.Name == g) is not { } def) return null;
+        var spenders = kit.Entries.Where(e => e.Gauge == g).Select(e => idOf(e.Action)).OfType<uint>().Select(adjusted).ToHashSet();
+        var uses = plan.Where(p => spenders.Contains(adjusted(p.Id))).Select(p => p.In).ToList();
+        return uses.Count == 0 ? null : CooldownReserve.Short(def.Max,(int)gauge(g),def.Every,def.Every,def.RefillAll,uses);
+    }
+    public static void Apply(HealState s, Func<string,double?> held)
+    {
+        var free=s.Ready;
+        s.Ready=(name,who)=>free(name,who) && held(name)==null;
+        s.ReadyUnheld=free;
+    }
+}
+
+
+
 /// <summary>
 /// Cooldowns belong to the mitigation plan first (the owner, Dec 24: "if Mit Planner needs a 2-minute cooldown in the
 /// next 45 seconds, our auto heal shouldn't use it"). Not a fixed window: a heal is held when pressing it now means
@@ -504,7 +614,7 @@ public static class HealPlanner
         if (!s.InCombat) return s.InDuty ? Raise(s, kit, gcd) : null;
 
         var lowest = all.Min(m => m.Frac);
-        var danger = lowest < r.Emergency;
+        var danger = lowest <= r.Emergency;
 
         // A raise, unless someone alive is in danger first (healing them comes before).
         if (!danger && Raise(s, kit, gcd) is { } raise) return raise;
@@ -515,8 +625,8 @@ public static class HealPlanner
         if (!gcd && !danger && kit.Mit is { } pm && me.Statuses.TryGetValue(pm.NeedsStatus, out var mitLeft) && s.Ready(pm.Action, me))
         {
             var raid = s.Incoming.Where(h => !h.Buster && h.In > 0.5 && h.In <= pm.Window && h.Weight >= HitMinWeight).OrderBy(h => h.In).FirstOrDefault();
-            if (raid != null) return new HealDecision(pm.Action, null, null, $"before {(raid.Name.Length > 0 ? raid.Name : "a raid-wide")} in {raid.In:0.0}s", false, true);
-            if (mitLeft > 0 && mitLeft < pm.LostWithin) return new HealDecision(pm.Action, null, null, $"{pm.NeedsStatus} runs out in {mitLeft:0.0}s", false, true);
+            if(raid!=null&&!PendingWait(raid,all,r,true)) return new HealDecision(pm.Action,null,null,$"before {(raid.Name.Length>0?raid.Name:"a raid-wide")} in {raid.In:0.0}s",false,true);
+            if(mitLeft>0&&mitLeft<pm.LostWithin) return new HealDecision(pm.Action,null,null,$"{pm.NeedsStatus} runs out in {mitLeft:0.0}s",false,true);
         }
 
         // Ahead of a timeline hit: barriers and top-ups for whoever it would leave low, weighed by its size.
@@ -574,22 +684,81 @@ public static class HealPlanner
     {
         if (gcd || kit.Guard is not { } g) return null;
         var tanks = all.Where(m => m.Role == HealRole.Tank).ToList();
-        foreach (var hit in s.Aimed.Concat(s.Incoming.Where(h => h.Buster && !h.FromCast && !h.Planned)).OrderBy(h => h.In))
+        foreach (var hit in s.Aimed.Concat(s.Incoming.Where(h => h.Buster && !h.FromCast)).OrderBy(h => h.In))
         {
             if (hit.Guarded || hit.In < g.Latest || hit.In > g.Window || s.FightEndsIn <= hit.In) continue;
             if (!hit.Unseen && (hit.Taken ? hit.Weight : hit.Weight * kit.Rules.BusterTaken) < HitMinWeight) continue;
-            // The plan has your mit for this one (the cast bar is the timeline's buster).
-            if (s.Incoming.Any(h => h.Buster && h.Planned && Math.Abs(h.In - hit.In) < 2)) continue;
+            // The timeline's coverage flag is advisory. Only observed protection on the actual tank counts.
             // The timeline doesn't say which tank: with two, the cast bar has to.
             var who = hit.Targets.Count > 0 ? tanks.FirstOrDefault(m => hit.Targets.Contains(m.Key)) : tanks.Count == 1 ? tanks[0] : null;
-            if (who == null || HasAny(who, HealGuard.Invulnerable)) continue;
-            if (g.Covered.Split('|').Any(c => who.Statuses.TryGetValue(c, out var left) && (left <= 0 || left > hit.In))) continue;
-            if (g.Actions.FirstOrDefault(a => s.Ready(a, who)) is not { } tool) return null;
+            if (who == null || HasThrough(who, HealGuard.Invulnerable, hit.In)) continue;
+            // Evidence must be on this tank, survive until the actual hit, and leave a conservative HP reserve.
+            // A cast bar can supply the real recipient when the upcoming timeline gives matching evidence.
+            var matched = s.Incoming.FirstOrDefault(h => h.Buster && Math.Abs(h.In - hit.In) <= 1.0 && ConfirmedOn(h, who, hit.In));
+            var confirmed = ConfirmedOn(hit, who, hit.In) || matched != null || HasThrough(who, g.Covered, hit.In);
+            var estimate = hit.Unseen && matched != null ? matched : hit;
+            if (confirmed && SafeAfter(who, estimate, kit.Rules)) continue;
+            if (HasThrough(who,g.Covered,hit.In) && !KnownWeight(estimate) && who.HpFrac>kit.Rules.Emergency) continue;
+            if (OwnerForBuster(s,hit,who.Key) is { } owner && PendingWait(owner,new[]{who},kit.Rules,false)) continue;
+            // Low projected HP: a different mitigation may still help, but do not overwrite the same lasting effect.
+            if (g.Actions.FirstOrDefault(a => s.Ready(a, who) && !HasThrough(who, kit.Entries.FirstOrDefault(e => e.Action == a)?.SkipIfStatus ?? a, hit.In)) is not { } tool) continue;
+            // The selected fallback remains available if no exact scheduled owner covers this impact.
             var size = hit.Unseen ? "not seen before" : $"{hit.Weight * 100:0}% of max HP{(hit.Taken ? "" : " raw")}";
             return new HealDecision(tool, null, who, $"{who}, before {(hit.Name.Length > 0 ? hit.Name : "a tank buster")} in {hit.In:0.0}s ({size})", false, false) { Guards = hit };
         }
         return null;
     }
+
+    private static bool ConfirmedOn(IncomingHit h, HealMember m, double through) =>
+        h.ConfirmedEffects.TryGetValue(m.Key, out var status) && m.Statuses.TryGetValue(status, out var left) && left > Math.Max(through, h.In);
+
+    // [Conservative estimate] Only suppress extra prevention when expected HP is still at least 10 points
+    // above the emergency line. No assumptions about mitigation percentages; use the existing taken estimate.
+    private static double PreventionSafe(HealRules r) => Math.Min(1, Math.Max(0.40, r.Emergency + 0.10));
+    // Prefer exact native actor/action/recipient evidence. A single close same-tank timeline
+    // event can own a differently tagged/missing-ID cast; ambiguous neighboring hits may not.
+    // The one resolver for the merge of cast bars (HitWatch.Merge), Guard and Pre.
+    public static IncomingHit? OwnerForBuster(HealState s,IncomingHit hit,string who)
+    {
+        if(!hit.FromCast)return hit;
+        var candidates=s.Incoming.Where(h=>!h.FromCast&&h.Buster&&h.In>0&&Math.Abs(h.In-hit.In)<2&&
+            (h.Targets.Count==0||h.Targets.Contains(who))).ToList();
+        var exact=candidates.Where(h=>TimelineHitWire.ExactCast(h,hit)).ToList();
+        if(exact.Count==1)return exact[0];
+        if(exact.Count>1||candidates.Count!=1)return null;
+        var c=candidates[0];
+        if(c.LegacyPlanIntent)return c; // V1 has no recipient or signed-deadline data
+        if(!SharedOn(c,who)&&(c.Targets.Count!=1||c.Targets[0]!=who))return null;
+        if(c.CastActor.Length>0&&(c.CastActor!=hit.CastActor||c.CastAction!=hit.CastAction))return null;
+        return c;
+    }
+
+    /// <summary>A shared buster names no single tank; its plan entry lists the tanks it covers.</summary>
+    private static bool SharedOn(IncomingHit h,string who)=>h.Pending.Any(p=>!p.SingleTarget&&p.Recipients.Contains(who));
+
+    private static bool HasOwnedBuster(HealState s,HealMember who,HealRules r,double window)
+    {
+        if(who.HpFrac<=r.Emergency)return false;
+        var aimed=s.Aimed.Where(h=>h.In>0&&h.In<=window&&h.Targets.Contains(who.Key)).ToList();
+        if(aimed.Count>0)return aimed.Any(h=>OwnerForBuster(s,h,who.Key) is { } owner&&PendingWait(owner,new[]{who},r,false));
+        return s.Incoming.Any(h=>!h.FromCast&&h.Buster&&h.In>0&&h.In<=window&&
+            (h.Targets.Count==1&&h.Targets[0]==who.Key||SharedOn(h,who.Key)||h.LegacyPlanIntent&&s.Members.Count(m=>!m.Dead&&m.Role==HealRole.Tank)==1)&&
+            PendingWait(h,new[]{who},r,false));
+    }
+
+    private static bool PendingWait(IncomingHit h,IReadOnlyCollection<HealMember> recipients,HealRules r,bool group)
+    {
+        if(h.In<=0||recipients.Count==0||recipients.Any(m=>m.HpFrac<=r.Emergency))return false;
+        if(h.LegacyPlanIntent)return true; // baseline anti-duplicate only; V1 can't promise exact timing
+        if(string.IsNullOrEmpty(h.EventKey))return false;
+        var required=group&&recipients.Count>=4?recipients.Count-1:recipients.Count;
+        return h.Pending.Any(p=>p.Eligible&&p.EventKey==h.EventKey&&(h.Buster||!p.SingleTarget)&&p.Recipients!=null&&
+            PendingMitigation.Owns(p.Phase,p.DueIn,h.In,p.Room)&&recipients.Count(m=>p.Recipients.Contains(m.Key))>=required);
+    }
+    private static bool KnownWeight(IncomingHit h) => !h.Unseen && h.Weight > 0 && (h.Taken || h.WeightFromTable);
+    private static double TakenFor(HealMember m, IncomingHit h, HealRules r) => h.Each != null && h.Each.TryGetValue(m.Key, out var mine) ? mine :
+        h.Taken ? h.Weight : h.Weight * (h.Buster ? r.BusterTaken : r.RaidwideTaken);
+    private static bool SafeAfter(HealMember m, IncomingHit h, HealRules r) => KnownWeight(h) && m.Frac - TakenFor(m, h, r) >= PreventionSafe(r);
 
     private static HealMember? LinkedTo(HealState s, HealLink l) =>
         s.Linked == false ? null : s.Members.FirstOrDefault(m => !m.Dead && m.Has(l.Status));
@@ -611,7 +780,7 @@ public static class HealPlanner
     private static HealDecision? Release(HealState s, HealKitDef kit, List<HealMember> all)
     {
         if (s.ReadyUnheld is not { } unheld) return null;
-        var dying = all.Where(m => m.Frac < kit.Rules.Emergency).ToList();
+        var dying = all.Where(m => m.Frac <= kit.Rules.Emergency).ToList();
         var saves = new HealKitDef { Entries = kit.Entries.Where(e => e.Saves && e.Kind is ("single" or "tank")).ToList(), HotStatuses = kit.HotStatuses, Rules = kit.Rules };
         if (dying.Count == 0 || saves.Entries.Count == 0) return null;
         var rule = s.Ready;
@@ -651,11 +820,26 @@ public static class HealPlanner
             : $" before {HitName(pj.Hit)} in {pj.Hit.In:0.0}s ({pj.Hit.Weight * 100:0}% of max HP{(pj.Hit.Taken ? "" : " raw")})";
         var after = landing && projected is { } pa ? Math.Max(0, pa.Hit.In) : 0;
         var target = PickTarget(all, r, F);
+        // A cast bar that is the plan's own buster under another ID or timing: the plan's entry answers it.
+        var planned = projected?.Hit;
+        if (planned is { Buster: true, FromCast: true, Targets.Count: 1 }) planned = OwnerForBuster(s, planned, planned.Targets[0]) ?? planned;
         foreach (var e in kit.Entries.Where(e => e.Gcd == gcd && e.Kind is "single" or "aoe" or "tank" or "buff"))
         {
             if (projected is { } pp && !landing && (!e.Pre || pp.Hit.Weight < e.PreMin)) continue;
-            // Mit Planner's plan covers this hit with your barrier or mit: don't put up a second one.
-            if (projected is { } pl && !landing && pl.Hit.Planned && (e.SkipIfStatus != null || e.Kind == "aoe")) continue;
+            // Cross-tool coverage suppresses only additional preventative effects, and only when each
+            // affected recipient still has its verified status and is projected safely above emergency.
+            // Plain top-ups and all post-hit/reactive heals keep their existing decisions.
+            if (projected is { } proof && !landing && KnownWeight(proof.Hit) && (e.SkipIfStatus != null || e.PreOnly) &&
+                proof.Frac.Count > 0 && all.Where(m => proof.Frac.ContainsKey(m.Key)).All(m =>
+                    ConfirmedOn(proof.Hit, m, proof.Hit.In) && proof.Frac[m.Key] >= PreventionSafe(r) &&
+                    m.Frac >= Threshold(m, null, gcd, kit))) continue;
+            // Planned mitigation owns projected duplicate prevention, not ordinary restoration of current HP.
+            if(projected is { } pending && !landing && (e.SkipIfStatus!=null||e.Kind=="aoe"||e.PreOnly))
+            {
+                var affected=e.Kind=="aoe"?all.Where(m=>pending.Frac.ContainsKey(m.Key)&&(m.IsMe||m.Distance<=e.Radius)).ToList(): // out of this tool's reach: no reason to cast it
+                    target!=null&&pending.Frac.ContainsKey(target.Key)?new List<HealMember>{target}:new List<HealMember>();
+                if(PendingWait(planned!,affected,r,e.Kind=="aoe"))continue;
+            }
             if ((projected == null || landing) && e.PreOnly) continue;
             if (e.Cast && s.Moving && !(e.InstantWhile != null && HasAny(me, e.InstantWhile))) continue;
             if (e.NeedsPet && s.PetOut == false) continue;
@@ -698,7 +882,7 @@ public static class HealPlanner
                 // A group tool is for a group: at least half of them (2 of 4) under its line, not one person near death
                 // dragging the average down (one at 5% and three at 75% average 57%, under Liturgy's 60%).
                 if (pool.Count(m => F(m) < thr) * 2 < pool.Count) continue;
-                if (e.SkipIfStatus != null && pool.Count(m => HasOrGets(m, e.SkipIfStatus)) * 2 >= pool.Count) continue;
+                if (e.SkipIfStatus != null && pool.Count(m => HasOrGets(m, e.SkipIfStatus, projected is { } p && !landing ? p.Hit.In : 0)) * 2 >= pool.Count) continue;
                 if (e.TargetHas != null && pool.Count(m => HasAny(m, e.TargetHas)) * 2 < pool.Count) continue;
                 // Ahead of a hit, a plain AoE heal only tops up what's missing; a barrier or HoT can go on a full party.
                 // (nor does Macrocosmos need anyone hurt: it heals back part of what the hit takes).
@@ -720,8 +904,12 @@ public static class HealPlanner
                 if (s.Ready(e.Action, on)) return new HealDecision(e.Action, null, on, $"{on}: the next {e.LostWith} replaces it in {s.ReadyIn(e.LostWith):0}s", gcd, false);
             }
             if (target == null) continue;
-            if (e.Kind == "tank" && target.Role != HealRole.Tank) continue;
-            var t = Threshold(target, e, gcd, kit);
+            if(e.Kind=="tank"&&target.Role!=HealRole.Tank)continue;
+            // A separate direct HP restore is still allowed; do not spend an extra pure guard tool
+            // on the same scheduled buster merely because HP is below its ordinary reactive line.
+            if(projected==null&&target.Role==HealRole.Tank&&kit.Guard is { } guard&&guard.Actions.Contains(e.Action)&&
+                s.HealHp(e.Action)<=0&&HasOwnedBuster(s,target,kit.Rules,guard.Window))continue;
+            var t=Threshold(target,e,gcd,kit);
             var f = F(target);
             var fits = false;
             if (f >= t)
@@ -734,7 +922,7 @@ public static class HealPlanner
                 if (hp <= 0 || gone < fit * hp) continue;
                 fits = true;
             }
-            if (e.SkipIfStatus != null && HasOrGets(target, e.SkipIfStatus)) continue;
+            if (e.SkipIfStatus != null && HasOrGets(target, e.SkipIfStatus, projected is { } pre && !landing ? pre.Hit.In : 0)) continue;
             if (e.TargetHas != null && !HasAny(target, e.TargetHas)) continue;
             // Ahead of a hit, a plain heal only tops up what's already missing (HP can't go over max); a
             // lasting effect (a barrier or HoT: the entries with SkipIfStatus) can go on a full-HP member.
@@ -767,7 +955,7 @@ public static class HealPlanner
             var hitWho = hit.Targets.Count > 0 ? all.Where(m => hit.Targets.Contains(m.Key)).ToList()
                 : hit.Buster ? all.Where(m => m.Role == HealRole.Tank).Take(1).ToList() : all;
             if (hitWho.Count == 0) continue;
-            var frac = hitWho.ToDictionary(m => m.Key, m => m.Frac - (hit.Each != null && hit.Each.TryGetValue(m.Key, out var mine) ? mine : taken));
+            var frac = hitWho.ToDictionary(m => m.Key, m => m.Frac - TakenFor(m, hit, r));
             var landing = hit.In <= r.LandSoon && taken >= HealPlanner.HitMinWeight;
             // Already answered: nothing more for it until its damage shows (then the reactive rules).
             if (landing && hit.Answered) continue;
@@ -878,7 +1066,9 @@ public static class HealPlanner
     }
 
     private static bool HasHot(HealMember m, HealKitDef kit) => kit.HotStatuses.Any(h => m.Has(h) || m.OnTheWay.Contains(h));
-    private static bool HasOrGets(HealMember m, string list) => HasAny(m, list) || list.Split('|').Any(m.OnTheWay.Contains);
+    private static bool HasThrough(HealMember m, string list, double seconds) => list.Split('|')
+        .Any(n => m.Statuses.TryGetValue(n, out var left) && (left <= 0 || left > seconds));
+    private static bool HasOrGets(HealMember m, string list, double seconds = 0) => HasThrough(m, list, seconds) || list.Split('|').Any(m.OnTheWay.Contains);
     private static bool HasAny(HealMember m, string list) => list.Split('|').Any(m.Has);
     private static bool RoleIs(HealMember m, string role) =>
         role.Equals("Tank", StringComparison.OrdinalIgnoreCase) ? m.Role == HealRole.Tank :

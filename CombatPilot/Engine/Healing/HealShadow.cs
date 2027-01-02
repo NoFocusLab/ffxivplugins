@@ -138,9 +138,7 @@ public sealed unsafe class HealShadow
 
     private static void HoldForPlan(JobBinding job, HealKitDef kit, HealState s, List<PlannedUse> plan)
     {
-        var free = s.Ready;
-        s.Ready = (name, who) => free(name, who) && HeldBy(job, kit, plan, name) == null;
-        s.ReadyUnheld = free;   // single-target saves only (HealPlanner.Release)
+        HealPlanReservation.Apply(s,name => HeldBy(job, kit, plan, name)); // single-target saves may use ReadyUnheld
     }
 
     // ================================================================ Live
@@ -156,7 +154,7 @@ public sealed unsafe class HealShadow
     /// <summary>A heal answering a hit about to land: press it at that time.</summary>
     private (HealDecision D, DateTime At)? held;
     /// <summary>Eukrasia is out for this heal: the next GCD is this one, not damage.</summary>
-    private (HealDecision D, DateTime Until)? afterVia;
+    private (HealDecision D, DateTime Until, DateTime NotBefore)? afterVia;
     private DateTime busyUntil = DateTime.MinValue, gcdReadySince = DateTime.MinValue, raiseSwiftAt = DateTime.MinValue;
     private HealState? current;
     private readonly Dictionary<string, double> lowSince = new(), lastPressFor = new();
@@ -190,6 +188,9 @@ public sealed unsafe class HealShadow
         if (utc < busyUntil) { hold = true; return null; }
 
         var s = Read(job, kit, g, me, am, inCombat, Plugin.Condition[ConditionFlag.BoundByDuty] || Plugin.Condition[ConditionFlag.BoundByDuty56]);
+        s.NativeViaUp=d=>ViaUp(job,d,am);
+        s.PreventionLead = (n, via, gcd) => HealArbiter.PreventionLead(g.GcdRemaining, via, gcd,
+            gcd && job.ByName.TryGetValue(n, out var a) ? CastOf(a.Id) : 0);
         s.Moving = cantCast;
         if (inCombat) s.Incoming = mit.UpcomingHits();
         WatchCasts(s, me, kit);
@@ -215,7 +216,7 @@ public sealed unsafe class HealShadow
             else if (forGcd)
             {
                 if (slot is { Hold: false, Do.Gcd: false }) return slot.Do;
-                if (!ViaUp(job, v.D, am)) { hold = true; return null; }
+                if(!ViaUp(job,v.D,am)||(v.D.AfterHit&&utc<v.NotBefore)) {hold=true;return null;}
                 return slot is { Hold: false, Do: { Via: not null } fresh } ? fresh : v.D with { Target = target };
             }
         }
@@ -229,28 +230,10 @@ public sealed unsafe class HealShadow
             return null;
         }
 
-        if (slot is { Hold: true })
-        {
-            held = (slot.Do, utc.AddSeconds(slot.Wait));
-            Status = $"holding {slot.Do.Action} {slot.Wait:0.0}s: {slot.Do.Reason}";
-            hold = true;
-            return null;
-        }
-        if (held is { } h)
-        {
-            // The timeline drops a hit once it lands, before the HP shows it: the held heal still answers it.
-            if (slot != null || utc > h.At.AddSeconds(1)) held = null;
-            else if (h.D.Gcd != forGcd) return null;
-            else if (utc < h.At) { hold = true; return null; }
-            else
-            {
-                held = null;
-                var target = h.D.Target == null ? null : s.Members.FirstOrDefault(m => m.Key == h.D.Target.Key);
-                if ((h.D.Target == null || target is { Dead: false }) && s.Ready(h.D.Action, target)) return h.D with { Target = target };
-            }
-        }
-        if (slot == null) Status = "no heal needed";
-        return slot?.Do;
+        var decision=HealSlotGate.Resolve(slot,s,forGcd,utc,ref held,out hold);
+        if(slot is {Hold:true})Status=$"holding {slot.Do.Action} {slot.Wait:0.0}s: {slot.Do.Reason}";
+        else if(slot==null&&!hold&&decision==null)Status="no heal needed";
+        return decision;
     }
 
     /// <summary>Press the heal <see cref="Choose"/> gave. False: the game refused it (left alone for a second, so damage goes on).</summary>
@@ -308,7 +291,8 @@ public sealed unsafe class HealShadow
         }
         busyUntil = utc.AddSeconds((d.Gcd ? g.GcdRemaining : 0) + 0.3);
         if (d.Action == kit.Raise?.Swiftcast) raiseSwiftAt = utc;
-        if (via) afterVia = (d, utc.AddSeconds(g.GcdRemaining + 3));
+        if(via)afterVia=(d,utc.AddSeconds(g.GcdRemaining+3),
+            d.AfterHit?utc.AddSeconds(Math.Max(0,d.After+HealArbiter.AfterHit)):DateTime.MinValue);
         else
         {
             afterVia = null;
@@ -412,24 +396,25 @@ public sealed unsafe class HealShadow
             hits.Casting(n.GameObjectId, n.CastActionId, keys.TryGetValue(n.CastTargetObjectId, out var k) ? k : null, left, now, n.Name.TextValue, n.MaxHp >= bossHp);
         }
         hits.Tick(now, s.Members.Where(m => !m.Dead && m.MaxHp > 0).ToDictionary(m => m.Key, m => m.Frac), live: true);
-        if (!s.InCombat) return;
-        s.Aimed = hits.Aimed(now, tanks.Select(m => m.Key).ToList());
-        foreach (var h in hits.Incoming(now, keys.Values.ToList()))
-            if (!s.Incoming.Any(x => !x.FromCast && Math.Abs(x.In - h.In) < 1)) s.Incoming.Add(h);
+        hits.Merge(s, now, tanks.Select(m => m.Key).ToList(), keys.Values.ToList());
     }
 
     /// <summary>
-    /// Heals on the cast bars of others in the party. [Estimate] sized from the tooltip's cure potency at your HP per
-    /// potency; a barrier or regen that comes with it isn't counted.
+    /// Heals on the cast bars of other actors; same-job actors are distinct. Estimate only the direct cure
+    /// from the caster's own level and max HP, conservatively (their gear/stat details are unknown).
+    /// Barriers and regen are not predicted; observed party effects are handled by the normal status reader.
     /// </summary>
     private void WatchHeals(HealState s, double now)
     {
         var sheet = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>();
         foreach (var m in s.Members)
         {
-            if (m.IsMe || m.Dead || Plugin.ObjectTable.SearchById(m.ObjectId) is not IBattleChara c || !c.IsCastingSafe() || c.CastActionId == 0) continue;
-            if (sheet.GetRowOrDefault(c.CastActionId) is not { } row || CureHp(c.CastActionId) is not (> 0 and var hp)) continue;
-            casts.Casting(m.Job, c.CastActionId, row.Name.ExtractText(), hp, Reached(s, row, m, c.CastTargetObjectId), Math.Max(0, c.TotalCastTime - c.CurrentCastTime), now);
+            if (m.IsMe) continue;
+            if (m.Dead || Plugin.ObjectTable.SearchById(m.ObjectId) is not IBattleChara c || !c.IsCastingSafe() || c.CastActionId == 0)
+            { casts.Absent(m.Key, now, m.Dead); continue; }
+            if (sheet.GetRowOrDefault(c.CastActionId) is not { } row || OtherCureHp(c) is not (> 0 and var hp))
+            { casts.Absent(m.Key, now); continue; }
+            casts.Casting(m.Key, c.CastActionId, row.Name.ExtractText(), hp, Reached(s, row, m, c.CastTargetObjectId), Math.Max(0, c.TotalCastTime - c.CurrentCastTime), now, display: m.Job);
         }
     }
 
@@ -440,6 +425,9 @@ public sealed unsafe class HealShadow
         casts.Casting("your click", id, row.Name.ExtractText(), CureHp(id), Reached(s, row, me, target), gcdLeft + row.Cast100ms / 10.0, (DateTime.UtcNow - clock0).TotalSeconds);
     }
 
+    private static double OtherCureHp(IBattleChara caster) => JobBinding.CureOf(caster.CastActionId, caster.Level) *
+        HealPlanner.HpPerPotency(caster.Level, caster.MaxHp) * 0.8; // conservative estimate, not own gear or crit
+
     private double CureHp(uint id)
     {
         if (Plugin.ObjectTable.LocalPlayer is not { } me) return 0;
@@ -448,9 +436,10 @@ public sealed unsafe class HealShadow
 
     private static List<HealMember> Reached(HealState s, Lumina.Excel.Sheets.Action row, HealMember by, ulong target)
     {
-        var at = s.Members.FirstOrDefault(m => m.ObjectId == target) ?? by;
-        if (row.EffectRange == 0) return new() { at };
+        var at = s.Members.FirstOrDefault(m => m.ObjectId == target);
+        if (row.EffectRange == 0) return at != null ? new() { at } : row.CanTargetParty ? new() : new() { by };
         var centre = row.CanTargetParty ? at : by;
+        if (centre == null) return new(); // target unknown; don't forecast the wrong group
         return s.Members.Where(m => !m.Dead && Math.Sqrt(Math.Pow(m.X - centre.X, 2) + Math.Pow(m.Z - centre.Z, 2)) <= row.EffectRange).ToList();
     }
 
@@ -471,13 +460,13 @@ public sealed unsafe class HealShadow
     {
         if (job.Def.Heals is not { } kit) return;
         name = KitName(job, kit, name);
-        // Not our press (Mit Planner's plan, or you): its regen or barrier counts from now, and answers the hit it was planned for.
+        // Not our press (Mit Planner's plan, or you): its regen or barrier counts from now.
         if (current is { } cur && kit.Entries.FirstOrDefault(e => e.Action == name) is { Kind: "aoe" } entry && !(own.Action == name && (DateTime.UtcNow - own.At).TotalSeconds < 5))
         {
             var at = (DateTime.UtcNow - clock0).TotalSeconds;
             credits.Other(entry, kit, cur, job.ByName.TryGetValue(name, out var ca) ? CastOf(ca.Id) : 0, at);
-            if (entry.SkipIfStatus != null)
-                foreach (var h in cur.Incoming.Where(h => !h.Buster && h.Planned && h.LandsAt > at && h.LandsAt < at + 6)) answered.Add((h.Name, h.LandsAt));
+            // A pre-hit shield is not an answer to damage that hasn't landed. Credits prevent duplicate
+            // presses while the effect is on its way; actual post-hit HP still decides recovery.
         }
         if (file == null) return;
         // Damage on the GCD with someone hurt: the party's HP then, so the log shows whether a heal should have gone.
@@ -612,29 +601,9 @@ public sealed unsafe class HealShadow
         s.TankHoldsAggro = tanks.Count > 0 && fighting.Count > 0 && fighting.All(n =>
             tanks.Contains(n.TargetObjectId) && Plugin.ObjectTable.SearchById(n.TargetObjectId) is IBattleChara t &&
             TankHit(n.EntityId, t.EntityId));
-        // Eukrasian Diagnosis/Prognosis need Eukrasia up to be usable at all, so the game's status check says
-        // "no" before Eukrasia: those are judged on level only (Eukrasia itself on the real check).
-        var viaTargets = kit.Entries.Where(e => e.Via != null).Select(e => e.Action)
-            .Concat(kit.Upkeep.Where(u => u.Via != null).Select(u => u.Action)).ToHashSet();
-        var vias = kit.Entries.Select(e => e.Via).Concat(kit.Upkeep.Select(u => u.Via)).OfType<string>().ToHashSet();
-        // Placed or saved up, the button becomes "set it off" (the Bell, Microcosmos): not a second use.
-        var oneShot = kit.Entries.Where(e => e.Ground || e.PreOnly).Select(e => e.Action).ToHashSet();
-        s.Ready = (name, who) =>
-        {
-            if (!job.ByName.TryGetValue(name, out var a)) return false;
-            if (vias.Contains(name) && s.Me?.Has(name) == true) return true;   // Eukrasia is up already
-            if (oneShot.Contains(name) && am->GetAdjustedActionId(a.Id) != a.Id) return false;
-            if (viaTargets.Contains(name)) return me.Level >= LevelOf(a.Id) && TargetFor(a.Id, who, me) != null;
-            // Casting or in an animation lock isn't "not ready": the planner says what goes in the next slot.
-            // (Until 0.39 a heal showed up only after your cast and its lock ended, up to ~2 s late in the log.)
-            // Nor is a rolling GCD, for a GCD heal (HealReady; until 0.40 it was, and nearly every GCD heal went missing).
-            var id = ButtonOf(am, a);
-            // A card shares its button with the other draw's (Lady and Lord of Crowns): only while it shows.
-            if (a.PressId != a.Id && id != a.Id) return false;
-            if (TargetFor(id, who, me) is not { } target) return false;
-            return HealReady.Check(a.IsGcd, a.IsGcd ? OwnRecastLeft(am, id) : 0,
-                recast => am->GetActionStatus(ActionType.Action, id, target, recast, false));
-        };
+        s.Ready = LiveHealReadiness.Bind(job,kit,s,me.Level,LevelOf,id => am->GetAdjustedActionId(id),a => ButtonOf(am,a),
+            (id,who) => TargetFor(id,who,me), id => OwnRecastLeft(am,id),
+            (id,target,recast)=>am->GetActionStatus(ActionType.Action,id,target,recast,false));
         return s;
     }
 

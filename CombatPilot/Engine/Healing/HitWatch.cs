@@ -110,6 +110,18 @@ public sealed class HitWatch
     /// isn't known yet. The tank pressing a mit of their own during the cast says it's a buster: then a smaller known
     /// one and a trash mob's first one count too. Hits known to be small, or on the whole party, don't.
     /// </summary>
+    public void Merge(HealState s, double now, ICollection<string> tanks, ICollection<string> party)
+    {
+        if (!s.InCombat) return;
+        s.Aimed = Aimed(now, tanks);
+        foreach (var h in Incoming(now, party))
+        {
+            var owner = h.Buster && h.Targets.Count == 1 ? HealPlanner.OwnerForBuster(s, h, h.Targets[0]) : null;
+            if (!s.Incoming.Any(x => !x.FromCast && (h.Buster && x.EventKey.Length > 0 ?
+                x == owner && Math.Abs(x.In - h.In) <= 1 : x.Buster == h.Buster && Math.Abs(x.In - h.In) < 1))) s.Incoming.Add(h);
+        }
+    }
+
     public List<IncomingHit> Aimed(double now, ICollection<string> tanks)
     {
         var list = new List<IncomingHit>();
@@ -122,6 +134,7 @@ public sealed class HitWatch
             list.Add(new IncomingHit
             {
                 In = c.EndsAt - now, Buster = true, Weight = seen ? le!.Weight : 0, Taken = true, Unseen = !seen, FromCast = true,
+                CastActor = c.Enemy.ToString("X"), CastAction = c.Act,
                 Targets = new() { c.Target }, Name = c.Name.Length > 0 ? c.Name : $"#{c.Act}",
             });
         }
@@ -187,7 +200,7 @@ public sealed class HitWatch
     {
         var list = new List<IncomingHit>();
         foreach (var c in casts.Values)
-            if (Hit(c.Act, c.Target, c.EndsAt - now, c.Name, party) is { } h) list.Add(h);
+            if (Hit(c.Act, c.Target, c.EndsAt - now, c.Name, party) is { } h) { h.CastActor = c.Enemy.ToString("X"); h.CastAction = c.Act; list.Add(h); }
         foreach (var l in landings)
             if (!l.Shown && now - l.At <= LandedHold && Hit(l.Act, l.Target, l.At - now, l.Name, party) is { } h) list.Add(h);
         return list;

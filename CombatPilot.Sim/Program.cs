@@ -37,6 +37,9 @@ public static class Program
                 "heal-live" => HealReplay.Live(args.Skip(1).ToArray()),
                 "heal-tune" => HealReplay.Tune(args[1], args.Skip(2).ToArray()),
                 "heal-check" => HealCheck.Run(args.Length > 1 ? args[1] : null),
+                "integration-healing" => HealingIntegrationCases.Run(Console.Out) ? 1 : 0,
+                "paired-integration" => PairedCandidateCases.Run(args.Skip(1).ToArray()),
+                "dispatch-integration" => DispatchIntegrationCases.Run(Console.Out) ? 1 : 0,
                 "worker" => Worker(args[1], int.Parse(args[2]), int.Parse(args[3])),
                 "check-levels" => CheckAll(levelsOnly: true),
                 "levels" => LevelSweep.Table(args.Skip(1).ToArray()),
@@ -212,6 +215,9 @@ public static class Program
             units.Add("jobfiles");
             units.Add("healcases");
             units.Add("partnercases");
+            units.Add("integration-healing");
+            units.Add("dispatch-integration");
+            units.Add("paired-candidate");
             foreach (var file in Directory.GetFiles(ExpectDir(), "*.json").OrderBy(f => f))
             {
                 if (Environment.GetEnvironmentVariable("SIM_ONLY") is { } only && !Path.GetFileName(file).StartsWith(only)) continue;
@@ -305,6 +311,9 @@ public static class Program
         {
             if (unit == "jobfiles") failed = CheckJobFiles(o);
             else if (unit == "healcases") failed = HealCases.Run(o);
+            else if (unit == "integration-healing") failed=HealingIntegrationCases.Run(o);
+            else if (unit == "dispatch-integration") failed=DispatchIntegrationCases.Run(o);
+            else if (unit == "paired-candidate") failed=PairedCandidateCases.Run(Array.Empty<string>(),o)!=0;
             else if (unit == "partnercases") failed = PartnerCases.Run(o) | ReturnCases.Run(o) | TurnCases.Run(o) | SprintCases.Run(o) | DowntimeCases.Run(o) | BurstHoldCases.Run(o) | StandCases.Run(o);
             else if (unit.StartsWith("expect:")) failed = CheckExpectation(Path.Combine(ExpectDir(), unit[7..]), o);
             else { var p = unit.Split(':'); failed = LevelSweep.RunUnit(p[1], int.Parse(p[2]), o, metrics); }
